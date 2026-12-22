@@ -1,0 +1,120 @@
+package net.neoforged.neoforge.client.extensions.common;
+
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+/** Texturas e cor de fluidos, lidas do FluidRenderHandlerRegistry do Fabric. */
+public interface IClientFluidTypeExtensions {
+   IClientFluidTypeExtensions DEFAULT = new IClientFluidTypeExtensions() {
+   };
+   java.util.Map<net.neoforged.neoforge.fluids.FluidType, IClientFluidTypeExtensions> NEOBRIDGE$BY_TYPE = new java.util.IdentityHashMap<>();
+
+   static IClientFluidTypeExtensions of(net.neoforged.neoforge.fluids.FluidType type) {
+      return NEOBRIDGE$BY_TYPE.getOrDefault(type, DEFAULT);
+   }
+
+   /** Os fluidos de um mod com as texturas das extensoes dele, se nao tiverem ja quem os desenhe. */
+   static void neobridge$registerRenderer(Fluid fluid, IClientFluidTypeExtensions extensions) {
+      ResourceLocation still = extensions.getStillTexture();
+      ResourceLocation flowing = extensions.getFlowingTexture();
+      if (still != null && flowing != null && FluidRenderHandlerRegistry.INSTANCE.get(fluid) == null) {
+         FluidRenderHandlerRegistry.INSTANCE.register(
+            fluid, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(still, flowing, extensions.getOverlayTexture(), extensions.getTintColor())
+         );
+      }
+   }
+
+   static IClientFluidTypeExtensions of(FluidState state) {
+      return of(state.getType());
+   }
+
+   static IClientFluidTypeExtensions of(Fluid fluid) {
+      IClientFluidTypeExtensions registered = NEOBRIDGE$BY_TYPE.get(((net.neoforged.neoforge.common.extensions.IFluidExtension)fluid).getFluidType());
+      if (registered != null) {
+         return registered;
+      }
+
+      FluidRenderHandler handler = FluidRenderHandlerRegistry.INSTANCE.get(fluid);
+      if (handler == null) {
+         return DEFAULT;
+      }
+
+      return new IClientFluidTypeExtensions() {
+         private TextureAtlasSprite sprite(int index) {
+            TextureAtlasSprite[] sprites = handler.getFluidSprites(null, null, fluid.defaultFluidState());
+            return sprites != null && sprites.length > index ? sprites[index] : null;
+         }
+
+         @Override
+         public int getTintColor() {
+            return handler.getFluidColor(null, null, fluid.defaultFluidState()) | 0xFF000000;
+         }
+
+         @Override
+         public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+            return handler.getFluidColor(getter, pos, state) | 0xFF000000;
+         }
+
+         @Override
+         public ResourceLocation getStillTexture() {
+            TextureAtlasSprite s = this.sprite(0);
+            return s == null ? null : s.contents().name();
+         }
+
+         @Override
+         public ResourceLocation getFlowingTexture() {
+            TextureAtlasSprite s = this.sprite(1);
+            return s == null ? null : s.contents().name();
+         }
+
+         @Override
+         public ResourceLocation getOverlayTexture() {
+            TextureAtlasSprite s = this.sprite(2);
+            return s == null ? null : s.contents().name();
+         }
+      };
+   }
+
+   default int getTintColor() {
+      return 0xFFFFFFFF;
+   }
+
+   default int getTintColor(FluidStack stack) {
+      return this.getTintColor();
+   }
+
+   default int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+      return this.getTintColor();
+   }
+
+   default ResourceLocation getStillTexture() {
+      return null;
+   }
+
+   default ResourceLocation getStillTexture(FluidStack stack) {
+      return this.getStillTexture();
+   }
+
+   default ResourceLocation getFlowingTexture() {
+      return null;
+   }
+
+   default ResourceLocation getFlowingTexture(FluidStack stack) {
+      return this.getFlowingTexture();
+   }
+
+   default ResourceLocation getOverlayTexture() {
+      return null;
+   }
+
+   default ResourceLocation getRenderOverlayTexture(net.minecraft.client.Minecraft mc) {
+      return null;
+   }
+}

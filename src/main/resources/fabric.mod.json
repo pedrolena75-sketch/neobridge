@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "neobridge",
+  "version": "${version}",
+  "name": "NeoBridge",
+  "description": "Carrega mods NeoForge e Forge no Fabric (na pasta mods, junto dos mods Fabric, ou em neoforge-mods e forge-mods), traduzindo as APIs deles para Fabric.",
+  "authors": ["NeoBridge contributors"],
+  "license": "MIT",
+  "icon": "assets/neobridge/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "preLaunch": ["dev.neobridge.NeoBridgePreLaunch"],
+    "main": ["dev.neobridge.NeoBridgeInit"],
+    "client": ["dev.neobridge.client.NeoBridgeClient"],
+    "server": ["dev.neobridge.NeoBridgeServer"]
+  },
+  "mixins": ["neobridge.mixins.json"],
+  "accessWidener": "neobridge.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  }
+}

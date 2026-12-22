@@ -1,0 +1,31 @@
+package net.neoforged.neoforge.event.entity;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.Event;
+import net.neoforged.fml.event.IModBusEvent;
+
+public class RegisterSpawnPlacementsEvent extends Event implements IModBusEvent {
+   public <T extends Entity> void register(
+      EntityType<T> entityType,
+      SpawnPlacementType placementType,
+      Heightmap.Types heightmap,
+      SpawnPlacements.SpawnPredicate<T> predicate,
+      RegisterSpawnPlacementsEvent.Operation operation
+   ) {
+      dev.neobridge.bridge.SpawnPlacementBridge.register(entityType, placementType, heightmap, predicate, operation);
+   }
+
+   public <T extends Entity> void register(EntityType<T> entityType, SpawnPlacements.SpawnPredicate<T> predicate, RegisterSpawnPlacementsEvent.Operation operation) {
+      dev.neobridge.bridge.SpawnPlacementBridge.register(entityType, null, null, predicate, operation);
+   }
+
+   public enum Operation {
+      OR,
+      AND,
+      REPLACE;
+   }
+}

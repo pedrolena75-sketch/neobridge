@@ -1,0 +1,54 @@
+package net.neoforged.fml;
+
+import java.util.function.Supplier;
+
+public class ModLoadingContext {
+   private static final ThreadLocal<ModLoadingContext> CONTEXT = ThreadLocal.withInitial(ModLoadingContext::new);
+   private ModContainer activeContainer;
+
+   public static ModLoadingContext get() {
+      return CONTEXT.get();
+   }
+
+   public void setActiveContainer(ModContainer container) {
+      this.activeContainer = container;
+   }
+
+   public ModContainer getActiveContainer() {
+      if (this.activeContainer == null) {
+         throw new IllegalStateException("Nenhum mod ativo neste momento");
+      } else {
+         return this.activeContainer;
+      }
+   }
+
+   public ModContainer neobridge$active() {
+      return this.activeContainer;
+   }
+
+   public String getActiveNamespace() {
+      return this.activeContainer == null ? "minecraft" : this.activeContainer.getNamespace();
+   }
+
+   /**
+    * No Forge a config regista-se por aqui; no NeoForge passou para o ModContainer. Fica nos dois sitios, porque e
+    * assim que quase todos os mods Forge registam a sua configuracao.
+    */
+   public void registerConfig(net.neoforged.fml.config.ModConfig.Type type, net.neoforged.fml.config.IConfigSpec spec) {
+      if (this.activeContainer != null) {
+         this.activeContainer.registerConfig(type, spec);
+      }
+   }
+
+   public void registerConfig(net.neoforged.fml.config.ModConfig.Type type, net.neoforged.fml.config.IConfigSpec spec, String fileName) {
+      if (this.activeContainer != null) {
+         this.activeContainer.registerConfig(type, spec, fileName);
+      }
+   }
+
+   public <T extends IExtensionPoint> void registerExtensionPoint(Class<T> point, Supplier<T> extension) {
+      if (this.activeContainer != null) {
+         this.activeContainer.registerExtensionPoint(point, extension);
+      }
+   }
+}

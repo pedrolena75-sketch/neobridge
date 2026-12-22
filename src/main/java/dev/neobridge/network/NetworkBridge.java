@@ -1,0 +1,94 @@
+package dev.neobridge.network;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStarting;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStopped;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.handling.IPayloadHandler;
+
+public final class NetworkBridge {
+   private static final Set<ResourceLocation> TO_CLIENT = new HashSet<>();
+   private static final Set<ResourceLocation> TO_SERVER = new HashSet<>();
+   private static final List<NetworkBridge.ClientHandler<?>> CLIENT_HANDLERS = new ArrayList<>();
+   private static Consumer<NetworkBridge.ClientHandler<?>> clientRegistrar;
+   private static Consumer<CustomPacketPayload> clientSender;
+   private static MinecraftServer server;
+
+   private NetworkBridge() {
+   }
+
+   public static void install() {
+      ServerLifecycleEvents.SERVER_STARTING.register((ServerStarting)s -> server = s);
+      ServerLifecycleEvents.SERVER_STOPPED.register((ServerStopped)s -> server = null);
+   }
+
+   public static <T extends CustomPacketPayload> void registerToClient(
+      Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler
+   ) {
+      if (TO_CLIENT.add(type.id())) {
+         PayloadTypeRegistry.playS2C().register(type, codec);
+      }
+
+      NetworkBridge.ClientHandler<T> entry = new NetworkBridge.ClientHandler<>(type, handler);
+      CLIENT_HANDLERS.add(entry);
+      if (clientRegistrar != null) {
+         clientRegistrar.accept(entry);
+      }
+   }
+
+   public static <T extends CustomPacketPayload> void registerToServer(
+      Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler
+   ) {
+      if (TO_SERVER.add(type.id())) {
+         PayloadTypeRegistry.playC2S().register(type, codec);
+      }
+
+      ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.handle((T)payload, new ServerPayloadContext(context.player())));
+   }
+
+   public static void attachClient(Consumer<NetworkBridge.ClientHandler<?>> registrar, Consumer<CustomPacketPayload> sender) {
+      clientRegistrar = registrar;
+      clientSender = sender;
+
+      for (NetworkBridge.ClientHandler<?> h : CLIENT_HANDLERS) {
+         registrar.accept(h);
+      }
+   }
+
+   public static List<NetworkBridge.ClientHandler<?>> clientHandlers() {
+      return Collections.unmodifiableList(CLIENT_HANDLERS);
+   }
+
+   public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+      ServerPlayNetworking.send(player, payload);
+   }
+
+   public static void sendToServer(CustomPacketPayload payload) {
+      if (clientSender == null) {
+         throw new IllegalStateException("PacketDistributor.sendToServer so pode ser usado no cliente");
+      } else {
+         clientSender.accept(payload);
+      }
+   }
+
+   public static MinecraftServer server() {
+      return server;
+   }
+
+   public record ClientHandler<T extends CustomPacketPayload>(Type<T> type, IPayloadHandler<T> handler) {
+   }
+}

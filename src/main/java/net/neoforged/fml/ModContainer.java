@@ -1,0 +1,98 @@
+package net.neoforged.fml;
+
+import dev.neobridge.NeoBridge;
+import dev.neobridge.config.ConfigIO;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Supplier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.config.IConfigSpec;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforgespi.language.IModInfo;
+
+public class ModContainer {
+   private final String modId;
+   private final String displayName;
+   private final String version;
+   private final String description;
+   private final IEventBus eventBus;
+   private final List<ModConfig> configs = new ArrayList<>();
+
+   public ModContainer(String modId, String displayName, String version, String description, IEventBus eventBus) {
+      this.modId = modId;
+      this.displayName = displayName;
+      this.version = version;
+      this.description = description;
+      this.eventBus = eventBus;
+   }
+
+   public final String getModId() {
+      return this.modId;
+   }
+
+   public final String getNamespace() {
+      return this.modId;
+   }
+
+   public String neobridge$displayName() {
+      return this.displayName;
+   }
+
+   public String neobridge$version() {
+      return this.version;
+   }
+
+   public IEventBus getEventBus() {
+      return this.eventBus;
+   }
+
+   public IModInfo getModInfo() {
+      return new net.neoforged.fml.loading.moddiscovery.ModInfo(this.modId, this.displayName, this.description, this.version);
+   }
+
+   public void registerConfig(ModConfig.Type type, IConfigSpec configSpec) {
+      this.registerConfig(type, configSpec, String.format(Locale.ROOT, "%s-%s.toml", this.modId, type.extension()));
+   }
+
+   public void registerConfig(ModConfig.Type type, IConfigSpec configSpec, String fileName) {
+      ModConfig config = new ModConfig(type, configSpec, this, fileName);
+      this.configs.add(config);
+      if (configSpec instanceof ModConfigSpec spec) {
+         try {
+            ConfigIO.loadOrCreate(spec, config.getFullPath());
+         } catch (Exception var7) {
+            NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{fileName, this.modId, var7});
+         }
+      }
+   }
+
+   public List<ModConfig> neobridge$configs() {
+      return Collections.unmodifiableList(this.configs);
+   }
+
+   /** Pontos de extensao que o mod regista (ex.: o IConfigScreenFactory, que o Mod Menu usa no botao de configurar). */
+   private final java.util.Map<Class<?>, Supplier<?>> extensionPoints = new java.util.concurrent.ConcurrentHashMap<>();
+
+   public <T extends IExtensionPoint> void registerExtensionPoint(Class<? extends T> point, Supplier<T> extension) {
+      this.extensionPoints.put(point, extension);
+   }
+
+   public <T extends IExtensionPoint> void registerExtensionPoint(Class<? extends T> point, T extension) {
+      this.extensionPoints.put(point, () -> extension);
+   }
+
+   @SuppressWarnings("unchecked")
+   public <T> Optional<T> getCustomExtension(Class<T> point) {
+      Supplier<?> extension = this.extensionPoints.get(point);
+      return extension == null ? Optional.empty() : Optional.ofNullable((T)extension.get());
+   }
+
+   @Override
+   public String toString() {
+      return "ModContainer[" + this.modId + "]";
+   }
+}

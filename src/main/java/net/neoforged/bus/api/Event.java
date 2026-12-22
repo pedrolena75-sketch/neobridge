@@ -1,0 +1,20 @@
+package net.neoforged.bus.api;
+
+public abstract class Event {
+   boolean isCanceled;
+
+   protected Event() {
+   }
+
+   /**
+    * No Forge estes dois metodos estao nesta classe; no NeoForge passaram para a interface ICancellableEvent. Ficam nos
+    * dois sitios, sobre o mesmo campo, para os mods Forge que chamam setCanceled num evento do tipo base.
+    */
+   public boolean isCanceled() {
+      return this.isCanceled;
+   }
+
+   public void setCanceled(boolean canceled) {
+      this.isCanceled = canceled;
+   }
+}

@@ -1,0 +1,125 @@
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.commons.Remapper
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+plugins {
+    id 'fabric-loom' version '1.7.4'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/neobridge.accesswidener')
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:$project.minecraft_version"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$project.fabric_api_version"
+
+    // Remapeamento dos mods NeoForge em tempo de execucao
+    implementation include('net.fabricmc:mapping-io:0.9.2')
+    implementation include('net.fabricmc:tiny-remapper:0.15.0')
+    // NightConfig vem com o NeoForge; alguns mods (ex.: JER) usam-no diretamente
+    implementation include('com.electronwill.night-config:core:3.8.0')
+    implementation include('com.electronwill.night-config:toml:3.8.0')
+    // anotacoes que o NeoForge traz no classpath (alguns mods usam-nas em mixins)
+    implementation include('org.jetbrains:annotations:24.1.0')
+    implementation include('org.apache.maven:maven-artifact:3.9.16')
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+// Copia das classes net.neoforged em nomes Mojang: classpath usado ao remapear os mods NeoForge
+tasks.register('shimJar', Jar) {
+    archiveFileName = 'shim-mojmap.jar'
+    destinationDirectory = layout.buildDirectory.dir('shim')
+    from(sourceSets.main.output) {
+        include 'net/neoforged/**'
+    }
+}
+
+jar {
+    dependsOn tasks.shimJar
+    from(tasks.shimJar.archiveFile) {
+        into 'META-INF/neobridge'
+    }
+}
+
+// No jar final as classes net.neoforged do NeoBridge passam para dev.neobridge.nf.net.neoforged. Mods Fabric trazem
+// classes com os nomes verdadeiros do NeoForge (Forge Config API Port, a biblioteca de eventos, CreativeCore) e as duas
+// versoes chocavam (ver dev.neobridge.loader.Relocation). O shim-mojmap.jar embutido fica com os nomes originais: e o
+// que a traducao dos mods usa para comparar, antes de os remapear para os nomes relocados.
+class NeoForgeRelocator extends Remapper {
+    @Override
+    String map(String name) {
+        return name.startsWith('net/neoforged/') ? 'dev/neobridge/nf/' + name : name
+    }
+}
+
+def relocateNeoForge(File jarFile) {
+    def remapper = new NeoForgeRelocator()
+    def tmp = new File(jarFile.parentFile, jarFile.name + '.relocating')
+    def zip = new ZipFile(jarFile)
+    def out = new ZipOutputStream(new FileOutputStream(tmp))
+    try {
+        def seen = new HashSet<String>()
+        zip.entries().each { ZipEntry e ->
+            def name = e.name
+            byte[] bytes = e.directory ? new byte[0] : zip.getInputStream(e).bytes
+            if (name.endsWith('.class')) {
+                def writer = new ClassWriter(0)
+                new ClassReader(bytes).accept(new ClassRemapper(writer, remapper), 0)
+                bytes = writer.toByteArray()
+            }
+            if (name.startsWith('net/neoforged/')) {
+                name = 'dev/neobridge/nf/' + name
+            }
+            if (seen.add(name)) {
+                out.putNextEntry(new ZipEntry(name))
+                out.write(bytes)
+                out.closeEntry()
+            }
+        }
+    } finally {
+        out.close()
+        zip.close()
+    }
+    jarFile.delete()
+    tmp.renameTo(jarFile)
+}
+
+remapJar {
+    doLast {
+        relocateNeoForge(archiveFile.get().asFile)
+    }
+}

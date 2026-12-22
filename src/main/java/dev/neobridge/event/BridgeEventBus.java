@@ -1,0 +1,311 @@
+package dev.neobridge.event;
+
+import dev.neobridge.NeoBridge;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+
+public final class BridgeEventBus implements IEventBus {
+   private static final BridgeEventBus.Listener[] NONE = new BridgeEventBus.Listener[0];
+   /**
+    * Eventos em que a excecao de um listener so desliga esse listener (fica no log) em vez de interromper o evento:
+    * os que correm dentro do carregamento de recursos, onde uma falha deixava o jogo parado no ecra da Mojang.
+    */
+   public static final Set<Class<?>> TOLERANT = ConcurrentHashMap.newKeySet();
+   private final String name;
+   private final List<BridgeEventBus.Listener> listeners = new ArrayList<>();
+   private final Map<Class<?>, BridgeEventBus.Listener[]> cache = new ConcurrentHashMap<>();
+
+   public BridgeEventBus(String name) {
+      this.name = name;
+   }
+
+   private synchronized void add(EventPriority priority, boolean receiveCanceled, Class<?> type, Consumer<?> consumer, Object owner) {
+      this.listeners.add(new BridgeEventBus.Listener(priority, receiveCanceled, type, (Consumer<Event>)consumer, owner));
+      this.listeners.sort(Comparator.comparingInt(l -> l.priority.ordinal()));
+      this.cache.clear();
+   }
+
+   private BridgeEventBus.Listener[] listenersFor(Class<?> eventClass) {
+      BridgeEventBus.Listener[] cached = this.cache.get(eventClass);
+      if (cached != null) {
+         return cached;
+      } else {
+         synchronized (this) {
+            List<BridgeEventBus.Listener> matching = new ArrayList<>();
+
+            for (BridgeEventBus.Listener l : this.listeners) {
+               if (l.accepts(eventClass)) {
+                  matching.add(l);
+               }
+            }
+
+            BridgeEventBus.Listener[] result = matching.isEmpty() ? NONE : matching.toArray(BridgeEventBus.Listener[]::new);
+            this.cache.put(eventClass, result);
+            return result;
+         }
+      }
+   }
+
+   public boolean hasListeners(Class<? extends Event> eventClass) {
+      return this.listenersFor(eventClass).length > 0;
+   }
+
+   @Override
+   public void register(Object target) {
+      this.register(target, type -> true, true);
+   }
+
+   /**
+    * So os metodos cujo tipo de evento passa no filtro (ex.: @EventBusSubscriber sem bus, repartido entre o bus do
+    * mod e o do jogo conforme o evento e IModBusEvent).
+    */
+   public void register(Object target, java.util.function.Predicate<Class<?>> eventFilter, boolean requireAny) {
+      boolean isStatic = target instanceof Class;
+      Class<?> cls = isStatic ? (Class)target : target.getClass();
+      boolean found = false;
+
+      for (Method m : cls.getDeclaredMethods()) {
+         SubscribeEvent ann = m.getAnnotation(SubscribeEvent.class);
+         if (ann != null && Modifier.isStatic(m.getModifiers()) == isStatic) {
+            if (m.getParameterCount() != 1 || !Event.class.isAssignableFrom(m.getParameterTypes()[0])) {
+               throw new IllegalArgumentException("@SubscribeEvent invalido em " + m + ": precisa de 1 parametro do tipo Event");
+            }
+
+            if (!eventFilter.test(m.getParameterTypes()[0])) {
+               continue;
+            }
+
+            m.setAccessible(true);
+            Object receiver = isStatic ? null : target;
+            this.add(ann.priority(), ann.receiveCanceled(), m.getParameterTypes()[0], handler(m, receiver), target);
+            found = true;
+         }
+      }
+
+      if (!found && requireAny) {
+         throw new IllegalArgumentException(cls.getName() + " nao tem metodos @SubscribeEvent " + (isStatic ? "estaticos" : "de instancia"));
+      }
+   }
+
+   /**
+    * O metodo @SubscribeEvent como Consumer, por um MethodHandle preparado aqui: o Method.invoke criava um array em cada
+    * evento (ticks, desenho) e era mais lento. Se o MethodHandle nao se puder criar, fica o Method.invoke.
+    */
+   private static Consumer<Event> handler(Method m, Object receiver) {
+      try {
+         MethodHandle h = MethodHandles.lookup().unreflect(m);
+         MethodHandle exact = (receiver == null ? h : h.bindTo(receiver)).asType(MethodType.methodType(void.class, Event.class));
+         return e -> {
+            try {
+               exact.invokeExact(e);
+            } catch (RuntimeException | Error x) {
+               throw x;
+            } catch (Throwable t) {
+               throw sneaky(t);
+            }
+         };
+      } catch (IllegalAccessException | RuntimeException e) {
+         return e2 -> invoke(m, receiver, e2);
+      }
+   }
+
+   private static void invoke(Method m, Object receiver, Event e) {
+      try {
+         m.invoke(receiver, e);
+      } catch (InvocationTargetException var4) {
+         throw sneaky(var4.getCause());
+      } catch (IllegalAccessException var5) {
+         throw new IllegalStateException(var5);
+      }
+   }
+
+   private static <X extends Throwable> RuntimeException sneaky(Throwable t) throws X {
+      throw (X)t;
+   }
+
+   @Override
+   public <T extends Event> void addListener(Consumer<T> consumer) {
+      this.add(EventPriority.NORMAL, false, null, consumer, consumer);
+   }
+
+   @Override
+   public <T extends Event> void addListener(Class<T> eventType, Consumer<T> consumer) {
+      this.add(EventPriority.NORMAL, false, eventType, consumer, consumer);
+   }
+
+   @Override
+   public <T extends Event> void addListener(EventPriority priority, Consumer<T> consumer) {
+      this.add(priority, false, null, consumer, consumer);
+   }
+
+   @Override
+   public <T extends Event> void addListener(EventPriority priority, Class<T> eventType, Consumer<T> consumer) {
+      this.add(priority, false, eventType, consumer, consumer);
+   }
+
+   @Override
+   public <T extends Event> void addListener(EventPriority priority, boolean receiveCanceled, Consumer<T> consumer) {
+      this.add(priority, receiveCanceled, null, consumer, consumer);
+   }
+
+   @Override
+   public <T extends Event> void addListener(EventPriority priority, boolean receiveCanceled, Class<T> eventType, Consumer<T> consumer) {
+      this.add(priority, receiveCanceled, eventType, consumer, consumer);
+   }
+
+   @Override
+   public <T extends Event> void addListener(boolean receiveCanceled, Consumer<T> consumer) {
+      this.add(EventPriority.NORMAL, receiveCanceled, null, consumer, consumer);
+   }
+
+   @Override
+   public <T extends Event> void addListener(boolean receiveCanceled, Class<T> eventType, Consumer<T> consumer) {
+      this.add(EventPriority.NORMAL, receiveCanceled, eventType, consumer, consumer);
+   }
+
+   @Override
+   public synchronized void unregister(Object object) {
+      if (this.listeners.removeIf(l -> l.owner == object)) {
+         this.cache.clear();
+      }
+   }
+
+   @Override
+   public <T extends Event> T post(T event) {
+      return this.dispatch(null, event);
+   }
+
+   @Override
+   public <T extends Event> T post(EventPriority phase, T event) {
+      return this.dispatch(phase, event);
+   }
+
+   private <T extends Event> T dispatch(EventPriority phase, T event) {
+      Class<?> eventClass = event.getClass();
+      BridgeEventBus.Listener[] targets = this.listenersFor(eventClass);
+      if (targets.length == 0) {
+         return event;
+      } else {
+         ICancellableEvent cancellable = event instanceof ICancellableEvent c ? c : null;
+
+         for (BridgeEventBus.Listener l : targets) {
+            if (l.broken) {
+               continue;
+            }
+
+            try {
+               this.invoke(l, phase, event, eventClass, cancellable);
+            } catch (RuntimeException e) {
+               if (!TOLERANT.contains(eventClass)) {
+                  throw e;
+               }
+
+               Object owner = l.owner instanceof Class<?> c ? c.getName() : (l.owner != null ? l.owner.getClass().getName() : this.name);
+               NeoBridge.LOG.error("Listener de {} em {} falhou; o resto continua", eventClass.getSimpleName(), owner, e);
+            } catch (LinkageError e) {
+               // listener de um mod com classes em falta (ou desativado): desligar so este listener
+               l.broken = true;
+               Object owner = l.owner instanceof Class<?> c ? c.getName() : (l.owner != null ? l.owner.getClass().getName() : this.name);
+               String missing = e instanceof NoClassDefFoundError ? dev.neobridge.loader.RuntimeNames.readable(String.valueOf(e.getMessage()).replace('/', '.')) : null;
+               if (missing != null && !missing.startsWith("net.minecraft.") && !missing.startsWith("net.neoforged.")) {
+                  NeoBridge.LOG.warn(
+                     "Listener de {} em {} desligado: precisa de {}, de outro mod que nao esta instalado (o resto do mod continua)",
+                     eventClass.getSimpleName(), owner, missing
+                  );
+                  String modId = dev.neobridge.NeoModManager.isNeoForgeMod(this.name)
+                     ? this.name
+                     : dev.neobridge.NeoModManager.modIdOf(l.owner instanceof Class<?> c ? c : (l.owner != null ? l.owner.getClass() : null));
+                  dev.neobridge.NeoModManager.noteMissingClass(modId, missing);
+               } else {
+                  NeoBridge.LOG.error("Listener de {} em {} desligado: {}", eventClass.getSimpleName(), owner, dev.neobridge.loader.RuntimeNames.readable(e.toString()));
+               }
+            }
+         }
+
+         return event;
+      }
+   }
+
+   private void invoke(BridgeEventBus.Listener l, EventPriority phase, Event event, Class<?> eventClass, ICancellableEvent cancellable) {
+      if ((phase == null || l.priority == phase) && (cancellable == null || l.receiveCanceled || !cancellable.isCanceled())) {
+         if (l.type != null) {
+            l.consumer.accept(event);
+         } else if (!l.mismatched.contains(eventClass)) {
+            try {
+               l.consumer.accept(event);
+            } catch (ClassCastException var11) {
+               if (!isListenerTypeMismatch(var11)) {
+                  throw var11;
+               }
+
+               l.mismatched.add(eventClass);
+               this.cache.remove(eventClass);
+            }
+         }
+      }
+   }
+
+   /**
+    * O ClassCastException veio do proprio despacho (o listener e de outro tipo de evento) e nao de dentro do listener?
+    * Sem rasto nao da para saber: a JVM tira mensagem e rasto as excecoes que se repetem em codigo ja compilado
+    * (OmitStackTraceInFastThrow, ligado por omissao), e as que se repetem sao estas do despacho. Antes contavam como
+    * erro do mod, que era desativado ao acaso (o Create e o AE2 com o GuideME instalado, "ClassCastException: null").
+    */
+   private static boolean isListenerTypeMismatch(ClassCastException e) {
+      StackTraceElement[] st = e.getStackTrace();
+      if (st.length == 0) {
+         return true;
+      } else {
+         String self = BridgeEventBus.class.getName();
+         return st[0].getClassName().equals(self) ? true : st.length > 1 && st[1].getClassName().equals(self) && st[0].getMethodName().equals("accept");
+      }
+   }
+
+   @Override
+   public void start() {
+   }
+
+   @Override
+   public String toString() {
+      return "BridgeEventBus[" + this.name + "]";
+   }
+
+   private static final class Listener {
+      final EventPriority priority;
+      final boolean receiveCanceled;
+      final Class<?> type;
+      final Consumer<Event> consumer;
+      final Object owner;
+      final Set<Class<?>> mismatched;
+      volatile boolean broken;
+
+      Listener(EventPriority priority, boolean receiveCanceled, Class<?> type, Consumer<Event> consumer, Object owner) {
+         this.priority = priority;
+         this.receiveCanceled = receiveCanceled;
+         this.type = type;
+         this.consumer = consumer;
+         this.owner = owner;
+         this.mismatched = type == null ? ConcurrentHashMap.<Class<?>>newKeySet() : Set.<Class<?>>of();
+      }
+
+      boolean accepts(Class<?> eventClass) {
+         return this.type != null ? this.type.isAssignableFrom(eventClass) : !this.mismatched.contains(eventClass);
+      }
+   }
+}

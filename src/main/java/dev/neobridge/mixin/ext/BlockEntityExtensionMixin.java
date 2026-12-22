@@ -1,0 +1,9 @@
+package dev.neobridge.mixin.ext;
+
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.common.extensions.IBlockEntityExtension;
+import org.spongepowered.asm.mixin.Mixin;
+
+@Mixin(BlockEntity.class)
+public abstract class BlockEntityExtensionMixin implements IBlockEntityExtension {
+}

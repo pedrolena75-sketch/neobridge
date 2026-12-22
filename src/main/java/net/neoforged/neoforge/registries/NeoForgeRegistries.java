@@ -1,0 +1,59 @@
+package net.neoforged.neoforge.registries;
+
+import com.mojang.serialization.MapCodec;
+import dev.neobridge.registry.ExtraRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.crafting.IngredientType;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.world.BiomeModifier;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredientType;
+
+public final class NeoForgeRegistries {
+   public static final Registry<AttachmentType<?>> ATTACHMENT_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES);
+   public static final Registry<IngredientType<?>> INGREDIENT_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES);
+   public static final Registry<FluidIngredientType<?>> FLUID_INGREDIENT_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES);
+   public static final Registry<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS = ExtraRegistries.create(
+      NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS
+   );
+   public static final Registry<MapCodec<? extends ICondition>> CONDITION_SERIALIZERS = ExtraRegistries.create(NeoForgeRegistries.Keys.CONDITION_CODECS);
+   public static final Registry<MapCodec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS = ExtraRegistries.create(
+      NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS
+   );
+   public static final Registry<FluidType> FLUID_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.FLUID_TYPES);
+   public static final Registry<EntityDataSerializer<?>> ENTITY_DATA_SERIALIZERS = ExtraRegistries.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS);
+
+   private NeoForgeRegistries() {
+   }
+
+   public static final class Keys {
+      public static final ResourceKey<Registry<AttachmentType<?>>> ATTACHMENT_TYPES = key("attachment_types");
+      public static final ResourceKey<Registry<IngredientType<?>>> INGREDIENT_TYPES = key("ingredient_serializer");
+      public static final ResourceKey<Registry<FluidIngredientType<?>>> FLUID_INGREDIENT_TYPES = key("fluid_ingredient_type");
+      public static final ResourceKey<Registry<MapCodec<? extends IGlobalLootModifier>>> GLOBAL_LOOT_MODIFIER_SERIALIZERS = key(
+         "global_loot_modifier_serializers"
+      );
+      public static final ResourceKey<Registry<MapCodec<? extends ICondition>>> CONDITION_CODECS = key("condition_codecs");
+      public static final ResourceKey<Registry<MapCodec<? extends BiomeModifier>>> BIOME_MODIFIER_SERIALIZERS = key("biome_modifier_serializers");
+      public static final ResourceKey<Registry<BiomeModifier>> BIOME_MODIFIERS = key("biome_modifier");
+      public static final ResourceKey<Registry<FluidType>> FLUID_TYPES = key("fluid_type");
+      public static final ResourceKey<Registry<EntityDataSerializer<?>>> ENTITY_DATA_SERIALIZERS = key("entity_data_serializers");
+
+      private Keys() {
+      }
+
+      private static <T> ResourceKey<Registry<T>> key(String name) {
+         ResourceKey<Registry<T>> key = ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("neoforge", name));
+         return key;
+      }
+
+      static {
+         ExtraRegistries.create(ATTACHMENT_TYPES);
+      }
+   }
+}

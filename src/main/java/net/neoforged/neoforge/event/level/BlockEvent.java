@@ -1,0 +1,119 @@
+package net.neoforged.neoforge.event.level;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.ICancellableEvent;
+
+public abstract class BlockEvent extends Event {
+   private final LevelAccessor level;
+   private final BlockPos pos;
+   private final BlockState state;
+
+   public BlockEvent(LevelAccessor level, BlockPos pos, BlockState state) {
+      this.level = level;
+      this.pos = pos;
+      this.state = state;
+   }
+
+   public LevelAccessor getLevel() {
+      return this.level;
+   }
+
+   public BlockPos getPos() {
+      return this.pos;
+   }
+
+   public BlockState getState() {
+      return this.state;
+   }
+
+   public static class EntityPlaceEvent extends BlockEvent implements ICancellableEvent {
+      private final net.minecraft.world.entity.Entity entity;
+      private final net.neoforged.neoforge.common.util.BlockSnapshot blockSnapshot;
+      private final BlockState placedBlock;
+      private final BlockState placedAgainst;
+
+      public EntityPlaceEvent(net.neoforged.neoforge.common.util.BlockSnapshot blockSnapshot, BlockState placedAgainst, net.minecraft.world.entity.Entity entity) {
+         super(blockSnapshot.getLevel(), blockSnapshot.getPos(), blockSnapshot.getLevel().getBlockState(blockSnapshot.getPos()));
+         this.entity = entity;
+         this.blockSnapshot = blockSnapshot;
+         this.placedBlock = this.getState();
+         this.placedAgainst = placedAgainst;
+      }
+
+      public net.minecraft.world.entity.Entity getEntity() {
+         return this.entity;
+      }
+
+      public net.neoforged.neoforge.common.util.BlockSnapshot getBlockSnapshot() {
+         return this.blockSnapshot;
+      }
+
+      public BlockState getPlacedBlock() {
+         return this.placedBlock;
+      }
+
+      public BlockState getPlacedAgainst() {
+         return this.placedAgainst;
+      }
+   }
+
+   public static class EntityMultiPlaceEvent extends BlockEvent.EntityPlaceEvent {
+      private final java.util.List<net.neoforged.neoforge.common.util.BlockSnapshot> blockSnapshots;
+
+      public EntityMultiPlaceEvent(java.util.List<net.neoforged.neoforge.common.util.BlockSnapshot> blockSnapshots, BlockState placedAgainst, net.minecraft.world.entity.Entity entity) {
+         super(blockSnapshots.get(0), placedAgainst, entity);
+         this.blockSnapshots = java.util.List.copyOf(blockSnapshots);
+      }
+
+      public java.util.List<net.neoforged.neoforge.common.util.BlockSnapshot> getReplacedBlockSnapshots() {
+         return this.blockSnapshots;
+      }
+   }
+
+   public static class FluidPlaceBlockEvent extends BlockEvent implements ICancellableEvent {
+      private final BlockPos liquidPos;
+      private BlockState newState;
+      private final BlockState origState;
+
+      public FluidPlaceBlockEvent(LevelAccessor level, BlockPos pos, BlockPos liquidPos, BlockState state) {
+         super(level, pos, level.getBlockState(pos));
+         this.liquidPos = liquidPos;
+         this.newState = state;
+         this.origState = level.getBlockState(pos);
+      }
+
+      public BlockPos getLiquidPos() {
+         return this.liquidPos;
+      }
+
+      public BlockState getNewState() {
+         return this.newState;
+      }
+
+      public void setNewState(BlockState state) {
+         this.newState = state;
+      }
+
+      public BlockState getOriginalState() {
+         return this.origState;
+      }
+   }
+
+   public static class BreakEvent extends BlockEvent implements ICancellableEvent {
+      private final Player player;
+
+      public BreakEvent(Level level, BlockPos pos, BlockState state, Player player) {
+         super(level, pos, state);
+         this.player = player;
+      }
+
+      public Player getPlayer() {
+         return this.player;
+      }
+   }
+}

@@ -1,0 +1,322 @@
+package dev.neobridge.loader;
+
+import dev.neobridge.NeoBridge;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import net.fabricmc.loader.impl.FabricLoaderImpl;
+import net.fabricmc.loader.impl.launch.FabricLauncherBase;
+import net.fabricmc.mappingio.tree.MappingTree;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.Opcodes;
+
+/**
+ * Traduz Access Transformers (META-INF/accesstransformer.cfg) dos mods NeoForge para entradas de Access Widener e
+ * as injeta no AccessWidener do Fabric Loader. Roda no preLaunch, antes de as classes do Minecraft carregarem.
+ */
+public final class AccessTransformerBridge {
+   private static final String DEFAULT_AT = "META-INF/accesstransformer.cfg";
+
+   private AccessTransformerBridge() {
+   }
+
+   /** Le os ATs declarados no jar (o padrao e os listados em [[accessTransformers]] do neoforge.mods.toml). */
+   public static List<String> read(ZipFile jar) throws IOException {
+      Set<String> files = new LinkedHashSet<>();
+      files.add(DEFAULT_AT);
+      ZipEntry toml = jar.getEntry(NeoModScanner.MODS_TOML);
+      if (toml != null) {
+         try (InputStream in = jar.getInputStream(toml)) {
+            for (Map<String, Object> at : Toml.tables(Toml.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)), "accessTransformers")) {
+               Object file = at.get("file");
+               if (file != null) {
+                  files.add(file.toString().startsWith("/") ? file.toString().substring(1) : file.toString());
+               }
+            }
+         }
+      }
+
+      List<String> lines = new ArrayList<>();
+      for (String name : files) {
+         ZipEntry entry = jar.getEntry(name);
+         if (entry != null) {
+            try (InputStream in = jar.getInputStream(entry)) {
+               lines.addAll(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+            }
+         }
+      }
+
+      return lines;
+   }
+
+   /**
+    * Junta o AW traduzido ao do Fabric Loader. O Loader 0.17+ trocou o AccessWidener pelos "class tweakers"
+    * (getClassTweaker + ClassTweakerReader, que leem o mesmo formato); o 0.16 e anteriores usam getAccessWidener +
+    * AccessWidenerReader. Tudo por reflexao: uma referencia direta a API que nao existe partia o NeoBridge inteiro
+    * (NoClassDefFoundError no preLaunch e nenhum mod NeoForge carregava no Loader 0.19).
+    */
+   private static void inject(byte[] aw, String runtimeNs) throws ReflectiveOperationException {
+      Object loader = FabricLoaderImpl.INSTANCE;
+      ClassLoader cl = FabricLoaderImpl.class.getClassLoader();
+      Object visitorTarget;
+      Class<?> visitorType;
+      Class<?> readerType;
+      Object reader;
+      try {
+         visitorTarget = loader.getClass().getMethod("getClassTweaker").invoke(loader);
+         visitorType = Class.forName("net.fabricmc.loader.impl.lib.classtweaker.api.visitor.ClassTweakerVisitor", true, cl);
+         readerType = Class.forName("net.fabricmc.loader.impl.lib.classtweaker.api.ClassTweakerReader", true, cl);
+         reader = readerType.getMethod("create", visitorType).invoke(null, visitorTarget);
+      } catch (NoSuchMethodException | ClassNotFoundException newApiMissing) {
+         visitorTarget = loader.getClass().getMethod("getAccessWidener").invoke(loader);
+         visitorType = Class.forName("net.fabricmc.loader.impl.lib.accesswidener.AccessWidenerVisitor", true, cl);
+         readerType = Class.forName("net.fabricmc.loader.impl.lib.accesswidener.AccessWidenerReader", true, cl);
+         reader = readerType.getConstructor(visitorType).newInstance(visitorTarget);
+      }
+
+      try {
+         readerType.getMethod("read", byte[].class, String.class).invoke(reader, aw, runtimeNs);
+      } catch (java.lang.reflect.InvocationTargetException e) {
+         if (e.getCause() instanceof RuntimeException runtime) {
+            throw runtime;
+         }
+
+         throw e;
+      }
+   }
+
+   /**
+    * @param tree mapeamentos com namespaces "mojmap" e o namespace de execucao; null em ambiente de desenvolvimento
+    *             (execucao ja em nomes Mojang)
+    * @return quantas entradas de AW foram aplicadas
+    */
+   public static int apply(String modIds, List<String> atLines, MappingTree tree, String runtimeNs) {
+      StringBuilder aw = new StringBuilder("accessWidener\tv2\t").append(runtimeNs).append('\n');
+      int count = 0;
+      int skipped = 0;
+      Set<String> alreadyLoaded = new LinkedHashSet<>();
+
+      for (String raw : atLines) {
+         String line = raw.contains("#") ? raw.substring(0, raw.indexOf('#')) : raw;
+         line = line.trim();
+         if (line.isEmpty()) {
+            continue;
+         }
+
+         String[] parts = line.split("\\s+");
+         if (parts.length < 2) {
+            continue;
+         }
+
+         String modifier = parts[0];
+         boolean widen = modifier.startsWith("public") || modifier.startsWith("protected");
+         boolean definalize = modifier.endsWith("-f");
+         String owner = parts[1].replace('.', '/');
+         String runtimeOwner = mapClass(tree, owner, runtimeNs);
+         if (runtimeOwner == null) {
+            skipped++;
+            continue;
+         }
+
+         if (FabricLauncherBase.getLauncher().isClassLoaded(runtimeOwner.replace('/', '.'))) {
+            alreadyLoaded.add(owner);
+         }
+
+         if (parts.length == 2) {
+            if (widen) {
+               aw.append("accessible\tclass\t").append(runtimeOwner).append('\n');
+               count++;
+            }
+
+            if (definalize) {
+               aw.append("extendable\tclass\t").append(runtimeOwner).append('\n');
+               count++;
+            }
+         } else {
+            String member = parts[2];
+            if (member.equals("*") || member.equals("*()")) {
+               skipped++;
+               continue;
+            }
+
+            int paren = member.indexOf('(');
+            if (paren > 0) {
+               String[] mapped = mapMethod(tree, owner, member.substring(0, paren), member.substring(paren), runtimeNs);
+               if (mapped == null) {
+                  skipped++;
+                  continue;
+               }
+
+               if (widen) {
+                  aw.append("accessible\tmethod\t").append(runtimeOwner).append('\t').append(mapped[0]).append('\t').append(mapped[1]).append('\n');
+                  count++;
+               }
+
+               // O public/protected do NeoForge nao poe final, mas o "accessible" do Fabric torna um metodo privado em
+               // public FINAL: os mods que o alargam para o sobrepor (o CCShaderInstance do CodeChickenLib sobrepoe o
+               // parseUniformNode) ficavam sem efeito. Com "extendable" junto fica public (ou protected) sem final.
+               if (definalize || widen && !mapped[0].equals("<init>")) {
+                  aw.append("extendable\tmethod\t").append(runtimeOwner).append('\t').append(mapped[0]).append('\t').append(mapped[1]).append('\n');
+                  count++;
+               }
+            } else {
+               String[] mapped = mapField(tree, owner, runtimeOwner, member, runtimeNs);
+               if (mapped == null) {
+                  skipped++;
+                  continue;
+               }
+
+               if (widen) {
+                  aw.append("accessible\tfield\t").append(runtimeOwner).append('\t').append(mapped[0]).append('\t').append(mapped[1]).append('\n');
+                  count++;
+               }
+
+               if (definalize) {
+                  aw.append("mutable\tfield\t").append(runtimeOwner).append('\t').append(mapped[0]).append('\t').append(mapped[1]).append('\n');
+                  count++;
+               }
+            }
+         }
+      }
+
+      if (count > 0) {
+         try {
+            inject(aw.toString().getBytes(StandardCharsets.UTF_8), runtimeNs);
+         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            NeoBridge.LOG.error("  [{}] falha ao aplicar Access Transformers traduzidos", modIds, e);
+            return 0;
+         }
+      }
+
+      NeoBridge.LOG.info("  [{}] Access Transformers traduzidos para Access Widener: {} entrada(s){}", modIds, count, skipped > 0 ? ", " + skipped + " ignorada(s)" : "");
+      if (!alreadyLoaded.isEmpty()) {
+         NeoBridge.LOG.warn("  [{}] classes ja carregadas antes do NeoBridge (AT sem efeito): {}", modIds, alreadyLoaded);
+      }
+
+      return count;
+   }
+
+   private static String mapClass(MappingTree tree, String owner, String runtimeNs) {
+      if (tree == null) {
+         return owner;
+      }
+
+      MappingTree.ClassMapping cls = tree.getClass(owner, tree.getNamespaceId(Mappings.MOJMAP));
+      if (cls == null) {
+         // classes que nao sao do Minecraft (ou sem mapeamento) mantem o nome
+         // classes do NeoForge: as do NeoBridge estao relocadas no jar de producao
+         return owner.startsWith("net/minecraft/") || owner.startsWith("com/mojang/blaze3d/") ? null : Relocation.relocate(owner);
+      }
+
+      String name = cls.getName(tree.getNamespaceId(runtimeNs));
+      return name != null ? name : owner;
+   }
+
+   static String[] mapMethod(MappingTree tree, String owner, String name, String desc, String runtimeNs) {
+      if (tree == null) {
+         return new String[]{name, desc};
+      }
+
+      int src = tree.getNamespaceId(Mappings.MOJMAP);
+      int dst = tree.getNamespaceId(runtimeNs);
+      MappingTree.ClassMapping cls = tree.getClass(owner, src);
+      MappingTree.MethodMapping m = cls == null ? null : cls.getMethod(name, desc, src);
+      if (m != null) {
+         String mapped = m.getName(dst);
+         if (mapped == null) {
+            // override: o intermediary so nomeia o metodo na classe que o declarou primeiro
+            mapped = inheritedMethodName(tree, owner, name, desc, src, dst);
+         }
+
+         return new String[]{mapped != null ? mapped : name, m.getDesc(dst)};
+      }
+
+      // construtores e metodos sem mapeamento: so o descritor precisa ser traduzido
+      return name.equals("<init>") || cls == null ? new String[]{name, tree.mapDesc(desc, src, dst)} : null;
+   }
+
+   private static String inheritedMethodName(MappingTree tree, String owner, String name, String desc, int src, int dst) {
+      java.util.ArrayDeque<String> queue = new java.util.ArrayDeque<>();
+      Set<String> seen = new java.util.HashSet<>();
+      queue.add(owner);
+      while (!queue.isEmpty()) {
+         String mojOwner = queue.poll();
+         if (!seen.add(mojOwner)) {
+            continue;
+         }
+
+         MappingTree.ClassMapping cls = tree.getClass(mojOwner, src);
+         if (cls == null) {
+            continue;
+         }
+
+         MappingTree.MethodMapping m = cls.getMethod(name, desc, src);
+         if (m != null && m.getName(dst) != null) {
+            return m.getName(dst);
+         }
+
+         String runtimeName = cls.getName(dst) != null ? cls.getName(dst) : mojOwner;
+         try (InputStream in = AccessTransformerBridge.class.getClassLoader().getResourceAsStream(runtimeName + ".class")) {
+            if (in == null) {
+               continue;
+            }
+
+            ClassReader reader = new ClassReader(in.readAllBytes());
+            List<String> parents = new java.util.ArrayList<>();
+            if (reader.getSuperName() != null) {
+               parents.add(reader.getSuperName());
+            }
+
+            parents.addAll(List.of(reader.getInterfaces()));
+            for (String parent : parents) {
+               MappingTree.ClassMapping pc = tree.getClass(parent, dst);
+               queue.add(pc != null && pc.getName(src) != null ? pc.getName(src) : parent);
+            }
+         } catch (IOException ignored) {
+         }
+      }
+
+      return null;
+   }
+
+   private static String[] mapField(MappingTree tree, String owner, String runtimeOwner, String name, String runtimeNs) {
+      if (tree != null) {
+         int src = tree.getNamespaceId(Mappings.MOJMAP);
+         int dst = tree.getNamespaceId(runtimeNs);
+         MappingTree.ClassMapping cls = tree.getClass(owner, src);
+         MappingTree.FieldMapping f = cls == null ? null : cls.getField(name, null, src);
+         return f == null ? null : new String[]{f.getName(dst), f.getDesc(dst)};
+      }
+
+      // dev: os nomes ja sao Mojang; o descritor vem da propria classe
+      try (InputStream in = AccessTransformerBridge.class.getClassLoader().getResourceAsStream(runtimeOwner + ".class")) {
+         if (in == null) {
+            return null;
+         }
+
+         String[] result = new String[1];
+         new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public FieldVisitor visitField(int access, String fieldName, String descriptor, String signature, Object value) {
+               if (fieldName.equals(name)) {
+                  result[0] = descriptor;
+               }
+
+               return null;
+            }
+         }, ClassReader.SKIP_CODE);
+         return result[0] == null ? null : new String[]{name, result[0]};
+      } catch (IOException e) {
+         return null;
+      }
+   }
+}
