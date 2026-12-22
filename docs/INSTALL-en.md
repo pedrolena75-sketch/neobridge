@@ -19,7 +19,7 @@ Works on client and server.
 
 1. Install **Fabric Loader** for 1.21.1 (fabricmc.net/use).
 2. Drop **Fabric API** into `mods/`.
-3. Drop **`neobridge-0.7.4.jar`** into `mods/`.
+3. Drop the **NeoBridge jar** (`neobridge-0.7.7.jar` or newer) into `mods/`.
 4. Launch the game once. NeoBridge creates the folders it needs and then closes down
    cleanly if anything is missing — read the log if it does.
 
