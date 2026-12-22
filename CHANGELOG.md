@@ -1,5 +1,22 @@
 # NeoBridge — Changelog
 
+## 0.7.7 — O que os mods penduram nas entidades deixa de se perder
+
+As capabilities que um mod Forge pendura numa entidade pelo `AttachCapabilitiesEvent` ja respondiam em jogo, mas nunca
+chegavam ao save: bastava o chunk ser descarregado para voltarem vazias. Era o primeiro ponto da lista de por fazer
+desde a 0.7.4. Passam a ser guardadas debaixo de "ForgeCaps" na NBT da entidade e lidas de volta, como no Forge, pelo
+mesmo caminho que os BlockEntity ja usavam — o armazem do NeoBridge ja era generico e guardava as entidades na mesma,
+so lhe faltava o gancho do save.
+
+Os ItemStack continuam de fora, de proposito. Na 1.21 um ItemStack ja nao tem NBT livre, so data components, e o unico
+sitio onde isto caberia (`CUSTOM_DATA`) entra na comparacao que decide se dois itens empilham: guardar la as
+capabilities fazia com que itens iguais deixassem de se juntar.
+
+### Por fazer
+- O `SimpleChannel` (a rede dos mods Forge mais antigos) continua a ser o maior buraco que resta num servidor.
+- `CompositeModel` e `ModelDataManager` (CodeChickenLib) e `DeferredSpawnEggItem` (Mekanism) continuam sem emulacao.
+- As capabilities em ItemStack, pela razao acima.
+
 ## 0.7.6 — A fase de configuracao deixa de rebentar a entrada, e os ecras com slots voltam a ter desenhos
 
 A fase de configuracao que entrou na 0.7.4 arrancava ela propria a primeira tarefa do mod. So que o Fabric avisa

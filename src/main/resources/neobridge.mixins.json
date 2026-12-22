@@ -66,6 +66,7 @@
     "ext.ForgeCapabilityMixins$OfItemStack",
     "ext.ForgeCapabilityMixins$OfEntity",
     "ext.ForgeCapSaveMixin",
+    "ext.ForgeCapSaveEntityMixin",
     "ext.SwordItemMixin",
     "ext.CreativeTabBuilderMixin"
   ],
