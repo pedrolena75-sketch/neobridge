@@ -1,3 +1,15 @@
+## 0.7.10 — A rede antiga do Forge passa a existir: canais e mensagens, nao so chamadas que caem
+
+Os mods do Forge falam pela rede por canais que o NeoForge ja nao tem: o `ChannelBuilder`, o `SimpleChannel`, o `EventNetworkChannel` e o velho `NetworkRegistry`. Nada disso existia aqui, e um mod que mandasse um pacote caia na rede de seguranca — a chamada devolvia um valor seguro, ficava um aviso no log e o pacote nunca saia. Agora os canais sao mesmo canais, por cima da rede do Fabric.
+
+- **Canais do Forge por cima do Fabric.** O Forge da ao mod um canal com um id e deixa-o mandar bytes crus la dentro; o Fabric quer um tipo de pacote registado. Ha agora um tipo por canal, registado nos dois sentidos assim que o canal nasce, e os bytes chegam a quem o canal mandar. Um mod que rebente a tratar um pacote deixa o erro no log em vez de levar o jogo com ele.
+- **As duas geracoes da API ao mesmo tempo.** O Forge 1.21.1 ainda traz a API velha, a do `NetworkRegistry.newSimpleChannel` — que e a que a documentacao dele mostra —, ao lado da nova, a do `ChannelBuilder.named(...)`. As duas entram pelo mesmo sitio. O que quem trata a mensagem recebe como segundo argumento mudou de uma geracao para a outra, e como os genericos se apagam nao da para ter os dois metodos; entao entrega-se um objeto que e as duas coisas ao mesmo tempo, e cada mod ve o que espera ver.
+- **O `PacketDistributor` do Forge separado do do NeoForge.** Tem o mesmo nome e nao e a mesma coisa: no Forge e um objeto com constantes e um `with(...)`, no NeoForge sao metodos estaticos. Ficam em classes diferentes, e a tabela de nomes manda cada mod para a sua. Os alvos resolvem-se na hora de enviar, por isso um alvo guardado pode ser reutilizado, como no Forge.
+
+Nao ha negociacao de versao de protocolo: o canal existe sempre, que e o comportamento de um canal opcional do Forge e o unico que faz sentido quando do outro lado pode estar um servidor que nem sabe o que isto e. O `Channel.VersionTest` ficou de fora.
+
+Por fazer: a filtragem por render type no `CompositeModel`, o `StructureModifier` a aplicar estruturas e as capabilities do ItemStack.
+
 ## 0.7.9 — Os ovos de spawn e as particulas voltam a funcionar, nao so a existir
 
 A 0.7.8 fez as classes que faltavam deixarem de ser conchas vazias. Esta trata do passo seguinte: tres sitios onde a classe ja estava la, mas nada a ligava ao jogo.

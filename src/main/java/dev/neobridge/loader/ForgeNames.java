@@ -9,9 +9,12 @@ import java.util.Map;
  * esta tabela um mod Forge passa a ser, para o resto do NeoBridge, um mod NeoForge normal.
  *
  * <p>A tabela foi feita comparando as 1201 classes do Forge 1.21.1 com as do NeoForge 21.1 uma a uma. O que nao tem
- * equivalente (as capabilities do Forge, o SimpleChannel) cai no pacote generico e fica sem emulacao: o mod carrega na
- * mesma e essas chamadas sao resolvidas em tempo real com valores seguros, como ja acontece com as APIs NeoForge que
- * faltam.
+ * equivalente (as capabilities do Forge) cai no pacote generico e fica sem emulacao: o mod carrega na mesma e essas
+ * chamadas sao resolvidas em tempo real com valores seguros, como ja acontece com as APIs NeoForge que faltam.
+ *
+ * <p>A rede do Forge nao tem equivalente no NeoForge, mas tem implementacao propria: o {@code ChannelBuilder}, o
+ * {@code SimpleChannel}, o {@code EventNetworkChannel} e o {@code NetworkRegistry} estao escritos no pacote de destino,
+ * por cima da rede do Fabric.
  */
 public final class ForgeNames {
    public static final String FORGE = "net/minecraftforge/";
@@ -55,6 +58,9 @@ public final class ForgeNames {
       EXACT.put("net/minecraftforge/versions/forge/ForgeVersion", "net/neoforged/fml/loading/FMLLoader");
       EXACT.put("net/minecraftforge/gametest/ForgeGameTestHooks", "net/neoforged/neoforge/gametest/GameTestHooks");
       EXACT.put("net/minecraftforge/network/ConnectionType", "net/neoforged/neoforge/network/connection/ConnectionType");
+      // os dois PacketDistributor nao sao a mesma coisa: o do Forge e um objeto com constantes e um with(...), o do
+      // NeoForge sao metodos estaticos. Com o mesmo nome, um mod Forge ia dar de caras com a API errada.
+      EXACT.put("net/minecraftforge/network/PacketDistributor", "net/neoforged/neoforge/network/ForgePacketDistributor");
       // cliente
       EXACT.put("net/minecraftforge/client/ForgeHooksClient", "net/neoforged/neoforge/client/ClientHooks");
       EXACT.put("net/minecraftforge/client/event/ForgeEventFactoryClient", "net/neoforged/neoforge/client/ClientHooks");
