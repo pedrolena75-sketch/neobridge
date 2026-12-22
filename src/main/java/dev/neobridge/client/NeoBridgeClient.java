@@ -49,6 +49,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       hooksDone = true;
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Block(), "registrar cores de blocos");
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Item(), "registrar cores de itens");
+      registerSpawnEggColors();
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders(), "registrar geometrias");
       NeoModManager.postToAll(c -> new RegisterParticleProvidersEvent(), "registrar particulas");
       registerClientExtensions();
@@ -188,5 +189,17 @@ public final class NeoBridgeClient implements ClientModInitializer {
 
    private static <T extends CustomPacketPayload> void registerClientHandler(NetworkBridge.ClientHandler<T> h) {
       ClientPlayNetworking.registerGlobalReceiver(h.type(), (payload, context) -> h.handler().handle((T)payload, ClientPayloadContext.INSTANCE));
+   }
+
+   /**
+    * As cores dos ovos de spawn dos mods. O NeoForge faz isto num {@code @EventBusSubscriber} seu, que aqui nao
+    * corre. E a vanilla tambem nao chega la: ela da a tinta aos ovos que estao no seu mapa BY_ID, e como estes
+    * entram todos com a chave nula, so o ultimo la fica. Sem isto, os ovos dos mods saiam todos por tingir.
+    */
+   private static void registerSpawnEggColors() {
+      for (net.neoforged.neoforge.common.DeferredSpawnEggItem egg : net.neoforged.neoforge.common.DeferredSpawnEggItem.modEggs()) {
+         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM
+            .register((stack, layer) -> net.minecraft.util.FastColor.ARGB32.opaque(egg.getColor(layer)), egg);
+      }
    }
 }

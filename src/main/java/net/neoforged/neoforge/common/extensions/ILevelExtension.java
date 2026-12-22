@@ -86,9 +86,9 @@ public interface ILevelExtension {
       return null;
    }
 
-   /** O gestor dos dados dos modelos dinamicos. Sempre o mesmo, porque o NeoBridge nao segue esses dados. */
+   /** O gestor dos dados dos modelos dinamicos deste mundo. */
    default ModelDataManager getModelDataManager() {
-      return ModelDataManager.EMPTY_MANAGER;
+      return ModelDataManager.of(this.self());
    }
 
    default float getDayTimeFraction() {

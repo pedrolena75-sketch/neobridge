@@ -3,12 +3,17 @@ package net.neoforged.neoforge.common;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.gameevent.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -71,5 +76,37 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
    public FeatureFlagSet requiredFeatures() {
       EntityType<?> type = this.getDefaultType();
       return type != null ? type.requiredFeatures() : FeatureFlags.VANILLA_SET;
+   }
+
+   /**
+    * O dispenser a largar o mob certo. O NeoForge regista isto num {@code @EventBusSubscriber} seu, que aqui nao
+    * corre: as classes do proprio NeoBridge nao sao varridas por anotacoes. Sem isto, um dispenser carregado com um
+    * ovo de um mod limitava-se a cuspir o item em vez de criar a criatura.
+    */
+   private static final DispenseItemBehavior DISPENSE = (source, stack) -> {
+      Direction face = source.state().getValue(DispenserBlock.FACING);
+      EntityType<?> type = ((SpawnEggItem)stack.getItem()).getType(stack);
+      if (type == null) {
+         // o fornecedor ainda nao sabe o tipo; mais vale nao mexer no item do que engoli-lo
+         return stack;
+      }
+
+      try {
+         type.spawn(source.level(), stack, null, source.pos().relative(face), MobSpawnType.DISPENSER, face != Direction.UP, false);
+      } catch (Exception e) {
+         dev.neobridge.NeoBridge.LOG.error("Ovo de spawn nao largou nada no dispenser em {}", source.pos(), e);
+         return ItemStack.EMPTY;
+      }
+
+      stack.shrink(1);
+      source.level().gameEvent(GameEvent.ENTITY_PLACE, source.pos(), GameEvent.Context.of(source.state()));
+      return stack;
+   };
+
+   /** Liga aos dispensers os ovos ja construidos. Chamado no common setup, no mesmo ponto em que o NeoForge o faz. */
+   public static void registerDispenseBehavior() {
+      for (DeferredSpawnEggItem egg : MOD_EGGS) {
+         DispenserBlock.registerBehavior(egg, DISPENSE);
+      }
    }
 }

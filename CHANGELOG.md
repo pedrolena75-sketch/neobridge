@@ -1,3 +1,13 @@
+## 0.7.9 — Os ovos de spawn e as particulas voltam a funcionar, nao so a existir
+
+A 0.7.8 fez as classes que faltavam deixarem de ser conchas vazias. Esta trata do passo seguinte: tres sitios onde a classe ja estava la, mas nada a ligava ao jogo.
+
+- **Cores dos ovos de spawn dos mods.** O NeoForge regista-as num `@EventBusSubscriber` do lado dele, que aqui nao corre, porque as classes do proprio NeoBridge nao sao varridas por anotacoes. E a vanilla tambem nao chegava la: ela da a tinta aos ovos que estao no mapa `BY_ID`, e como os ovos adiados entram todos com a chave nula, so o ultimo la ficava. Os ovos dos mods sairam por tingir ate agora. Passam a ser registados um a um no arranque do cliente.
+- **Dispensers com ovos de spawn dos mods.** Faltava por completo a `DispenseItemBehavior` que o NeoForge regista no common setup. Um dispenser carregado com um ovo de um mod limitava-se a cuspir o item em vez de criar a criatura.
+- **ModelDataManager a responder a serio.** O `level.getModelDataManager().getAt(pos)` devolvia sempre vazio, enquanto o caminho irmao, o `BlockAndTintGetter.getModelData(pos)`, ja ia buscar os dados ao block entity. Quem passasse pelo gestor — as particulas da CodeChickenLib, por exemplo — ficava sem os dados do seu proprio bloco. O `requestRefresh` passa tambem a mandar redesenhar o bloco, para a mudanca aparecer.
+
+Por fazer: o `SimpleChannel`, a filtragem por render type no `CompositeModel`, o `StructureModifier` a aplicar estruturas e as capabilities do ItemStack.
+
 ## 0.7.8 — As classes que faltavam aos mods deixam de ser conchas vazias
 
 O NeoBridge ia resolvendo sozinho as classes do NeoForge que nao tinha: punha uma concha vazia no lugar para o mod
