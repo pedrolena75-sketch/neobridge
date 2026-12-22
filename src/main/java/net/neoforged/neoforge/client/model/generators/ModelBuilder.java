@@ -1,6 +1,7 @@
 package net.neoforged.neoforge.client.model.generators;
 
 import java.util.function.BiConsumer;
+import net.minecraft.world.item.ItemDisplayContext;
 import java.util.function.BiFunction;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +17,7 @@ public class ModelBuilder<T extends ModelBuilder<T>> extends ModelFile {
    }
 
    @SuppressWarnings("unchecked")
-   private T self() {
+   T self() {
       return (T)this;
    }
 
@@ -97,6 +98,51 @@ public class ModelBuilder<T extends ModelBuilder<T>> extends ModelFile {
 
          public ModelBuilder<T>.ElementBuilder end() {
             return ElementBuilder.this;
+         }
+      }
+   }
+
+   public ModelBuilder<T>.TransformsBuilder transforms() {
+      return new ModelBuilder.TransformsBuilder();
+   }
+
+   /** As poses do item nas varias vistas. So existe para o datagen dos mods compilar e correr; nada e escrito. */
+   public class TransformsBuilder {
+      public ModelBuilder<T>.TransformsBuilder.TransformVecBuilder transform(ItemDisplayContext type) {
+         return new TransformsBuilder.TransformVecBuilder();
+      }
+
+      public T end() {
+         return ModelBuilder.this.self();
+      }
+
+      public class TransformVecBuilder {
+         public ModelBuilder<T>.TransformsBuilder.TransformVecBuilder rotation(float x, float y, float z) {
+            return this;
+         }
+
+         public ModelBuilder<T>.TransformsBuilder.TransformVecBuilder leftRotation(float x, float y, float z) {
+            return this;
+         }
+
+         public ModelBuilder<T>.TransformsBuilder.TransformVecBuilder translation(float x, float y, float z) {
+            return this;
+         }
+
+         public ModelBuilder<T>.TransformsBuilder.TransformVecBuilder scale(float sc) {
+            return this;
+         }
+
+         public ModelBuilder<T>.TransformsBuilder.TransformVecBuilder scale(float x, float y, float z) {
+            return this;
+         }
+
+         public ModelBuilder<T>.TransformsBuilder.TransformVecBuilder rightRotation(float x, float y, float z) {
+            return this;
+         }
+
+         public ModelBuilder<T>.TransformsBuilder end() {
+            return TransformsBuilder.this;
          }
       }
    }

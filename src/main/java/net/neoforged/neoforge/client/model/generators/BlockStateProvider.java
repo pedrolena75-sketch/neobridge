@@ -1,6 +1,9 @@
 package net.neoforged.neoforge.client.model.generators;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.List;
+import java.util.ArrayList;
+import com.google.gson.JsonElement;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -154,5 +157,32 @@ public abstract class BlockStateProvider implements DataProvider {
    @Override
    public String getName() {
       return "Block States: " + this.modid;
+   }
+
+   /** Uma lista de modelos configurados. Como o resto do datagen, guarda o que lhe dao e nao escreve nada. */
+   public static class ConfiguredModelList {
+      private final List<ConfiguredModel> models;
+
+      private ConfiguredModelList(List<ConfiguredModel> models) {
+         this.models = List.copyOf(models);
+      }
+
+      public ConfiguredModelList(ConfiguredModel model) {
+         this(List.of(model));
+      }
+
+      public ConfiguredModelList(ConfiguredModel... models) {
+         this(List.of(models));
+      }
+
+      public JsonElement toJSON() {
+         throw ExistingFileHelper.unsupported();
+      }
+
+      public ConfiguredModelList append(ConfiguredModel... models) {
+         List<ConfiguredModel> juntos = new ArrayList<>(this.models);
+         juntos.addAll(List.of(models));
+         return new ConfiguredModelList(juntos);
+      }
    }
 }

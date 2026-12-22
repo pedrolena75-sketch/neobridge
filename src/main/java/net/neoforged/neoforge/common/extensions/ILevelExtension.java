@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
+import net.neoforged.neoforge.client.model.data.ModelDataManager;
 import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 
 public interface ILevelExtension {
@@ -83,6 +84,11 @@ public interface ILevelExtension {
 
    default AuxiliaryLightManager getAuxLightManager(ChunkPos pos) {
       return null;
+   }
+
+   /** O gestor dos dados dos modelos dinamicos. Sempre o mesmo, porque o NeoBridge nao segue esses dados. */
+   default ModelDataManager getModelDataManager() {
+      return ModelDataManager.EMPTY_MANAGER;
    }
 
    default float getDayTimeFraction() {

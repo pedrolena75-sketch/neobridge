@@ -1,3 +1,41 @@
+## 0.7.8 — As classes que faltavam aos mods deixam de ser conchas vazias
+
+O NeoBridge ia resolvendo sozinho as classes do NeoForge que nao tinha: punha uma concha vazia no lugar para o mod
+poder carregar e seguia em frente. Servia para nada rebentar, mas o que estava la dentro nao fazia nada. As onze que
+os mods deste modpack ainda pediam passam a existir a serio.
+
+As que mudam alguma coisa em jogo:
+
+- `AnyHolderSet`, o conjunto "todos os blocos deste registo": o Mekanism mete-o na regra de mineracao da Meka-Tool, e
+  era a unica peca que faltava para a ferramenta saber o que pode partir. Em vez de percorrer todos os ids do registo,
+  como o NeoForge faz, pergunta-se ao registo de uma vez, que isto e chamado a cada bloco partido.
+- `DeferredSpawnEggItem`, os ovos de spawn cujo mob so se sabe depois do registo, usado pelo Mekanism e pelo
+  Registrate. No NeoForge assenta num gancho que o jogo recebe por patch e que aqui nao existe; apanhou-se pelo
+  `getType`, por onde passam o `useOn`, o `use` e o `spawnsEntity` da vanilla.
+- `DataPackRegistriesHooks`, a lista dos registos que vem dos datapacks, que o guideme pede ao arrancar. No Fabric
+  quem guarda essa lista e o `DynamicRegistries`, e ela ja traz os da vanilla e os que os mods acrescentaram.
+- `ModelDataManager`, mais o `Level.getModelDataManager()` que o NeoForge mete no `Level` por patch: sem ele as
+  particulas da CodeChickenLib chamavam um metodo que nao existia.
+- `CompositeModel.Baked`, o modelo feito de varios modelos por baixo, que a CodeChickenLib constroi para os modelos
+  de itens dela.
+- `IWithData`, que o `ChemicalStack` do Mekanism implementa.
+
+As de datagen, `ModelBuilder.TransformsBuilder` e `BlockStateProvider.ConfiguredModelList`, ficam conchas como o
+resto do datagen, que nao corre em jogo. O `StructureModifier` tambem: existe para o registo que o Mekanism lhe abre,
+mas as alteracoes a estruturas continuam sem ser aplicadas.
+
+### Por fazer
+- O `SimpleChannel` (a rede dos mods Forge mais antigos) continua a ser o maior buraco que resta num servidor.
+- Os dados por bloco dos modelos dinamicos nao sao seguidos: o `ModelDataManager` responde sempre vazio, e cada
+  pedaco de um `CompositeModel` recebe os dados do conjunto em vez dos seus.
+- O `CompositeModel` nao filtra as faces por render type. So interessa a modelos de blocos, e a CodeChickenLib usa-o
+  em itens.
+- As cores dos ovos de spawn: o mapa da vanilla guarda todos estes ovos na mesma chave, por isso o jogo so as da ao
+  ultimo que foi registado.
+- O `StructureModifier` nao chega a mexer nas estruturas, pela razao acima.
+- As capabilities em ItemStack, de proposito: na 1.21 nao ha NBT livre e o unico sitio onde cabiam entra na
+  comparacao que decide se dois itens empilham.
+
 # NeoBridge — Changelog
 
 ## 0.7.7 — O que os mods penduram nas entidades deixa de se perder
