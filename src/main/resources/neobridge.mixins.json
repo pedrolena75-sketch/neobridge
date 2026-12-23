@@ -31,7 +31,6 @@
     "event.EntityEventsMixin",
     "IntrusiveHolderMixin",
     "RegistryAliasMixin",
-    "PackFindersMixin",
     "event.EntityJoinMixin",
     "event.BonemealMixin",
     "event.ItemAttributesMixin",

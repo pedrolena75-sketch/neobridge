@@ -103,6 +103,7 @@ public final class GameEventBridge {
       BridgeEventBus ticks = (BridgeEventBus)bus;
       ServerLifecycleEvents.SERVER_STARTING.register((ServerStarting)server -> {
          ServerLifecycleHooks.neobridge$setServer(server);
+         dev.neobridge.NeoModManager.loadServerConfigs(server);
          bus.post(new net.neoforged.neoforge.event.server.ServerAboutToStartEvent(server));
          PermissionAPI.initializePermissionAPI();
          TradesBridge.apply(server);
@@ -112,6 +113,7 @@ public final class GameEventBridge {
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)server -> bus.post(new ServerStoppingEvent(server)));
       ServerLifecycleEvents.SERVER_STOPPED.register((ServerStopped)server -> {
          bus.post(new ServerStoppedEvent(server));
+         dev.neobridge.NeoModManager.unloadServerConfigs();
          WorldWorkerManager.clear();
          ServerLifecycleHooks.neobridge$setServer(null);
          if (server.isDedicatedServer()) {

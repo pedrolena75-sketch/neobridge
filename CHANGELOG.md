@@ -1,3 +1,9 @@
+## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
+
+- As afinacoes que um modpack traz para os mods nao chegavam a valer nada. Os configs de servidor do NeoForge nao vivem na pasta config/ do jogo: vivem dentro do mundo, em serverconfig/, e o NeoForge copia-os de defaultconfigs/ quando o mundo nasce. E assim que um modpack afina os mods, e e por isso que cada mundo pode ter afinacoes suas. O NeoBridge lia-os todos da pasta config/, e portanto quem mexesse no serverconfig do mundo, ou quem instalasse um modpack com afinacoes, nao via diferenca nenhuma. Agora sao lidos de dentro do mundo quando ele abre, vindos de defaultconfigs/ a primeira vez, e os mods sao avisados (ModConfigEvent.Loading e Unloading). Testado com um mod feito para isso: ao arrancar le 7, que e o valor do proprio mod, e mal o mundo abre passa a ler 42, que e o do modpack.
+- Um mod com registo proprio por datapack deixava de arrancar. No 0.7.15 pus o DataPackRegistryEvent a ser postado sem reparar que ja o era, dentro do runRegistration, desde sempre. O Fabric recusa o segundo com "has already been registered!", e o jogo ia abaixo no arranque. Ficou so o que ja la estava, que e no momento certo.
+- Os packs que os mods trazem dentro do jar apareciam a dobrar. O AddPackFindersEvent tambem ja era postado desde o 0.7.4, pelo PackRepositoryMixin, que alias deduz melhor o tipo do pack do que o meu. O mixin novo perguntava aos mods uma segunda vez e juntava tudo outra vez a lista.
+
 ## 0.7.15 — Mods assinados que nao carregavam, ids antigos que se perdiam, e eventos que nunca disparavam
 
 - Os mods Forge assinados passam a carregar. Mal se toca numa classe, a assinatura do jar deixa de bater certo; o NeoBridge ja deitava fora os ficheiros de assinatura nos jars NeoForge, mas nao na traducao dos jars Forge, e o mod ia ser lido outra vez a frente com a assinatura partida. Resultado: SecurityException e o mod inteiro ficava de fora.

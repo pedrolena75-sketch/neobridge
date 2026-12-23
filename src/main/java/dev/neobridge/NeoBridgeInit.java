@@ -49,12 +49,6 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoForgeMod.neobridge$init();
          registerBuiltins();
          NeoModManager.constructAll();
-         // os registos por datapack que os mods criam (conteudo em JSON so deles) tem de ser declarados enquanto os
-         // mods arrancam: e o Fabric que os guarda e so os aceita nesta altura. O evento estava escrito e nunca era
-         // postado, por isso esse conteudo simplesmente nao existia para o jogo
-         NeoModManager.postToAll(
-            c -> new net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry(), "registos por datapack"
-         );
          NeoModManager.runRegistration();
          net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(
             context -> NeoModManager.postToAll(c -> new net.neoforged.neoforge.event.ModifyDefaultComponentsEvent(context), "modificar componentes dos itens")

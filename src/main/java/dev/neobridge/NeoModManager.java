@@ -357,6 +357,54 @@ public final class NeoModManager {
       return order;
    }
 
+   /** Le os configs de servidor de dentro do mundo que esta a abrir. Se o mundo ainda nao tiver o ficheiro, vai
+    * busca-lo a defaultconfigs/, que e por onde um modpack entrega as afinacoes dele. */
+   public static void loadServerConfigs(net.minecraft.server.MinecraftServer server) {
+      java.nio.file.Path dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("serverconfig");
+      java.nio.file.Path padroes = net.fabricmc.loader.api.FabricLoader.getInstance()
+         .getGameDir()
+         .resolve(net.neoforged.fml.loading.FMLConfig.defaultConfigPath());
+
+      for (NeoModManager.Entry e : ENTRIES) {
+         if (!e.failed) {
+            for (ModConfig config : e.container.neobridge$configs()) {
+               if (config.getType() == ModConfig.Type.SERVER) {
+                  try {
+                     java.nio.file.Path file = dir.resolve(config.getFileName());
+                     if (!java.nio.file.Files.exists(file)) {
+                        java.nio.file.Path padrao = padroes.resolve(config.getFileName());
+                        java.nio.file.Files.createDirectories(dir);
+                        if (java.nio.file.Files.exists(padrao)) {
+                           java.nio.file.Files.copy(padrao, file);
+                        }
+                     }
+
+                     if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
+                        dev.neobridge.config.ConfigIO.loadOrCreate(spec, file);
+                     }
+
+                     post(e, new ModConfigEvent.Loading(config), "carregar config do mundo");
+                  } catch (Exception var9) {
+                     NeoBridge.LOG.error("Falha ao ler o config de servidor {} de {}", new Object[]{config.getFileName(), e.container.getModId(), var9});
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   public static void unloadServerConfigs() {
+      for (NeoModManager.Entry e : ENTRIES) {
+         if (!e.failed) {
+            for (ModConfig config : e.container.neobridge$configs()) {
+               if (config.getType() == ModConfig.Type.SERVER) {
+                  post(e, new ModConfigEvent.Unloading(config), "fechar config do mundo");
+               }
+            }
+         }
+      }
+   }
+
    static void loadConfigs() {
       for (NeoModManager.Entry e : ENTRIES) {
          if (!e.failed) {

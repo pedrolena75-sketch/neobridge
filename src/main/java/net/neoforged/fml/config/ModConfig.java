@@ -34,7 +34,20 @@ public class ModConfig {
       return this.fileName;
    }
 
+   /** Os configs de servidor do NeoForge nao vivem na pasta config/ do jogo: vivem dentro do mundo, em
+    * serverconfig/, para cada mundo poder afinar os mods a sua maneira. E assim que um modpack entrega as suas
+    * afinacoes. Fora do jogo nao ha mundo nenhum, e entao vale a pasta config/. */
    public Path getFullPath() {
+      if (this.type == ModConfig.Type.SERVER) {
+         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+         if (server != null) {
+            return server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+               .resolve("serverconfig")
+               .resolve(this.fileName)
+               .normalize();
+         }
+      }
+
       return FabricLoader.getInstance().getConfigDir().resolve(this.fileName);
    }
 
