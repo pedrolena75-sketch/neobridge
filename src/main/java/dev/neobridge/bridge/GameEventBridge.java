@@ -57,7 +57,6 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -222,9 +221,8 @@ public final class GameEventBridge {
          return !blocked ? InteractionResult.PASS : cancelResult(event.getCancellationResult());
       });
       UseItemCallback.EVENT.register((UseItemCallback)(player, level, hand) -> {
-         ItemStack stack = player.getItemInHand(hand);
          PlayerInteractEvent.RightClickItem event = bus.post(new PlayerInteractEvent.RightClickItem(player, hand));
-         return !event.isCanceled() ? InteractionResultHolder.pass(stack) : new InteractionResultHolder(cancelResult(event.getCancellationResult()), stack);
+         return !event.isCanceled() ? InteractionResult.PASS : cancelResult(event.getCancellationResult());
       });
       AttackEntityCallback.EVENT
          .register(

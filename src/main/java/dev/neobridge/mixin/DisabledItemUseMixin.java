@@ -3,7 +3,6 @@ package dev.neobridge.mixin;
 import dev.neobridge.NeoModManager;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,9 +32,9 @@ abstract class DisabledItemUseMixin {
    }
 
    @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-   private void neobridge$disabledUse(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+   private void neobridge$disabledUse(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
       if (NeoModManager.anyDisabled() && NeoModManager.refuseDisabledItem(this.getItem(), player)) {
-         cir.setReturnValue(InteractionResultHolder.fail((ItemStack)(Object)this));
+         cir.setReturnValue(InteractionResult.FAIL);
       }
    }
 }
