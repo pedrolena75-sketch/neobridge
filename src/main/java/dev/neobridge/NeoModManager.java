@@ -329,7 +329,7 @@ public final class NeoModManager {
       // RegisterEvent registariam tudo de novo
       Set<Registry<?>> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
       List<Registry<?>> order = new ArrayList<>();
-      for (Registry<?> first : List.of(BuiltInRegistries.ATTRIBUTE, BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.ARMOR_MATERIAL)) {
+      for (Registry<?> first : List.of(BuiltInRegistries.ATTRIBUTE, BuiltInRegistries.DATA_COMPONENT_TYPE)) {
          if (seen.add(first)) {
             order.add(first);
          }

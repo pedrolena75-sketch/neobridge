@@ -201,7 +201,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
    private static void registerSpawnEggColors() {
       for (net.neoforged.neoforge.common.DeferredSpawnEggItem egg : net.neoforged.neoforge.common.DeferredSpawnEggItem.modEggs()) {
          net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM
-            .register((stack, layer) -> net.minecraft.util.FastColor.ARGB32.opaque(egg.getColor(layer)), egg);
+            .register((stack, layer) -> net.minecraft.util.ARGB.opaque(egg.getColor(layer)), egg);
       }
    }
 }

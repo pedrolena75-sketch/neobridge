@@ -3,7 +3,7 @@ package net.neoforged.neoforge.common.loot;
 import java.util.Set;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
@@ -27,7 +27,7 @@ public class CanItemPerformAbility implements LootItemCondition {
    }
 
    @Override
-   public Set<LootContextParam<?>> getReferencedContextParams() {
+   public Set<ContextKey<?>> getReferencedContextParams() {
       return Set.of(LootContextParams.TOOL);
    }
 

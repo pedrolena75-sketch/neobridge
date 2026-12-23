@@ -438,8 +438,8 @@ public final class LateLink {
             return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
          } else if (t == net.minecraft.world.InteractionResult.class) {
             return net.minecraft.world.InteractionResult.PASS;
-         } else if (t == net.minecraft.world.ItemInteractionResult.class) {
-            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+         // O ItemInteractionResult fundiu-se no InteractionResult no 1.21.x: nenhum mod
+         // compilado para o 1.21.4 o pode referir, logo o ramo deixou de fazer sentido.
          } else if (t == net.minecraft.network.chat.Component.class) {
             return net.minecraft.network.chat.Component.empty();
          } else if (t == net.minecraft.nbt.CompoundTag.class) {
