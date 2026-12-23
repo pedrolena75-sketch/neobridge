@@ -139,7 +139,12 @@ public class DeferredRegister<T> {
       return TagKey.create(this.registryKey, location);
    }
 
+   /**
+    * O id antigo passa a apontar para o novo. E assim que um mod muda o nome de um bloco ou de um item sem que os
+    * mundos ja gravados percam o que la esta; era um metodo vazio, e o jogador perdia tudo o que tivesse o id antigo.
+    */
    public void addAlias(ResourceLocation from, ResourceLocation to) {
+      dev.neobridge.compat.RegistryAliases.add(this.registryKey.location(), from, to);
    }
 
    /**

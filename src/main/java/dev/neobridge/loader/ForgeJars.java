@@ -103,7 +103,9 @@ public final class ForgeJars {
            JarOutputStream out = new JarOutputStream(fileOut)) {
          for (Enumeration<JarEntry> e = in.entries(); e.hasMoreElements(); ) {
             JarEntry entry = e.nextElement();
-            if (entry.isDirectory()) {
+            // a assinatura do jar deixa de bater certo mal se toque numa classe, e um jar Forge assinado rebentava
+            // com SecurityException quando o NeoBridge o fosse ler outra vez: o mod inteiro nao carregava
+            if (entry.isDirectory() || JarPatcher.isSignatureFile(entry.getName())) {
                continue;
             }
 

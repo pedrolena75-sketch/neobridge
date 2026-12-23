@@ -1388,7 +1388,9 @@ public final class JarPatcher {
       return root.isJsonObject() && root.getAsJsonObject().remove("refmap") != null ? root.toString().getBytes(StandardCharsets.UTF_8) : json;
    }
 
-   private static boolean isSignatureFile(String name) {
+   /** Os ficheiros que assinam o jar. Depois de mexermos nas classes a assinatura deixa de bater certo, e o jogo
+    * recusa-se a ler o mod com um SecurityException: tem de sair. Tambem e usado pelo ForgeJars. */
+   public static boolean isSignatureFile(String name) {
       return name.startsWith("META-INF/") && name.indexOf(47, 9) < 0
          ? name.endsWith(".SF") || name.endsWith(".RSA") || name.endsWith(".DSA") || name.endsWith(".EC")
          : false;

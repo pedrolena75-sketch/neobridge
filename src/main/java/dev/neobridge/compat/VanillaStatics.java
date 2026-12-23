@@ -210,7 +210,11 @@ public final class VanillaStatics {
       return true;
    }
 
+   /** O addAlias chamado em cima do proprio registo; o id antigo passa a encontrar o novo (ver RegistryAliases). */
    public static void registryAddAlias(Object registry, ResourceLocation from, ResourceLocation to) {
+      if (registry instanceof net.minecraft.core.Registry<?> reg) {
+         dev.neobridge.compat.RegistryAliases.add(reg.key().location(), from, to);
+      }
    }
 
    public static net.minecraft.core.particles.BlockParticleOption particleSetPos(net.minecraft.core.particles.BlockParticleOption option, net.minecraft.core.BlockPos pos) {

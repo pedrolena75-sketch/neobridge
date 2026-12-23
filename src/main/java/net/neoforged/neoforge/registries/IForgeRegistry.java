@@ -67,6 +67,31 @@ public interface IForgeRegistry<V> extends Iterable<V> {
       return this.neobridge$registry().getTag(tag).map(set -> (Iterable<Holder<V>>)set).orElse(java.util.List.of());
    }
 
+   /**
+    * O register em cima do proprio registo, como se fazia no Forge antigo. Se o registo ja estiver fechado o jogo
+    * recusa, tal como recusaria no NeoForge: um mod nao pode registar coisas a meio da partida.
+    */
+   default void register(ResourceLocation key, V value) {
+      Registry.register(this.neobridge$registry(), key, value);
+   }
+
+   default void register(String key, V value) {
+      this.register(ResourceLocation.parse(key), value);
+   }
+
+   default com.mojang.serialization.Codec<V> getCodec() {
+      return this.neobridge$registry().byNameCodec();
+   }
+
+   /** So os registos com valor por omissao (blocos, itens) tem um; nos outros o Forge tambem devolve nada. */
+   default ResourceLocation getDefaultKey() {
+      return this.neobridge$registry() instanceof net.minecraft.core.DefaultedRegistry<V> defaulted ? defaulted.getDefaultKey() : null;
+   }
+
+   default boolean isEmpty() {
+      return this.neobridge$registry().size() == 0;
+   }
+
    @Override
    default Iterator<V> iterator() {
       return this.neobridge$registry().iterator();
