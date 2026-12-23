@@ -2,21 +2,21 @@ package net.neoforged.neoforge.event.entity.living;
 
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.bus.api.ICancellableEvent;
 
 public class FinalizeSpawnEvent extends MobSpawnEvent implements ICancellableEvent {
-   private final MobSpawnType spawnType;
+   private final EntitySpawnReason spawnType;
    private final Object spawner;
    private DifficultyInstance difficulty;
    private SpawnGroupData spawnData;
    private boolean cancelled;
 
    public FinalizeSpawnEvent(
-      Mob entity, ServerLevelAccessor level, double x, double y, double z, DifficultyInstance difficulty, MobSpawnType spawnType, SpawnGroupData spawnData, Object spawner
+      Mob entity, ServerLevelAccessor level, double x, double y, double z, DifficultyInstance difficulty, EntitySpawnReason spawnType, SpawnGroupData spawnData, Object spawner
    ) {
       super(entity, level, x, y, z);
       this.difficulty = difficulty;
@@ -33,7 +33,7 @@ public class FinalizeSpawnEvent extends MobSpawnEvent implements ICancellableEve
       this.difficulty = difficulty;
    }
 
-   public MobSpawnType getSpawnType() {
+   public EntitySpawnReason getSpawnType() {
       return this.spawnType;
    }
 

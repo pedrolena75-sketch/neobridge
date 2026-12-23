@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
@@ -92,7 +92,7 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
       }
 
       try {
-         type.spawn(source.level(), stack, null, source.pos().relative(face), MobSpawnType.DISPENSER, face != Direction.UP, false);
+         type.spawn(source.level(), stack, null, source.pos().relative(face), EntitySpawnReason.DISPENSER, face != Direction.UP, false);
       } catch (Exception e) {
          dev.neobridge.NeoBridge.LOG.error("Ovo de spawn nao largou nada no dispenser em {}", source.pos(), e);
          return ItemStack.EMPTY;

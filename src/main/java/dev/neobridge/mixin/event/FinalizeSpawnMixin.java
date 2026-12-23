@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.neobridge.event.BridgeEventBus;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.common.NeoForge;
@@ -26,7 +26,7 @@ public abstract class FinalizeSpawnMixin {
    private SpawnGroupData neobridge$finalizeSpawn(
       ServerLevelAccessor level,
       DifficultyInstance difficulty,
-      MobSpawnType spawnType,
+      EntitySpawnReason spawnType,
       SpawnGroupData spawnData,
       Operation<SpawnGroupData> original
    ) {

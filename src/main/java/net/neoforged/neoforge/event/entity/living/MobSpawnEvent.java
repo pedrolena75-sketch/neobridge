@@ -1,7 +1,7 @@
 package net.neoforged.neoforge.event.entity.living;
 
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.event.entity.EntityEvent;
@@ -43,10 +43,10 @@ public abstract class MobSpawnEvent extends EntityEvent {
 
    public static class PositionCheck extends MobSpawnEvent {
       private final BaseSpawner spawner;
-      private final MobSpawnType spawnType;
+      private final EntitySpawnReason spawnType;
       private MobSpawnEvent.PositionCheck.Result result = MobSpawnEvent.PositionCheck.Result.DEFAULT;
 
-      public PositionCheck(Mob mob, ServerLevelAccessor level, MobSpawnType spawnType, BaseSpawner spawner) {
+      public PositionCheck(Mob mob, ServerLevelAccessor level, EntitySpawnReason spawnType, BaseSpawner spawner) {
          super(mob, level, mob.getX(), mob.getY(), mob.getZ());
          this.spawnType = spawnType;
          this.spawner = spawner;
@@ -56,7 +56,7 @@ public abstract class MobSpawnEvent extends EntityEvent {
          return this.spawner;
       }
 
-      public MobSpawnType getSpawnType() {
+      public EntitySpawnReason getSpawnType() {
          return this.spawnType;
       }
 
