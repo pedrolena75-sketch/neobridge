@@ -7,7 +7,7 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 plugins {
-    id 'fabric-loom' version '1.7.4'
+    id 'fabric-loom' version '1.9.2'
 }
 
 version = project.mod_version
