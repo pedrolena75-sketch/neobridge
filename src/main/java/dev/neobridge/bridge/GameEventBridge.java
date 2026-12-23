@@ -83,8 +83,19 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 public final class GameEventBridge {
    public static final BooleanSupplier ALWAYS = () -> true;
+   /** Contexto do reload de datapacks, posto pelo ReloadableServerResourcesMixin para o AddReloadListenerEvent. */
+   private static volatile net.minecraft.core.RegistryAccess reloadRegistries;
+   private static volatile net.minecraft.server.ReloadableServerResources reloadResources;
 
    private GameEventBridge() {
+   }
+
+   public static void neobridge$reloadRegistries(net.minecraft.core.RegistryAccess registries) {
+      reloadRegistries = registries;
+   }
+
+   public static void neobridge$reloadResources(net.minecraft.server.ReloadableServerResources resources) {
+      reloadResources = resources;
    }
 
    public static void install() {
@@ -256,7 +267,7 @@ public final class GameEventBridge {
          .registerReloadListener(
             new CompositeReloadListener(
                ResourceLocation.fromNamespaceAndPath("neobridge", "neoforge_server_reload"),
-               () -> bus.post(new AddReloadListenerEvent(null, null)).getListeners()
+               () -> bus.post(new AddReloadListenerEvent(reloadResources, reloadRegistries)).getListeners()
             )
          );
    }

@@ -79,8 +79,36 @@ public final class ForgeChannel {
       return out;
    }
 
+   /**
+    * Um buffer para o mod escrever. RegistryFriendlyByteBuf sempre que haja mundo: em 1.21.1 e o unico que escreve um
+    * ItemStack, e os mods do Forge contam com ele (chegam a faze-lhe o cast).
+    */
    public static FriendlyByteBuf buffer() {
-      return new FriendlyByteBuf(Unpooled.buffer());
+      net.minecraft.core.RegistryAccess registries = NetworkBridge.registries();
+      io.netty.buffer.ByteBuf raw = Unpooled.buffer();
+      return registries == null ? new FriendlyByteBuf(raw) : new net.minecraft.network.RegistryFriendlyByteBuf(raw, registries);
+   }
+
+   /**
+    * Entrega ao jogador, ou ao servidor quando quem envia esta do lado do cliente. Sem jogador e sem ser do lado do
+    * cliente nao ha para onde mandar: deita-se fora com um aviso, porque cair ai no sendToServer rebentava o tick de um
+    * servidor dedicado com IllegalStateException.
+    *
+    * <p>O {@code clientSide} tem de vir de quem chama (do sentido da ligacao, ou do contexto da mensagem), e nao de
+    * haver servidor: num mundo de um jogador ha servidor integrado e o cliente esta ca na mesma, e por essa conta os
+    * pacotes do cliente para o servidor eram todos deitados fora.
+    */
+   public void sendTo(ServerPlayer player, boolean clientSide, FriendlyByteBuf data) {
+      if (player != null) {
+         this.sendToPlayer(player, data);
+      } else if (clientSide || NetworkBridge.hasClient()) {
+         // Sem jogador e num cliente fisico so ha um destino possivel. O idioma do Forge num handler do cliente e
+         // sendTo(msg, ctx.getNetworkManager(), PLAY_TO_SERVER), e esse getNetworkManager devolve null sempre que nao
+         // ha sender, ou seja sempre no cliente: por isso nao se pode decidir so pela ligacao.
+         this.sendToServer(data);
+      } else {
+         NeoBridge.LOG.warn("Canal {} do Forge: nao ha jogador para esta ligacao, o pacote foi deitado fora", this.id);
+      }
    }
 
    @FunctionalInterface

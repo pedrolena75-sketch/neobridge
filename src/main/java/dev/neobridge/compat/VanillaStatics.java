@@ -540,4 +540,15 @@ public final class VanillaStatics {
    public static net.minecraft.core.Direction rotateTransform(com.mojang.math.Transformation transformation, net.minecraft.core.Direction direction) {
       return net.minecraft.core.Direction.rotate(transformation.getMatrix(), direction);
    }
+
+   /**
+    * O post do Forge devolve se o evento ficou cancelado; o do NeoForge devolve o proprio evento. Sem isto a chamada do
+    * Forge, que e (Event)Z, nao encontrava metodo nenhum (o LateLink recusa um retorno de referencia onde se espera um
+    * primitivo) e virava uma chamada ignorada que respondia sempre "nao cancelado": os eventos proprios dos mods Forge,
+    * que e como um addon fala com o mod principal, nunca chegavam a ninguem.
+    */
+   public static boolean postForgeEvent(net.neoforged.bus.api.IEventBus bus, net.neoforged.bus.api.Event event) {
+      bus.post(event);
+      return event.isCanceled();
+   }
 }

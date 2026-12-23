@@ -89,35 +89,27 @@ public class SimpleChannel {
    public void sendTo(Object message, Connection connection, NetworkDirection direction) {
       FriendlyByteBuf data = this.encode(message);
       if (data != null) {
-         ServerPlayer player = ForgePacketDistributor.playerFor(connection);
-         if (player != null) {
-            this.channel.sendToPlayer(player, data);
-         } else {
-            this.channel.sendToServer(data);
-         }
+         this.channel.sendTo(ForgePacketDistributor.playerFor(connection), ForgePacketDistributor.isClientSide(connection), data);
       }
    }
 
    public void reply(Object message, NetworkEvent.Context context) {
-      this.replyTo(message, context == null ? null : context.getSender());
+      this.replyTo(message, context == null ? null : context.getSender(), context != null && context.isClientSide());
    }
 
    public void reply(Object message, CustomPayloadEvent.Context context) {
-      this.replyTo(message, context == null ? null : context.getSender());
+      this.replyTo(message, context == null ? null : context.getSender(), context != null && context.isClientSide());
    }
 
    public ResourceLocation getName() {
       return this.channel.id();
    }
 
-   private void replyTo(Object message, ServerPlayer sender) {
+   /** Do lado do servidor a resposta vai para quem mandou; do lado do cliente nao ha sender e vai para o servidor. */
+   private void replyTo(Object message, ServerPlayer sender, boolean clientSide) {
       FriendlyByteBuf data = this.encode(message);
       if (data != null) {
-         if (sender != null) {
-            this.channel.sendToPlayer(sender, data);
-         } else {
-            this.channel.sendToServer(data);
-         }
+         this.channel.sendTo(sender, clientSide, data);
       }
    }
 

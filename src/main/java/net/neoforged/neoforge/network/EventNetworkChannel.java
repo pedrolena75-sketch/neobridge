@@ -45,12 +45,7 @@ public class EventNetworkChannel {
    public void send(Object message, Connection connection) {
       FriendlyByteBuf data = asBuffer(message);
       if (data != null) {
-         ServerPlayer player = ForgePacketDistributor.playerFor(connection);
-         if (player != null) {
-            this.channel.sendToPlayer(player, data);
-         } else {
-            this.channel.sendToServer(data);
-         }
+         this.channel.sendTo(ForgePacketDistributor.playerFor(connection), ForgePacketDistributor.isClientSide(connection), data);
       }
    }
 

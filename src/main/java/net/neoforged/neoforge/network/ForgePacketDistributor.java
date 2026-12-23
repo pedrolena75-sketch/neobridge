@@ -68,6 +68,14 @@ public class ForgePacketDistributor<T> {
       return null;
    }
 
+   /**
+    * Se esta ligacao e a do lado do cliente. E por aqui que se decide para onde mandar quando nao se encontra jogador:
+    * por haver servidor nao da, porque num mundo de um jogador so ha servidor integrado e o cliente esta ca na mesma.
+    */
+   public static boolean isClientSide(Connection connection) {
+      return connection != null && connection.getReceiving() == net.minecraft.network.protocol.PacketFlow.CLIENTBOUND;
+   }
+
    private static enum Kind {
       PLAYER,
       ALL,

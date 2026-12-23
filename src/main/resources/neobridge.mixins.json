@@ -7,6 +7,8 @@
   "mixins": [
     "ServerEntityPairingMixin",
     "AttachmentHolderMixin",
+    "AttachmentReadMixin",
+    "ReloadableServerResourcesMixin",
     "ChunkEventsMixins$Data",
     "ChunkEventsMixins$Tickets",
     "NaturalSpawnerMixin",

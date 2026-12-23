@@ -26,6 +26,7 @@ public final class NetworkBridge {
    private static final List<NetworkBridge.ClientHandler<?>> CLIENT_HANDLERS = new ArrayList<>();
    private static Consumer<NetworkBridge.ClientHandler<?>> clientRegistrar;
    private static Consumer<CustomPacketPayload> clientSender;
+   private static java.util.function.Supplier<net.minecraft.core.RegistryAccess> clientRegistries;
    private static MinecraftServer server;
 
    private NetworkBridge() {
@@ -87,6 +88,39 @@ public final class NetworkBridge {
 
    public static MinecraftServer server() {
       return server;
+   }
+
+   /** Quem sabe os registos do lado do cliente (so o cliente os tem quando nao ha servidor nesta maquina). */
+   public static void attachClientRegistries(java.util.function.Supplier<net.minecraft.core.RegistryAccess> registries) {
+      clientRegistries = registries;
+   }
+
+   /** Se isto e um cliente fisico, ou seja, se ha para onde mandar um pacote do cliente para o servidor. */
+   public static boolean hasClient() {
+      return clientSender != null;
+   }
+
+   /**
+    * Os registos do mundo, ou null se ainda nao ha mundo. Em 1.21.1 so um RegistryFriendlyByteBuf escreve ou le um
+    * ItemStack, e para o construir e preciso isto.
+    *
+    * <p>Os do servidor so valem no fio dele. Num mundo de um jogador o cliente tem as suas proprias copias dos registos
+    * de datapack, e escrever um ItemStack encantado com os registos do servidor nao encontrava o id do encantamento.
+    */
+   public static net.minecraft.core.RegistryAccess registries() {
+      MinecraftServer current = server;
+      if (current != null && current.isSameThread()) {
+         return current.registryAccess();
+      }
+
+      java.util.function.Supplier<net.minecraft.core.RegistryAccess> client = clientRegistries;
+      net.minecraft.core.RegistryAccess fromClient = client == null ? null : client.get();
+      if (fromClient != null) {
+         return fromClient;
+      }
+
+      // servidor dedicado fora do fio principal: os registos dele sao os unicos que ha
+      return current == null ? null : current.registryAccess();
    }
 
    public record ClientHandler<T extends CustomPacketPayload>(Type<T> type, IPayloadHandler<T> handler) {

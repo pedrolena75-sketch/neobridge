@@ -283,6 +283,18 @@ public final class JarPatcher {
             "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)" + modelData);
       }
 
+      // No Forge o post devolve se o evento ficou cancelado; aqui devolve o evento, e sem isto a chamada do Forge nao
+      // encontrava nada e virava uma chamada ignorada. So casa com mods Forge: os de NeoForge chamam (Event)Event.
+      put(
+         m,
+         "net/neoforged/bus/api/IEventBus",
+         "post",
+         "(Lnet/neoforged/bus/api/Event;)Z",
+         STATICS,
+         "postForgeEvent",
+         "(Lnet/neoforged/bus/api/IEventBus;Lnet/neoforged/bus/api/Event;)Z"
+      );
+
       for (String owner : List.of("net/minecraft/server/network/ServerGamePacketListenerImpl", "net/minecraft/server/network/ServerCommonPacketListenerImpl")) {
          put(m, owner, "getConnection", "()Lnet/minecraft/network/Connection;", STATICS, "connection",
             "(Lnet/minecraft/server/network/ServerCommonPacketListenerImpl;)Lnet/minecraft/network/Connection;");
@@ -481,22 +493,10 @@ public final class JarPatcher {
       );
       put(m, bm, "getParticleIcon", "(" + md + ")Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;", me, "getParticleIcon", obj("(" + md + ")Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"));
       put(m, bm, "useAmbientOcclusion", "(" + state + md + rt + ")Lnet/neoforged/neoforge/common/util/TriState;", me, "useAmbientOcclusion", obj("(" + state + md + rt + ")Lnet/neoforged/neoforge/common/util/TriState;"));
-      for (String owner : List.of(
-         "net/minecraft/world/level/BlockAndTintGetter",
-         "net/minecraft/client/renderer/chunk/RenderChunkRegion",
-         "net/minecraft/world/level/Level",
-         "net/minecraft/client/multiplayer/ClientLevel"
-      )) {
-         put(
-            m,
-            owner,
-            "getModelData",
-            "(Lnet/minecraft/core/BlockPos;)" + md,
-            me,
-            "levelModelData",
-            "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)" + md
-         );
-      }
+      // getModelData nao se poe aqui: ja esta no commonExtensions a apontar ao VanillaStatics, que faz o mesmo (e com
+      // instanceof em vez de cast). Punha-lo outra vez mandava-o para o ModelExt, e como esta tabela e a mesma nos dois
+      // lados um level.getModelData(pos) do lado do servidor (getAppearance do AE2 e do Create) ia carregar o ModelExt,
+      // que e so-cliente: NoClassDefFoundError num servidor dedicado.
 
       put(
          m,

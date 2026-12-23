@@ -101,6 +101,11 @@ public final class NeoBridgeClient implements ClientModInitializer {
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class);
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted.class);
          NetworkBridge.attachClient(NeoBridgeClient::registerClientHandler, ClientPlayNetworking::send);
+         // so o cliente sabe os registos quando nao ha servidor nesta maquina (ver NetworkBridge.registries)
+         NetworkBridge.attachClientRegistries(() -> {
+            net.minecraft.client.multiplayer.ClientPacketListener handler = Minecraft.getInstance().getConnection();
+            return handler == null ? null : handler.registryAccess();
+         });
          dev.neobridge.network.ConfigurationBridge.attachClient(NeoBridgeClient::registerConfigHandler);
          // as teclas sim, ja aqui: a Fabric API so as junta as Options se forem registadas antes de estas existirem
          NeoModManager.postToAll(c -> new RegisterKeyMappingsEvent(Minecraft.getInstance().options), "registrar teclas");

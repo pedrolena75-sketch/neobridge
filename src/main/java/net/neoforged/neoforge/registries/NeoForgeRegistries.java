@@ -31,6 +31,22 @@ public final class NeoForgeRegistries {
    private NeoForgeRegistries() {
    }
 
+   /**
+    * Liga os serializadores de dados de entidade ao vanilla. Este registo e so uma lista: quem le e escreve os dados
+    * sincronizados das entidades e o EntityDataSerializers do vanilla, e um serializador que nao esteja la devolve id
+    * -1, o que parte a ligacao do jogador com "Unknown serializer type". E o caso das carruagens do Create.
+    *
+    * <p>A ordem tem de ser a mesma no cliente e no servidor, e e: percorre-se o registo pela ordem dos ids, que vem da
+    * ordem por que os mods registaram, igual dos dois lados.
+    */
+   public static void neobridge$bakeEntityDataSerializers() {
+      for (EntityDataSerializer<?> serializer : ENTITY_DATA_SERIALIZERS) {
+         if (net.minecraft.network.syncher.EntityDataSerializers.getSerializedId(serializer) < 0) {
+            net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(serializer);
+         }
+      }
+   }
+
    public static final class Keys {
       public static final ResourceKey<Registry<AttachmentType<?>>> ATTACHMENT_TYPES = key("attachment_types");
       public static final ResourceKey<Registry<IngredientType<?>>> INGREDIENT_TYPES = key("ingredient_serializer");

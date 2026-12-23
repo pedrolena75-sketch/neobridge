@@ -314,6 +314,7 @@ public final class NeoModManager {
       postToAll(c -> new net.neoforged.neoforge.registries.ModifyRegistriesEvent(), "modificar registros");
       net.neoforged.neoforge.registries.RegistryBuilder.neobridge$bakeAll();
       net.neoforged.neoforge.registries.DeferredRegister.neobridge$reportMissingRegistries();
+      NeoForgeRegistries.neobridge$bakeEntityDataSerializers();
       dev.neobridge.compat.CustomIngredientBridge.registerAll();
    }
 

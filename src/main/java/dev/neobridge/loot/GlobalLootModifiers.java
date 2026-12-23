@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +18,6 @@ import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
@@ -38,6 +38,8 @@ import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 public final class GlobalLootModifiers implements SimpleSynchronousResourceReloadListener {
    private static final ResourceLocation INDEX = ResourceLocation.fromNamespaceAndPath("neoforge", "loot_modifiers/global_loot_modifiers.json");
    private static volatile List<IGlobalLootModifier> modifiers = List.of();
+   /** O JSON ja lido mas ainda por interpretar: os registos do datapack so existem no primeiro loot (ver parse). */
+   private static volatile Map<ResourceLocation, JsonElement> pending = Map.of();
    private static volatile Map<LootTable, ResourceLocation> tableIds = Map.of();
    private static final ThreadLocal<ResourceLocation> CURRENT = new ThreadLocal<>();
 
@@ -83,8 +85,7 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
          NeoBridge.LOG.error("Falha ao ler global_loot_modifiers.json", e);
       }
 
-      RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
-      List<IGlobalLootModifier> loaded = new ArrayList<>();
+      Map<ResourceLocation, JsonElement> raw = new LinkedHashMap<>();
       List<ResourceLocation> foreign = new ArrayList<>();
       for (ResourceLocation id : entries) {
          ResourceLocation file = id.withPath(p -> "loot_modifiers/" + p + ".json");
@@ -98,16 +99,17 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
                   return;
                }
 
-               loaded.add(IGlobalLootModifier.DIRECT_CODEC.parse(ops, json).getOrThrow());
+               raw.put(id, json);
             } catch (Exception e) {
-               NeoBridge.LOG.error("Global loot modifier {} invalido", id, e);
+               NeoBridge.LOG.error("Global loot modifier {} ilegivel", id, e);
             }
          });
       }
 
-      modifiers = List.copyOf(loaded);
-      if (!loaded.isEmpty()) {
-         NeoBridge.LOG.info("{} global loot modifier(s) do NeoForge carregado(s)", loaded.size());
+      modifiers = List.of();
+      pending = Map.copyOf(raw);
+      if (!raw.isEmpty()) {
+         NeoBridge.LOG.info("{} global loot modifier(s) do NeoForge encontrado(s)", raw.size());
       }
 
       if (!foreign.isEmpty()) {
@@ -129,8 +131,36 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
       return CURRENT.get();
    }
 
+   /**
+    * Le os modifiers agora, com os registos que o LootContext traz. Em 1.21.1 os encantamentos sao um registo de
+    * datapack e no reload dos recursos ainda nao existem: um modifier com match_tool de silk touch ou de fortune nao se
+    * conseguia ler la, e os seus drops nunca aconteciam.
+    */
+   private static synchronized List<IGlobalLootModifier> parse(LootContext context) {
+      Map<ResourceLocation, JsonElement> raw = pending;
+      if (raw.isEmpty()) {
+         return modifiers;
+      }
+
+      RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, context.getLevel().registryAccess());
+      List<IGlobalLootModifier> loaded = new ArrayList<>();
+      for (Map.Entry<ResourceLocation, JsonElement> e : raw.entrySet()) {
+         try {
+            loaded.add(IGlobalLootModifier.DIRECT_CODEC.parse(ops, e.getValue()).getOrThrow());
+         } catch (Exception ex) {
+            NeoBridge.LOG.error("Global loot modifier {} invalido", e.getKey(), ex);
+         }
+      }
+
+      List<IGlobalLootModifier> result = List.copyOf(loaded);
+      modifiers = result;
+      pending = Map.of();
+      NeoBridge.LOG.info("{} global loot modifier(s) do NeoForge carregado(s)", result.size());
+      return result;
+   }
+
    public static ObjectArrayList<ItemStack> apply(LootTable table, ObjectArrayList<ItemStack> loot, LootContext context) {
-      List<IGlobalLootModifier> list = modifiers;
+      List<IGlobalLootModifier> list = pending.isEmpty() ? modifiers : parse(context);
       if (list.isEmpty()) {
          return loot;
       }

@@ -95,10 +95,14 @@ public final class ForgeCaps {
          anyAttached = true;
       }
 
-      // o que veio do save, se o objeto ja tinha capabilities guardadas
-      Saved saved = PENDING.remove(object);
-      if (saved != null && !found.isEmpty()) {
-         load(found, saved.tag(), saved.registries());
+      // O que veio do save, se o objeto ja tinha capabilities guardadas. So se tira do PENDING havendo quem o leia:
+      // se nenhum mod pendurou nada (o mod foi desligado, ou o listener dele nao se aplica a este objeto), o NBT fica
+      // la para o save o devolver tal e qual, em vez de desaparecer sem ninguem o ter lido.
+      if (!found.isEmpty()) {
+         Saved saved = PENDING.remove(object);
+         if (saved != null) {
+            load(found, saved.tag(), saved.registries());
+         }
       }
 
       return found;
@@ -106,6 +110,15 @@ public final class ForgeCaps {
 
    /** As capabilities penduradas neste objeto que se guardam no save. */
    public static net.minecraft.nbt.CompoundTag save(Object object, net.minecraft.core.HolderLookup.Provider registries) {
+      // Veio do save e ninguem perguntou por estas capabilities desde ai, por isso as providers nem chegaram a existir:
+      // devolve-se o mesmo NBT. Sem isto um chunk que recarregue e volte a gravar sem ninguem lhe tocar perdia os dados.
+      if (!PENDING.isEmpty()) {
+         Saved pending = PENDING.get(object);
+         if (pending != null) {
+            return pending.tag();
+         }
+      }
+
       if (!anyAttached) {
          return null;
       }

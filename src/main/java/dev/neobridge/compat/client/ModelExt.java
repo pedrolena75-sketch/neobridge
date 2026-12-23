@@ -92,9 +92,12 @@ public final class ModelExt {
                   try {
                      var m = c.getDeclaredMethod(name, type.parameterArray());
                      if (m.getReturnType() == type.returnType() && java.lang.reflect.Modifier.isPublic(m.getModifiers())) {
+                        // O metodo e publico mas a classe do mod muitas vezes nao e (quase todos os modelos do AE2), e
+                        // ai o publicLookup recusa-se a liga-lo. Com o setAccessible o unreflect nao faz essa conta.
+                        m.setAccessible(true);
                         return LOOKUP.unreflect(m);
                      }
-                  } catch (ReflectiveOperationException ignored) {
+                  } catch (ReflectiveOperationException | RuntimeException ignored) {
                   }
                }
 
@@ -102,9 +105,11 @@ public final class ModelExt {
                   try {
                      var m = itf.getMethod(name, type.parameterArray());
                      if (m.isDefault() && !itf.getName().startsWith("dev.neobridge.")) {
+                        // pelo mesmo motivo do ciclo de cima: a interface do mod pode nao ser publica
+                        m.setAccessible(true);
                         return LOOKUP.unreflect(m);
                      }
-                  } catch (ReflectiveOperationException ignored) {
+                  } catch (ReflectiveOperationException | RuntimeException ignored) {
                   }
                }
 
@@ -167,6 +172,12 @@ public final class ModelExt {
     */
    @org.jetbrains.annotations.Nullable
    public static ChunkRenderTypeSet declaredRenderTypes(BakedModel model, BlockState state, RandomSource rand) {
+      // modelo do proprio NeoBridge (o Hook so procura em classes de mods)
+      if (model instanceof net.neoforged.neoforge.client.model.CompositeModel.Baked composite) {
+         ChunkRenderTypeSet types = composite.getRenderTypes(state, rand, ModelData.EMPTY);
+         return types.isEmpty() ? null : types;
+      }
+
       MethodHandle h = GET_RENDER_TYPES.of(model);
       return h != null ? (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, ModelData.EMPTY) : null;
    }
@@ -174,7 +185,12 @@ public final class ModelExt {
    public static ChunkRenderTypeSet getRenderTypes(Object receiver, BlockState state, RandomSource rand, ModelData data) {
       BakedModel model = (BakedModel)receiver;
       MethodHandle h = GET_RENDER_TYPES.of(model);
-      return h != null ? (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, data) : ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state));
+      if (h != null) {
+         return (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, data);
+      }
+
+      ChunkRenderTypeSet declared = declaredRenderTypes(model, state, rand);
+      return declared != null ? declared : ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state));
    }
 
    @SuppressWarnings("unchecked")
