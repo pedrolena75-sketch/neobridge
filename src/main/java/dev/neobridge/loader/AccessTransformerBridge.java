@@ -17,6 +17,7 @@ import net.fabricmc.mappingio.tree.MappingTree;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
@@ -144,7 +145,41 @@ public final class AccessTransformerBridge {
          } else {
             String member = parts[2];
             if (member.equals("*") || member.equals("*()")) {
-               skipped++;
+               boolean allMethods = member.equals("*()");
+               List<String[]> members = allMembers(tree, owner, runtimeOwner, runtimeNs, allMethods);
+               if (members.isEmpty()) {
+                  skipped++;
+                  continue;
+               }
+
+               for (String[] each : members) {
+                  if (allMethods) {
+                     if (each[0].equals("<init>") || each[0].equals("<clinit>")) {
+                        continue;
+                     }
+
+                     if (widen) {
+                        aw.append("accessible\tmethod\t").append(runtimeOwner).append('\t').append(each[0]).append('\t').append(each[1]).append('\n');
+                        count++;
+                     }
+
+                     if (definalize || widen) {
+                        aw.append("extendable\tmethod\t").append(runtimeOwner).append('\t').append(each[0]).append('\t').append(each[1]).append('\n');
+                        count++;
+                     }
+                  } else {
+                     if (widen) {
+                        aw.append("accessible\tfield\t").append(runtimeOwner).append('\t').append(each[0]).append('\t').append(each[1]).append('\n');
+                        count++;
+                     }
+
+                     if (definalize) {
+                        aw.append("mutable\tfield\t").append(runtimeOwner).append('\t').append(each[0]).append('\t').append(each[1]).append('\n');
+                        count++;
+                     }
+                  }
+               }
+
                continue;
             }
 
@@ -203,6 +238,68 @@ public final class AccessTransformerBridge {
       }
 
       return count;
+   }
+
+   /**
+    * Os ATs do NeoForge aceitam wildcard: {@code *} sao todos os campos da classe e {@code *()} todos os metodos. O
+    * Access Widener do Fabric nao tem wildcard, e por isso estas linhas eram simplesmente ignoradas: um mod que conte
+    * com elas levava IllegalAccessError a primeira vez que tocasse num membro privado. Agora a linha e aberta numa
+    * entrada por membro, lida dos mapeamentos (ou da propria classe, em desenvolvimento).
+    */
+   private static List<String[]> allMembers(MappingTree tree, String owner, String runtimeOwner, String runtimeNs, boolean methods) {
+      List<String[]> all = new ArrayList<>();
+      if (tree != null) {
+         int src = tree.getNamespaceId(Mappings.MOJMAP);
+         int dst = tree.getNamespaceId(runtimeNs);
+         MappingTree.ClassMapping cls = tree.getClass(owner, src);
+         if (cls != null) {
+            if (methods) {
+               for (MappingTree.MethodMapping m : cls.getMethods()) {
+                  if (m.getName(dst) != null && m.getDesc(dst) != null) {
+                     all.add(new String[]{m.getName(dst), m.getDesc(dst)});
+                  }
+               }
+            } else {
+               for (MappingTree.FieldMapping f : cls.getFields()) {
+                  if (f.getName(dst) != null && f.getDesc(dst) != null) {
+                     all.add(new String[]{f.getName(dst), f.getDesc(dst)});
+                  }
+               }
+            }
+         }
+
+         return all;
+      }
+
+      // dev: os nomes ja sao Mojang, e lem-se da propria classe
+      try (InputStream in = AccessTransformerBridge.class.getClassLoader().getResourceAsStream(runtimeOwner + ".class")) {
+         if (in == null) {
+            return all;
+         }
+
+         new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+               if (!methods) {
+                  all.add(new String[]{name, descriptor});
+               }
+
+               return null;
+            }
+
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+               if (methods) {
+                  all.add(new String[]{name, descriptor});
+               }
+
+               return null;
+            }
+         }, ClassReader.SKIP_CODE);
+      } catch (IOException | RuntimeException ignored) {
+      }
+
+      return all;
    }
 
    private static String mapClass(MappingTree tree, String owner, String runtimeNs) {

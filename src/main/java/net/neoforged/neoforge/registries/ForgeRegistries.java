@@ -54,6 +54,27 @@ public final class ForgeRegistries {
       public static final ResourceKey<Registry<net.minecraft.world.inventory.MenuType<?>>> MENU_TYPES = Registries.MENU;
       public static final ResourceKey<Registry<net.minecraft.world.level.levelgen.structure.StructureType<?>>> STRUCTURE_TYPES = Registries.STRUCTURE_TYPE;
       public static final ResourceKey<Registry<net.minecraft.world.level.levelgen.feature.Feature<?>>> FEATURES = Registries.FEATURE;
+      // faltavam estas: uma chave em falta e um NoSuchFieldError a ler a classe, ou seja o mod morre logo no arranque
+      public static final ResourceKey<Registry<net.minecraft.world.item.alchemy.Potion>> POTIONS = Registries.POTION;
+      public static final ResourceKey<Registry<net.minecraft.core.particles.ParticleType<?>>> PARTICLE_TYPES = Registries.PARTICLE_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.item.crafting.RecipeType<?>>> RECIPE_TYPES = Registries.RECIPE_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.item.crafting.RecipeSerializer<?>>> RECIPE_SERIALIZERS = Registries.RECIPE_SERIALIZER;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.ai.attributes.Attribute>> ATTRIBUTES = Registries.ATTRIBUTE;
+      public static final ResourceKey<Registry<net.minecraft.world.item.enchantment.Enchantment>> ENCHANTMENTS = Registries.ENCHANTMENT;
+      public static final ResourceKey<Registry<net.minecraft.stats.StatType<?>>> STAT_TYPES = Registries.STAT_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.npc.VillagerProfession>> VILLAGER_PROFESSIONS = Registries.VILLAGER_PROFESSION;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.npc.VillagerType>> VILLAGER_TYPES = Registries.VILLAGER_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.ai.memory.MemoryModuleType<?>>> MEMORY_MODULE_TYPES = Registries.MEMORY_MODULE_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.ai.sensing.SensorType<?>>> SENSOR_TYPES = Registries.SENSOR_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.schedule.Activity>> ACTIVITIES = Registries.ACTIVITY;
+      public static final ResourceKey<Registry<net.minecraft.core.component.DataComponentType<?>>> DATA_COMPONENT_TYPES = Registries.DATA_COMPONENT_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.item.CreativeModeTab>> CREATIVE_MODE_TABS = Registries.CREATIVE_MODE_TAB;
+      public static final ResourceKey<Registry<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>>> PLACEMENT_MODIFIER_TYPES =
+         Registries.PLACEMENT_MODIFIER_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.level.gameevent.GameEvent>> GAME_EVENTS = Registries.GAME_EVENT;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.decoration.PaintingVariant>> PAINTING_VARIANTS = Registries.PAINTING_VARIANT;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.ai.village.poi.PoiType>> POI_TYPES = Registries.POINT_OF_INTEREST_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.level.biome.Biome>> BIOMES = Registries.BIOME;
 
       private Keys() {
       }

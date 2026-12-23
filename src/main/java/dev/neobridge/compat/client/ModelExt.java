@@ -541,8 +541,4 @@ public final class ModelExt {
    public static net.minecraft.client.particle.TerrainParticle updateSprite(net.minecraft.client.particle.TerrainParticle particle, BlockState state, BlockPos pos) {
       return particle;
    }
-
-   public static net.minecraft.world.level.Level tooltipLevel(Object context) {
-      return Minecraft.getInstance().level;
-   }
 }

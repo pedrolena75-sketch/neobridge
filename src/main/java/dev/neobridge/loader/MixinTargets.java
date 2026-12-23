@@ -21,6 +21,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
@@ -53,6 +54,7 @@ final class MixinTargets {
    );
    private static final String INJECT = "Lorg/spongepowered/asm/mixin/injection/Inject;";
    private static final String CALLBACK_INFO = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;";
+   private static final String SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;";
    private static final String ACCESSOR = "Lorg/spongepowered/asm/mixin/gen/Accessor;";
    private static final String INVOKER = "Lorg/spongepowered/asm/mixin/gen/Invoker;";
    /**
@@ -100,6 +102,7 @@ final class MixinTargets {
       }
 
       boolean changed = renamedTarget[0];
+      changed |= fixOuterShadow(node, targets);
       List<MethodNode> bridges = new ArrayList<>();
       for (MethodNode handler : node.methods) {
          for (List<AnnotationNode> list : java.util.Arrays.asList(handler.visibleAnnotations, handler.invisibleAnnotations)) {
@@ -135,6 +138,97 @@ final class MixinTargets {
       ClassWriter writer = new ClassWriter(0);
       node.accept(writer);
       return writer.toByteArray();
+   }
+
+   /**
+    * O campo por onde um mixin de uma classe interna chega a classe de fora chama-se {@code this$0} no NeoForge, mas no
+    * Fabric tem nome mapeado: no {@code Font$StringRenderOutput} e {@code field_24240}, porque os mapeamentos oficiais
+    * nao dao nome a campos sinteticos e fica o do intermediary. Um {@code @Shadow} de {@code this$0} nao encontrava
+    * campo nenhum e o mixin do mod rebentava a aplicar, levando o jogo todo atras (e o caso do Jade). Em vez de mexer no
+    * campo, poe-se o nome verdadeiro como alias do {@code @Shadow}: o Mixin resolve-o por ai e trata ele das referencias.
+    */
+   private static boolean fixOuterShadow(ClassNode mixin, List<String> targets) {
+      if (mixin.fields == null) {
+         return false;
+      }
+
+      boolean changed = false;
+      for (FieldNode field : mixin.fields) {
+         if (!"this$0".equals(field.name)) {
+            continue;
+         }
+
+         AnnotationNode shadow = fieldAnnotation(field, SHADOW);
+         if (shadow == null) {
+            continue;
+         }
+
+         String real = outerField(targets);
+         if (real == null || "this$0".equals(real)) {
+            continue;
+         }
+
+         List<String> aliases = new ArrayList<>();
+         Object existing = value(shadow, "aliases");
+         if (existing instanceof List<?> list) {
+            for (Object o : list) {
+               aliases.add(String.valueOf(o));
+            }
+         }
+
+         if (!aliases.contains(real)) {
+            aliases.add(real);
+            set(shadow, "aliases", aliases);
+            changed = true;
+            NeoBridge.LOG.info("Mixin {}: o this$0 passa a aceitar tambem {}, que e como se chama no Fabric", mixin.name, real);
+         }
+      }
+
+      return changed;
+   }
+
+   /** O nome do campo que guarda a instancia de fora, lido da propria classe alvo (serve em qualquer mapeamento). */
+   private static String outerField(List<String> targets) {
+      for (String target : targets) {
+         int dollar = target.lastIndexOf('$');
+         if (dollar < 0) {
+            continue;
+         }
+
+         ClassNode node = vanilla(target);
+         if (node == null || node.fields == null) {
+            continue;
+         }
+
+         // o nome vem da classe que foi mesmo lida, nao do seletor do mod: os dois podem estar em mapeamentos diferentes
+         int own = node.name.lastIndexOf('$');
+         if (own < 0) {
+            continue;
+         }
+
+         String outerDesc = "L" + node.name.substring(0, own) + ";";
+         for (FieldNode f : node.fields) {
+            if (outerDesc.equals(f.desc) && (f.access & Opcodes.ACC_STATIC) == 0) {
+               return f.name;
+            }
+         }
+      }
+
+      return null;
+   }
+
+   private static AnnotationNode fieldAnnotation(FieldNode field, String desc) {
+      for (List<AnnotationNode> list : java.util.Arrays.asList(field.visibleAnnotations, field.invisibleAnnotations)) {
+         if (list != null) {
+            for (AnnotationNode a : list) {
+               if (desc.equals(a.desc)) {
+                  return a;
+               }
+            }
+         }
+      }
+
+      return null;
    }
 
    private static List<String> targets(ClassNode node, boolean[] renamed) {

@@ -146,11 +146,8 @@ public final class NeoBridgeClient implements ClientModInitializer {
                bus.post(new LevelTickEvent.Post(GameEventBridge.ALWAYS, level));
             }
          });
-         ClientEntityEvents.ENTITY_LOAD.register((Load)(entity, level) -> {
-            if (bus.hasListeners(EntityJoinLevelEvent.class)) {
-               bus.post(new EntityJoinLevelEvent(entity, level));
-            }
-         });
+         // o EntityJoinLevelEvent do cliente passou para o ClientEntityJoinMixin: ali e postado antes de a entidade
+         // entrar, e por isso cancela-lo mantem-na mesmo de fora
          ItemTooltipCallback.EVENT.register((ItemTooltipCallback)(stack, context, flag, lines) -> {
             if (bus.hasListeners(ItemTooltipEvent.class)) {
                bus.post(new ItemTooltipEvent(stack, Minecraft.getInstance().player, lines, flag, context));

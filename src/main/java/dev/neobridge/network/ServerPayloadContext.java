@@ -53,8 +53,11 @@ public final class ServerPayloadContext implements IPayloadContext {
       } else {
          try {
             return CompletableFuture.completedFuture(task.get());
-         } catch (Throwable var4) {
-            return CompletableFuture.failedFuture(var4);
+         } catch (Throwable t) {
+            // um CompletableFuture falhado que ninguem olha e uma excecao perdida: o handler do pacote do mod falhava
+            // calado e o jogador ficava a olhar para um ecra que nao mexia, sem nada no log
+            dev.neobridge.NeoBridge.LOG.error("Falhou o trabalho de um pacote de mod", t);
+            return CompletableFuture.failedFuture(t);
          }
       }
    }

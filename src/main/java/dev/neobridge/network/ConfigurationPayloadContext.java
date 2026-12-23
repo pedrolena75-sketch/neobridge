@@ -58,8 +58,10 @@ public final class ConfigurationPayloadContext implements IPayloadContext {
 
       try {
          return CompletableFuture.completedFuture(work.get());
-      } catch (Throwable var4) {
-         return CompletableFuture.failedFuture(var4);
+      } catch (Throwable t) {
+         // sem esta linha a excecao morria dentro de um future que ninguem olha, e a ligacao ficava pendurada
+         dev.neobridge.NeoBridge.LOG.error("Falhou o trabalho de um pacote de configuracao de mod", t);
+         return CompletableFuture.failedFuture(t);
       }
    }
 

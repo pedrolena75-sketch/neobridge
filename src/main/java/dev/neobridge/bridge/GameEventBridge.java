@@ -212,7 +212,8 @@ public final class GameEventBridge {
       ServerPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, server) -> bus.post(new PlayerEvent.PlayerLoggedOutEvent(handler.player)));
       PlayerBlockBreakEvents.BEFORE
          .register((Before)(level, player, pos, state, blockEntity) -> !bus.post(new BlockEvent.BreakEvent(level, pos, state, player)).isCanceled());
-      ServerLivingEntityEvents.ALLOW_DEATH.register((AllowDeath)(entity, source, amount) -> !bus.post(new LivingDeathEvent(entity, source)).isCanceled());
+      // o LivingDeathEvent passou para o LivingEntityEventsMixin, que o posta dentro do die, depois do totem da
+      // imortalidade: o ALLOW_DEATH do Fabric corre antes do totem e dava a entidade como morta quando ela se safava
       UseBlockCallback.EVENT.register((UseBlockCallback)(player, level, hand, hit) -> {
          PlayerInteractEvent.RightClickBlock event = bus.post(new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
          boolean blocked = event.isCanceled() || event.getUseBlock().isFalse() && event.getUseItem().isFalse();
@@ -230,7 +231,9 @@ public final class GameEventBridge {
                : InteractionResult.PASS
          );
       ServerEntityEvents.ENTITY_LOAD.register((Load)(entity, level) -> {
-         if (ticks.hasListeners(EntityJoinLevelEvent.class)) {
+         // as restantes entidades vao pelo EntityJoinMixin, antes de entrarem, para poderem ser recusadas; os
+         // jogadores entram por ServerLevel.addPlayer, que nao passa por la, e por isso so sao anunciados aqui
+         if (entity instanceof net.minecraft.server.level.ServerPlayer && ticks.hasListeners(EntityJoinLevelEvent.class)) {
             bus.post(new EntityJoinLevelEvent(entity, level));
          }
       });

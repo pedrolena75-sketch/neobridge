@@ -490,6 +490,19 @@ public final class VanillaStatics {
       public static void registerItemProperty(Item item, ResourceLocation name, net.minecraft.client.renderer.item.ItemPropertyFunction property) {
          net.minecraft.client.renderer.item.ItemProperties.PROPERTIES.computeIfAbsent(item, i -> new HashMap<>()).put(name, property);
       }
+
+      public static net.minecraft.world.level.Level tooltipLevel(Object context) {
+         return net.minecraft.client.Minecraft.getInstance().level;
+      }
+   }
+
+   /**
+    * O level() que o NeoForge poe no Item.TooltipContext. O TooltipContext e uma classe comum e os mods chamam-no de
+    * codigo comum, por isso o destino nao podia ser o ModelExt, que e so de cliente: num servidor dedicado a primeira
+    * vez que um mod pedisse o mundo do tooltip rebentava com NoClassDefFoundError e levava o servidor atras.
+    */
+   public static net.minecraft.world.level.Level tooltipLevel(Object context) {
+      return net.neoforged.fml.loading.FMLEnvironment.dist.isClient() ? VanillaStatics.Client.tooltipLevel(context) : null;
    }
 
    public static net.minecraft.resources.ResourceLocation getKeyOrNull(net.minecraft.core.Registry<Object> registry, Object value) {

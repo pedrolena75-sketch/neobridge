@@ -142,6 +142,30 @@ public class DeferredRegister<T> {
    public void addAlias(ResourceLocation from, ResourceLocation to) {
    }
 
+   /**
+    * O makeRegistry do Forge e do NeoForge, que nao existia: e assim que um mod cria um registo so dele (os tipos de
+    * maquina do Create, por exemplo). Sem isto a chamada nao encontrava metodo nenhum e o mod ficava sem o registo,
+    * rebentando na primeira vez que lhe tocasse. Sao varias formas porque a assinatura mudou entre versoes.
+    */
+   public Supplier<IForgeRegistry<T>> makeRegistry(Supplier<RegistryBuilder<T>> sup) {
+      Registry<T> registry = sup.get().create();
+      return () -> () -> registry;
+   }
+
+   public Supplier<IForgeRegistry<T>> makeRegistry(Class<T> type, Supplier<RegistryBuilder<T>> sup) {
+      return this.makeRegistry(sup);
+   }
+
+   public Registry<T> makeRegistry(java.util.function.Consumer<RegistryBuilder<T>> consumer) {
+      RegistryBuilder<T> builder = new RegistryBuilder<>(this.registryKey);
+      consumer.accept(builder);
+      return builder.create();
+   }
+
+   public Registry<T> makeRegistry(java.util.function.UnaryOperator<RegistryBuilder<T>> op) {
+      return op.apply(new RegistryBuilder<>(this.registryKey)).create();
+   }
+
    public Supplier<Registry<T>> getRegistry() {
       return () -> {
          Registry<?> registry = (Registry<?>)BuiltInRegistries.REGISTRY.get(this.registryKey.location());

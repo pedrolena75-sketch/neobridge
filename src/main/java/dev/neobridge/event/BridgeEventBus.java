@@ -36,7 +36,7 @@ public final class BridgeEventBus implements IEventBus {
    }
 
    private synchronized void add(EventPriority priority, boolean receiveCanceled, Class<?> type, Consumer<?> consumer, Object owner) {
-      this.listeners.add(new BridgeEventBus.Listener(priority, receiveCanceled, type, (Consumer<Event>)consumer, owner));
+      this.listeners.add(new BridgeEventBus.Listener(priority, receiveCanceled, type, (Consumer<Event>)consumer, owner, neobridge$activeMod()));
       this.listeners.sort(Comparator.comparingInt(l -> l.priority.ordinal()));
       this.cache.clear();
    }
@@ -79,27 +79,37 @@ public final class BridgeEventBus implements IEventBus {
       boolean isStatic = target instanceof Class;
       Class<?> cls = isStatic ? (Class)target : target.getClass();
       boolean found = false;
+      Set<String> seen = new java.util.HashSet<>();
 
-      for (Method m : cls.getDeclaredMethods()) {
-         SubscribeEvent ann = m.getAnnotation(SubscribeEvent.class);
-         if (ann != null && Modifier.isStatic(m.getModifiers()) == isStatic) {
-            if (m.getParameterCount() != 1 || !Event.class.isAssignableFrom(m.getParameterTypes()[0])) {
-               throw new IllegalArgumentException("@SubscribeEvent invalido em " + m + ": precisa de 1 parametro do tipo Event");
+      // o bus do Forge e o do NeoForge percorrem a hierarquia toda: um handler herdado de uma classe base tambem conta
+      for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+         for (Method m : c.getDeclaredMethods()) {
+            SubscribeEvent ann = m.getAnnotation(SubscribeEvent.class);
+            if (ann != null && Modifier.isStatic(m.getModifiers()) == isStatic) {
+               if (m.getParameterCount() != 1 || !Event.class.isAssignableFrom(m.getParameterTypes()[0])) {
+                  throw new IllegalArgumentException("@SubscribeEvent invalido em " + m + ": precisa de 1 parametro do tipo Event");
+               }
+
+               if (!eventFilter.test(m.getParameterTypes()[0])) {
+                  continue;
+               }
+
+               // vem-se de baixo para cima: o metodo redefinido numa subclasse ja foi apanhado, o da base e o mesmo
+               if (!seen.add(m.getName() + '(' + m.getParameterTypes()[0].getName() + ')')) {
+                  continue;
+               }
+
+               m.setAccessible(true);
+               Object receiver = isStatic ? null : target;
+               this.add(ann.priority(), ann.receiveCanceled(), m.getParameterTypes()[0], handler(m, receiver), target);
+               found = true;
             }
-
-            if (!eventFilter.test(m.getParameterTypes()[0])) {
-               continue;
-            }
-
-            m.setAccessible(true);
-            Object receiver = isStatic ? null : target;
-            this.add(ann.priority(), ann.receiveCanceled(), m.getParameterTypes()[0], handler(m, receiver), target);
-            found = true;
          }
       }
 
       if (!found && requireAny) {
-         throw new IllegalArgumentException(cls.getName() + " nao tem metodos @SubscribeEvent " + (isStatic ? "estaticos" : "de instancia"));
+         // o bus do Forge aceita calado um objeto sem handlers; rebentar aqui desligava o mod inteiro por nada
+         NeoBridge.LOG.warn("{} nao tem metodos @SubscribeEvent {}: nao ha nada para registar", cls.getName(), isStatic ? "estaticos" : "de instancia");
       }
    }
 
@@ -177,6 +187,30 @@ public final class BridgeEventBus implements IEventBus {
    @Override
    public <T extends Event> void addListener(boolean receiveCanceled, Class<T> eventType, Consumer<T> consumer) {
       this.add(EventPriority.NORMAL, receiveCanceled, eventType, consumer, consumer);
+   }
+
+   /** Qual o mod a ser carregado neste momento, se e que ha algum. */
+   private static String neobridge$activeMod() {
+      try {
+         net.neoforged.fml.ModContainer container = net.neoforged.fml.ModLoadingContext.get().neobridge$active();
+         return container == null ? null : container.getModId();
+      } catch (Throwable ignored) {
+         // registar um listener nunca pode falhar por causa disto
+         return null;
+      }
+   }
+
+   /**
+    * Tira do bus tudo o que um mod registou. Um mod que rebenta e desativado, mas os @SubscribeEvent dele ficavam no
+    * bus: continuavam a correr a cada evento e a rebentar outra vez, muitas vezes levando o jogo todo atras.
+    */
+   public synchronized int neobridge$unregisterMod(String modId) {
+      int before = this.listeners.size();
+      if (this.listeners.removeIf(l -> modId.equals(l.mod))) {
+         this.cache.clear();
+      }
+
+      return before - this.listeners.size();
    }
 
    @Override
@@ -292,15 +326,18 @@ public final class BridgeEventBus implements IEventBus {
       final Class<?> type;
       final Consumer<Event> consumer;
       final Object owner;
+      /** O mod que registou este listener, para o poder tirar se o mod for desativado (null: nao veio de um mod). */
+      final String mod;
       final Set<Class<?>> mismatched;
       volatile boolean broken;
 
-      Listener(EventPriority priority, boolean receiveCanceled, Class<?> type, Consumer<Event> consumer, Object owner) {
+      Listener(EventPriority priority, boolean receiveCanceled, Class<?> type, Consumer<Event> consumer, Object owner, String mod) {
          this.priority = priority;
          this.receiveCanceled = receiveCanceled;
          this.type = type;
          this.consumer = consumer;
          this.owner = owner;
+         this.mod = mod;
          this.mismatched = type == null ? ConcurrentHashMap.<Class<?>>newKeySet() : Set.<Class<?>>of();
       }
 

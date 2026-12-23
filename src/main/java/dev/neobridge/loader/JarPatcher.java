@@ -211,6 +211,8 @@ public final class JarPatcher {
          new JarPatcher.Target(STATICS, "containerContentsStack", null)
       );
       m.put(new JarPatcher.Target("net/minecraft/world/item/DyeColor", "getTag", "()Lnet/minecraft/tags/TagKey;"), new JarPatcher.Target(STATICS, "dyeTag", null));
+      // o TooltipContext e comum: o level() dele tem de ir para uma classe comum, nao para o ModelExt do cliente
+      put(m, "net/minecraft/world/item/Item$TooltipContext", "level", "()Lnet/minecraft/world/level/Level;", STATICS, "tooltipLevel", "(Ljava/lang/Object;)Lnet/minecraft/world/level/Level;");
       commonExtensions(m);
       clientExtensions(m);
       return m;
@@ -615,7 +617,6 @@ public final class JarPatcher {
          "updateSprite",
          null
       );
-      put(m, "net/minecraft/world/item/Item$TooltipContext", "level", "()Lnet/minecraft/world/level/Level;", me, "tooltipLevel", "(Ljava/lang/Object;)Lnet/minecraft/world/level/Level;");
       put(
          m,
          "net/minecraft/client/renderer/blockentity/BlockEntityRenderer",

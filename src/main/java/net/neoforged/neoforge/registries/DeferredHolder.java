@@ -95,6 +95,54 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
       return this.holder != null && this.holder.isBound();
    }
 
+   /**
+    * Daqui para baixo: o que o RegistryObject do Forge tinha e o DeferredHolder nao. Um mod Forge guarda os seus
+    * registos em RegistryObject e pergunta-lhes isPresent() antes de usar; como estes metodos nao existiam, a chamada
+    * nao encontrava nada e o mod via o objeto como ausente para sempre.
+    */
+   public boolean isPresent() {
+      return this.isBound();
+   }
+
+   public void ifPresent(java.util.function.Consumer<? super T> consumer) {
+      if (this.isBound()) {
+         consumer.accept(this.value());
+      }
+   }
+
+   public <U> Optional<U> map(java.util.function.Function<? super T, ? extends U> mapper) {
+      return this.asOptional().map(mapper);
+   }
+
+   public Optional<T> filter(java.util.function.Predicate<? super T> predicate) {
+      return this.asOptional().filter(predicate);
+   }
+
+   public T orElse(T other) {
+      return this.isBound() ? this.value() : other;
+   }
+
+   public T orElseGet(Supplier<? extends T> other) {
+      return this.isBound() ? this.value() : other.get();
+   }
+
+   public <X extends Throwable> T orElseThrow(Supplier<? extends X> exception) throws X {
+      if (this.isBound()) {
+         return this.value();
+      } else {
+         throw exception.get();
+      }
+   }
+
+   public Stream<T> stream() {
+      return this.isBound() ? Stream.of(this.value()) : Stream.empty();
+   }
+
+   /** O lazyMap do Forge: o mapeamento so corre quando alguem pedir o valor. */
+   public <U> Supplier<U> lazyMap(java.util.function.Function<? super T, ? extends U> mapper) {
+      return () -> mapper.apply(this.value());
+   }
+
    public boolean is(ResourceLocation id) {
       return id.equals(this.key.location());
    }

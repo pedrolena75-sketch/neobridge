@@ -2,6 +2,7 @@ package dev.neobridge.mixin.event;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.neobridge.event.BridgeEventBus;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -16,9 +17,11 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.extensions.IEntityExtension;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,6 +38,8 @@ public abstract class LivingEntityEventsMixin {
    @Shadow
    protected int lastHurtByPlayerTime;
    @Shadow
+   protected net.minecraft.world.entity.player.Player lastHurtByPlayer;
+   @Shadow
    protected ItemStack useItem;
 
    @Shadow
@@ -49,6 +54,19 @@ public abstract class LivingEntityEventsMixin {
 
    private LivingEntity neobridge$self() {
       return (LivingEntity)(Object)this;
+   }
+
+   /**
+    * O LivingDeathEvent dispara aqui, no die, como no Forge. Antes vinha do ALLOW_DEATH do Fabric, que e um redirect
+    * ao isDead() feito antes de o totem da imortalidade ser consultado: a entidade era dada como morta e o evento
+    * disparava na mesma, mesmo quando o totem a salvava logo a seguir.
+    */
+   @Inject(method = "die", at = @At("HEAD"), cancellable = true)
+   private void neobridge$dying(DamageSource source, CallbackInfo ci) {
+      if (neobridge$bus().hasListeners(LivingDeathEvent.class)
+         && neobridge$bus().post(new LivingDeathEvent(this.neobridge$self(), source)).isCanceled()) {
+         ci.cancel();
+      }
    }
 
    /** A lista de drops que o NeoBridge comecou a capturar nesta morte (null se a captura e de outro). */
@@ -93,6 +111,27 @@ public abstract class LivingEntityEventsMixin {
          // a captura e de outro sistema, que larga o que ficar na lista
          drops.clear();
       }
+   }
+
+   /**
+    * O LivingExperienceDropEvent nunca disparava: os mods que mudam a experiencia que um mob larga (ou que a cortam)
+    * nao tinham por onde. E o mesmo sitio onde o NeoForge o dispara, mesmo antes de a experiencia ir para o mundo.
+    */
+   @WrapOperation(
+      method = "dropExperience",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/world/entity/LivingEntity;getExperienceReward(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)I"
+      )
+   )
+   private int neobridge$xpDrop(LivingEntity self, ServerLevel level, Entity killer, Operation<Integer> original) {
+      int xp = original.call(self, level, killer);
+      if (!neobridge$bus().hasListeners(LivingExperienceDropEvent.class)) {
+         return xp;
+      }
+
+      LivingExperienceDropEvent event = neobridge$bus().post(new LivingExperienceDropEvent(self, this.lastHurtByPlayer, xp));
+      return event.isCanceled() ? 0 : event.getDroppedExperience();
    }
 
    @WrapMethod(method = "causeFallDamage")

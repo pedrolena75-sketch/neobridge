@@ -392,6 +392,13 @@ public final class NeoModManager {
    private static void fail(NeoModManager.Entry e, String stage, Throwable t) {
       e.failed = true;
       DISABLED.add(e.info.modId());
+      // os @SubscribeEvent deste mod tem de sair do bus: senao continuavam a correr a cada evento e a rebentar
+      if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS instanceof dev.neobridge.event.BridgeEventBus bus) {
+         int tirados = bus.neobridge$unregisterMod(e.info.modId());
+         if (tirados > 0) {
+            NeoBridge.LOG.warn("Tirei {} listener(s) do mod {}, que foi desativado", tirados, e.info.modId());
+         }
+      }
       Throwable root = t;
 
       while (root.getCause() != null) {
