@@ -29,7 +29,7 @@ public final class TagFluidIngredient extends FluidIngredient {
 
    @Override
    protected Stream<FluidStack> generateStacks() {
-      return BuiltInRegistries.FLUID.getTag(this.tag).stream().flatMap(set -> set.stream()).map(h -> new FluidStack(h, FluidType.BUCKET_VOLUME));
+      return (Stream<FluidStack>)dev.neobridge.runtime.LateLink.stub(Stream.class, this, TagFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/TagFluidIngredient", "generateStacks");
    }
 
    @Override

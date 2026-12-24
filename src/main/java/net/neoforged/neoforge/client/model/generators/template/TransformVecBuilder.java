@@ -65,7 +65,7 @@ public class TransformVecBuilder {
     }
 
     ItemTransform build() {
-        return new ItemTransform(rotation, translation, scale, rightRotation);
+       return (ItemTransform)dev.neobridge.runtime.LateLink.stub(ItemTransform.class, this, TransformVecBuilder.class, "net/neoforged/neoforge/client/model/generators/template/TransformVecBuilder", "build");
     }
 
     TransformVecBuilder copy() {

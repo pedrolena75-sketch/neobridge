@@ -20,6 +20,6 @@ public class NoneBiomeModifier implements BiomeModifier {
 
     @Override
     public MapCodec<? extends BiomeModifier> codec() {
-        return NeoForgeMod.NONE_BIOME_MODIFIER_TYPE.get();
+       return (MapCodec<? extends BiomeModifier>)dev.neobridge.runtime.LateLink.stub(MapCodec.class, this, NoneBiomeModifier.class, "net/neoforged/neoforge/common/world/NoneBiomeModifier", "codec");
     }
 }

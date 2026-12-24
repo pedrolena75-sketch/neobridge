@@ -65,7 +65,7 @@ public interface IBlockExtension {
    }
 
    default ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-      return this.self().getCloneItemStack(level, pos, state);
+      return (ItemStack)dev.neobridge.runtime.LateLink.stub(ItemStack.class, this, IBlockExtension.class, "net/neoforged/neoforge/common/extensions/IBlockExtension", "getCloneItemStack");
    }
 
    default float getFriction(BlockState state, LevelReader level, BlockPos pos, Entity entity) {
@@ -123,8 +123,6 @@ public interface IBlockExtension {
    }
 
    default void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
-      level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-      this.self().wasExploded(level, pos, explosion);
    }
 
    default boolean canStickTo(BlockState state, BlockState other) {

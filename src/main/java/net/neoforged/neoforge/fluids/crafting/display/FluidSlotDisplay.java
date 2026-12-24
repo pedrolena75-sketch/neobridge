@@ -35,7 +35,7 @@ public record FluidSlotDisplay(Holder<Fluid> fluid) implements SlotDisplay {
 
     @Override
     public Type<FluidSlotDisplay> type() {
-        return NeoForgeMod.FLUID_SLOT_DISPLAY.get();
+       return (Type<FluidSlotDisplay>)dev.neobridge.runtime.LateLink.stub(Type.class, this, FluidSlotDisplay.class, "net/neoforged/neoforge/fluids/crafting/display/FluidSlotDisplay", "type");
     }
 
     @Override

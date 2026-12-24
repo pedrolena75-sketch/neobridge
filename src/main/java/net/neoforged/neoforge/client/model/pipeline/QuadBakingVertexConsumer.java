@@ -89,13 +89,6 @@ public class QuadBakingVertexConsumer implements VertexConsumer {
    }
 
    public BakedQuad bakeQuad() {
-      if (this.vertexIndex != 3) {
-         throw new IllegalStateException("Quad incompleto: " + (this.vertexIndex + 1) + " vertices");
-      }
-
-      BakedQuad quad = new BakedQuad(this.quadData.clone(), this.tintIndex, this.direction, this.sprite, this.shade);
-      this.vertexIndex = -1;
-      java.util.Arrays.fill(this.quadData, 0);
-      return quad;
+      return (BakedQuad)dev.neobridge.runtime.LateLink.stub(BakedQuad.class, this, QuadBakingVertexConsumer.class, "net/neoforged/neoforge/client/model/pipeline/QuadBakingVertexConsumer", "bakeQuad");
    }
 }

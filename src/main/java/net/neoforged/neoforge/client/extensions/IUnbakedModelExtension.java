@@ -55,15 +55,9 @@ public interface IUnbakedModelExtension {
      * Resolves additional properties by walking the model child-parent chain and calling {@link #fillAdditionalProperties(ContextMap.Builder)}.
      */
     static ContextMap getTopAdditionalProperties(UnbakedModel topModel) {
-        var builder = new ContextMap.Builder();
-        fillAdditionalProperties(topModel, builder);
-        return builder.create(ContextKeySet.EMPTY);
+       return (ContextMap)dev.neobridge.runtime.LateLink.stub(ContextMap.class, null, IUnbakedModelExtension.class, "net/neoforged/neoforge/client/extensions/IUnbakedModelExtension", "getTopAdditionalProperties");
     }
 
     private static void fillAdditionalProperties(@Nullable UnbakedModel model, ContextMap.Builder propertiesBuilder) {
-        if (model != null) {
-            fillAdditionalProperties(model.getParent(), propertiesBuilder);
-            model.fillAdditionalProperties(propertiesBuilder);
-        }
     }
 }

@@ -115,10 +115,7 @@ public final class FaceBuilder {
     }
 
     BlockElementFace build() {
-        if (this.texture == null) {
-            throw new IllegalStateException("A model face must have a texture");
-        }
-        return new BlockElementFace(cullface, tintindex, texture.toString(), new BlockFaceUV(uvs, rotation.rotation), new ExtraFaceData(this.color, this.blockLight, this.skyLight, this.hasAmbientOcclusion), new MutableObject<>());
+       return (BlockElementFace)dev.neobridge.runtime.LateLink.stub(BlockElementFace.class, this, FaceBuilder.class, "net/neoforged/neoforge/client/model/generators/template/FaceBuilder", "build");
     }
 
     FaceBuilder copy() {

@@ -36,15 +36,6 @@ public class ConditionalRecipeOutput implements RecipeOutput {
 
     @Override
     public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
-        ICondition[] innerConditions;
-        if (conditions.length == 0) {
-            innerConditions = this.conditions;
-        } else if (this.conditions.length == 0) {
-            innerConditions = conditions;
-        } else {
-            innerConditions = ArrayUtils.addAll(this.conditions, conditions);
-        }
-        inner.accept(id, recipe, advancement, innerConditions);
     }
 
     @Override

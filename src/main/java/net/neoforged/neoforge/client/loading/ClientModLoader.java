@@ -47,25 +47,9 @@ public class ClientModLoader extends CommonModLoader {
     private static ModLoadingException error;
 
     public static void begin(final Minecraft minecraft) {
-        // force log4j to shutdown logging in a shutdown hook. This is because we disable default shutdown hook so the server properly logs it's shutdown
-        Runtime.getRuntime().addShutdownHook(new Thread(LogManager::shutdown));
-        ImmediateWindowHandler.updateProgress("Loading mods");
-        loading = true;
-        ClientModLoader.mc = minecraft;
-        LogicalSidedProvider.setClient(() -> minecraft);
-        LanguageHook.loadBuiltinLanguages();
-        try {
-            begin(ImmediateWindowHandler::renderTick, false);
-        } catch (ModLoadingException e) {
-            error = e;
-        }
     }
 
     public static void finish(final PackRepository defaultResourcePacks, final ReloadableResourceManager mcResourceManager) {
-        if (error == null) {
-            ResourcePackLoader.populatePackRepository(defaultResourcePacks, PackType.CLIENT_RESOURCES, false);
-            DataPackConfig.DEFAULT.addModPacks(ResourcePackLoader.getPackNames(PackType.SERVER_DATA));
-        }
     }
 
     /**
@@ -97,11 +81,6 @@ public class ClientModLoader extends CommonModLoader {
     }
 
     private static void finishModLoading(Executor syncExecutor, Executor parallelExecutor) {
-        catchLoadingException(() -> finish(syncExecutor, parallelExecutor));
-        loading = false;
-        loadingComplete = true;
-        // reload game settings on main thread
-        syncExecutor.execute(() -> mc.options.load(true));
     }
 
     public static VersionChecker.Status checkForUpdates() {

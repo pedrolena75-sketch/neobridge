@@ -64,7 +64,7 @@ public final class CustomDisplayFluidIngredient extends FluidIngredient {
 
     @Override
     public FluidIngredientType<?> getType() {
-        return NeoForgeMod.CUSTOM_DISPLAY_FLUID_INGREDIENT.get();
+       return (FluidIngredientType<?>)dev.neobridge.runtime.LateLink.stub(FluidIngredientType.class, this, CustomDisplayFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CustomDisplayFluidIngredient", "getType");
     }
 
     public FluidIngredient base() {

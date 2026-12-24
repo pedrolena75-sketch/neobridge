@@ -33,39 +33,5 @@ public final class FeatureFlagLoader {
     private FeatureFlagLoader() {}
 
     public static void loadModdedFlags(FeatureFlagRegistry.Builder builder) {
-        Map<IModInfo, Path> pathPerMod = new HashMap<>();
-        LoadingModList.get()
-                .getModFiles()
-                .stream()
-                .map(ModFileInfo::getMods)
-                .flatMap(List::stream)
-                .forEach(mod -> mod.getConfig().<String>getConfigElement("featureFlags").ifPresent(file -> {
-                    Path path = mod.getOwningFile().getFile().findResource(file);
-                    if (!Files.isRegularFile(path)) {
-                        ModLoader.addLoadingIssue(ModLoadingIssue.error("fml.modloadingissue.feature_flags.file_not_found", path).withAffectedMod(mod));
-                        return;
-                    }
-                    pathPerMod.put(mod, path);
-                }));
-
-        pathPerMod.forEach((mod, path) -> {
-            try (BufferedReader reader = Files.newBufferedReader(path)) {
-                JsonObject obj = GSON.fromJson(reader, JsonObject.class);
-                JsonArray flagArray = GsonHelper.getAsJsonArray(obj, "flags");
-                for (JsonElement elem : flagArray) {
-                    String flagName = GsonHelper.convertToString(elem, "flag");
-                    ResourceLocation flagLocation = ResourceLocation.parse(flagName);
-                    Preconditions.checkArgument(
-                            flagLocation.getNamespace().equals(mod.getModId()),
-                            "Cannot add new flags to foreign namespaces: %s",
-                            flagLocation);
-                    builder.create(flagLocation, true);
-                }
-            } catch (Throwable e) {
-                ModLoader.addLoadingIssue(ModLoadingIssue.error("fml.modloadingissue.feature_flags.loading_error", path)
-                        .withAffectedMod(mod)
-                        .withCause(e));
-            }
-        });
     }
 }

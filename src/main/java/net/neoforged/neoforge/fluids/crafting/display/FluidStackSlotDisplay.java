@@ -29,7 +29,7 @@ public record FluidStackSlotDisplay(FluidStack stack) implements SlotDisplay {
 
     @Override
     public SlotDisplay.Type<FluidStackSlotDisplay> type() {
-        return NeoForgeMod.FLUID_STACK_SLOT_DISPLAY.get();
+       return (SlotDisplay.Type<FluidStackSlotDisplay>)dev.neobridge.runtime.LateLink.stub(SlotDisplay.Type.class, this, FluidStackSlotDisplay.class, "net/neoforged/neoforge/fluids/crafting/display/FluidStackSlotDisplay", "type");
     }
 
     @Override

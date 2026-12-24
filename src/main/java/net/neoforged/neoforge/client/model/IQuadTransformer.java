@@ -22,9 +22,7 @@ public interface IQuadTransformer {
    }
 
    default BakedQuad process(BakedQuad quad) {
-      BakedQuad copy = new BakedQuad(quad.getVertices().clone(), quad.getTintIndex(), quad.getDirection(), quad.getSprite(), quad.isShade());
-      this.processInPlace(copy);
-      return copy;
+      return (BakedQuad)dev.neobridge.runtime.LateLink.stub(BakedQuad.class, this, IQuadTransformer.class, "net/neoforged/neoforge/client/model/IQuadTransformer", "process");
    }
 
    default List<BakedQuad> process(List<BakedQuad> inputs) {

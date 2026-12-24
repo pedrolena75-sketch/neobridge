@@ -62,61 +62,6 @@ public final class NeoForgeRecipeProvider extends VanillaRecipeProvider {
 
     @Override
     protected void buildRecipes() {
-        replace(Items.STICK, Tags.Items.RODS_WOODEN);
-        replace(Items.GOLD_INGOT, Tags.Items.INGOTS_GOLD);
-        replace(Items.GOLD_NUGGET, Tags.Items.NUGGETS_GOLD);
-        replace(Items.IRON_INGOT, Tags.Items.INGOTS_IRON);
-        replace(Items.IRON_NUGGET, Tags.Items.NUGGETS_IRON);
-        replace(Items.NETHERITE_INGOT, Tags.Items.INGOTS_NETHERITE);
-        replace(Items.COPPER_INGOT, Tags.Items.INGOTS_COPPER);
-        replace(Items.AMETHYST_SHARD, Tags.Items.GEMS_AMETHYST);
-        replace(Items.DIAMOND, Tags.Items.GEMS_DIAMOND);
-        replace(Items.EMERALD, Tags.Items.GEMS_EMERALD);
-
-        replace(Items.WHITE_DYE, Tags.Items.DYES_WHITE);
-        replace(Items.ORANGE_DYE, Tags.Items.DYES_ORANGE);
-        replace(Items.MAGENTA_DYE, Tags.Items.DYES_MAGENTA);
-        replace(Items.LIGHT_BLUE_DYE, Tags.Items.DYES_LIGHT_BLUE);
-        replace(Items.YELLOW_DYE, Tags.Items.DYES_YELLOW);
-        replace(Items.LIME_DYE, Tags.Items.DYES_LIME);
-        replace(Items.PINK_DYE, Tags.Items.DYES_PINK);
-        replace(Items.GRAY_DYE, Tags.Items.DYES_GRAY);
-        replace(Items.LIGHT_GRAY_DYE, Tags.Items.DYES_LIGHT_GRAY);
-        replace(Items.CYAN_DYE, Tags.Items.DYES_CYAN);
-        replace(Items.PURPLE_DYE, Tags.Items.DYES_PURPLE);
-        replace(Items.BLUE_DYE, Tags.Items.DYES_BLUE);
-        replace(Items.BROWN_DYE, Tags.Items.DYES_BROWN);
-        replace(Items.GREEN_DYE, Tags.Items.DYES_GREEN);
-        replace(Items.RED_DYE, Tags.Items.DYES_RED);
-        replace(Items.BLACK_DYE, Tags.Items.DYES_BLACK);
-
-        replace(Blocks.COBBLESTONE, Tags.Items.COBBLESTONES_NORMAL);
-        replace(Blocks.COBBLED_DEEPSLATE, Tags.Items.COBBLESTONES_DEEPSLATE);
-
-        replace(Items.EGG, Tags.Items.EGGS);
-        replace(Items.STRING, Tags.Items.STRINGS);
-        exclude(getConversionRecipeName(Blocks.WHITE_WOOL, Items.STRING));
-
-        exclude(Blocks.GOLD_BLOCK);
-        exclude(Items.GOLD_NUGGET);
-        exclude(Blocks.IRON_BLOCK);
-        exclude(Items.IRON_NUGGET);
-        exclude(Blocks.DIAMOND_BLOCK);
-        exclude(Blocks.EMERALD_BLOCK);
-        exclude(Blocks.NETHERITE_BLOCK);
-        exclude(Blocks.COPPER_BLOCK);
-        exclude(Blocks.AMETHYST_BLOCK);
-
-        exclude(Blocks.COBBLESTONE_STAIRS);
-        exclude(Blocks.COBBLESTONE_SLAB);
-        exclude(Blocks.COBBLESTONE_WALL);
-        exclude(Blocks.COBBLED_DEEPSLATE_STAIRS);
-        exclude(Blocks.COBBLED_DEEPSLATE_SLAB);
-        exclude(Blocks.COBBLED_DEEPSLATE_WALL);
-
-        output.specialReplacements.put(Items.CHEST, DifferenceIngredient.of(tag(Tags.Items.CHESTS_WOODEN), tag(Tags.Items.CHESTS_TRAPPED)));
-
-        super.buildRecipes();
     }
 
     private static class InterceptingRecipeOutput implements RecipeOutput {
@@ -143,9 +88,6 @@ public final class NeoForgeRecipeProvider extends VanillaRecipeProvider {
 
         @Override
         public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
-            Recipe<?> modified = enhance(id, recipe);
-            if (modified != null)
-                output.accept(id, modified, null, conditions);
         }
 
         @Nullable
@@ -190,31 +132,7 @@ public final class NeoForgeRecipeProvider extends VanillaRecipeProvider {
 
         @Nullable
         private Ingredient enhance(ResourceKey<Recipe<?>> name, Ingredient vanilla) {
-            if (excludes.contains(name))
-                return null;
-
-            return vanilla.getValues().unwrap().map(
-                    tagKey -> null,
-                    items -> {
-                        if (items.size() == 1) {
-                            var specialReplacement = specialReplacements.get(items.getFirst().value());
-                            if (specialReplacement != null) {
-                                return specialReplacement;
-                            }
-
-                            var replacement = replacements.get(items.getFirst().value());
-                            if (replacement != null) {
-                                return Ingredient.of(this.items.getOrThrow(replacement));
-                            }
-                        }
-
-                        for (var holder : items) {
-                            if (replacements.containsKey(holder.value())) {
-                                throw new IllegalArgumentException("Cannot replace '%s' which is part of a multi-item ingredient.".formatted(holder.value()));
-                            }
-                        }
-                        return null;
-                    });
+           return (Ingredient)dev.neobridge.runtime.LateLink.stub(Ingredient.class, this, NeoForgeRecipeProvider.InterceptingRecipeOutput.class, "net/neoforged/neoforge/common/data/internal/NeoForgeRecipeProvider$InterceptingRecipeOutput", "enhance");
         }
     }
 

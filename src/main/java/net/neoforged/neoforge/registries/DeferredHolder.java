@@ -52,25 +52,10 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
    }
 
    protected Registry<R> getRegistry() {
-      Registry<?> registry = (Registry<?>)BuiltInRegistries.REGISTRY.get(this.key.registry());
-      if (registry == null) {
-         registry = ExtraRegistries.get(this.key.registry());
-      }
-
-      return (Registry<R>)registry;
+      return (Registry<R>)dev.neobridge.runtime.LateLink.stub(Registry.class, this, DeferredHolder.class, "net/neoforged/neoforge/registries/DeferredHolder", "getRegistry");
    }
 
    protected final void bind(boolean throwOnMissing) {
-      if (this.holder == null) {
-         Registry<R> registry = this.getRegistry();
-         if (registry != null) {
-            this.holder = (Holder<R>)registry.getHolder(this.key).orElse(null);
-         }
-
-         if (this.holder == null && throwOnMissing) {
-            throw new IllegalStateException("Objeto ainda nao registrado: " + this.key);
-         }
-      }
    }
 
    public ResourceLocation getId() {

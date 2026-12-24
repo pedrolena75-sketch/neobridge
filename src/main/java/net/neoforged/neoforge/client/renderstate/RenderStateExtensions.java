@@ -36,37 +36,15 @@ public final class RenderStateExtensions {
     @SuppressWarnings("unchecked")
     @ApiStatus.Internal
     public static <E extends Entity, S extends EntityRenderState> void onUpdateEntityRenderState(EntityRenderer<E, S> renderer, E entity, S renderState) {
-        renderState.resetRenderData();
-        var modifiers = (Collection<BiConsumer<E, S>>) (Object) ENTITY_CACHE.computeIfAbsent(renderer.getClass(), aClass -> {
-            var builder = ImmutableList.<BiConsumer<?, ?>>builder();
-            for (var entry : ENTITY.entrySet()) {
-                if (entry.getKey().isAssignableFrom(aClass)) {
-                    builder.addAll(entry.getValue());
-                }
-            }
-            return builder.build();
-        });
-        for (BiConsumer<E, S> modifier : modifiers) {
-            modifier.accept(entity, renderState);
-        }
     }
 
     @ApiStatus.Internal
     public static void onUpdateMapRenderState(MapItemSavedData mapItemSavedData, MapRenderState renderState) {
-        renderState.resetRenderData();
-        for (BiConsumer<MapItemSavedData, MapRenderState> modifier : MAP) {
-            modifier.accept(mapItemSavedData, renderState);
-        }
     }
 
     @ApiStatus.Internal
     public static MapRenderState.MapDecorationRenderState onUpdateMapDecorationRenderState(Holder<MapDecorationType> mapDecorationTypeHolder, MapItemSavedData mapItemSavedData, MapRenderState mapRenderState, MapRenderState.MapDecorationRenderState mapDecorationRenderState) {
-        mapDecorationRenderState.resetRenderData();
-        var modifiers = MAP_DECORATION.getOrDefault(mapDecorationTypeHolder.getKey(), List.of());
-        for (var modifier : modifiers) {
-            modifier.accept(mapItemSavedData, mapRenderState, mapDecorationRenderState);
-        }
-        return mapDecorationRenderState;
+       return (MapRenderState.MapDecorationRenderState)dev.neobridge.runtime.LateLink.stub(MapRenderState.MapDecorationRenderState.class, null, RenderStateExtensions.class, "net/neoforged/neoforge/client/renderstate/RenderStateExtensions", "onUpdateMapDecorationRenderState");
     }
 
     static void registerEntity(Class<?> baseRenderer, BiConsumer<?, ?> modifier) {

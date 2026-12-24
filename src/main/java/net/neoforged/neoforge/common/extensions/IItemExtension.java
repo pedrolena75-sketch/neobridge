@@ -50,16 +50,15 @@ public interface IItemExtension {
    }
 
    default boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
-      return ItemAbilities.vanillaDefault(stack, itemAbility);
+      return false;
    }
 
    default boolean hasCraftingRemainingItem(ItemStack stack) {
-      return this.self().hasCraftingRemainingItem();
+      return false;
    }
 
    default ItemStack getCraftingRemainingItem(ItemStack itemStack) {
-      Item remainder = this.self().getCraftingRemainingItem();
-      return remainder == null ? ItemStack.EMPTY : new ItemStack(remainder);
+      return (ItemStack)dev.neobridge.runtime.LateLink.stub(ItemStack.class, this, IItemExtension.class, "net/neoforged/neoforge/common/extensions;/IItemExtension", "getCraftingRemainingItem");
    }
 
    default boolean isRepairable(ItemStack stack) {
@@ -68,26 +67,11 @@ public interface IItemExtension {
 
    /** Asas de mods (elytra do Mekanism, MekaSuit): ligadas ao voo pelo ElytraBridge. */
    default boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-      return this.self() instanceof net.minecraft.world.item.ElytraItem && net.minecraft.world.item.ElytraItem.isFlyEnabled(stack);
+      return false;
    }
 
    default boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
-      if (!(this.self() instanceof net.minecraft.world.item.ElytraItem)) {
-         return false;
-      }
-
-      if (!entity.level().isClientSide) {
-         int nextFlightTick = flightTicks + 1;
-         if (nextFlightTick % 10 == 0) {
-            if (nextFlightTick % 20 == 0) {
-               stack.hurtAndBreak(1, entity, EquipmentSlot.CHEST);
-            }
-
-            entity.gameEvent(net.minecraft.world.level.gameevent.GameEvent.ELYTRA_GLIDE);
-         }
-      }
-
-      return true;
+      return false;
    }
 
    default int getBurnTime(ItemStack itemStack, RecipeType<?> recipeType, FuelValues fuelValues) {
@@ -135,7 +119,7 @@ public interface IItemExtension {
    }
 
    default ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-      return this.self().getDefaultAttributeModifiers();
+      return (ItemAttributeModifiers)dev.neobridge.runtime.LateLink.stub(ItemAttributeModifiers.class, this, IItemExtension.class, "net/neoforged/neoforge/common/extensions;/IItemExtension", "getDefaultAttributeModifiers");
    }
 
    default int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
@@ -163,7 +147,7 @@ public interface IItemExtension {
    }
 
    default boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
-      return stack.getItem() instanceof net.minecraft.world.item.ArmorItem armor && armor.getMaterial().is(net.minecraft.world.item.ArmorMaterials.GOLD);
+      return false;
    }
 
    default void onStopUsing(ItemStack stack, LivingEntity entity, int count) {

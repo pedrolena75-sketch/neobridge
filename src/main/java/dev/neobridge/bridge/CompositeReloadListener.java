@@ -27,7 +27,7 @@ public final class CompositeReloadListener implements IdentifiableResourceReload
    }
 
    public CompletableFuture<Void> reload(
-      PreparationBarrier barrier, ResourceManager manager, ProfilerFiller prepProfiler, ProfilerFiller reloadProfiler, Executor background, Executor game
+      PreparationBarrier barrier, ResourceManager manager, Executor background, Executor game
    ) {
       List<PreparableReloadListener> current = this.listeners.get();
       if (current.isEmpty()) {
@@ -46,7 +46,7 @@ public final class CompositeReloadListener implements IdentifiableResourceReload
             }
          };
          CompletableFuture<?>[] all = current.stream()
-            .map(l -> l.reload(inner, manager, prepProfiler, reloadProfiler, background, game))
+            .map(l -> l.reload(inner, manager, background, game))
             .toArray(CompletableFuture[]::new);
          return CompletableFuture.allOf(all);
       }

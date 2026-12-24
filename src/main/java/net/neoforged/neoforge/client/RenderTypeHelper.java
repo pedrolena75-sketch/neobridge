@@ -8,11 +8,7 @@ public final class RenderTypeHelper {
    }
 
    public static RenderType getEntityRenderType(RenderType chunkRenderType, boolean cull) {
-      if (chunkRenderType != RenderType.translucent()) {
-         return Sheets.cutoutBlockSheet();
-      }
-
-      return cull ? Sheets.translucentCullBlockSheet() : Sheets.translucentItemSheet();
+      return (RenderType)dev.neobridge.runtime.LateLink.stub(RenderType.class, null, RenderTypeHelper.class, "net/neoforged/neoforge/client/RenderTypeHelper", "getEntityRenderType");
    }
 
    public static RenderType getMovingBlockRenderType(RenderType renderType) {
@@ -20,6 +16,6 @@ public final class RenderTypeHelper {
    }
 
    public static RenderType getFallbackItemRenderType(net.minecraft.world.item.ItemStack stack, net.minecraft.client.resources.model.BakedModel model, boolean cull) {
-      return cull ? Sheets.translucentCullBlockSheet() : Sheets.translucentItemSheet();
+      return (RenderType)dev.neobridge.runtime.LateLink.stub(RenderType.class, null, RenderTypeHelper.class, "net/neoforged/neoforge/client/RenderTypeHelper", "getFallbackItemRenderType");
    }
 }

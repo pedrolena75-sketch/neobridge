@@ -23,7 +23,7 @@ public abstract class DelegateUnbakedModel implements ExtendedUnbakedModel {
 
     @Override
     public BakedModel bake(TextureSlots textures, ModelBaker baker, ModelState modelState, boolean useAmbientOcclusion, boolean usesBlockLight, ItemTransforms itemTransforms, ContextMap additionalProperties) {
-        return this.wrapped.bake(textures, baker, modelState, useAmbientOcclusion, usesBlockLight, itemTransforms, additionalProperties);
+       return (BakedModel)dev.neobridge.runtime.LateLink.stub(BakedModel.class, this, DelegateUnbakedModel.class, "net/neoforged/neoforge/client/model/DelegateUnbakedModel", "bake");
     }
 
     @Override
@@ -62,6 +62,5 @@ public abstract class DelegateUnbakedModel implements ExtendedUnbakedModel {
 
     @Override
     public void fillAdditionalProperties(ContextMap.Builder propertiesBuilder) {
-        this.wrapped.fillAdditionalProperties(propertiesBuilder);
     }
 }

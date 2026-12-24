@@ -125,21 +125,12 @@ public class UnbakedCompositeModel extends AbstractUnbakedModel {
 
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData data, @Nullable RenderType renderType) {
-            List<List<BakedQuad>> quadLists = new ArrayList<>();
-            for (Map.Entry<String, BakedModel> entry : children.entrySet()) {
-                if (renderType == null || (state != null && entry.getValue().getRenderTypes(state, rand, data).contains(renderType))) {
-                    quadLists.add(entry.getValue().getQuads(state, side, rand, Data.resolve(data, entry.getKey()), renderType));
-                }
-            }
-            return ConcatenatedListView.of(quadLists);
+           return (List<BakedQuad>)dev.neobridge.runtime.LateLink.stub(List.class, this, UnbakedCompositeModel.Baked.class, "net/neoforged/neoforge/client/model/UnbakedCompositeModel$Baked", "getQuads");
         }
 
         @Override
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
-            var builder = Data.builder();
-            for (var entry : children.entrySet())
-                builder.with(entry.getKey(), entry.getValue().getModelData(level, pos, state, Data.resolve(modelData, entry.getKey())));
-            return modelData.derive().with(Data.PROPERTY, builder.build()).build();
+           return (ModelData)dev.neobridge.runtime.LateLink.stub(ModelData.class, this, UnbakedCompositeModel.Baked.class, "net/neoforged/neoforge/client/model/UnbakedCompositeModel$Baked", "getModelData");
         }
 
         @Override
@@ -169,10 +160,7 @@ public class UnbakedCompositeModel extends AbstractUnbakedModel {
 
         @Override
         public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
-            var sets = new ArrayList<ChunkRenderTypeSet>();
-            for (Map.Entry<String, BakedModel> entry : children.entrySet())
-                sets.add(entry.getValue().getRenderTypes(state, rand, Data.resolve(data, entry.getKey())));
-            return ChunkRenderTypeSet.union(sets);
+           return (ChunkRenderTypeSet)dev.neobridge.runtime.LateLink.stub(ChunkRenderTypeSet.class, this, UnbakedCompositeModel.Baked.class, "net/neoforged/neoforge/client/model/UnbakedCompositeModel$Baked", "getRenderTypes");
         }
 
         @Override

@@ -41,20 +41,7 @@ public class ExtendedModelTemplateBuilder {
     UnbakedModel.GuiLight guiLight = null;
 
     public static ExtendedModelTemplateBuilder of(ModelTemplate template) {
-        ExtendedModelTemplateBuilder builder = new ExtendedModelTemplateBuilder();
-        builder.parent = template.model;
-        builder.suffix = template.suffix;
-        builder.requiredSlots.addAll(template.requiredSlots);
-        if (template instanceof ExtendedModelTemplate ext) {
-            ext.transforms.forEach((ctx, vecBuilder) -> builder.transforms.put(ctx, vecBuilder.copy()));
-            ext.elements.forEach(elem -> builder.elements.add(elem.copy()));
-            builder.customLoader = ext.customLoader != null ? ext.customLoader.copy() : null;
-            builder.rootTransforms.copyFrom(ext.rootTransforms);
-            builder.renderType = ext.renderType;
-            builder.ambientOcclusion = ext.ambientOcclusion;
-            builder.guiLight = ext.guiLight;
-        }
-        return builder;
+       return (ExtendedModelTemplateBuilder)dev.neobridge.runtime.LateLink.stub(ExtendedModelTemplateBuilder.class, null, ExtendedModelTemplateBuilder.class, "net/neoforged/neoforge/client/model/generators/template/ExtendedModelTemplateBuilder", "of");
     }
 
     public static ExtendedModelTemplateBuilder builder() {

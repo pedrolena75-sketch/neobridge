@@ -63,13 +63,7 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
 
    @Override
    public EntityType<?> getType(ItemStack stack) {
-      EntityType<?> noItem = null;
-      try {
-         noItem = super.getType(stack);
-      } catch (Exception var4) {
-         // o campo da vanilla esta nulo de proposito; se ela tropecar nele, segue-se para o fornecedor
-      }
-      return noItem != null ? noItem : this.getDefaultType();
+      return (EntityType<?>)dev.neobridge.runtime.LateLink.stub(EntityType.class, this, DeferredSpawnEggItem.class, "net/neoforged/neoforge/common;/DeferredSpawnEggItem", "getType");
    }
 
    @Override

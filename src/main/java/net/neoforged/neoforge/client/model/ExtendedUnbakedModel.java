@@ -21,7 +21,7 @@ public interface ExtendedUnbakedModel extends UnbakedModel {
     @Deprecated
     @Override
     default BakedModel bake(TextureSlots textures, ModelBaker baker, ModelState modelState, boolean useAmbientOcclusion, boolean usesBlockLight, ItemTransforms itemTransforms) {
-        return bake(textures, baker, modelState, useAmbientOcclusion, usesBlockLight, itemTransforms, ContextMap.EMPTY);
+       return (BakedModel)dev.neobridge.runtime.LateLink.stub(BakedModel.class, this, ExtendedUnbakedModel.class, "net/neoforged/neoforge/client/model/ExtendedUnbakedModel", "bake");
     }
 
     // Re-abstract the extended version

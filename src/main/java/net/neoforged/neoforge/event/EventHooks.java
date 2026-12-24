@@ -42,15 +42,11 @@ public final class EventHooks {
    }
 
    public static boolean doPlayerHarvestCheck(Player player, BlockState state, BlockGetter level, BlockPos pos) {
-      return NeoForge.EVENT_BUS.post(new PlayerEvent.HarvestCheck(player, state, level, pos)).canHarvest();
+      return false;
    }
 
    public static boolean canEntityGrief(Level level, Entity entity) {
-      if (entity == null) {
-         return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-      }
-
-      return NeoForge.EVENT_BUS.post(new EntityMobGriefingEvent(level, entity)).canGrief();
+      return false;
    }
 
    public static float getBreakSpeed(Player player, BlockState state, float original, BlockPos pos) {
@@ -63,7 +59,6 @@ public final class EventHooks {
    }
 
    public static void firePlayerSmeltedEvent(Player player, ItemStack smelted) {
-      NeoForge.EVENT_BUS.post(new PlayerEvent.ItemSmeltedEvent(player, smelted));
    }
 
    /** @return true se o evento foi cancelado */

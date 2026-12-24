@@ -92,10 +92,6 @@ public class LoadingErrorScreen extends ErrorScreen {
     }
 
     private void drawMultiLineCenteredString(GuiGraphics guiGraphics, Font fr, Component str, int x, int y) {
-        for (FormattedCharSequence s : fr.split(str, this.width)) {
-            guiGraphics.drawString(fr, s, (float) (x - fr.width(s) / 2.0), (float) y, 0xFFFFFF, true);
-            y += fr.lineHeight;
-        }
     }
 
     public static class LoadingEntryList extends ObjectSelectionList<LoadingEntryList.LoadingMessageEntry> {
@@ -144,16 +140,6 @@ public class LoadingErrorScreen extends ErrorScreen {
 
             @Override
             public void render(GuiGraphics guiGraphics, int entryIdx, int top, int left, final int entryWidth, final int entryHeight, final int mouseX, final int mouseY, final boolean p_194999_5_, final float partialTick) {
-                Font font = Minecraft.getInstance().font;
-                final List<FormattedCharSequence> strings = font.split(message, LoadingEntryList.this.width - 20);
-                int y = top + 2;
-                for (FormattedCharSequence string : strings) {
-                    if (center)
-                        guiGraphics.drawString(font, string, left + (width - font.width(string)) / 2F, (float) y, 0xFFFFFF, false);
-                    else
-                        guiGraphics.drawString(font, string, left + 5, y, 0xFFFFFF, false);
-                    y += font.lineHeight;
-                }
             }
         }
     }

@@ -42,11 +42,11 @@ public record CustomDisplayIngredient(Ingredient base, SlotDisplay display) impl
 
     @Override
     public boolean isSimple() {
-        return base.isSimple();
+       return false;
     }
 
     @Override
     public IngredientType<?> getType() {
-        return NeoForgeMod.CUSTOM_DISPLAY_INGREDIENT.get();
+       return (IngredientType<?>)dev.neobridge.runtime.LateLink.stub(IngredientType.class, this, CustomDisplayIngredient.class, "net/neoforged/neoforge/common/crafting/CustomDisplayIngredient", "getType");
     }
 }

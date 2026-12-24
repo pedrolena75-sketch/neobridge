@@ -28,15 +28,11 @@ public final class CompoundFluidIngredient extends FluidIngredient {
    }
 
    public static FluidIngredient of(List<FluidIngredient> children) {
-      if (children.isEmpty()) {
-         return FluidIngredient.empty();
-      }
-
-      return children.size() == 1 ? children.get(0) : new CompoundFluidIngredient(children);
+      return (FluidIngredient)dev.neobridge.runtime.LateLink.stub(FluidIngredient.class, null, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "of");
    }
 
    public static FluidIngredient of(Stream<FluidIngredient> stream) {
-      return of(stream.toList());
+      return (FluidIngredient)dev.neobridge.runtime.LateLink.stub(FluidIngredient.class, null, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "of");
    }
 
    public List<FluidIngredient> children() {
@@ -50,7 +46,7 @@ public final class CompoundFluidIngredient extends FluidIngredient {
 
    @Override
    protected Stream<FluidStack> generateStacks() {
-      return this.children.stream().flatMap(c -> Arrays.stream(c.getStacks()));
+      return (Stream<FluidStack>)dev.neobridge.runtime.LateLink.stub(Stream.class, this, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "generateStacks");
    }
 
    @Override

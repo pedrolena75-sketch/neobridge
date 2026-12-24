@@ -69,7 +69,7 @@ public class SimpleFluidIngredient extends FluidIngredient {
 
     @Override
     public FluidIngredientType<?> getType() {
-        return NeoForgeMod.SIMPLE_FLUID_INGREDIENT_TYPE.get();
+       return (FluidIngredientType<?>)dev.neobridge.runtime.LateLink.stub(FluidIngredientType.class, this, SimpleFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/SimpleFluidIngredient", "getType");
     }
 
     @Override

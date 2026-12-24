@@ -287,134 +287,12 @@ public class ObjModel extends AbstractUnbakedModel {
     }
 
     private Pair<BakedQuad, Direction> makeQuad(int[][] indices, int tintIndex, Vector4f colorTint, Vector4f ambientColor, TextureAtlasSprite texture, Transformation transform) {
-        boolean needsNormalRecalculation = false;
-        for (int[] ints : indices) {
-            needsNormalRecalculation |= ints.length < 3;
-        }
-        Vector3f faceNormal = new Vector3f();
-        if (needsNormalRecalculation) {
-            Vector3f a = positions.get(indices[0][0]);
-            Vector3f ab = positions.get(indices[1][0]);
-            Vector3f ac = positions.get(indices[2][0]);
-            Vector3f abs = new Vector3f(ab);
-            abs.sub(a);
-            Vector3f acs = new Vector3f(ac);
-            acs.sub(a);
-            abs.cross(acs);
-            abs.normalize();
-            faceNormal = abs;
-        }
-
-        var quadBaker = new QuadBakingVertexConsumer();
-
-        quadBaker.setSprite(texture);
-        quadBaker.setTintIndex(tintIndex);
-
-        int uv2 = 0;
-        if (emissiveAmbient) {
-            int fakeLight = (int) ((ambientColor.x() + ambientColor.y() + ambientColor.z()) * 15 / 3.0f);
-            uv2 = LightTexture.pack(fakeLight, fakeLight);
-            quadBaker.setShade(fakeLight == 0 && shadeQuads);
-        } else {
-            quadBaker.setShade(shadeQuads);
-        }
-
-        boolean hasTransform = !transform.isIdentity();
-        // The incoming transform is referenced on the center of the block, but our coords are referenced on the corner
-        Transformation transformation = hasTransform ? transform.blockCenterToCorner() : transform;
-
-        Vector4f[] pos = new Vector4f[4];
-        Vector3f[] norm = new Vector3f[4];
-
-        for (int i = 0; i < 4; i++) {
-            int[] index = indices[Math.min(i, indices.length - 1)];
-            Vector4f position = new Vector4f(positions.get(index[0]), 1);
-            Vec2 texCoord = index.length >= 2 && texCoords.size() > 0 ? texCoords.get(index[1]) : DEFAULT_COORDS[i];
-            Vector3f norm0 = !needsNormalRecalculation && index.length >= 3 && normals.size() > 0 ? normals.get(index[2]) : faceNormal;
-            Vector3f normal = norm0;
-            Vector4f color = index.length >= 4 && colors.size() > 0 ? colors.get(index[3]) : COLOR_WHITE;
-            if (hasTransform) {
-                normal = new Vector3f(norm0);
-                transformation.transformPosition(position);
-                transformation.transformNormal(normal);
-            }
-            Vector4f tintedColor = new Vector4f(
-                    color.x() * colorTint.x(),
-                    color.y() * colorTint.y(),
-                    color.z() * colorTint.z(),
-                    color.w() * colorTint.w());
-            quadBaker.addVertex(position.x(), position.y(), position.z());
-            quadBaker.setColor(tintedColor.x(), tintedColor.y(), tintedColor.z(), tintedColor.w());
-            quadBaker.setUv(
-                    texture.getU(texCoord.x),
-                    texture.getV((flipV ? 1 - texCoord.y : texCoord.y)));
-            quadBaker.setLight(uv2);
-            quadBaker.setNormal(normal.x(), normal.y(), normal.z());
-            if (i == 0) {
-                quadBaker.setDirection(Direction.getApproximateNearest(normal.x(), normal.y(), normal.z()));
-            }
-            pos[i] = position;
-            norm[i] = normal;
-        }
-
-        Direction cull = null;
-        if (automaticCulling) {
-            if (Mth.equal(pos[0].x(), 0) && // vertex.position.x
-                    Mth.equal(pos[1].x(), 0) &&
-                    Mth.equal(pos[2].x(), 0) &&
-                    Mth.equal(pos[3].x(), 0) &&
-                    norm[0].x() < 0) // vertex.normal.x
-            {
-                cull = Direction.WEST;
-            } else if (Mth.equal(pos[0].x(), 1) && // vertex.position.x
-                    Mth.equal(pos[1].x(), 1) &&
-                    Mth.equal(pos[2].x(), 1) &&
-                    Mth.equal(pos[3].x(), 1) &&
-                    norm[0].x() > 0) // vertex.normal.x
-            {
-                cull = Direction.EAST;
-            } else if (Mth.equal(pos[0].z(), 0) && // vertex.position.z
-                    Mth.equal(pos[1].z(), 0) &&
-                    Mth.equal(pos[2].z(), 0) &&
-                    Mth.equal(pos[3].z(), 0) &&
-                    norm[0].z() < 0) // vertex.normal.z
-            {
-                cull = Direction.NORTH; // can never remember
-            } else if (Mth.equal(pos[0].z(), 1) && // vertex.position.z
-                    Mth.equal(pos[1].z(), 1) &&
-                    Mth.equal(pos[2].z(), 1) &&
-                    Mth.equal(pos[3].z(), 1) &&
-                    norm[0].z() > 0) // vertex.normal.z
-            {
-                cull = Direction.SOUTH;
-            } else if (Mth.equal(pos[0].y(), 0) && // vertex.position.y
-                    Mth.equal(pos[1].y(), 0) &&
-                    Mth.equal(pos[2].y(), 0) &&
-                    Mth.equal(pos[3].y(), 0) &&
-                    norm[0].y() < 0) // vertex.normal.z
-            {
-                cull = Direction.DOWN; // can never remember
-            } else if (Mth.equal(pos[0].y(), 1) && // vertex.position.y
-                    Mth.equal(pos[1].y(), 1) &&
-                    Mth.equal(pos[2].y(), 1) &&
-                    Mth.equal(pos[3].y(), 1) &&
-                    norm[0].y() > 0) // vertex.normal.y
-            {
-                cull = Direction.UP;
-            }
-        }
-
-        return Pair.of(quadBaker.bakeQuad(), cull);
+       return (Pair<BakedQuad, Direction>)dev.neobridge.runtime.LateLink.stub(Pair.class, this, ObjModel.class, "net/neoforged/neoforge/client/model/obj;/ObjModel", "makeQuad");
     }
 
     @Override
     public BakedModel bake(TextureSlots slots, ModelBaker baker, ModelState state, boolean useAmbientOcclusion, boolean usesBlockLight, ItemTransforms transforms, ContextMap additionalProperties) {
-        Map<String, Boolean> partVisibility = additionalProperties.getOrDefault(NeoForgeModelProperties.PART_VISIBILITY, Map.of());
-        var builder = new SimpleBakedModel.Builder(useAmbientOcclusion, usesBlockLight, true, transforms);
-        builder.particle(baker.findSprite(slots, TextureSlot.PARTICLE.getId()));
-        parts.values().stream().filter(part -> partVisibility.getOrDefault(part.name(), true))
-                .forEach(part -> part.addQuads(builder, slots, baker, state, useAmbientOcclusion, usesBlockLight, transforms, additionalProperties));
-        return builder.build(additionalProperties.getOrDefault(NeoForgeModelProperties.RENDER_TYPE, RenderTypeGroup.EMPTY));
+       return (BakedModel)dev.neobridge.runtime.LateLink.stub(BakedModel.class, this, ObjModel.class, "net/neoforged/neoforge/client/model/obj;/ObjModel", "bake");
     }
 
     public class ModelObject {
@@ -478,21 +356,6 @@ public class ObjModel extends AbstractUnbakedModel {
         }
 
         public void addQuads(SimpleBakedModel.Builder builder, TextureSlots slots, ModelBaker baker, ModelState state, boolean useAmbientOcclusion, boolean usesBlockLight, ItemTransforms transforms, ContextMap additionalProperties) {
-            if (mat == null)
-                return;
-            TextureAtlasSprite texture = baker.findSprite(slots, mat.diffuseColorMap);
-            int tintIndex = mat.diffuseTintIndex;
-            Vector4f colorTint = mat.diffuseColor;
-
-            var rootTransform = additionalProperties.getOrDefault(NeoForgeModelProperties.TRANSFORM, Transformation.identity());
-            var transform = rootTransform.isIdentity() ? state.getRotation() : state.getRotation().compose(rootTransform);
-            for (int[][] face : faces) {
-                Pair<BakedQuad, Direction> quad = makeQuad(face, tintIndex, colorTint, mat.ambientColor, texture, transform);
-                if (quad.getRight() == null)
-                    builder.addUnculledFace(quad.getLeft());
-                else
-                    builder.addCulledFace(quad.getRight(), quad.getLeft());
-            }
         }
     }
 

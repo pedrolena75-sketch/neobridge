@@ -21,7 +21,7 @@ public class BlockTagIngredient implements ICustomIngredient {
 
    @Override
    public Stream<ItemStack> getItems() {
-      return BuiltInRegistries.BLOCK.getTag(this.tag).stream().flatMap(set -> set.stream()).map(h -> new ItemStack(h.value())).filter(s -> !s.is(Items.AIR));
+      return (Stream<ItemStack>)dev.neobridge.runtime.LateLink.stub(Stream.class, this, BlockTagIngredient.class, "net/neoforged/neoforge/common/crafting/BlockTagIngredient", "getItems");
    }
 
    @Override

@@ -18,18 +18,7 @@ import org.jetbrains.annotations.ApiStatus;
 @ApiStatus.Internal
 public class IngredientCodecs {
     public static Codec<Ingredient> codec(Codec<Ingredient> vanillaCodec) {
-        var customIngredientCodec = NeoForgeRegistries.INGREDIENT_TYPES.byNameCodec().<ICustomIngredient>dispatch(
-                "neoforge:ingredient_type", ICustomIngredient::getType, IngredientType::codec);
-        return Codec.xor(customIngredientCodec, vanillaCodec)
-                .xmap(
-                        either -> either.map(ICustomIngredient::toVanilla, i -> i),
-                        ingredient -> {
-                            if (ingredient.isCustom()) {
-                                return Either.left(ingredient.getCustomIngredient());
-                            } else {
-                                return Either.right(ingredient);
-                            }
-                        });
+       return (Codec<Ingredient>)dev.neobridge.runtime.LateLink.stub(Codec.class, null, IngredientCodecs.class, "net/neoforged/neoforge/common/crafting/IngredientCodecs", "codec");
     }
 
     private static final int CUSTOM_INGREDIENT_MARKER = -1000;
@@ -52,12 +41,6 @@ public class IngredientCodecs {
 
             @Override
             public void encode(RegistryFriendlyByteBuf buf, Ingredient ingredient) {
-                if (ingredient.isCustom() && buf.getConnectionType().isNeoForge()) {
-                    buf.writeVarInt(CUSTOM_INGREDIENT_MARKER);
-                    CUSTOM_INGREDIENT_CODEC.encode(buf, ingredient.getCustomIngredient());
-                } else {
-                    vanillaCodec.encode(buf, ingredient);
-                }
             }
         };
     }
@@ -78,12 +61,6 @@ public class IngredientCodecs {
 
             @Override
             public void encode(RegistryFriendlyByteBuf buf, Optional<Ingredient> ingredient) {
-                if (ingredient.isPresent() && ingredient.get().isCustom() && buf.getConnectionType().isNeoForge()) {
-                    buf.writeVarInt(CUSTOM_INGREDIENT_MARKER);
-                    CUSTOM_INGREDIENT_CODEC.encode(buf, ingredient.get().getCustomIngredient());
-                } else {
-                    vanillaCodec.encode(buf, ingredient);
-                }
             }
         };
     }

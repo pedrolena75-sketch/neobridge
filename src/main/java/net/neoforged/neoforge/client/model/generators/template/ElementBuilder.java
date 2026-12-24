@@ -241,10 +241,7 @@ public final class ElementBuilder {
     }
 
     BlockElement build() {
-        Map<Direction, BlockElementFace> faces = this.faces.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().build(), (k1, k2) -> {
-            throw new IllegalArgumentException();
-        }, LinkedHashMap::new));
-        return new BlockElement(from, to, faces, rotation == null ? null : rotation.build(), shade, lightEmission, new ExtraFaceData(this.color, this.blockLight, this.skyLight, this.hasAmbientOcclusion));
+       return (BlockElement)dev.neobridge.runtime.LateLink.stub(BlockElement.class, this, ElementBuilder.class, "net/neoforged/neoforge/client/model/generators/template/ElementBuilder", "build");
     }
 
     ElementBuilder copy() {

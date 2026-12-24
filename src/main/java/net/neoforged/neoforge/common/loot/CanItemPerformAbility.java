@@ -33,7 +33,6 @@ public class CanItemPerformAbility implements LootItemCondition {
 
    @Override
    public boolean test(LootContext context) {
-      ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
-      return tool != null && ((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)tool).canPerformAction(this.ability);
+      return false;
    }
 }

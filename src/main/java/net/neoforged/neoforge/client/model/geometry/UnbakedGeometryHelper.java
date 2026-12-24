@@ -54,7 +54,7 @@ public final class UnbakedGeometryHelper {
    }
 
    public static BakedQuad bakeElementFace(BlockElement element, BlockElementFace face, TextureAtlasSprite sprite, Direction direction, ModelState state) {
-      return FACE_BAKERY.bakeQuad(element.from, element.to, face, sprite, direction, state, element.rotation, element.shade);
+      return (BakedQuad)dev.neobridge.runtime.LateLink.stub(BakedQuad.class, null, UnbakedGeometryHelper.class, "net/neoforged/neoforge/client/model/geometry/UnbakedGeometryHelper", "bakeElementFace");
    }
 
    /**

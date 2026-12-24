@@ -53,7 +53,7 @@ public interface IItemStackExtension {
    }
 
    default int getBurnTime(RecipeType<?> recipeType) {
-      return this.item().getBurnTime(this.self(), recipeType);
+      return 0;
    }
 
    default ItemStack getCraftingRemainingItem() {

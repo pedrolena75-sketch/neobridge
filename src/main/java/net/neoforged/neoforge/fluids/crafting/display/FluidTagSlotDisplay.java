@@ -36,7 +36,7 @@ public record FluidTagSlotDisplay(TagKey<Fluid> tag) implements SlotDisplay {
 
     @Override
     public SlotDisplay.Type<FluidTagSlotDisplay> type() {
-        return NeoForgeMod.FLUID_TAG_SLOT_DISPLAY.get();
+       return (SlotDisplay.Type<FluidTagSlotDisplay>)dev.neobridge.runtime.LateLink.stub(SlotDisplay.Type.class, this, FluidTagSlotDisplay.class, "net/neoforged/neoforge/fluids/crafting/display/FluidTagSlotDisplay", "type");
     }
 
     @Override

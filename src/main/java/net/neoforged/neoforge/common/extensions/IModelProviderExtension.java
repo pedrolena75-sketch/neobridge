@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public interface IModelProviderExtension {
     default ResourceLocation modLocation(String modelPath) {
-        return ResourceLocation.fromNamespaceAndPath(self().modId, modelPath);
+       return (ResourceLocation)dev.neobridge.runtime.LateLink.stub(ResourceLocation.class, this, IModelProviderExtension.class, "net/neoforged/neoforge/common/extensions/IModelProviderExtension", "modLocation");
     }
 
     default ResourceLocation mcLocation(String modelPath) {
