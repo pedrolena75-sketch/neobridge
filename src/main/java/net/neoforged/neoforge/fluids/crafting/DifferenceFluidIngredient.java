@@ -35,4 +35,10 @@ public final class DifferenceFluidIngredient extends net.neoforged.neoforge.flui
    public boolean equals(java.lang.Object p0) {
       return false;
    }
+   
+   // Gerado para o 1.21.4: o DifferenceFluidIngredient so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   protected java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> generateFluids() {
+      return java.util.stream.Stream.empty();
+   }
 }

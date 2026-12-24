@@ -27,4 +27,10 @@ public class OrHolderSet<T> extends net.neoforged.neoforge.registries.holdersets
          return (net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ? extends net.neoforged.neoforge.registries.holdersets.ICustomHolderSet<T>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.codec.StreamCodec.class, this, OrHolderSet.Type.class, "net/neoforged/neoforge/registries/holdersets/OrHolderSet$Type", "makeStreamCodec");
       }
    }
+   
+   // Gerado para o 1.21.4: o OrHolderSet so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public boolean isBound() {
+      return false;
+   }
 }

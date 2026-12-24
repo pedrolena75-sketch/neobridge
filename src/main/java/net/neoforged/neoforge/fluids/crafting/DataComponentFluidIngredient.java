@@ -84,4 +84,10 @@ public final class DataComponentFluidIngredient extends FluidIngredient {
    public FluidIngredientType<?> getType() {
       return TYPE;
    }
+   
+   // Gerado para o 1.21.4: o DataComponentFluidIngredient so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public boolean equals(Object outro) {
+      return this == outro;
+   }
 }

@@ -51,4 +51,10 @@ public class DataMapLoader implements net.minecraft.server.packs.resources.Prepa
          return (java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<?, T>>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, DataMapLoader.LoadResult.class, "net/neoforged/neoforge/registries/DataMapLoader$LoadResult", "results");
       }
    }
+   
+   // Gerado para o 1.21.4: o DataMapLoader so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public java.util.concurrent.CompletableFuture<Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener.PreparationBarrier barrier, net.minecraft.server.packs.resources.ResourceManager manager, java.util.concurrent.Executor fundo, java.util.concurrent.Executor jogo) {
+      return barrier.wait(net.minecraft.util.Unit.INSTANCE).thenRun(() -> {});
+   }
 }

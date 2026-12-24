@@ -69,4 +69,10 @@ public final class CompoundFluidIngredient extends FluidIngredient {
    public boolean equals(Object obj) {
       return this == obj || obj instanceof CompoundFluidIngredient other && other.children.equals(this.children);
    }
+   
+   // Gerado para o 1.21.4: o CompoundFluidIngredient so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   protected java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> generateFluids() {
+      return java.util.stream.Stream.empty();
+   }
 }

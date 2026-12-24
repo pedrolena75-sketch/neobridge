@@ -131,6 +131,12 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
       public boolean isSource(FluidState state) {
          return false;
       }
+      
+      // Gerado para o 1.21.4: o Flowing so declarava a forma publica e este
+      // metodo abstrato do supertipo ficou por implementar.
+      public boolean canConvertToSource(net.minecraft.server.level.ServerLevel level) {
+         return false;
+      }
    }
 
    public static class Source extends BaseFlowingFluid {
@@ -146,6 +152,12 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
       @Override
       public boolean isSource(FluidState state) {
          return true;
+      }
+      
+      // Gerado para o 1.21.4: o Source so declarava a forma publica e este
+      // metodo abstrato do supertipo ficou por implementar.
+      public boolean canConvertToSource(net.minecraft.server.level.ServerLevel level) {
+         return false;
       }
    }
 

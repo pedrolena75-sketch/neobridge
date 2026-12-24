@@ -19,6 +19,11 @@ public final class BiomeModifiers {
       public MapCodec<? extends BiomeModifier> codec() {
          return MapCodec.unit(this);
       }
+      
+      // Gerado para o 1.21.4: o AddFeaturesBiomeModifier so declarava a forma publica e este
+      // metodo abstrato do supertipo ficou por implementar.
+      public void modify(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, net.neoforged.neoforge.common.world.BiomeModifier.Phase phase, net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+      }
    }
 
    public record RemoveFeaturesBiomeModifier(HolderSet<Biome> biomes, HolderSet<PlacedFeature> features, Set<GenerationStep.Decoration> steps)
@@ -31,6 +36,11 @@ public final class BiomeModifiers {
       public MapCodec<? extends BiomeModifier> codec() {
          return MapCodec.unit(this);
       }
+      
+      // Gerado para o 1.21.4: o RemoveFeaturesBiomeModifier so declarava a forma publica e este
+      // metodo abstrato do supertipo ficou por implementar.
+      public void modify(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, net.neoforged.neoforge.common.world.BiomeModifier.Phase phase, net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+      }
    }
 
    public record AddSpawnsBiomeModifier(HolderSet<Biome> biomes, List<MobSpawnSettings.SpawnerData> spawners) implements BiomeModifier {
@@ -42,12 +52,22 @@ public final class BiomeModifiers {
       public MapCodec<? extends BiomeModifier> codec() {
          return MapCodec.unit(this);
       }
+      
+      // Gerado para o 1.21.4: o AddSpawnsBiomeModifier so declarava a forma publica e este
+      // metodo abstrato do supertipo ficou por implementar.
+      public void modify(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, net.neoforged.neoforge.common.world.BiomeModifier.Phase phase, net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder builder) {
+      }
    }
 
    public record RemoveSpawnsBiomeModifier(HolderSet<Biome> biomes, HolderSet<EntityType<?>> entityTypes) implements BiomeModifier {
       @Override
       public MapCodec<? extends BiomeModifier> codec() {
          return MapCodec.unit(this);
+      }
+      
+      // Gerado para o 1.21.4: o RemoveSpawnsBiomeModifier so declarava a forma publica e este
+      // metodo abstrato do supertipo ficou por implementar.
+      public void modify(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome, net.neoforged.neoforge.common.world.BiomeModifier.Phase phase, net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder builder) {
       }
    }
 }

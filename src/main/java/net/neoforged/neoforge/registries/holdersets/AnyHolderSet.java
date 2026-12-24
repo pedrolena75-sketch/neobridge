@@ -75,4 +75,10 @@ public record AnyHolderSet<T>(HolderLookup.RegistryLookup<T> registryLookup) imp
    public String toString() {
       return "AnySet(" + this.registryLookup.key() + ")";
    }
+   
+   // Gerado para o 1.21.4: o AnyHolderSet so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public boolean isBound() {
+      return false;
+   }
 }

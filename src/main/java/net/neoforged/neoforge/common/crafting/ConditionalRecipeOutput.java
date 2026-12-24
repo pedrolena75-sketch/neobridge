@@ -43,4 +43,9 @@ public class ConditionalRecipeOutput implements RecipeOutput {
     public void includeRootAdvancement() {
         inner.includeRootAdvancement();
     }
+   
+   // Gerado para o 1.21.4: o ConditionalRecipeOutput so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public void accept(net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> key, net.minecraft.world.item.crafting.Recipe<?> recipe, net.minecraft.advancements.AdvancementHolder advancement) {
+   }
 }

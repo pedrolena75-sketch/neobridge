@@ -135,6 +135,11 @@ public final class NeoForgeRecipeProvider extends VanillaRecipeProvider {
         private Ingredient enhance(ResourceKey<Recipe<?>> name, Ingredient vanilla) {
            return (Ingredient)dev.neobridge.runtime.LateLink.stub(Ingredient.class, this, NeoForgeRecipeProvider.InterceptingRecipeOutput.class, "net/neoforged/neoforge/common/data/internal/NeoForgeRecipeProvider$InterceptingRecipeOutput", "enhance");
         }
+       
+       // Gerado para o 1.21.4: o InterceptingRecipeOutput so declarava a forma publica e este
+       // metodo abstrato do supertipo ficou por implementar.
+       public void accept(net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> key, net.minecraft.world.item.crafting.Recipe<?> recipe, net.minecraft.advancements.AdvancementHolder advancement) {
+       }
     }
 
     public static final class Runner extends RecipeProvider.Runner {

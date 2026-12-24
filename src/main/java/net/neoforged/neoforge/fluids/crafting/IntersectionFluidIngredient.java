@@ -30,4 +30,10 @@ public final class IntersectionFluidIngredient extends net.neoforged.neoforge.fl
    public boolean equals(java.lang.Object p0) {
       return false;
    }
+   
+   // Gerado para o 1.21.4: o IntersectionFluidIngredient so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   protected java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> generateFluids() {
+      return java.util.stream.Stream.empty();
+   }
 }

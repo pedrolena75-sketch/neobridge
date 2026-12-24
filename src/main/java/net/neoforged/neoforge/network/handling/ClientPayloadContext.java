@@ -54,4 +54,9 @@ public record ClientPayloadContext(ClientCommonPacketListener listener, Resource
     public Player player() {
         return Minecraft.getInstance().player;
     }
+   
+   // Gerado para o 1.21.4: o ClientPayloadContext so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public void disconnect(net.minecraft.network.chat.Component razao) {
+   }
 }

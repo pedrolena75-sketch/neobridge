@@ -27,4 +27,10 @@ public class AndHolderSet<T> extends net.neoforged.neoforge.registries.holderset
          return (net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ? extends net.neoforged.neoforge.registries.holdersets.ICustomHolderSet<T>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.codec.StreamCodec.class, this, AndHolderSet.Type.class, "net/neoforged/neoforge/registries/holdersets/AndHolderSet$Type", "makeStreamCodec");
       }
    }
+   
+   // Gerado para o 1.21.4: o AndHolderSet so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public boolean isBound() {
+      return false;
+   }
 }

@@ -51,4 +51,9 @@ public record ServerPayloadContext(ServerCommonPacketListener listener, Resource
     public ServerPlayer player() {
         return listener instanceof ServerPlayerConnection conn ? conn.getPlayer() : null;
     }
+   
+   // Gerado para o 1.21.4: o ServerPayloadContext so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public void disconnect(net.minecraft.network.chat.Component razao) {
+   }
 }

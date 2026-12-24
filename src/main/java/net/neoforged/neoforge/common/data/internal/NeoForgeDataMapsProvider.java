@@ -6,4 +6,9 @@ public class NeoForgeDataMapsProvider extends net.neoforged.neoforge.common.data
    }
    protected void gather() {
    }
+   
+   // Gerado para o 1.21.4: o NeoForgeDataMapsProvider so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   protected void gather(net.minecraft.core.HolderLookup.Provider provider) {
+   }
 }

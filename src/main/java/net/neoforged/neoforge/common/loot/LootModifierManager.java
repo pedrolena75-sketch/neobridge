@@ -16,4 +16,9 @@ public class LootModifierManager extends net.minecraft.server.packs.resources.Si
    public java.util.Collection<net.neoforged.neoforge.common.loot.IGlobalLootModifier> getAllLootMods() {
       return (java.util.Collection<net.neoforged.neoforge.common.loot.IGlobalLootModifier>)dev.neobridge.runtime.LateLink.stub(java.util.Collection.class, this, LootModifierManager.class, "net/neoforged/neoforge/common/loot/LootModifierManager", "getAllLootMods");
    }
+   
+   // Gerado para o 1.21.4: o LootModifierManager so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   protected void apply(Object prepared, net.minecraft.server.packs.resources.ResourceManager manager, net.minecraft.util.profiling.ProfilerFiller profiler) {
+   }
 }

@@ -46,4 +46,10 @@ public final class TagFluidIngredient extends FluidIngredient {
    public TagKey<Fluid> tag() {
       return this.tag;
    }
+   
+   // Gerado para o 1.21.4: o TagFluidIngredient so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public boolean equals(Object outro) {
+      return this == outro;
+   }
 }

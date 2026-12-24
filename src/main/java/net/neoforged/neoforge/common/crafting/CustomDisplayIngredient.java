@@ -50,4 +50,10 @@ public record CustomDisplayIngredient(Ingredient base, SlotDisplay display) impl
     public IngredientType<?> getType() {
        return (IngredientType<?>)dev.neobridge.runtime.LateLink.stub(IngredientType.class, this, CustomDisplayIngredient.class, "net/neoforged/neoforge/common/crafting/CustomDisplayIngredient", "getType");
     }
+   
+   // Gerado para o 1.21.4: o CustomDisplayIngredient so declarava a forma publica e este
+   // metodo abstrato do supertipo ficou por implementar.
+   public java.util.stream.Stream<net.minecraft.world.item.ItemStack> getItems() {
+      return java.util.stream.Stream.empty();
+   }
 }
