@@ -1,16 +1,9 @@
 package dev.neobridge.mixin.client.event;
 
-import com.mojang.datafixers.util.Pair;
 import dev.neobridge.event.BridgeEventBus;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.server.packs.resources.ResourceProvider;
-import net.neoforged.fml.ModLoader;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,13 +29,4 @@ public abstract class GameRendererMixin {
       }
    }
 
-   /** Shaders de mods NeoForge: carregados com o ResourceProvider da recarga, como no NeoForge. */
-   @Inject(method = "reloadShaders", at = @At("TAIL"))
-   private void neobridge$registerShaders(ResourceProvider provider, CallbackInfo ci) {
-      List<Pair<ShaderInstance, Consumer<ShaderInstance>>> shaders = new ArrayList<>();
-      ModLoader.postEvent(new RegisterShadersEvent(provider, shaders));
-      for (Pair<ShaderInstance, Consumer<ShaderInstance>> pair : shaders) {
-         pair.getSecond().accept(pair.getFirst());
-      }
-   }
 }

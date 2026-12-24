@@ -47,6 +47,8 @@ public final class NeoBridgeClient implements ClientModInitializer {
       }
 
       hooksDone = true;
+      // junta os shaders dos mods aos do vanilla; o ShaderManagerMixin le esta lista
+      net.neoforged.neoforge.client.CoreShaderManager.init();
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Block(), "registrar cores de blocos");
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Item(), "registrar cores de itens");
       registerSpawnEggColors();

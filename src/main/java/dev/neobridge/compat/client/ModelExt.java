@@ -485,17 +485,9 @@ public final class ModelExt {
       }
    }
 
-   public static net.minecraft.client.renderer.ShaderInstance newShader(
-      net.minecraft.server.packs.resources.ResourceProvider provider, ResourceLocation location, com.mojang.blaze3d.vertex.VertexFormat format
-   ) throws java.io.IOException {
-      // o construtor vanilla junta o nome a "minecraft:shaders/core/": com "create:glowing_shader" o caminho fica
-      // invalido e o carregamento de recursos parava a ~90%. A Fabric API so aceita outro namespace no FabricShaderProgram.
-      if (ResourceLocation.DEFAULT_NAMESPACE.equals(location.getNamespace())) {
-         return new net.minecraft.client.renderer.ShaderInstance(provider, location.getPath(), format);
-      }
-
-      return new net.fabricmc.fabric.impl.client.rendering.FabricShaderProgram(provider, location, format);
-   }
+   // shortcut: o newShader desapareceu -- o ShaderInstance nao existe no 1.21.4 e o
+   // CompiledShaderProgram tem construtor privado (so se cria por link()). Nenhum mod compilado
+   // para 1.21.4 pode referir a classe antiga, logo nao havia o que remapear.
 
    private static net.minecraft.client.resources.model.ModelBakery bakery;
    private static java.util.Map<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.UnbakedModel> topLevelModels = java.util.Map.of();

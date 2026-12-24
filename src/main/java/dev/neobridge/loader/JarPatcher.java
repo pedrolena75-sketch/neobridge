@@ -87,7 +87,6 @@ public final class JarPatcher {
          "<init>",
          "(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V"
       ),
-      new JarPatcher.Target("dev/neobridge/compat/client/ModelExt", "newShader", null),
       new JarPatcher.Target("net/minecraft/server/packs/metadata/pack/PackMetadataSection", "<init>", "(Lnet/minecraft/network/chat/Component;I)V"),
       new JarPatcher.Target("dev/neobridge/compat/VanillaStatics", "packMetadata", null)
    );
