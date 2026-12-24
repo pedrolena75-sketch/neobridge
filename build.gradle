@@ -26,6 +26,11 @@ loom {
 }
 
 dependencies {
+   // o codigo do NeoForge usa anotacoes JSR-305 (javax.annotation.*)
+   compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+   // a consola do NeoForge usa jline; o Minecraft ja o traz, mas o Loom nao o expoe a compilacao
+   compileOnly 'org.jline:jline:3.20.0'
+
     minecraft "com.mojang:minecraft:$project.minecraft_version"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:$project.fabric_loader_version"
@@ -122,4 +127,9 @@ remapJar {
     doLast {
         relocateNeoForge(archiveFile.get().asFile)
     }
+}
+
+// temporario, so para medir: sem isto o javac para aos 100 erros
+tasks.withType(JavaCompile).configureEach {
+   options.compilerArgs << '-Xmaxerrs' << '100000' << '-Xmaxwarns' << '100'
 }
