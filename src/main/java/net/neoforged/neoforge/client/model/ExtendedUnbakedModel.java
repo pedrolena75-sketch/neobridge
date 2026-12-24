@@ -25,6 +25,7 @@ public interface ExtendedUnbakedModel extends UnbakedModel {
     }
 
     // Re-abstract the extended version
-    @Override
+    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+    // Fica como metodo proprio, para o nome nao sair da API.
     BakedModel bake(TextureSlots textures, ModelBaker baker, ModelState modelState, boolean useAmbientOcclusion, boolean usesBlockLight, ItemTransforms itemTransforms, ContextMap additionalProperties);
 }

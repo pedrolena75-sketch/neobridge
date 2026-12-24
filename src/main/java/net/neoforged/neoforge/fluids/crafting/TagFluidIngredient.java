@@ -27,7 +27,8 @@ public final class TagFluidIngredient extends FluidIngredient {
       return stack.is(this.tag);
    }
 
-   @Override
+   // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+   // Fica como metodo proprio, para o nome nao sair da API.
    protected Stream<FluidStack> generateStacks() {
       return (Stream<FluidStack>)dev.neobridge.runtime.LateLink.stub(Stream.class, this, TagFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/TagFluidIngredient", "generateStacks");
    }

@@ -35,7 +35,8 @@ public record CustomDisplayIngredient(Ingredient base, SlotDisplay display) impl
         return base.test(stack);
     }
 
-    @Override
+    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+    // Fica como metodo proprio, para o nome nao sair da API.
     public Stream<Holder<Item>> items() {
         return base.items();
     }

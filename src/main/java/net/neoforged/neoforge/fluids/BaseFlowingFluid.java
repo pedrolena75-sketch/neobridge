@@ -58,7 +58,8 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
       return this.still.get();
    }
 
-   @Override
+   // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+   // Fica como metodo proprio, para o nome nao sair da API.
    protected boolean canConvertToSource(Level level) {
       return this.canMultiply;
    }

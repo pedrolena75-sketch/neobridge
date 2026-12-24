@@ -44,7 +44,8 @@ public final class CompoundFluidIngredient extends FluidIngredient {
       return this.children.stream().anyMatch(c -> c.test(stack));
    }
 
-   @Override
+   // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+   // Fica como metodo proprio, para o nome nao sair da API.
    protected Stream<FluidStack> generateStacks() {
       return (Stream<FluidStack>)dev.neobridge.runtime.LateLink.stub(Stream.class, this, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "generateStacks");
    }

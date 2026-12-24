@@ -68,7 +68,8 @@ public abstract class AbstractUnbakedModel implements ExtendedUnbakedModel {
         return this.parent;
     }
 
-    @Override
+    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+    // Fica como metodo proprio, para o nome nao sair da API.
     public void fillAdditionalProperties(ContextMap.Builder propertiesBuilder) {
         NeoForgeModelProperties.fillRootTransformProperty(propertiesBuilder, this.parameters.rootTransform());
         NeoForgeModelProperties.fillRenderTypeProperty(propertiesBuilder, this.parameters.renderTypeGroup());

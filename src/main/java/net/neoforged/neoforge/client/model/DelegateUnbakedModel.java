@@ -60,7 +60,8 @@ public abstract class DelegateUnbakedModel implements ExtendedUnbakedModel {
         return this.wrapped.getParent();
     }
 
-    @Override
+    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+    // Fica como metodo proprio, para o nome nao sair da API.
     public void fillAdditionalProperties(ContextMap.Builder propertiesBuilder) {
     }
 }

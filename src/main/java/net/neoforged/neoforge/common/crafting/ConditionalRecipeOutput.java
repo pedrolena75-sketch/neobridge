@@ -34,7 +34,8 @@ public class ConditionalRecipeOutput implements RecipeOutput {
         return inner.advancement();
     }
 
-    @Override
+    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+    // Fica como metodo proprio, para o nome nao sair da API.
     public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
     }
 

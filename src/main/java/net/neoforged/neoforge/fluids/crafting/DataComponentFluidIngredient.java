@@ -69,7 +69,8 @@ public final class DataComponentFluidIngredient extends FluidIngredient {
          && (this.strict ? this.components.asPatch().equals(stack.getComponentsPatch()) : this.components.test(stack.getComponents()));
    }
 
-   @Override
+   // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+   // Fica como metodo proprio, para o nome nao sair da API.
    protected Stream<FluidStack> generateStacks() {
       return this.fluids.stream().map(f -> new FluidStack(f, FluidType.BUCKET_VOLUME, this.components.asPatch()));
    }

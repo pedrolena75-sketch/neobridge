@@ -3,13 +3,16 @@ package dev.neobridge.compat;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.BlockTagIngredient;
@@ -94,8 +97,8 @@ public final class CustomIngredientBridge {
       }
 
       @Override
-      public List<ItemStack> getMatchingStacks() {
-         return this.ingredient.getItems().toList();
+      public Stream<Holder<Item>> getMatchingItems() {
+         return this.ingredient.items();
       }
 
       @Override
@@ -129,7 +132,7 @@ public final class CustomIngredientBridge {
       }
 
       @Override
-      public MapCodec<CustomIngredientBridge.Adapter> getCodec(boolean allowEmpty) {
+      public MapCodec<CustomIngredientBridge.Adapter> getCodec() {
          return this.codec;
       }
 

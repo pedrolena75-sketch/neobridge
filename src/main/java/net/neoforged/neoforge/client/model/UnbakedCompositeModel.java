@@ -128,7 +128,8 @@ public class UnbakedCompositeModel extends AbstractUnbakedModel {
            return (List<BakedQuad>)dev.neobridge.runtime.LateLink.stub(List.class, this, UnbakedCompositeModel.Baked.class, "net/neoforged/neoforge/client/model/UnbakedCompositeModel$Baked", "getQuads");
         }
 
-        @Override
+        // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+        // Fica como metodo proprio, para o nome nao sair da API.
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
            return (ModelData)dev.neobridge.runtime.LateLink.stub(ModelData.class, this, UnbakedCompositeModel.Baked.class, "net/neoforged/neoforge/client/model/UnbakedCompositeModel$Baked", "getModelData");
         }
@@ -158,12 +159,14 @@ public class UnbakedCompositeModel extends AbstractUnbakedModel {
             return transforms;
         }
 
-        @Override
+        // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+        // Fica como metodo proprio, para o nome nao sair da API.
         public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
            return (ChunkRenderTypeSet)dev.neobridge.runtime.LateLink.stub(ChunkRenderTypeSet.class, this, UnbakedCompositeModel.Baked.class, "net/neoforged/neoforge/client/model/UnbakedCompositeModel$Baked", "getRenderTypes");
         }
 
-        @Override
+        // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+        // Fica como metodo proprio, para o nome nao sair da API.
         public List<BakedModel> getRenderPasses(ItemStack itemStack) {
             return itemPasses;
         }

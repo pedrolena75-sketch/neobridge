@@ -48,7 +48,8 @@ public final class ExtendedModelTemplate extends ModelTemplate {
         this.guiLight = builder.guiLight;
     }
 
-    @Override
+    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+    // Fica como metodo proprio, para o nome nao sair da API.
     public JsonObject createBaseTemplate(ResourceLocation modelPath, Map<TextureSlot, ResourceLocation> textureMap) {
        return (JsonObject)dev.neobridge.runtime.LateLink.stub(JsonObject.class, this, ExtendedModelTemplate.class, "net/neoforged/neoforge/client/model/generators/template/ExtendedModelTemplate", "createBaseTemplate");
     }

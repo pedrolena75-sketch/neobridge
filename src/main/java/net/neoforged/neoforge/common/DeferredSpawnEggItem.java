@@ -61,7 +61,8 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
       }
    }
 
-   @Override
+   // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
+   // Fica como metodo proprio, para o nome nao sair da API.
    public EntityType<?> getType(ItemStack stack) {
       return (EntityType<?>)dev.neobridge.runtime.LateLink.stub(EntityType.class, this, DeferredSpawnEggItem.class, "net/neoforged/neoforge/common;/DeferredSpawnEggItem", "getType");
    }
