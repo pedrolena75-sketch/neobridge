@@ -27,7 +27,7 @@ import org.jetbrains.annotations.ApiStatus;
  * e essa a diferenca de comportamento que conta.
  */
 @ApiStatus.Internal
-public record ClientPayloadContext(ClientCommonPacketListener listener, ResourceLocation payloadId) implements IPayloadContext {
+public record ClientPayloadContext(net.neoforged.neoforge.common.extensions.ICommonPacketListener listener, ResourceLocation payloadId) implements IPayloadContext {
     @Override
     public void handle(CustomPacketPayload payload) {}
 
@@ -58,5 +58,9 @@ public record ClientPayloadContext(ClientCommonPacketListener listener, Resource
    // Gerado para o 1.21.4: o ClientPayloadContext so declarava a forma publica e este
    // metodo abstrato do supertipo ficou por implementar.
    public void disconnect(net.minecraft.network.chat.Component razao) {
+   }
+   
+   // Gerado para o 1.21.4, pelo mesmo motivo do metodo acima.
+   public void reply(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
    }
 }

@@ -90,4 +90,15 @@ public final class DataComponentFluidIngredient extends FluidIngredient {
    public boolean equals(Object outro) {
       return this == outro;
    }
+   
+   // Gerado para o 1.21.4, pelo mesmo motivo do metodo acima.
+   public int hashCode() {
+      return System.identityHashCode(this);
+   }
+
+   // Gerados para o 1.21.4: abstratos do FluidIngredient que a casca nao trazia.
+   protected java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> generateFluids() {
+      return java.util.stream.Stream.empty();
+   }
+
 }

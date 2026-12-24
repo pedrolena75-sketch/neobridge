@@ -24,7 +24,7 @@ import org.jetbrains.annotations.ApiStatus;
  * vanilla. O enqueueWork e que corre a tarefa na hora em vez de a por na fila do fio principal.
  */
 @ApiStatus.Internal
-public record ServerPayloadContext(ServerCommonPacketListener listener, ResourceLocation payloadId) implements IPayloadContext {
+public record ServerPayloadContext(net.neoforged.neoforge.common.extensions.ICommonPacketListener listener, ResourceLocation payloadId) implements IPayloadContext {
     @Override
     public void handle(CustomPacketPayload payload) {}
 
@@ -55,5 +55,9 @@ public record ServerPayloadContext(ServerCommonPacketListener listener, Resource
    // Gerado para o 1.21.4: o ServerPayloadContext so declarava a forma publica e este
    // metodo abstrato do supertipo ficou por implementar.
    public void disconnect(net.minecraft.network.chat.Component razao) {
+   }
+   
+   // Gerado para o 1.21.4, pelo mesmo motivo do metodo acima.
+   public void reply(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
    }
 }
