@@ -1,292 +1,721 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.registries;
 
-import dev.neobridge.NeoBridge;
-import dev.neobridge.registry.ExtraRegistries;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponentType.Builder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * A helper class to aid in registering objects to modded and {@linkplain BuiltInRegistries vanilla registries} and
+ * provide deferred suppliers to access those objects.
+ *
+ * <p>This class maintains a list of all suppliers for entries and registers them during the proper {@link RegisterEvent}
+ * event, after being {@linkplain #register(IEventBus) registered} to an event bus.
+ *
+ * <p>Suppliers should return <em>new</em> instances every time they are invoked.
+ *
+ * <p>To create an instance of this helper class, use any of the three factory methods: {@link #create(Registry, String)},
+ * {@link #create(ResourceKey, String)}, or {@link #create(ResourceLocation, String)}. There are also specialized
+ * subclasses of this helper for {@link Block}s and {@link Item}s, created through {@link #createBlocks(String)} and
+ * {@link #createItems(String)} respectively. (Be sure to <em>store the concrete type</em> of those subclasses, rather than
+ * storing them generically as {@code DeferredRegister<Block>} or {@code DeferredRegister<Item>}.)
+ *
+ * <p>Here are some common examples for using this class:
+ *
+ * <pre>{@code
+ * private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+ * private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
+ * private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, MODID);
+ *
+ * // If you don't care about the actual Block class, use the simple variants
+ * public static final DeferredBlock<Block> ROCK_BLOCK = BLOCKS.registerSimpleBlock("rock", Block.Properties.create(Material.ROCK));
+ * public static final DeferredItem<BlockItem> ROCK_ITEM = ITEMS.registerSimpleBlockItem(ROCK_BLOCK, new Item.Properties());
+ *
+ * // Otherwise, use the regular (non-'simple') variants
+ * public static final DeferredBlock<SpecialRockBlock> SPECIAL_ROCK_BLOCK = BLOCKS.registerBlock("special_rock",
+ *         SpecialRockBlock::new, Block.Properties.create(Material.ROCK));
+ * // (#registerSimpleBlockItem does not have a non-'simple' variant -- register an item in the usual way)
+ * public static final DeferredItem<SpecialRockItem> SPECIAL_ROCK_ITEM = ITEMS.register("special_rock",
+ *         () -> new SpecialRockItem(SPECIAL_ROCK_BLOCK.get(), new Item.Properties()))
+ *
+ * // (Can be DeferredHolder<BlockEntityType<?>, BlockEntityType<RockBlockEntity>> if you prefer)
+ * public static final Supplier<BlockEntityType<RockBlockEntity>> ROCK_BLOCK_ENTITY = BLOCK_ENTITIES.register("rock",
+ *         () -> BlockEntityType.Builder.of(RockBlockEntity::new, ROCK_BLOCK.get()).build(null));
+ *
+ * public ExampleMod(IEventBus modBus) {
+ *     ITEMS.register(modBus);
+ *     BLOCKS.register(modBus);
+ *     BLOCK_ENTITIES.register(modBus);
+ * }
+ * }</pre>
+ *
+ * @param <T> the base registry type
+ *
+ * @see DeferredRegister.Blocks
+ * @see DeferredRegister.Items
+ */
 public class DeferredRegister<T> {
-   private final ResourceKey<? extends Registry<T>> registryKey;
-   private final String namespace;
-   private final Map<DeferredHolder<T, ? extends T>, Supplier<? extends T>> entries = new LinkedHashMap<>();
-   private boolean registeredToBus;
-   private boolean registered;
+    /**
+     * DeferredRegister factory for modded registries or {@linkplain BuiltInRegistries vanilla registries}.
+     * <p>
+     * If the registry is never created, any {@link DeferredHolder}s made from this DeferredRegister will throw an exception.
+     *
+     * @param registry  the registry to register to
+     * @param namespace the namespace for all objects registered to this DeferredRegister
+     * @see #create(ResourceKey, String)
+     * @see #create(ResourceLocation, String)
+     * @see #createItems(String)
+     * @see #createBlocks(String)
+     */
+    public static <T> DeferredRegister<T> create(Registry<T> registry, String namespace) {
+        return new DeferredRegister<>(registry.key(), namespace);
+    }
 
-   protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
-      this.registryKey = registryKey;
-      this.namespace = namespace;
-   }
+    /**
+     * DeferredRegister factory for modded registries or {@linkplain BuiltInRegistries vanilla registries} to lookup based on the provided registry key. Supports both registries that already exist or do not exist yet.
+     * <p>
+     * If the registry is never created, any {@link DeferredHolder}s made from this DeferredRegister will throw an exception.
+     *
+     * @param key       the key of the registry to reference. May come from another DeferredRegister through {@link #getRegistryKey()}.
+     * @param namespace the namespace for all objects registered to this DeferredRegister
+     * @see #create(Registry, String)
+     * @see #create(ResourceLocation, String)
+     * @see #createItems(String)
+     * @see #createBlocks(String)
+     */
+    public static <T> DeferredRegister<T> create(ResourceKey<? extends Registry<T>> key, String namespace) {
+        return new DeferredRegister<>(key, namespace);
+    }
 
-   /** Como no Forge: DeferredRegister.create(ForgeRegistries.ITEMS, "modid"). */
-   public static <T> DeferredRegister<T> create(IForgeRegistry<T> registry, String namespace) {
-      return create(registry.neobridge$registry(), namespace);
-   }
+    /**
+     * DeferredRegister factory for custom forge registries or {@link BuiltInRegistries vanilla registries} to lookup based on the provided registry name. Supports both registries that already exist or do not exist yet.
+     * <p>
+     * If the registry is never created, any {@link DeferredHolder}s made from this DeferredRegister will throw an exception.
+     *
+     * @param registryName The name of the registry, should include namespace. May come from another DeferredRegister through {@link #getRegistryName()}.
+     * @param modid        The namespace for all objects registered to this DeferredRegister
+     * @see #create(Registry, String)
+     * @see #create(ResourceKey, String)
+     * @see #createItems(String)
+     * @see #createBlocks(String)
+     */
+    public static <B> DeferredRegister<B> create(ResourceLocation registryName, String modid) {
+        return new DeferredRegister<>(ResourceKey.createRegistryKey(registryName), modid);
+    }
 
-   public static <T> DeferredRegister<T> create(Registry<T> registry, String namespace) {
-      return new DeferredRegister<>(registry.key(), namespace);
-   }
+    /**
+     * Factory for a specialized {@link DeferredRegister} for {@link Item Items}.
+     *
+     * @param modid The namespace for all objects registered to this {@link DeferredRegister}
+     * @see #create(Registry, String)
+     * @see #create(ResourceKey, String)
+     * @see #create(ResourceLocation, String)
+     * @see #createBlocks(String)
+     */
+    public static DeferredRegister.Items createItems(String modid) {
+        return new Items(modid);
+    }
 
-   public static <T> DeferredRegister<T> create(ResourceKey<? extends Registry<T>> key, String namespace) {
-      return new DeferredRegister<>(key, namespace);
-   }
+    /**
+     * Factory for a specialized DeferredRegister for {@link Block Blocks}.
+     *
+     * @param modid The namespace for all objects registered to this DeferredRegister
+     * @see #create(Registry, String)
+     * @see #create(ResourceKey, String)
+     * @see #create(ResourceLocation, String)
+     * @see #createItems(String)
+     */
+    public static DeferredRegister.Blocks createBlocks(String modid) {
+        return new Blocks(modid);
+    }
 
-   public static <T> DeferredRegister<T> create(ResourceLocation registryName, String namespace) {
-      return new DeferredRegister<>(ResourceKey.createRegistryKey(registryName), namespace);
-   }
+    /**
+     * Factory for a specialized DeferredRegister for {@link DataComponentType DataComponentTypes}.
+     *
+     * @param registryKey The key for the data component type registry, like {@link Registries#DATA_COMPONENT_TYPE} for item data components
+     * @param modid       The namespace for all objects registered to this DeferredRegister
+     * @see #create(Registry, String)
+     * @see #create(ResourceKey, String)
+     * @see #create(ResourceLocation, String)
+     * @see #createItems(String)
+     */
+    public static DataComponents createDataComponents(ResourceKey<Registry<DataComponentType<?>>> registryKey, String modid) {
+        return new DataComponents(registryKey, modid);
+    }
 
-   public static DeferredRegister.Items createItems(String modid) {
-      return new DeferredRegister.Items(modid);
-   }
+    /**
+     * Factory for a specialized DeferredRegister for {@link EntityType EntityTypes}.
+     *
+     * @param modid The namespace for all objects registered to this DeferredRegister
+     * @see #create(Registry, String)
+     * @see #create(ResourceKey, String)
+     * @see #create(ResourceLocation, String)
+     */
+    public static Entities createEntities(String modid) {
+        return new Entities(modid);
+    }
 
-   public static DeferredRegister.Blocks createBlocks(String modid) {
-      return new DeferredRegister.Blocks(modid);
-   }
+    private final ResourceKey<? extends Registry<T>> registryKey;
+    private final String namespace;
+    private final Map<DeferredHolder<T, ? extends T>, Supplier<? extends T>> entries = new LinkedHashMap<>();
+    private final Set<DeferredHolder<T, ? extends T>> entriesView = Collections.unmodifiableSet(entries.keySet());
+    private final Map<ResourceLocation, ResourceLocation> aliases = new HashMap<>();
 
-   public static DeferredRegister.DataComponents createDataComponents(String modid) {
-      return new DeferredRegister.DataComponents(Registries.DATA_COMPONENT_TYPE, modid);
-   }
+    @Nullable
+    private Registry<T> customRegistry;
+    @Nullable
+    private RegistryHolder<T> registryHolder;
+    private boolean seenRegisterEvent = false;
+    private boolean seenNewRegistryEvent = false;
+    private boolean registeredEventBus = false;
 
-   public static DeferredRegister.DataComponents createDataComponents(ResourceKey<Registry<DataComponentType<?>>> registryKey, String modid) {
-      return new DeferredRegister.DataComponents(registryKey, modid);
-   }
+    protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
+        this.registryKey = Objects.requireNonNull(registryKey);
+        this.namespace = Objects.requireNonNull(namespace);
+    }
 
-   public <I extends T> DeferredHolder<T, I> register(String name, Supplier<? extends I> sup) {
-      return this.register(name, key -> sup.get());
-   }
+    /**
+     * Adds a new entry to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created entry automatically.
+     *
+     * @param name The new entry's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+     * @param sup  A factory for the new entry. The factory should not cache the created entry.
+     * @return A {@link DeferredHolder} that will track updates from the registry for this entry.
+     */
+    public <I extends T> DeferredHolder<T, I> register(final String name, final Supplier<? extends I> sup) {
+        return this.register(name, key -> sup.get());
+    }
 
-   public <I extends T> DeferredHolder<T, I> register(String name, Function<ResourceLocation, ? extends I> func) {
-      if (this.registered) {
-         throw new IllegalStateException("Nao e possivel registrar '" + name + "' depois do RegisterEvent");
-      } else {
-         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(this.namespace, name);
-         DeferredHolder<T, I> holder = this.createHolder(this.registryKey, id);
-         if (this.entries.putIfAbsent(holder, () -> (T)func.apply(id)) != null) {
-            throw new IllegalArgumentException("Entrada duplicada: " + id);
-         } else {
-            return holder;
-         }
-      }
-   }
+    /**
+     * Adds a new entry to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created entry automatically.
+     *
+     * @param name The new entry's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+     * @param func A factory for the new entry. The factory should not cache the created entry.
+     * @return A {@link DeferredHolder} that will track updates from the registry for this entry.
+     */
+    public <I extends T> DeferredHolder<T, I> register(final String name, final Function<ResourceLocation, ? extends I> func) {
+        if (seenRegisterEvent)
+            throw new IllegalStateException("Cannot register new entries to DeferredRegister after RegisterEvent has been fired.");
+        Objects.requireNonNull(name);
+        Objects.requireNonNull(func);
+        final ResourceLocation key = ResourceLocation.fromNamespaceAndPath(namespace, name);
 
-   protected <I extends T> DeferredHolder<T, I> createHolder(ResourceKey<? extends Registry<T>> registryKey, ResourceLocation key) {
-      return DeferredHolder.create(registryKey, key);
-   }
+        DeferredHolder<T, I> ret = createHolder(this.registryKey, key);
 
-   public void register(IEventBus bus) {
-      if (this.registeredToBus) {
-         throw new IllegalStateException("DeferredRegister ja foi registrado em um bus");
-      } else {
-         this.registeredToBus = true;
-         // o registro pode ainda nao existir: mods criam os seus no NewRegistryEvent (ex.: draconicevolution:modules),
-         // que corre depois dos construtores. So se sabe se faltou no fim (neobridge$reportMissingRegistries).
-         ON_BUS.add(this);
-         bus.addListener(RegisterEvent.class, this::addEntries);
-      }
-   }
+        if (entries.putIfAbsent(ret, () -> func.apply(key)) != null) {
+            throw new IllegalArgumentException("Duplicate registration " + name);
+        }
 
-   private static final java.util.List<DeferredRegister<?>> ON_BUS = new java.util.concurrent.CopyOnWriteArrayList<>();
+        return ret;
+    }
 
-   /** Chamado pelo NeoBridge depois de todos os RegisterEvent: entradas cujo registro nao existe (nem do jogo, nem de mods). */
-   public static void neobridge$reportMissingRegistries() {
-      for (DeferredRegister<?> dr : ON_BUS) {
-         if (!dr.registered && !dr.entries.isEmpty() && !dev.neobridge.NeoModManager.isDisabled(dr.namespace)) {
-            NeoBridge.LOG.warn(
-               "DeferredRegister de '{}' para {}: o registro nao existe (nenhum mod o criou), {} entrada(s) ficam por registrar",
-               dr.namespace,
-               dr.registryKey.location(),
-               dr.entries.size()
-            );
-         }
-      }
-   }
+    /**
+     * Create a {@link DeferredHolder} or an inheriting type to be stored.
+     *
+     * @param registryKey The key of the registry.
+     * @param key         The resource location of the entry.
+     * @return The new instance of {@link DeferredHolder} or an inheriting type.
+     * @param <I> The specific type of the entry.
+     */
+    protected <I extends T> DeferredHolder<T, I> createHolder(ResourceKey<? extends Registry<T>> registryKey, ResourceLocation key) {
+        return DeferredHolder.create(registryKey, key);
+    }
 
-   private void addEntries(RegisterEvent event) {
-      if (event.getRegistryKey().equals(this.registryKey)) {
-         this.registered = true;
-         Registry<T> registry = event.getRegistry(this.registryKey);
+    /**
+     * This method is used to configure a custom modded registry. It can only be invoked by a single DeferredRegister instance for a given registry key.
+     *
+     * @param consumer A consumer that configures the provided RegistryBuilder during {@link NewRegistryEvent}
+     * @return The {@link Registry} linked to {@link #getRegistryKey()}.
+     */
+    public Registry<T> makeRegistry(final Consumer<RegistryBuilder<T>> consumer) {
+        return makeRegistry(this.registryKey.location(), consumer);
+    }
 
-         for (Entry<DeferredHolder<T, ? extends T>, Supplier<? extends T>> e : this.entries.entrySet()) {
-            Registry.register(registry, e.getKey().getId(), e.getValue().get());
-         }
-      }
-   }
+    /**
+     * Returns a supplier for the {@link Registry} linked to this deferred register. For vanilla registries, this will always return a non-null registry. For modded registries, a non-null registry will only be returned after {@link NewRegistryEvent} fires, or if {@link #makeRegistry(Consumer)} is called on this same DeferredRegister instance.
+     * <p>
+     * To register additional DeferredRegisters for custom modded registries, use {@link #create(ResourceKey, String)} which can take a registry key from {@link #getRegistryKey()}.
+     */
+    public Supplier<Registry<T>> getRegistry() {
+        if (this.registryHolder == null)
+            this.registryHolder = new RegistryHolder<>(this.registryKey);
 
-   public TagKey<T> createTagKey(String path) {
-      return this.createTagKey(ResourceLocation.fromNamespaceAndPath(this.namespace, path));
-   }
+        return this.registryHolder;
+    }
 
-   public TagKey<T> createTagKey(ResourceLocation location) {
-      return TagKey.create(this.registryKey, location);
-   }
+    /**
+     * Creates a tag key based on the current namespace and provided path as the location and the registry name linked to this DeferredRegister. To control the namespace, use {@link #createTagKey(ResourceLocation)}.
+     *
+     * @see #createTagKey(ResourceLocation)
+     */
+    public TagKey<T> createTagKey(String path) {
+        Objects.requireNonNull(path);
+        return createTagKey(ResourceLocation.fromNamespaceAndPath(this.namespace, path));
+    }
 
-   /**
-    * O id antigo passa a apontar para o novo. E assim que um mod muda o nome de um bloco ou de um item sem que os
-    * mundos ja gravados percam o que la esta; era um metodo vazio, e o jogador perdia tudo o que tivesse o id antigo.
-    */
-   public void addAlias(ResourceLocation from, ResourceLocation to) {
-      dev.neobridge.compat.RegistryAliases.add(this.registryKey.location(), from, to);
-   }
+    /**
+     * Creates a tag key based on the provided resource location and the registry name linked to this DeferredRegister. To use the {@linkplain #getNamespace() current namespace} as the tag key namespace automatically, use {@link #createTagKey(String)}.
+     *
+     * @see #createTagKey(String)
+     */
+    public TagKey<T> createTagKey(ResourceLocation location) {
+        Objects.requireNonNull(location);
+        return TagKey.create(this.registryKey, location);
+    }
 
-   /**
-    * O makeRegistry do Forge e do NeoForge, que nao existia: e assim que um mod cria um registo so dele (os tipos de
-    * maquina do Create, por exemplo). Sem isto a chamada nao encontrava metodo nenhum e o mod ficava sem o registo,
-    * rebentando na primeira vez que lhe tocasse. Sao varias formas porque a assinatura mudou entre versoes.
-    */
-   public Supplier<IForgeRegistry<T>> makeRegistry(Supplier<RegistryBuilder<T>> sup) {
-      Registry<T> registry = sup.get().create();
-      return () -> () -> registry;
-   }
+    /**
+     * Adds an alias that maps from the name specified by <code>from</code> to the name specified by <code>to</code>.
+     * <p>
+     * Any registry lookups that target the first name will resolve as the second name, if the first name is not present.
+     *
+     * @param from The source registry name to alias from.
+     * @param to   The target registry name to alias to.
+     */
+    public void addAlias(ResourceLocation from, ResourceLocation to) {
+        if (seenRegisterEvent)
+            throw new IllegalStateException("Cannot add aliases to DeferredRegister after RegisterEvent has been fired.");
 
-   public Supplier<IForgeRegistry<T>> makeRegistry(Class<T> type, Supplier<RegistryBuilder<T>> sup) {
-      return this.makeRegistry(sup);
-   }
+        this.aliases.put(from, to);
+    }
 
-   public Registry<T> makeRegistry(java.util.function.Consumer<RegistryBuilder<T>> consumer) {
-      RegistryBuilder<T> builder = new RegistryBuilder<>(this.registryKey);
-      consumer.accept(builder);
-      return builder.create();
-   }
+    /**
+     * Adds our event handler to the specified event bus, this MUST be called in order for this class to function. See {@link DeferredRegister the example usage}.
+     *
+     * @param bus The Mod Specific event bus.
+     */
+    public void register(IEventBus bus) {
+        if (this.registeredEventBus)
+            throw new IllegalStateException("Cannot register DeferredRegister to more than one event bus.");
+        this.registeredEventBus = true;
+        bus.addListener(this::addEntries);
+        bus.addListener(this::addRegistry);
+    }
 
-   public Registry<T> makeRegistry(java.util.function.UnaryOperator<RegistryBuilder<T>> op) {
-      return op.apply(new RegistryBuilder<>(this.registryKey)).create();
-   }
+    /**
+     * @return The unmodifiable view of registered entries. Useful for bulk operations on all values.
+     */
+    public Collection<DeferredHolder<T, ? extends T>> getEntries() {
+        return entriesView;
+    }
 
-   public Supplier<Registry<T>> getRegistry() {
-      return () -> {
-         Registry<?> registry = (Registry<?>)BuiltInRegistries.REGISTRY.get(this.registryKey.location());
-         return (Registry<T>)(registry != null ? registry : ExtraRegistries.get(this.registryKey.location()));
-      };
-   }
+    /**
+     * @return The registry key stored in this deferred register. Useful for creating new deferred registers based on an existing one.
+     */
+    public ResourceKey<? extends Registry<T>> getRegistryKey() {
+        return this.registryKey;
+    }
 
-   public Collection<DeferredHolder<T, ? extends T>> getEntries() {
-      return Collections.unmodifiableSet(this.entries.keySet());
-   }
+    /**
+     * @return The registry name stored in this deferred register. Useful for creating new deferred registers based on an existing one.
+     */
+    public ResourceLocation getRegistryName() {
+        return this.registryKey.location();
+    }
 
-   public ResourceKey<? extends Registry<T>> getRegistryKey() {
-      return this.registryKey;
-   }
+    /**
+     * {@return the modid/namespace associated with this deferred register}
+     */
+    public String getNamespace() {
+        return this.namespace;
+    }
 
-   public ResourceLocation getRegistryName() {
-      return this.registryKey.location();
-   }
+    private Registry<T> makeRegistry(final ResourceLocation registryName, final Consumer<RegistryBuilder<T>> consumer) {
+        if (registryName == null)
+            throw new IllegalStateException("Cannot create a registry without specifying a registry name");
+        if (BuiltInRegistries.REGISTRY.containsKey(registryName) || this.customRegistry != null)
+            throw new IllegalStateException("Cannot create a registry that already exists - " + this.registryKey);
+        if (this.seenNewRegistryEvent)
+            throw new IllegalStateException("Cannot create a registry after NewRegistryEvent was fired");
 
-   public String getNamespace() {
-      return this.namespace;
-   }
+        RegistryBuilder<T> registryBuilder = new RegistryBuilder<>(this.registryKey);
+        consumer.accept(registryBuilder);
+        this.customRegistry = registryBuilder.create();
+        this.registryHolder = new RegistryHolder<>(this.registryKey);
+        this.registryHolder.registry = this.customRegistry;
+        return this.customRegistry;
+    }
 
-   public static class Blocks extends DeferredRegister<Block> {
-      protected Blocks(String namespace) {
-         super(Registries.BLOCK, namespace);
-      }
+    private void addEntries(RegisterEvent event) {
+        if (!event.getRegistryKey().equals(this.registryKey)) {
+            return;
+        }
+        this.seenRegisterEvent = true;
+        Registry<T> registry = event.getRegistry(this.registryKey);
+        this.aliases.forEach(registry::addAlias);
+        for (Entry<DeferredHolder<T, ? extends T>, Supplier<? extends T>> e : entries.entrySet()) {
+            event.register(this.registryKey, e.getKey().getId(), () -> e.getValue().get());
+            e.getKey().bind(false);
+        }
+    }
 
-      public <B extends Block> DeferredBlock<B> register(String name, Function<ResourceLocation, ? extends B> func) {
-         return (DeferredBlock<B>)super.<B>register(name, func);
-      }
+    private void addRegistry(NewRegistryEvent event) {
+        this.seenNewRegistryEvent = true;
+        if (this.customRegistry != null) {
+            event.register(this.customRegistry);
+        }
+    }
 
-      public <B extends Block> DeferredBlock<B> register(String name, Supplier<? extends B> sup) {
-         return this.register(name, key -> sup.get());
-      }
+    /**
+     * Specialized DeferredRegister for {@link Block Blocks} that uses the specialized {@link DeferredBlock} as the return type for {@link #register}.
+     */
+    public static class Blocks extends DeferredRegister<Block> {
+        protected Blocks(String namespace) {
+            super(Registries.BLOCK, namespace);
+        }
 
-      protected <I extends Block> DeferredBlock<I> createHolder(ResourceKey<? extends Registry<Block>> registryKey, ResourceLocation key) {
-         return DeferredBlock.createBlock(ResourceKey.create(registryKey, key));
-      }
+        /**
+         * Adds a new block to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created block automatically.
+         *
+         * @param name The new block's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param func A factory for the new block. The factory should not cache the created block.
+         * @return A {@link DeferredHolder} that will track updates from the registry for this block.
+         */
+        @SuppressWarnings("unchecked")
+        @Override
+        public <B extends Block> DeferredBlock<B> register(String name, Function<ResourceLocation, ? extends B> func) {
+            return (DeferredBlock<B>) super.register(name, func);
+        }
 
-      public <B extends Block> DeferredBlock<B> registerBlock(String name, Function<Properties, ? extends B> func, Properties props) {
-         return this.register(name, () -> func.apply(props));
-      }
+        /**
+         * Adds a new block to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created block automatically.
+         *
+         * @param name The new block's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param sup  A factory for the new block. The factory should not cache the created block.
+         * @return A {@link DeferredHolder} that will track updates from the registry for this block.
+         */
+        @Override
+        public <B extends Block> DeferredBlock<B> register(String name, Supplier<? extends B> sup) {
+            return this.register(name, key -> sup.get());
+        }
 
-      public <B extends Block> DeferredBlock<B> registerBlock(String name, Function<Properties, ? extends B> func) {
-         return this.registerBlock(name, func, Properties.of());
-      }
+        /**
+         * Adds a new block to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created block automatically.
+         *
+         * @param name  The new block's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param func  A factory for the new block. The factory should not cache the created block.
+         * @param props The properties for the created block.
+         * @return A {@link DeferredHolder} that will track updates from the registry for this block.
+         * @see #registerBlock(String, Function)
+         * @see #registerSimpleBlock(String, BlockBehaviour.Properties)
+         * @see #registerSimpleBlock(String)
+         */
+        public <B extends Block> DeferredBlock<B> registerBlock(String name, Function<BlockBehaviour.Properties, ? extends B> func, BlockBehaviour.Properties props) {
+            return this.register(name, key -> func.apply(props.setId(ResourceKey.create(Registries.BLOCK, key))));
+        }
 
-      public DeferredBlock<Block> registerSimpleBlock(String name, Properties props) {
-         return this.registerBlock(name, Block::new, props);
-      }
+        /**
+         * Adds a new block to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created block automatically.
+         * This method uses the default {@link BlockBehaviour.Properties}.
+         *
+         * @param name The new block's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param func A factory for the new block. The factory should not cache the created block.
+         * @return A {@link DeferredHolder} that will track updates from the registry for this block.
+         * @see #registerBlock(String, Function, BlockBehaviour.Properties)
+         * @see #registerSimpleBlock(String, BlockBehaviour.Properties)
+         * @see #registerSimpleBlock(String)
+         */
+        public <B extends Block> DeferredBlock<B> registerBlock(String name, Function<BlockBehaviour.Properties, ? extends B> func) {
+            return this.registerBlock(name, func, BlockBehaviour.Properties.of());
+        }
 
-      public DeferredBlock<Block> registerSimpleBlock(String name) {
-         return this.registerSimpleBlock(name, Properties.of());
-      }
-   }
+        /**
+         * Adds a new simple {@link Block} with the given {@link BlockBehaviour.Properties properties} to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created block automatically.
+         *
+         * @param name  The new block's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param props The properties for the created block.
+         * @return A {@link DeferredHolder} that will track updates from the registry for this block.
+         * @see #registerBlock(String, Function, BlockBehaviour.Properties)
+         * @see #registerBlock(String, Function)
+         * @see #registerSimpleBlock(String)
+         */
+        public DeferredBlock<Block> registerSimpleBlock(String name, BlockBehaviour.Properties props) {
+            return this.registerBlock(name, Block::new, props);
+        }
 
-   public static class DataComponents extends DeferredRegister<DataComponentType<?>> {
-      protected DataComponents(ResourceKey<? extends Registry<DataComponentType<?>>> registryKey, String namespace) {
-         super(registryKey, namespace);
-      }
+        /**
+         * Adds a new simple {@link Block} with the default {@link BlockBehaviour.Properties properties} to the list of entries to be registered and returns a {@link DeferredHolder} that will be populated with the created block automatically.
+         *
+         * @param name The new block's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @return A {@link DeferredHolder} that will track updates from the registry for this block.
+         * @see #registerBlock(String, Function, BlockBehaviour.Properties)
+         * @see #registerBlock(String, Function)
+         * @see #registerSimpleBlock(String, BlockBehaviour.Properties)
+         */
+        public DeferredBlock<Block> registerSimpleBlock(String name) {
+            return this.registerSimpleBlock(name, BlockBehaviour.Properties.of());
+        }
 
-      public <D> DeferredHolder<DataComponentType<?>, DataComponentType<D>> registerComponentType(String name, UnaryOperator<Builder<D>> builder) {
-         return this.register(name, () -> builder.apply(DataComponentType.builder()).build());
-      }
-   }
+        @Override
+        protected <I extends Block> DeferredBlock<I> createHolder(ResourceKey<? extends Registry<Block>> registryKey, ResourceLocation key) {
+            return DeferredBlock.createBlock(ResourceKey.create(registryKey, key));
+        }
+    }
 
-   public static class Items extends DeferredRegister<Item> {
-      protected Items(String namespace) {
-         super(Registries.ITEM, namespace);
-      }
+    /**
+     * Specialized DeferredRegister for {@link Item Items} that uses the specialized {@link DeferredItem} as the return type for {@link #register}.
+     */
+    public static class Items extends DeferredRegister<Item> {
+        protected Items(String namespace) {
+            super(Registries.ITEM, namespace);
+        }
 
-      public <I extends Item> DeferredItem<I> register(String name, Function<ResourceLocation, ? extends I> func) {
-         return (DeferredItem<I>)super.<I>register(name, func);
-      }
+        /**
+         * Adds a new item to the list of entries to be registered and returns a {@link DeferredItem} that will be populated with the created item automatically.
+         *
+         * @param name The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param func A factory for the new item. The factory should not cache the created item.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #register(String, Supplier)
+         */
+        @SuppressWarnings("unchecked")
+        @Override
+        public <I extends Item> DeferredItem<I> register(String name, Function<ResourceLocation, ? extends I> func) {
+            return (DeferredItem<I>) super.register(name, func);
+        }
 
-      public <I extends Item> DeferredItem<I> register(String name, Supplier<? extends I> sup) {
-         return this.register(name, key -> sup.get());
-      }
+        /**
+         * Adds a new item to the list of entries to be registered and returns a {@link DeferredItem} that will be populated with the created item automatically.
+         *
+         * @param name The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param sup  A factory for the new item. The factory should not cache the created item.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #register(String, Function)
+         */
+        @Override
+        public <I extends Item> DeferredItem<I> register(String name, Supplier<? extends I> sup) {
+            return this.register(name, key -> sup.get());
+        }
 
-      protected <I extends Item> DeferredItem<I> createHolder(ResourceKey<? extends Registry<Item>> registryKey, ResourceLocation key) {
-         return DeferredItem.createItem(ResourceKey.create(registryKey, key));
-      }
+        /**
+         * Adds a new simple {@link BlockItem} for the given {@link Block} to the list of entries to be registered and
+         * returns a {@link DeferredItem} that will be populated with the created item automatically.
+         *
+         * @param name       The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param block      The supplier for the block to create a {@link BlockItem} for.
+         * @param properties The properties for the created {@link BlockItem}.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerSimpleBlockItem(String, Supplier)
+         * @see #registerSimpleBlockItem(Holder, Item.Properties)
+         * @see #registerSimpleBlockItem(Holder)
+         */
+        public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block, Item.Properties properties) {
+            return this.register(name, key -> new BlockItem(block.get(), properties.setId(ResourceKey.create(Registries.ITEM, key)).useBlockDescriptionPrefix()));
+        }
 
-      public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block, net.minecraft.world.item.Item.Properties properties) {
-         return this.register(name, key -> new BlockItem(block.get(), properties));
-      }
+        /**
+         * Adds a new simple {@link BlockItem} for the given {@link Block} to the list of entries to be registered and
+         * returns a {@link DeferredItem} that will be populated with the created item automatically.
+         * This method uses the default {@link Item.Properties}.
+         *
+         * @param name  The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param block The supplier for the block to create a {@link BlockItem} for.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerSimpleBlockItem(String, Supplier, Item.Properties)
+         * @see #registerSimpleBlockItem(Holder, Item.Properties)
+         * @see #registerSimpleBlockItem(Holder)
+         */
+        public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block) {
+            return this.registerSimpleBlockItem(name, block, new Item.Properties());
+        }
 
-      public DeferredItem<BlockItem> registerSimpleBlockItem(String name, Supplier<? extends Block> block) {
-         return this.registerSimpleBlockItem(name, block, new net.minecraft.world.item.Item.Properties());
-      }
+        /**
+         * Adds a new simple {@link BlockItem} for the given {@link Block} to the list of entries to be registered and
+         * returns a {@link DeferredItem} that will be populated with the created item automatically.
+         * Where the name is determined by the name of the given block.
+         *
+         * @param block      The {@link DeferredHolder} of the {@link Block} for the {@link BlockItem}.
+         * @param properties The properties for the created {@link BlockItem}.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerSimpleBlockItem(String, Supplier, Item.Properties)
+         * @see #registerSimpleBlockItem(String, Supplier)
+         * @see #registerSimpleBlockItem(Holder)
+         */
+        public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block, Item.Properties properties) {
+            return this.registerSimpleBlockItem(block.unwrapKey().orElseThrow().location().getPath(), block::value, properties);
+        }
 
-      public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block, net.minecraft.world.item.Item.Properties properties) {
-         return this.registerSimpleBlockItem(((ResourceKey)block.unwrapKey().orElseThrow()).location().getPath(), block::value, properties);
-      }
+        /**
+         * Adds a new simple {@link BlockItem} for the given {@link Block} to the list of entries to be registered and
+         * returns a {@link DeferredItem} that will be populated with the created item automatically.
+         * Where the name is determined by the name of the given block and uses the default {@link Item.Properties}.
+         *
+         * @param block The {@link DeferredHolder} of the {@link Block} for the {@link BlockItem}.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerSimpleBlockItem(String, Supplier, Item.Properties)
+         * @see #registerSimpleBlockItem(String, Supplier)
+         * @see #registerSimpleBlockItem(Holder, Item.Properties)
+         */
+        public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block) {
+            return this.registerSimpleBlockItem(block, new Item.Properties());
+        }
 
-      public DeferredItem<BlockItem> registerSimpleBlockItem(Holder<Block> block) {
-         return this.registerSimpleBlockItem(block, new net.minecraft.world.item.Item.Properties());
-      }
+        /**
+         * Adds a new item to the list of entries to be registered and returns a {@link DeferredItem} that will be populated with the created item automatically.
+         *
+         * @param name  The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param func  A factory for the new item. The factory should not cache the created item.
+         * @param props The properties for the created item.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerItem(String, Function)
+         * @see #registerSimpleItem(String, Item.Properties)
+         * @see #registerSimpleItem(String)
+         */
+        public <I extends Item> DeferredItem<I> registerItem(String name, Function<Item.Properties, ? extends I> func, Item.Properties props) {
+            return this.register(name, key -> func.apply(props.setId(ResourceKey.create(Registries.ITEM, key))));
+        }
 
-      public <I extends Item> DeferredItem<I> registerItem(
-         String name, Function<net.minecraft.world.item.Item.Properties, ? extends I> func, net.minecraft.world.item.Item.Properties props
-      ) {
-         return this.register(name, () -> func.apply(props));
-      }
+        /**
+         * Adds a new item to the list of entries to be registered and returns a {@link DeferredItem} that will be populated with the created item automatically.
+         * This method uses the default {@link Item.Properties}.
+         *
+         * @param name The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param func A factory for the new item. The factory should not cache the created item.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerItem(String, Function, Item.Properties)
+         * @see #registerSimpleItem(String, Item.Properties)
+         * @see #registerSimpleItem(String)
+         */
+        public <I extends Item> DeferredItem<I> registerItem(String name, Function<Item.Properties, ? extends I> func) {
+            return this.registerItem(name, func, new Item.Properties());
+        }
 
-      public <I extends Item> DeferredItem<I> registerItem(String name, Function<net.minecraft.world.item.Item.Properties, ? extends I> func) {
-         return this.registerItem(name, func, new net.minecraft.world.item.Item.Properties());
-      }
+        /**
+         * Adds a new simple {@link Item} with the given {@link Item.Properties properties} to the list of entries to be registered and
+         * returns a {@link DeferredItem} that will be populated with the created item automatically.
+         *
+         * @param name  The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param props A factory for the new item. The factory should not cache the created item.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerItem(String, Function, Item.Properties)
+         * @see #registerItem(String, Function)
+         * @see #registerSimpleItem(String)
+         */
+        public DeferredItem<Item> registerSimpleItem(String name, Item.Properties props) {
+            return this.registerItem(name, Item::new, props);
+        }
 
-      public DeferredItem<Item> registerSimpleItem(String name, net.minecraft.world.item.Item.Properties props) {
-         return this.registerItem(name, Item::new, props);
-      }
+        /**
+         * Adds a new simple {@link Item} with the default {@link Item.Properties properties} to the list of entries to be registered and
+         * returns a {@link DeferredItem} that will be populated with the created item automatically.
+         *
+         * @param name The new item's name. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @return A {@link DeferredItem} that will track updates from the registry for this item.
+         * @see #registerItem(String, Function, Item.Properties)
+         * @see #registerItem(String, Function)
+         * @see #registerSimpleItem(String, Item.Properties)
+         */
+        public DeferredItem<Item> registerSimpleItem(String name) {
+            return this.registerItem(name, Item::new, new Item.Properties());
+        }
 
-      public DeferredItem<Item> registerSimpleItem(String name) {
-         return this.registerItem(name, Item::new, new net.minecraft.world.item.Item.Properties());
-      }
-   }
+        @Override
+        protected <I extends Item> DeferredItem<I> createHolder(ResourceKey<? extends Registry<Item>> registryKey, ResourceLocation key) {
+            return DeferredItem.createItem(ResourceKey.create(registryKey, key));
+        }
+    }
+
+    /**
+     * Specialized DeferredRegister for {@link DataComponentType DataComponentTypes}.
+     */
+    public static class DataComponents extends DeferredRegister<DataComponentType<?>> {
+        protected DataComponents(ResourceKey<Registry<DataComponentType<?>>> registryKey, String namespace) {
+            super(registryKey, namespace);
+        }
+
+        /**
+         * Convenience method that constructs a builder for use in the operator. Use this to avoid inference issues.
+         * 
+         * @param name    The name for this data component type. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param builder The unary operator, which is passed a new builder for user operations, then builds it upon registration.
+         * @return A {@link DeferredHolder} which reflects the data that will be registered.
+         */
+        public <D> DeferredHolder<DataComponentType<?>, DataComponentType<D>> registerComponentType(String name, UnaryOperator<DataComponentType.Builder<D>> builder) {
+            return this.register(name, () -> builder.apply(DataComponentType.builder()).build());
+        }
+    }
+
+    /**
+     * Specialized DeferredRegister for {@link EntityType EntityTypes}.
+     */
+    public static class Entities extends DeferredRegister<EntityType<?>> {
+        protected Entities(String namespace) {
+            super(Registries.ENTITY_TYPE, namespace);
+        }
+
+        /**
+         * Convenience method that constructs a builder. Use this to avoid inference issues.
+         *
+         * @param name     The name for this entity type. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param factory  The factory used to typically construct the entity when using an existing helper from the type.
+         * @param category The category of the entity, typically {@link MobCategory#MISC} for non-living entities, or one of the others for living entities.
+         * @return A {@link DeferredHolder} which reflects the data that will be registered.
+         * @param <E> the type of the entity
+         */
+        public <E extends Entity> DeferredHolder<EntityType<?>, EntityType<E>> registerEntityType(String name, EntityType.EntityFactory<E> factory, MobCategory category) {
+            return this.registerEntityType(name, factory, category, UnaryOperator.identity());
+        }
+
+        /**
+         * Convenience method that constructs a builder for use in the operator. Use this to avoid inference issues.
+         *
+         * @param name     The name for this entity type. It will automatically have the {@linkplain #getNamespace() namespace} prefixed.
+         * @param factory  The factory used to typically construct the entity when using an existing helper from the type.
+         * @param category The category of the entity, typically {@link MobCategory#MISC} for non-living entities, or one of the others for living entities.
+         * @param builder  The unary operator, which is passed a new builder for user operators, then builds it upon registration.
+         * @return A {@link DeferredHolder} which reflects the data that will be registered.
+         * @param <E> the type of the entity
+         */
+        public <E extends Entity> DeferredHolder<EntityType<?>, EntityType<E>> registerEntityType(String name, EntityType.EntityFactory<E> factory, MobCategory category, UnaryOperator<EntityType.Builder<E>> builder) {
+            return this.register(name, key -> builder.apply(EntityType.Builder.of(factory, category)).build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+        }
+    }
+
+    private static class RegistryHolder<V> implements Supplier<Registry<V>> {
+        private final ResourceKey<? extends Registry<V>> registryKey;
+        private Registry<V> registry = null;
+
+        private RegistryHolder(ResourceKey<? extends Registry<V>> registryKey) {
+            this.registryKey = registryKey;
+        }
+
+        // FIXME porting: there must be a better way than using a rawtype
+        @SuppressWarnings({ "unchecked", "rawtypes" })
+        @Override
+        public @Nullable Registry<V> get() {
+            // Keep looking up the registry until it's not null
+            if (this.registry == null)
+                this.registry = (Registry<V>) BuiltInRegistries.REGISTRY.getValueOrThrow((ResourceKey) this.registryKey);
+
+            return this.registry;
+        }
+    }
 }

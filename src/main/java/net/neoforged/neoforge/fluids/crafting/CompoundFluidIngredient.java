@@ -1,75 +1,102 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.fluids.crafting;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
+import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+/**
+ * Fluid ingredient that matches if any of the child ingredients match.
+ * This type additionally represents the array notation used in
+ * {@linkplain FluidIngredient#CODEC} internally.
+ *
+ * @see CompoundIngredient CompoundIngredient, its item equivalent
+ */
 public final class CompoundFluidIngredient extends FluidIngredient {
-   public static final MapCodec<CompoundFluidIngredient> CODEC = dev.neobridge.compat.NeoIngredientJson.aliasedField(
-         Codec.lazyInitialized(() -> FluidIngredient.CODEC_NON_EMPTY.listOf()), "children", "ingredients"
-      )
-      .xmap(l -> new CompoundFluidIngredient(List.copyOf(l)), c -> c.children);
-   public static final FluidIngredientType<CompoundFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
-   private final List<FluidIngredient> children;
+    public static final MapCodec<CompoundFluidIngredient> CODEC = NeoForgeExtraCodecs.aliasedFieldOf(FluidIngredient.CODEC.listOf(1, Integer.MAX_VALUE), "children", "ingredients").xmap(CompoundFluidIngredient::new, CompoundFluidIngredient::children);
 
-   public CompoundFluidIngredient(List<? extends FluidIngredient> children) {
-      if (children.isEmpty()) {
-         throw new IllegalArgumentException("Compound fluid ingredient must have at least one child");
-      }
+    private final List<FluidIngredient> children;
 
-      this.children = List.copyOf(children);
-   }
+    public CompoundFluidIngredient(List<? extends FluidIngredient> children) {
+        if (children.isEmpty()) {
+            throw new IllegalArgumentException("Compound fluid ingredient must have at least one child");
+        }
+        this.children = List.copyOf(children);
+    }
 
-   public static FluidIngredient of(FluidIngredient... children) {
-      return of(List.of(children));
-   }
+    /**
+     * Creates a compound ingredient from the given list of ingredients.
+     */
+    public static FluidIngredient of(FluidIngredient... children) {
+        if (children.length == 1)
+            return children[0];
 
-   public static FluidIngredient of(List<FluidIngredient> children) {
-      if (children.isEmpty()) {
-         return FluidIngredient.empty();
-      }
+        return new CompoundFluidIngredient(List.of(children));
+    }
 
-      return children.size() == 1 ? children.get(0) : new CompoundFluidIngredient(children);
-   }
+    /**
+     * Creates a compound ingredient from the given list of ingredients.
+     */
+    public static FluidIngredient of(List<FluidIngredient> children) {
+        if (children.size() == 1)
+            return children.getFirst();
 
-   public static FluidIngredient of(Stream<FluidIngredient> stream) {
-      return of(stream.toList());
-   }
+        return new CompoundFluidIngredient(children);
+    }
 
-   public List<FluidIngredient> children() {
-      return this.children;
-   }
+    @Override
+    public Stream<Holder<Fluid>> generateFluids() {
+        return children.stream().flatMap(FluidIngredient::generateFluids);
+    }
 
-   @Override
-   public boolean test(FluidStack stack) {
-      return this.children.stream().anyMatch(c -> c.test(stack));
-   }
+    @Override
+    public boolean test(FluidStack stack) {
+        for (var child : children) {
+            if (child.test(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-   @Override
-   protected Stream<FluidStack> generateStacks() {
-      return this.children.stream().flatMap(c -> Arrays.stream(c.getStacks()));
-   }
+    @Override
+    public boolean isSimple() {
+        for (var child : children) {
+            if (!child.isSimple()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-   @Override
-   public boolean isSimple() {
-      return this.children.stream().allMatch(FluidIngredient::isSimple);
-   }
+    @Override
+    public FluidIngredientType<?> getType() {
+        return NeoForgeMod.COMPOUND_FLUID_INGREDIENT_TYPE.get();
+    }
 
-   @Override
-   public FluidIngredientType<?> getType() {
-      return TYPE;
-   }
+    @Override
+    public int hashCode() {
+        return Objects.hash(children);
+    }
 
-   @Override
-   public int hashCode() {
-      return this.children.hashCode();
-   }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        return obj instanceof CompoundFluidIngredient other && other.children.equals(this.children);
+    }
 
-   @Override
-   public boolean equals(Object obj) {
-      return this == obj || obj instanceof CompoundFluidIngredient other && other.children.equals(this.children);
-   }
+    public List<FluidIngredient> children() {
+        return children;
+    }
 }

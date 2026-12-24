@@ -1,86 +1,186 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.fluids.crafting;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
-import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.HolderSetCodec;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay;
 
-public final class DataComponentFluidIngredient extends FluidIngredient {
-   public static final MapCodec<DataComponentFluidIngredient> CODEC = RecordCodecBuilder.mapCodec(
-      i -> i.group(
-            // como o HolderSet do NeoForge: "fluids": "id" ou uma lista
-            Codec.withAlternative(
-                  BuiltInRegistries.FLUID.holderByNameCodec().listOf(),
-                  BuiltInRegistries.FLUID.holderByNameCodec().xmap(List::of, l -> l.get(0))
-               )
-               .fieldOf("fluids")
-               .forGetter(d -> d.fluids),
-            DataComponentPredicate.CODEC.fieldOf("components").forGetter(d -> d.components),
-            Codec.BOOL.optionalFieldOf("strict", false).forGetter(d -> d.strict)
-         )
-         .apply(i, DataComponentFluidIngredient::new)
-   );
-   public static final FluidIngredientType<DataComponentFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
-   private final List<Holder<Fluid>> fluids;
-   private final DataComponentPredicate components;
-   private final boolean strict;
+/**
+ * Fluid ingredient that matches the given set of fluids, additionally performing either a
+ * {@link DataComponentFluidIngredient#isStrict() strict} or partial test on the FluidStack's components.
+ * <p>
+ * Strict ingredients will only match fluid stacks that have <b>exactly</b> the provided components, while partial ones will
+ * match if the stack's components contain all required components for the {@linkplain #components input predicate}.
+ *
+ * @see DataComponentIngredient DataComponentIngredient, its item equivalent
+ */
+public class DataComponentFluidIngredient extends FluidIngredient {
+    public static final MapCodec<DataComponentFluidIngredient> CODEC = RecordCodecBuilder.mapCodec(
+            builder -> builder
+                    .group(
+                            HolderSetCodec.create(Registries.FLUID, BuiltInRegistries.FLUID.holderByNameCodec(), false).fieldOf("fluids").forGetter(DataComponentFluidIngredient::fluidSet),
+                            DataComponentPredicate.CODEC.fieldOf("components").forGetter(DataComponentFluidIngredient::components),
+                            Codec.BOOL.optionalFieldOf("strict", false).forGetter(DataComponentFluidIngredient::isStrict))
+                    .apply(builder, DataComponentFluidIngredient::new));
 
-   public DataComponentFluidIngredient(List<Holder<Fluid>> fluids, DataComponentPredicate components, boolean strict) {
-      this.fluids = fluids;
-      this.components = components;
-      this.strict = strict;
-   }
+    private final HolderSet<Fluid> fluids;
+    private final DataComponentPredicate components;
+    private final boolean strict;
+    private final FluidStack[] stacks;
 
-   public static FluidIngredient of(boolean strict, FluidStack stack) {
-      return of(strict, stack.getComponents(), stack.getFluidHolder());
-   }
+    public DataComponentFluidIngredient(HolderSet<Fluid> fluids, DataComponentPredicate components, boolean strict) {
+        this.fluids = fluids;
+        this.components = components;
+        this.strict = strict;
+        this.stacks = fluids.stream()
+                .map(i -> new FluidStack(i, FluidType.BUCKET_VOLUME, components.asPatch()))
+                .toArray(FluidStack[]::new);
+    }
 
-   @SafeVarargs
-   public static FluidIngredient of(boolean strict, DataComponentMap map, Holder<Fluid>... fluids) {
-      return new DataComponentFluidIngredient(List.of(fluids), DataComponentPredicate.allOf(map), strict);
-   }
+    @Override
+    public boolean test(FluidStack stack) {
+        if (strict) {
+            for (FluidStack stack2 : this.stacks) {
+                if (FluidStack.isSameFluidSameComponents(stack, stack2)) return true;
+            }
+            return false;
+        } else {
+            return this.fluids.contains(stack.getFluidHolder()) && this.components.test(stack);
+        }
+    }
 
-   public static FluidIngredient of(boolean strict, DataComponentMap map, HolderSet<Fluid> fluids) {
-      return new DataComponentFluidIngredient(fluids.stream().toList(), DataComponentPredicate.allOf(map), strict);
-   }
+    public Stream<Holder<Fluid>> generateFluids() {
+        return fluids.stream();
+    }
 
-   @SafeVarargs
-   public static FluidIngredient of(boolean strict, DataComponentPredicate predicate, Holder<Fluid>... fluids) {
-      return new DataComponentFluidIngredient(List.of(fluids), predicate, strict);
-   }
+    @Override
+    public SlotDisplay display() {
+        return new SlotDisplay.Composite(Stream.of(stacks)
+                .map(stack -> (SlotDisplay) new FluidStackSlotDisplay(stack))
+                .toList());
+    }
 
-   public boolean isStrict() {
-      return this.strict;
-   }
+    @Override
+    public boolean isSimple() {
+        return false;
+    }
 
-   @Override
-   public boolean test(FluidStack stack) {
-      return this.fluids.stream().anyMatch(stack::is)
-         && (this.strict ? this.components.asPatch().equals(stack.getComponentsPatch()) : this.components.test(stack.getComponents()));
-   }
+    @Override
+    public FluidIngredientType<?> getType() {
+        return NeoForgeMod.DATA_COMPONENT_FLUID_INGREDIENT_TYPE.get();
+    }
 
-   @Override
-   protected Stream<FluidStack> generateStacks() {
-      return this.fluids.stream().map(f -> new FluidStack(f, FluidType.BUCKET_VOLUME, this.components.asPatch()));
-   }
+    @Override
+    public int hashCode() {
+        return Objects.hash(fluids, components, strict);
+    }
 
-   @Override
-   public boolean isSimple() {
-      return false;
-   }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof DataComponentFluidIngredient other)) return false;
+        return other.fluids.equals(this.fluids)
+                && other.components.equals(this.components)
+                && other.strict == this.strict;
+    }
 
-   @Override
-   public FluidIngredientType<?> getType() {
-      return TYPE;
-   }
+    public HolderSet<Fluid> fluidSet() {
+        return fluids;
+    }
+
+    public DataComponentPredicate components() {
+        return components;
+    }
+
+    public boolean isStrict() {
+        return strict;
+    }
+
+    /**
+     * Creates a new ingredient matching the given fluid, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, FluidStack stack) {
+        return of(strict, stack.getComponents(), stack.getFluid());
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static <T> FluidIngredient of(boolean strict, DataComponentType<? super T> type, T value, Fluid... fluids) {
+        return of(strict, DataComponentPredicate.builder().expect(type, value).build(), fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static <T> FluidIngredient of(boolean strict, Supplier<? extends DataComponentType<? super T>> type, T value, Fluid... fluids) {
+        return of(strict, type.get(), value, fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, DataComponentMap map, Fluid... fluids) {
+        return of(strict, DataComponentPredicate.allOf(map), fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    @SafeVarargs
+    public static FluidIngredient of(boolean strict, DataComponentMap map, Holder<Fluid>... fluids) {
+        return of(strict, DataComponentPredicate.allOf(map), fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, DataComponentMap map, HolderSet<Fluid> fluids) {
+        return of(strict, DataComponentPredicate.allOf(map), fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    @SafeVarargs
+    public static FluidIngredient of(boolean strict, DataComponentPredicate predicate, Holder<Fluid>... fluids) {
+        return of(strict, predicate, HolderSet.direct(fluids));
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, DataComponentPredicate predicate, Fluid... fluids) {
+        return of(strict, predicate, HolderSet.direct(Arrays.stream(fluids).map(Fluid::builtInRegistryHolder).toList()));
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, DataComponentPredicate predicate, HolderSet<Fluid> fluids) {
+        return new DataComponentFluidIngredient(fluids, predicate, strict);
+    }
 }
