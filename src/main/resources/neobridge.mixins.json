@@ -84,7 +84,6 @@
   ],
   "client": [
     "client.GuiRenderMixin",
-    "client.ItemRendererTransformMixin",
     "client.KeyboardHandlerMixin",
     "client.LevelRendererAccessMixin",
     "client.LivingEntityRendererMixin",

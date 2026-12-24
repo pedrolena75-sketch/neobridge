@@ -70,7 +70,8 @@ public abstract class EntityEventsMixin {
       }
    }
 
-   @Inject(method = "isInvulnerableTo", at = @At("RETURN"), cancellable = true)
+   // o 1.21.4 renomeou o isInvulnerableTo para isInvulnerableToBase (protected final); mesma forma, outro nome
+   @Inject(method = "isInvulnerableToBase(Lnet/minecraft/world/damagesource/DamageSource;)Z", at = @At("RETURN"), cancellable = true)
    private void neobridge$invulnerable(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
       if (neobridge$bus().hasListeners(EntityInvulnerabilityCheckEvent.class)) {
          cir.setReturnValue(neobridge$bus().post(new EntityInvulnerabilityCheckEvent(this.neobridge$self(), source, cir.getReturnValueZ())).isInvulnerable());
