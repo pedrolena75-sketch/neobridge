@@ -463,11 +463,6 @@ public final class ModelExt {
       String[] code = Minecraft.getInstance().getLanguageManager().getSelected().split("_", 2);
       return code.length == 2 ? java.util.Locale.of(code[0], code[1]) : java.util.Locale.of(code[0]);
    }
-
-   public static net.minecraft.client.color.item.ItemColors itemColors(Minecraft minecraft) {
-      return minecraft.itemColors;
-   }
-
    public static int slotColor(Object screen, int index) {
       return -2130706433;
    }
@@ -514,11 +509,6 @@ public final class ModelExt {
    public static net.minecraft.client.resources.model.ModelResourceLocation fabricVariant(net.minecraft.client.resources.model.ModelResourceLocation location) {
       return "standalone".equals(location.variant()) ? new net.minecraft.client.resources.model.ModelResourceLocation(location.id(), "fabric_resource") : location;
    }
-
-   public static net.neoforged.neoforge.client.model.geometry.BlockGeometryBakingContext customData(Object model) {
-      return new net.neoforged.neoforge.client.model.geometry.BlockGeometryBakingContext((net.minecraft.client.renderer.block.model.BlockModel)model);
-   }
-
    public static void setRenderLayer(net.minecraft.world.level.material.Fluid fluid, RenderType type) {
       BlockRenderLayerMap.INSTANCE.putFluid(fluid, type);
    }

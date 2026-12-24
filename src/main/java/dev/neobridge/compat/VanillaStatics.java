@@ -14,7 +14,6 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -49,18 +48,6 @@ public final class VanillaStatics {
    public static TagKey<?> biomeTag(ResourceLocation name) {
       return TagKey.create(Registries.BIOME, name);
    }
-
-   public static ItemAttributeModifiers swordAttributes(Tier tier, float attackDamage, float attackSpeed) {
-      return ItemAttributeModifiers.builder()
-         .add(
-            Attributes.ATTACK_DAMAGE,
-            new AttributeModifier(BASE_ATTACK_DAMAGE_ID, attackDamage + tier.getAttackDamageBonus(), AttributeModifier.Operation.ADD_VALUE),
-            EquipmentSlotGroup.MAINHAND
-         )
-         .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-         .build();
-   }
-
    // Construtor de 2 argumentos que o NeoForge adiciona; sem DataFixTypes os dados do mod nao passam por DataFixer
    @SuppressWarnings({"unchecked", "rawtypes"})
    public static SavedData.Factory savedDataFactory(Supplier constructor, BiFunction deserializer) {
@@ -491,15 +478,11 @@ public final class VanillaStatics {
       private Client() {
       }
 
-      public static void registerItemProperty(Item item, ResourceLocation name, net.minecraft.client.renderer.item.ItemPropertyFunction property) {
-         net.minecraft.client.renderer.item.ItemProperties.PROPERTIES.computeIfAbsent(item, i -> new HashMap<>()).put(name, property);
-      }
-
+      /** O que o tooltipLevel de fora chama quando corre no cliente. */
       public static net.minecraft.world.level.Level tooltipLevel(Object context) {
          return net.minecraft.client.Minecraft.getInstance().level;
       }
    }
-
    /**
     * O level() que o NeoForge poe no Item.TooltipContext. O TooltipContext e uma classe comum e os mods chamam-no de
     * codigo comum, por isso o destino nao podia ser o ModelExt, que e so de cliente: num servidor dedicado a primeira
@@ -529,11 +512,6 @@ public final class VanillaStatics {
    public static Object componentGetOrDefault(net.minecraft.world.level.block.entity.BlockEntity.DataComponentInput input, java.util.function.Supplier type, Object fallback) {
       return input.getOrDefault((net.minecraft.core.component.DataComponentType)type.get(), fallback);
    }
-
-   public static net.minecraft.world.item.crafting.Ingredient.Value[] ingredientValues(net.minecraft.world.item.crafting.Ingredient ingredient) {
-      return ingredient.values;
-   }
-
    public static java.util.Set<net.neoforged.neoforge.common.EffectCure> effectCures(net.minecraft.world.effect.MobEffectInstance instance) {
       return net.neoforged.neoforge.common.EffectCures.DEFAULT_CURES;
    }

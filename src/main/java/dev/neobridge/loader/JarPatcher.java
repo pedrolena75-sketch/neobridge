@@ -153,20 +153,6 @@ public final class JarPatcher {
       m.put(new JarPatcher.Target("net/minecraft/tags/FluidTags", "create", rl), new JarPatcher.Target(STATICS, "fluidTag", null));
       m.put(new JarPatcher.Target("net/minecraft/tags/EntityTypeTags", "create", rl), new JarPatcher.Target(STATICS, "entityTypeTag", null));
       m.put(new JarPatcher.Target("net/minecraft/tags/BiomeTags", "create", rl), new JarPatcher.Target(STATICS, "biomeTag", null));
-      m.put(
-         new JarPatcher.Target(
-            "net/minecraft/world/item/SwordItem", "createAttributes", "(Lnet/minecraft/world/item/Tier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers;"
-         ),
-         new JarPatcher.Target(STATICS, "swordAttributes", null)
-      );
-      m.put(
-         new JarPatcher.Target(
-            "net/minecraft/client/renderer/item/ItemProperties",
-            "register",
-            "(Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ItemPropertyFunction;)V"
-         ),
-         new JarPatcher.Target(STATICS + "$Client", "registerItemProperty", null)
-      );
 
       String holderOrThrow = "(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder;";
       String holderLookup = "(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;";
@@ -235,7 +221,6 @@ public final class JarPatcher {
       put(m, "net/minecraft/core/component/DataComponentMap$Builder", "set", "(Ljava/util/function/Supplier;Ljava/lang/Object;)Lnet/minecraft/core/component/DataComponentMap$Builder;", STATICS, "componentSet", null);
       put(m, "net/minecraft/world/level/block/entity/BlockEntity$DataComponentInput", "get", "(Ljava/util/function/Supplier;)Ljava/lang/Object;", STATICS, "componentGet", null);
       put(m, "net/minecraft/world/level/block/entity/BlockEntity$DataComponentInput", "getOrDefault", "(Ljava/util/function/Supplier;Ljava/lang/Object;)Ljava/lang/Object;", STATICS, "componentGetOrDefault", null);
-      put(m, "net/minecraft/world/item/crafting/Ingredient", "getValues", "()[Lnet/minecraft/world/item/crafting/Ingredient$Value;", STATICS, "ingredientValues", null);
       put(m, "net/minecraft/world/effect/MobEffectInstance", "getCures", "()Ljava/util/Set;", STATICS, "effectCures", null);
       put(m, "net/minecraft/world/entity/EntityType", "getTags", "()Ljava/util/stream/Stream;", STATICS, "entityTypeTags", null);
       put(
@@ -583,7 +568,6 @@ public final class JarPatcher {
       put(m, "net/minecraft/client/gui/Font", "ellipsize", "(Lnet/minecraft/network/chat/FormattedText;I)Lnet/minecraft/network/chat/FormattedText;", me, "ellipsize", null);
       put(m, "net/minecraft/client/Minecraft", "getLocale", "()Ljava/util/Locale;", me, "javaLocale", "(Ljava/lang/Object;)Ljava/util/Locale;");
       put(m, "net/minecraft/client/resources/language/LanguageManager", "getJavaLocale", "()Ljava/util/Locale;", me, "javaLocale", "(Ljava/lang/Object;)Ljava/util/Locale;");
-      put(m, "net/minecraft/client/Minecraft", "getItemColors", "()Lnet/minecraft/client/color/item/ItemColors;", me, "itemColors", null);
       put(
          m,
          "net/minecraft/client/renderer/ItemBlockRenderTypes",
@@ -669,7 +653,6 @@ public final class JarPatcher {
       }
 
       m.put(new JarPatcher.Target("net/minecraft/world/entity/item/ItemEntity", "lifespan", "I"), new String[]{STATICS, "itemLifespan", "setItemLifespan"});
-      m.put(new JarPatcher.Target("net/minecraft/client/renderer/block/model/BlockModel", "customData", "Lnet/neoforged/neoforge/client/model/geometry/BlockGeometryBakingContext;"), new String[]{"dev/neobridge/compat/client/ModelExt", "customData", null});
       m.put(new JarPatcher.Target("net/minecraft/world/item/crafting/Recipe", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "recipeConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/advancements/Advancement", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "advancementConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/world/phys/AABB", "INFINITE", "Lnet/minecraft/world/phys/AABB;"), new String[]{STATICS, "aabbInfinite", null});

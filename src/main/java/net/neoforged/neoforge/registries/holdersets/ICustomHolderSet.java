@@ -16,8 +16,10 @@ public interface ICustomHolderSet<T> extends HolderSet<T> {
      */
     HolderSetType type();
 
+    // No NeoForge isto chega por heranca: eles fazem patch ao HolderSet do vanilla para implementar o
+    // IHolderSetExtension, onde o SerializationType esta declarado. Sem esse patch, o nome tem de ser qualificado.
     @Override
-    default SerializationType serializationType() {
-        return SerializationType.OBJECT;
+    default net.neoforged.neoforge.common.extensions.IHolderSetExtension.SerializationType serializationType() {
+        return net.neoforged.neoforge.common.extensions.IHolderSetExtension.SerializationType.OBJECT;
     }
 }
