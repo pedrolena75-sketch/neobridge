@@ -58,6 +58,7 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoModManager.loadConfigs();
          NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
          net.neoforged.neoforge.common.DeferredSpawnEggItem.registerDispenseBehavior();
+         dev.neobridge.FireBridge.install();
          NeoModManager.postToAll(c -> new RegisterCapabilitiesEvent(), "registrar capabilities");
          // as capabilities do Forge: o evento dele, e depois os blocos e itens dos mods Forge expostos as do NeoForge
          NeoModManager.postToAll(c -> new net.neoforged.neoforge.common.capabilities.RegisterCapabilitiesEvent(), "registrar capabilities (Forge)");

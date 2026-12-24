@@ -1,3 +1,19 @@
+## 0.7.19 - O que os mods dizem sobre fogo e cor de fluido passou a contar
+
+- O que arde no Minecraft sai de duas tabelas privadas do FireBlock, cheias no arranque com os blocos do
+  jogo base. Um mod do NeoForge nao escreve nessas tabelas: redefine getFlammability no bloco dele e conta
+  que o jogo lhe pergunte. No Fabric ninguem perguntava, por isso a madeira desse mod nao ardia -- e nao
+  havia erro nenhum a dizer porque.
+- Agora pergunta-se uma vez a cada bloco no fim do arranque e escreve-se a resposta no registo do Fabric,
+  que e o que o FireBlock ja consulta. Nao ha mixin novo a disputar o FireBlock com a Fabric API. So toca
+  em blocos cuja classe redefiniu mesmo o metodo, e nunca em blocos que o vanilla ou um mod Fabric ja
+  declararam.
+- A cor dos fluidos era fixa. O registo usava a versao do getTintColor sem argumentos, e a versao que
+  recebe o estado, o mundo e a posicao -- para fluidos cuja cor muda com o bioma ou com o que tem dentro
+  -- nunca era perguntada. Passa a ser, bloco a bloco, com recuo para a cor fixa quando nao ha mundo.
+- Limite dito no codigo: o registo do Fabric guarda um numero fixo por bloco, por isso um bloco cuja
+  inflamabilidade mudasse com o sitio fica pelo valor de base.
+
 ## 0.7.18 - Os metodos por encher deixaram de falhar calados
 
 - As 594 classes que o 0.7.17 trouxe tinham 981 metodos por encher que devolviam null sem dizer nada.

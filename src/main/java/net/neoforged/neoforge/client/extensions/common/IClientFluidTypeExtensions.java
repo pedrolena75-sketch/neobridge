@@ -25,8 +25,18 @@ public interface IClientFluidTypeExtensions {
       ResourceLocation still = extensions.getStillTexture();
       ResourceLocation flowing = extensions.getFlowingTexture();
       if (still != null && flowing != null && FluidRenderHandlerRegistry.INSTANCE.get(fluid) == null) {
+         // o SimpleFluidRenderHandler guarda uma cor fixa, mas a extensao sabe dar a cor do sitio (bioma, conteudo do
+         // fluido); fica-se-lhe com os sprites e pergunta-se-lhe a cor em cada bloco
          FluidRenderHandlerRegistry.INSTANCE.register(
-            fluid, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(still, flowing, extensions.getOverlayTexture(), extensions.getTintColor())
+            fluid,
+            new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(
+               still, flowing, extensions.getOverlayTexture(), extensions.getTintColor()
+            ) {
+               @Override
+               public int getFluidColor(BlockAndTintGetter view, BlockPos pos, FluidState state) {
+                  return view == null || pos == null ? extensions.getTintColor() : extensions.getTintColor(state, view, pos);
+               }
+            }
          );
       }
    }
