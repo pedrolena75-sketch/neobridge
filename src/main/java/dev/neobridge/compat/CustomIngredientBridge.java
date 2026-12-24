@@ -65,7 +65,7 @@ public final class CustomIngredientBridge {
    }
 
    public static boolean hasNoItems(Ingredient ingredient) {
-      return ingredient.getItems().length == 0;
+      return ingredient.items().findAny().isEmpty();
    }
 
    static synchronized CustomIngredientBridge.Serializer serializer(IngredientType<?> type) {
@@ -98,7 +98,8 @@ public final class CustomIngredientBridge {
 
       @Override
       public Stream<Holder<Item>> getMatchingItems() {
-         return this.ingredient.items();
+         // O ICustomIngredient do NeoForge da ItemStack; o lado da Fabric quer Holder<Item>.
+         return this.ingredient.getItems().map(ItemStack::getItemHolder);
       }
 
       @Override

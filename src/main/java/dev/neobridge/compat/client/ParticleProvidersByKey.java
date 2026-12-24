@@ -28,7 +28,7 @@ public interface ParticleProvidersByKey {
 
       private static int id(Object key) {
          if (key instanceof ResourceLocation location) {
-            ParticleType<?> type = BuiltInRegistries.PARTICLE_TYPE.get(location);
+            ParticleType<?> type = BuiltInRegistries.PARTICLE_TYPE.getValue(location);
             return type == null ? -1 : BuiltInRegistries.PARTICLE_TYPE.getId(type);
          }
 

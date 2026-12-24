@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.callback.RegistryCallback;
  * @see NewRegistryEvent
  */
 public class ModifyRegistriesEvent extends Event implements IModBusEvent {
-    ModifyRegistriesEvent() {}
+    public ModifyRegistriesEvent() {}
 
     /**
      * Returns all builtin registries.

@@ -135,7 +135,7 @@ public final class BiomeModifierBridge {
 
             BiomeModifications.create(fabricId).add(ModificationPhase.ADDITIONS, biomes, (sel, ctx) -> {
                for (JsonObject s : spawners) {
-                  EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(s.get("type").getAsString()));
+                  EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.parse(s.get("type").getAsString()));
                   ctx.getSpawnSettings()
                      .addSpawn(
                         entity.getCategory(),

@@ -26,7 +26,7 @@ import net.neoforged.neoforge.fluids.FluidType;
  * This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.
  */
 public final class RegisterClientExtensionsEvent extends Event implements IModBusEvent {
-    RegisterClientExtensionsEvent() {}
+    public RegisterClientExtensionsEvent() {}
 
     /**
      * Register the given {@link IClientBlockExtensions} for the given {@link Block}s
