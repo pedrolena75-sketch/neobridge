@@ -12,15 +12,15 @@ import org.spongepowered.asm.mixin.Shadow;
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
    @Shadow
-   private Map<PlayerSkin.Model, EntityRenderer<? extends Player>> playerRenderers;
+   private Map<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> playerRenderers;
    @Shadow
-   private Map<EntityType<?>, EntityRenderer<?>> renderers;
+   private Map<EntityType<?>, EntityRenderer<?, ?>> renderers;
 
-   public Map<PlayerSkin.Model, EntityRenderer<? extends Player>> getSkinMap() {
+   public Map<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> getSkinMap() {
       return java.util.Collections.unmodifiableMap(this.playerRenderers);
    }
 
-   public Map<EntityType<?>, EntityRenderer<?>> getRenderers() {
+   public Map<EntityType<?>, EntityRenderer<?, ?>> getRenderers() {
       return java.util.Collections.unmodifiableMap(this.renderers);
    }
 }

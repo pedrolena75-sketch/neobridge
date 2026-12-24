@@ -26,9 +26,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherEventsMixin {
    @Shadow
-   private Map<EntityType<?>, EntityRenderer<?>> renderers;
+   private Map<EntityType<?>, EntityRenderer<?, ?>> renderers;
    @Shadow
-   private Map<PlayerSkin.Model, EntityRenderer<? extends Player>> playerRenderers;
+   private Map<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> playerRenderers;
    @Shadow
    @Final
    private ItemRenderer itemRenderer;

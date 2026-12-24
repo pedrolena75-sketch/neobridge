@@ -26,13 +26,13 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
    }
 
    public static class AddLayers extends EntityRenderersEvent {
-      private final java.util.Map<EntityType<?>, net.minecraft.client.renderer.entity.EntityRenderer<?>> renderers;
-      private final java.util.Map<net.minecraft.client.resources.PlayerSkin.Model, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>> skinMap;
+      private final java.util.Map<EntityType<?>, net.minecraft.client.renderer.entity.EntityRenderer<?, ?>> renderers;
+      private final java.util.Map<net.minecraft.client.resources.PlayerSkin.Model, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player, ?>> skinMap;
       private final net.minecraft.client.renderer.entity.EntityRendererProvider.Context context;
 
       public AddLayers(
-         java.util.Map<EntityType<?>, net.minecraft.client.renderer.entity.EntityRenderer<?>> renderers,
-         java.util.Map<net.minecraft.client.resources.PlayerSkin.Model, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>> skinMap,
+         java.util.Map<EntityType<?>, net.minecraft.client.renderer.entity.EntityRenderer<?, ?>> renderers,
+         java.util.Map<net.minecraft.client.resources.PlayerSkin.Model, net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player, ?>> skinMap,
          net.minecraft.client.renderer.entity.EntityRendererProvider.Context context
       ) {
          this.renderers = renderers;
@@ -45,12 +45,12 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
       }
 
       @SuppressWarnings("unchecked")
-      public <R extends net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player>> R getSkin(net.minecraft.client.resources.PlayerSkin.Model skinName) {
+      public <R extends net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player, ?>> R getSkin(net.minecraft.client.resources.PlayerSkin.Model skinName) {
          return (R)this.skinMap.get(skinName);
       }
 
       @SuppressWarnings("unchecked")
-      public <T extends Entity, R extends net.minecraft.client.renderer.entity.EntityRenderer<T>> R getRenderer(EntityType<? extends T> entityType) {
+      public <T extends Entity, R extends net.minecraft.client.renderer.entity.EntityRenderer<T, ?>> R getRenderer(EntityType<? extends T> entityType) {
          return (R)this.renderers.get(entityType);
       }
 
