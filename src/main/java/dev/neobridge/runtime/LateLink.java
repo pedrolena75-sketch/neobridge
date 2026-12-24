@@ -492,6 +492,17 @@ public final class LateLink {
 
    // ---- usados pelas classes vazias geradas para APIs NeoForge sem emulacao (EventStubs) ----
 
+   /**
+    * Chamado pelos metodos por encher das classes escritas a partir das assinaturas do NeoForge. Antes devolviam
+    * null em silencio, o que rebentava no mod longe da causa e passava ao lado desta rede, que so apanha erros de
+    * ligacao. Agora registam-se como os outros, e o /neobridge tempo-real diz que metodos e que mod ficaram sem
+    * resposta -- que e a lista por onde se comeca a encher os corpos a serio.
+    */
+   public static Object stub(Class<?> type, Object self, Class<?> owner, String ownerName, String member) {
+      stubCalled(ownerName, member);
+      return defaultValue(type, self, owner);
+   }
+
    public static void stubCalled(String owner, String member) {
       String key = owner.replace('/', '.') + "." + member;
       if (!FALLBACKS.containsKey(key)) {
