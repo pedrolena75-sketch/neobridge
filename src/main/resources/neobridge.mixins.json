@@ -83,7 +83,6 @@
   ],
   "client": [
     "client.BlockModelDeserializerMixin",
-    "client.BlockModelGeometryMixin",
     "client.GuiRenderMixin",
     "client.ItemRendererTransformMixin",
     "client.KeyboardHandlerMixin",

@@ -11,3 +11,26 @@ reescrito no 1.21.x; agora e `CompiledShaderProgram`, com construtor privado) e
 
 **Perda:** shaders de mods em namespaces proprios podem nao carregar. Por
 verificar se o sistema novo ja resolve isto sozinho.
+
+## modelos/ — o sistema de geometria de modelos (1.21.4)
+
+O NeoForge **apagou** estas cinco classes no 1.21.4; nao mudaram de pacote
+(procuradas por nome em toda a arvore deles):
+
+    BakedModelWrapper  CompositeModel  ElementsModel  IUnbakedGeometry  SeparateTransformsModel
+
+No lugar delas puseram `AbstractUnbakedModel`, `ExtendedUnbakedModel`,
+`DelegateUnbakedModel`, `IDynamicBakedModel`, `IModelBuilder` e
+`NeoForgeModelProperties` — **essas estao todas no projeto**, por isso a
+superficie de API que um mod de 1.21.4 usa esta la.
+
+Com elas vao os tres ficheiros do NeoBridge que faziam a ponte para o sistema
+velho, e que assentavam no `ItemOverrides` (que tambem desapareceu do vanilla)
+e na assinatura antiga de baking:
+
+    GeometryLoaders  CompositeGeometry  BlockModelGeometryMixin
+
+**LACUNA, nao perda temporaria:** um mod de 1.21.4 com geometria propria (modelos
+OBJ, compostos) usa as interfaces NOVAS, e a ponte para essas ainda nao existe.
+Isto nao e um porte do que esta aqui — e uma ponte nova, contra outra API. Fica
+anotado como trabalho por fazer, nao como arranjo adiado.
