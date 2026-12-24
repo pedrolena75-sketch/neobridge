@@ -1,0 +1,20 @@
+package net.neoforged.fml;
+
+import java.util.concurrent.Executor;
+import java.util.concurrent.ForkJoinPool;
+
+/**
+ * Ponte: os executores do FML. O paralelo e o pool comum; o sincrono corre na propria thread, que e o que o
+ * NeoForge garante para o executor sincrono.
+ */
+public final class ModWorkManager {
+   private ModWorkManager() {}
+
+   public static Executor parallelExecutor() {
+      return ForkJoinPool.commonPool();
+   }
+
+   public static Executor syncExecutor() {
+      return Runnable::run;
+   }
+}

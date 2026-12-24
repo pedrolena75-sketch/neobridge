@@ -19,7 +19,20 @@ public final class ModLoader {
       return event;
    }
 
+   // Ponte: o FML recolhe aqui os problemas de carregamento. No NeoBridge quem carrega e o Fabric, por isso a
+   // lista existe para a API e os ecras deles, e so se enche se alguem chamar o addLoadingIssue.
+   private static final java.util.List<ModLoadingIssue> LOADING_ISSUES =
+         java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+   public static void addLoadingIssue(ModLoadingIssue issue) {
+      LOADING_ISSUES.add(issue);
+   }
+
+   public static java.util.List<ModLoadingIssue> getLoadingIssues() {
+      return java.util.List.copyOf(LOADING_ISSUES);
+   }
+
    public static boolean hasErrors() {
-      return false;
+      return LOADING_ISSUES.stream().anyMatch(i -> i.severity() == ModLoadingIssue.Severity.ERROR);
    }
 }
