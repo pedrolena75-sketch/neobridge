@@ -94,9 +94,6 @@ public final class EventHooks {
       return null;
    }
 
-   public static EntityTeleportEvent.ChorusFruit onChorusFruitTeleport(LivingEntity entity, double targetX, double targetY, double targetZ) {
-      return NeoForge.EVENT_BUS.post(new EntityTeleportEvent.ChorusFruit(entity, targetX, targetY, targetZ));
-   }
 
    public static void onExplosionDetonate(Level level, Explosion explosion, List<Entity> list, double diameter) {
    }

@@ -1,31 +1,29 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client;
 
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.resources.ResourceLocation;
 
-/** As camadas de um "render_type" do JSON: a dos blocos e as das entidades e itens. */
-public record RenderTypeGroup(RenderType block, RenderType entity, RenderType entityFabulous) {
-   public static final RenderTypeGroup EMPTY = new RenderTypeGroup(null, null, null);
+/**
+ * A set of functionally equivalent shaders. One using {@link com.mojang.blaze3d.vertex.DefaultVertexFormat#BLOCK},
+ * and the other one using {@link com.mojang.blaze3d.vertex.DefaultVertexFormat#NEW_ENTITY}.
+ */
+public record RenderTypeGroup(RenderType block, RenderType entity) {
+    public RenderTypeGroup {
+        if ((block == null) != (entity == null))
+            throw new IllegalArgumentException("The render types in a group must either be all null, or all non-null.");
+    }
 
-   public RenderTypeGroup(RenderType block, RenderType entity) {
-      this(block, entity, entity);
-   }
+    public static RenderTypeGroup EMPTY = new RenderTypeGroup(null, null);
 
-   public boolean isEmpty() {
-      return this.block == null;
-   }
-
-   /** NamedRenderTypeManager do NeoForge, para os nomes do vanilla. */
-   public static RenderTypeGroup named(ResourceLocation name) {
-      return switch (name.getPath()) {
-         case "solid" -> new RenderTypeGroup(RenderType.solid(), Sheets.solidBlockSheet());
-         case "cutout" -> new RenderTypeGroup(RenderType.cutout(), Sheets.cutoutBlockSheet());
-         case "cutout_mipped" -> new RenderTypeGroup(RenderType.cutoutMipped(), Sheets.cutoutBlockSheet());
-         case "cutout_mipped_all" -> new RenderTypeGroup(RenderType.cutoutMipped(), Sheets.cutoutBlockSheet());
-         case "translucent" -> new RenderTypeGroup(RenderType.translucent(), Sheets.translucentItemSheet());
-         case "tripwire" -> new RenderTypeGroup(RenderType.tripwire(), Sheets.translucentItemSheet());
-         default -> EMPTY;
-      };
-   }
+    /**
+     * {@return true if this group has render types or not. It either has all, or none}
+     */
+    public boolean isEmpty() {
+        // We throw an exception in the constructor if nullability doesn't match, so checking this is enough
+        return block == null;
+    }
 }

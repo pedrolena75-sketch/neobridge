@@ -1,57 +1,119 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client.event;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.neoforged.bus.api.Event;
+import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.ApiStatus;
 
-/** Desenhos extra num ecra com slots: Background fica por baixo dos itens, Foreground por cima. */
+/**
+ * Fired for hooking into {@link AbstractContainerScreen} events.
+ * See the subclasses to listen for specific events.
+ *
+ * <p>These events are fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+ * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+ *
+ * @see Render.Foreground
+ * @see Render.Background
+ */
 public abstract class ContainerScreenEvent extends Event {
-   private final AbstractContainerScreen<?> containerScreen;
+    private final AbstractContainerScreen<?> containerScreen;
 
-   public ContainerScreenEvent(AbstractContainerScreen<?> containerScreen) {
-      this.containerScreen = containerScreen;
-   }
+    @ApiStatus.Internal
+    protected ContainerScreenEvent(AbstractContainerScreen<?> containerScreen) {
+        this.containerScreen = containerScreen;
+    }
 
-   public AbstractContainerScreen<?> getContainerScreen() {
-      return this.containerScreen;
-   }
+    /**
+     * {@return the container screen}
+     */
+    public AbstractContainerScreen<?> getContainerScreen() {
+        return containerScreen;
+    }
 
-   public abstract static class Render extends ContainerScreenEvent {
-      private final GuiGraphics guiGraphics;
-      private final int mouseX;
-      private final int mouseY;
+    /**
+     * Fired every time an {@link AbstractContainerScreen} renders.
+     * See the two subclasses to listen for foreground or background rendering.
+     *
+     * <p>These events are fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+     * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     *
+     * @see Foreground
+     * @see Background
+     */
+    public static abstract class Render extends ContainerScreenEvent {
+        private final GuiGraphics guiGraphics;
+        private final int mouseX;
+        private final int mouseY;
 
-      public Render(AbstractContainerScreen<?> containerScreen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
-         super(containerScreen);
-         this.guiGraphics = guiGraphics;
-         this.mouseX = mouseX;
-         this.mouseY = mouseY;
-      }
+        @ApiStatus.Internal
+        protected Render(AbstractContainerScreen<?> guiContainer, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+            super(guiContainer);
+            this.guiGraphics = guiGraphics;
+            this.mouseX = mouseX;
+            this.mouseY = mouseY;
+        }
 
-      public GuiGraphics getGuiGraphics() {
-         return this.guiGraphics;
-      }
+        /**
+         * {@return the gui graphics used for rendering}
+         */
+        public GuiGraphics getGuiGraphics() {
+            return guiGraphics;
+        }
 
-      public int getMouseX() {
-         return this.mouseX;
-      }
+        /**
+         * {@return the X coordinate of the mouse pointer}
+         */
+        public int getMouseX() {
+            return mouseX;
+        }
 
-      public int getMouseY() {
-         return this.mouseY;
-      }
+        /**
+         * {@return the Y coordinate of the mouse pointer}
+         */
+        public int getMouseY() {
+            return mouseY;
+        }
 
-      /** Depois do fundo e antes dos itens; a matriz esta em coordenadas do ecra. */
-      public static class Background extends ContainerScreenEvent.Render {
-         public Background(AbstractContainerScreen<?> containerScreen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
-            super(containerScreen, guiGraphics, mouseX, mouseY);
-         }
-      }
+        /**
+         * Fired after the container screen's foreground layer and elements are drawn, but
+         * before rendering the tooltips and the item stack being dragged by the player.
+         *
+         * <p>This can be used for rendering elements that must be above other screen elements, but
+         * below tooltips and the dragged stack, such as slot or item stack specific overlays.</p>
+         *
+         * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
+         *
+         * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+         * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+         */
+        public static class Foreground extends Render {
+            @ApiStatus.Internal
+            public Foreground(AbstractContainerScreen<?> guiContainer, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+                super(guiContainer, guiGraphics, mouseX, mouseY);
+            }
+        }
 
-      /** Depois das etiquetas; a matriz ja esta no canto do GUI, como no renderLabels. */
-      public static class Foreground extends ContainerScreenEvent.Render {
-         public Foreground(AbstractContainerScreen<?> containerScreen, GuiGraphics guiGraphics, int mouseX, int mouseY) {
-            super(containerScreen, guiGraphics, mouseX, mouseY);
-         }
-      }
-   }
+        /**
+         * Fired after the container screen's background layer and elements are drawn.
+         * This can be used for rendering new background elements.
+         *
+         * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
+         *
+         * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+         * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+         */
+        public static class Background extends Render {
+            @ApiStatus.Internal
+            public Background(AbstractContainerScreen<?> guiContainer, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+                super(guiContainer, guiGraphics, mouseX, mouseY);
+            }
+        }
+    }
 }

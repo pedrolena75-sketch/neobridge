@@ -1,21 +1,25 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.common.advancements.critereon;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.advancements.critereon.ItemSubPredicate;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.ItemAbility;
-
-public record ItemAbilityPredicate(ItemAbility action) implements ItemSubPredicate {
-    public static final Codec<ItemAbilityPredicate> CODEC = ItemAbility.CODEC.xmap(ItemAbilityPredicate::new, ItemAbilityPredicate::action);
-    public static final Type<ItemAbilityPredicate> TYPE = new Type<>(ItemAbilityPredicate.CODEC);
-
-    @Override
-    public boolean matches(ItemStack stack) {
-        return stack.canPerformAction(action);
-    }
+public final class ItemAbilityPredicate implements net.minecraft.advancements.critereon.ItemSubPredicate {
+   private net.neoforged.neoforge.common.ItemAbility action;
+   public static final com.mojang.serialization.Codec<net.neoforged.neoforge.common.advancements.critereon.ItemAbilityPredicate> CODEC = null;
+   public static final net.minecraft.advancements.critereon.ItemSubPredicate.Type<net.neoforged.neoforge.common.advancements.critereon.ItemAbilityPredicate> TYPE = null;
+   public ItemAbilityPredicate(net.neoforged.neoforge.common.ItemAbility p0) {
+      this.action = p0;
+   }
+   public boolean matches(net.minecraft.world.item.ItemStack p0) {
+      return false;
+   }
+   public final java.lang.String toString() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ItemAbilityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/ItemAbilityPredicate", "toString");
+   }
+   public final int hashCode() {
+      return 0;
+   }
+   public final boolean equals(java.lang.Object p0) {
+      return false;
+   }
+   public net.neoforged.neoforge.common.ItemAbility action() {
+      return (net.neoforged.neoforge.common.ItemAbility)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.ItemAbility.class, this, ItemAbilityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/ItemAbilityPredicate", "action");
+   }
 }

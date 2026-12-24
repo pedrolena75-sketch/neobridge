@@ -1,155 +1,159 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.fluids.crafting;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.HolderSet;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.display.FluidSlotDisplay;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Ingrediente de fluido. Formatos JSON aceitos: {"fluid": id}, {"tag": id}, lista desses, ou {"type": ..., ...}
- * para os tipos registrados em neoforge:fluid_ingredient_type.
+ * This class serves as the fluid analogue of an item {@link Ingredient},
+ * that is, a representation of both a {@linkplain #test predicate} to test
+ * {@link FluidStack}s against, and a {@linkplain #fluids list} of matching stacks
+ * for e.g. display purposes.
+ * <p>
+ * The most common use for fluid ingredients is found in modded recipe inputs,
+ * for example crafting mechanics accepting a list of different fluids;
+ * since those mechanics even rely on a certain <em>amount</em> of a fluid being present,
+ * and fluid ingredients inherently do not hold any information with respect to fluid amount;
+ * you may also want to take a look at {@link SizedFluidIngredient}!
  */
 public abstract class FluidIngredient implements Predicate<FluidStack> {
-   public static final MapCodec<FluidIngredient> SIMPLE_MAP_CODEC = simpleMapCodec();
-   public static final MapCodec<FluidIngredient> MAP_CODEC_NONEMPTY = either(SIMPLE_MAP_CODEC, dispatchedMapCodec());
-   public static final Codec<FluidIngredient> CODEC_NON_EMPTY = Codec.withAlternative(
-      MAP_CODEC_NONEMPTY.codec(),
-      Codec.lazyInitialized(() -> MAP_CODEC_NONEMPTY.codec().listOf().flatXmap(
-         list -> list.isEmpty() ? DataResult.error(() -> "Lista vazia") : DataResult.success(CompoundFluidIngredient.of(list.toArray(FluidIngredient[]::new))),
-         i -> DataResult.success(List.of(i))
-      ))
-   );
-   public static final Codec<FluidIngredient> CODEC = Codec.withAlternative(CODEC_NON_EMPTY, MapCodec.unit(() -> (FluidIngredient)EmptyFluidIngredient.INSTANCE).codec());
-   public static final StreamCodec<RegistryFriendlyByteBuf, FluidIngredient> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
-   private FluidStack[] stacks;
+    public static final Codec<FluidIngredient> CODEC = FluidIngredientCodecs.codec();
 
-   private static MapCodec<FluidIngredient> simpleMapCodec() {
-      // sem ler os CODEC das subclasses: a inicializacao delas inicializa esta classe primeiro (ciclo -> null)
-      MapCodec<FluidIngredient> single = BuiltInRegistries.FLUID.holderByNameCodec().fieldOf("fluid")
-         .xmap(h -> (FluidIngredient)new SingleFluidIngredient(h), i -> ((SingleFluidIngredient)i).fluid);
-      MapCodec<FluidIngredient> tag = TagKey.codec(Registries.FLUID).fieldOf("tag")
-         .xmap(t -> (FluidIngredient)new TagFluidIngredient(t), i -> ((TagFluidIngredient)i).tag());
-      return Codec.mapEither(single, tag)
-         .xmap(e -> e.map(a -> a, b -> b), i -> i instanceof SingleFluidIngredient ? com.mojang.datafixers.util.Either.left(i) : com.mojang.datafixers.util.Either.right(i));
-   }
+    public static final StreamCodec<RegistryFriendlyByteBuf, FluidIngredient> STREAM_CODEC = FluidIngredientCodecs.streamCodec();
 
-   @SuppressWarnings("unchecked")
-   private static MapCodec<FluidIngredient> dispatchedMapCodec() {
-      Codec<FluidIngredientType<?>> types = NeoForgeRegistries.FLUID_INGREDIENT_TYPES.byNameCodec();
-      return types.dispatchMap(FluidIngredient::getType, t -> (MapCodec<FluidIngredient>)(MapCodec<?>)t.codec());
-   }
+    public static final StreamCodec<RegistryFriendlyByteBuf, Optional<FluidIngredient>> OPTIONAL_STREAM_CODEC = ByteBufCodecs.optional(STREAM_CODEC);
 
-   private static MapCodec<FluidIngredient> either(MapCodec<FluidIngredient> simple, MapCodec<FluidIngredient> dispatched) {
-      return Codec.mapEither(simple, dispatched)
-         .xmap(e -> e.map(a -> a, b -> b), i -> i.isSimple() ? com.mojang.datafixers.util.Either.left(i) : com.mojang.datafixers.util.Either.right(i));
-   }
+    @Nullable
+    private List<Holder<Fluid>> fluids;
 
-   public final FluidStack[] getStacks() {
-      if (this.stacks == null) {
-         this.stacks = this.generateStacks().toArray(FluidStack[]::new);
-      }
+    /**
+     * {@return a cached list of all Fluid holders that this ingredient accepts}
+     * This list is immutable and thus <b>can and should not</b> be modified by the caller!
+     *
+     * @see #generateFluids()
+     */
+    public final List<Holder<Fluid>> fluids() {
+        if (fluids == null) {
+            fluids = generateFluids().toList();
+        }
 
-      return this.stacks;
-   }
+        return fluids;
+    }
 
-   @Override
-   public abstract boolean test(FluidStack stack);
+    /**
+     * Checks if a given fluid stack matches this ingredient.
+     * The stack <b>must not</b> be modified in any way.
+     *
+     * @param fluidStack the stack to test
+     * @return {@code true} if the stack matches, {@code false} otherwise
+     */
+    @Override
+    public abstract boolean test(FluidStack fluidStack);
 
-   protected abstract Stream<FluidStack> generateStacks();
+    /**
+     * {@return a stream of fluids accepted by this ingredient}
+     * <p>
+     * For compatibility reasons, implementations should follow the same guidelines
+     * as for custom item ingredients, i.e.:
+     * <ul>
+     * <li>Returned fluids are generally used for display purposes, and need not be exhaustive or perfectly accurate,
+     * as ingredients may additionally filter by e.g. data component values.</li>
+     * <li>An exception is ingredients that {@linkplain #isSimple() are simple},
+     * for which it is important that this stream corresponds exactly all fluids accepted by {@link #test(FluidStack)}!</li>
+     * <li>At least one stack should always be returned, so that the ingredient is not considered empty. <b>Empty ingredients may invalidate recipes!</b></li>
+     * </ul>
+     *
+     * <p>Note: no caching needs to be done by the implementation, this is already handled by {@link #fluids}!
+     *
+     * @return a stream of all fluid stacks this ingredient accepts.
+     *         <p>
+     *         Note: No guarantees are made as to the amount of the fluid,
+     *         as FluidIngredients are generally not meant to match by amount
+     *         and these stacks are mostly used for display.
+     *         <p>
+     * @see ICustomIngredient#items()
+     */
+    @ApiStatus.OverrideOnly
+    protected abstract Stream<Holder<Fluid>> generateFluids();
 
-   public abstract boolean isSimple();
+    /**
+     * {@return a slot display for this ingredient, used for display on the client-side}
+     *
+     * @implNote The default implementation just constructs a list of stacks from {@link #fluids()}.
+     *           This is generally suitable for {@link #isSimple() simple} ingredients.
+     *           Non-simple ingredients can either override this method to provide a more customized display,
+     *           or let data pack writers use {@link CustomDisplayFluidIngredient} to override the display of an ingredient.
+     *
+     * @see Ingredient#display()
+     * @see FluidSlotDisplay
+     */
+    public SlotDisplay display() {
+        return new SlotDisplay.Composite(fluids()
+                .stream()
+                .map(FluidIngredient::displayForSingleFluid)
+                .toList());
+    }
 
-   public abstract FluidIngredientType<?> getType();
+    /**
+     * Returns whether this fluid ingredient always requires {@linkplain #test direct stack testing}.
+     *
+     * @return {@code true} if this ingredient ignores NBT data when matching stacks, {@code false} otherwise
+     * @see ICustomIngredient#isSimple()
+     */
+    public abstract boolean isSimple();
 
-   public final boolean isEmpty() {
-      return this == empty();
-   }
+    /**
+     * {@return The type of this fluid ingredient.}
+     *
+     * <p>The type <b>must</b> be registered to {@link NeoForgeRegistries#FLUID_INGREDIENT_TYPES}.
+     */
+    public abstract FluidIngredientType<?> getType();
 
-   public boolean hasNoFluids() {
-      return this.getStacks().length == 0;
-   }
+    @Override
+    public abstract int hashCode();
 
-   public static FluidIngredient empty() {
-      return EmptyFluidIngredient.INSTANCE;
-   }
+    @Override
+    public abstract boolean equals(Object obj);
 
-   public static FluidIngredient of() {
-      return empty();
-   }
+    public static SlotDisplay displayForSingleFluid(Holder<Fluid> holder) {
+        return new FluidSlotDisplay(holder);
+    }
 
-   public static FluidIngredient of(FluidStack... fluids) {
-      return of(Arrays.stream(fluids).map(FluidStack::getFluid));
-   }
+    public static FluidIngredient of(FluidStack... fluids) {
+        return of(Arrays.stream(fluids).map(FluidStack::getFluid));
+    }
 
-   public static FluidIngredient of(Fluid... fluids) {
-      return of(Arrays.stream(fluids));
-   }
+    public static FluidIngredient of(Fluid... fluids) {
+        return of(Arrays.stream(fluids));
+    }
 
-   private static FluidIngredient of(Stream<Fluid> fluids) {
-      FluidIngredient[] parts = fluids.map(f -> (FluidIngredient)single(f)).toArray(FluidIngredient[]::new);
-      return parts.length == 0 ? empty() : parts.length == 1 ? parts[0] : CompoundFluidIngredient.of(parts);
-   }
+    public static FluidIngredient of(Stream<Fluid> fluids) {
+        return of(HolderSet.direct(fluids.map(Fluid::builtInRegistryHolder).toList()));
+    }
 
-   public static FluidIngredient single(FluidStack stack) {
-      return single(stack.getFluid());
-   }
-
-   public static FluidIngredient single(Fluid fluid) {
-      return new SingleFluidIngredient(fluid.builtInRegistryHolder());
-   }
-
-   public static FluidIngredient single(Holder<Fluid> holder) {
-      return new SingleFluidIngredient(holder);
-   }
-
-   public static FluidIngredient tag(TagKey<Fluid> tag) {
-      return TagFluidIngredient.tag(tag);
-   }
-
-   public static final class SingleFluidIngredient extends FluidIngredient {
-      public static final MapCodec<SingleFluidIngredient> CODEC = BuiltInRegistries.FLUID.holderByNameCodec().fieldOf("fluid").xmap(SingleFluidIngredient::new, s -> s.fluid);
-      public static final FluidIngredientType<SingleFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
-      private final Holder<Fluid> fluid;
-
-      public SingleFluidIngredient(Holder<Fluid> fluid) {
-         this.fluid = fluid;
-      }
-
-      @Override
-      public boolean test(FluidStack stack) {
-         return stack.is(this.fluid);
-      }
-
-      @Override
-      protected Stream<FluidStack> generateStacks() {
-         return Stream.of(new FluidStack(this.fluid, net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME));
-      }
-
-      @Override
-      public boolean isSimple() {
-         return true;
-      }
-
-      @Override
-      public FluidIngredientType<?> getType() {
-         return TYPE;
-      }
-
-      public Holder<Fluid> fluid() {
-         return this.fluid;
-      }
-   }
+    public static FluidIngredient of(HolderSet<Fluid> fluids) {
+        return new SimpleFluidIngredient(fluids);
+    }
 }

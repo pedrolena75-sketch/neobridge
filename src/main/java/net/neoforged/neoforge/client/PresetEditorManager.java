@@ -1,48 +1,12 @@
-/*
- * Copyright (c) Forge Development LLC and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.client;
 
-import java.util.HashMap;
-import java.util.Map;
-import net.minecraft.client.gui.screens.worldselection.PresetEditor;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.levelgen.presets.WorldPreset;
-import net.neoforged.fml.ModLoader;
-import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
-import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
-
 public final class PresetEditorManager {
-    private PresetEditorManager() {} // Utility class
-
-    private static Map<ResourceKey<WorldPreset>, PresetEditor> editors = Map.of();
-
-    @SuppressWarnings("deprecation")
-    @ApiStatus.Internal
-    static void init() {
-        // Start with the vanilla entries
-        Map<ResourceKey<WorldPreset>, PresetEditor> gatheredEditors = new HashMap<>();
-        // Vanilla's map uses Optional<ResourceKey>s as its keys.
-        // As far as we can tell there's no good reason for this, so we'll just use regular keys.
-        PresetEditor.EDITORS.forEach((k, v) -> k.ifPresent(key -> gatheredEditors.put(key, v)));
-
-        // Gather mods' entries
-        RegisterPresetEditorsEvent event = new RegisterPresetEditorsEvent(gatheredEditors);
-        ModLoader.postEventWrapContainerInModOrder(event);
-
-        editors = gatheredEditors;
-    }
-
-    /**
-     * {@return the PresetEditor for the given WorldPreset key, or null if no such PresetEditor exists}
-     *
-     * @param key ResourceKey for the specified WorldPreset/PresetEditor.
-     */
-    @Nullable
-    public static PresetEditor get(ResourceKey<WorldPreset> key) {
-        return editors.get(key);
-    }
+   private static java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.presets.WorldPreset>, net.minecraft.client.gui.screens.worldselection.PresetEditor> editors;
+   private PresetEditorManager() {
+   }
+   static void init() {
+   }
+   public static net.minecraft.client.gui.screens.worldselection.PresetEditor get(net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.presets.WorldPreset> p0) {
+      return (net.minecraft.client.gui.screens.worldselection.PresetEditor)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.screens.worldselection.PresetEditor.class, null, PresetEditorManager.class, "net/neoforged/neoforge/client/PresetEditorManager", "get");
+   }
 }

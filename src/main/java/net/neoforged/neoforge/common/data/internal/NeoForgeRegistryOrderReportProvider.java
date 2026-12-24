@@ -1,40 +1,14 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.common.data.internal;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import java.nio.file.Path;
-import java.util.concurrent.CompletableFuture;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataProvider;
-import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.registries.GameData;
-
-public final class NeoForgeRegistryOrderReportProvider implements DataProvider {
-    private final PackOutput output;
-
-    public NeoForgeRegistryOrderReportProvider(PackOutput output) {
-        this.output = output;
-    }
-
-    @Override
-    public CompletableFuture<?> run(CachedOutput output) {
-        JsonObject json = new JsonObject();
-
-        JsonArray array = new JsonArray();
-        GameData.getRegistrationOrder().forEach(name -> array.add(name.toString()));
-        json.add("order", array);
-
-        Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("registry_order.json");
-        return DataProvider.saveStable(output, json, path);
-    }
-
-    @Override
-    public String getName() {
-        return "registry_order_report";
-    }
+public final class NeoForgeRegistryOrderReportProvider implements net.minecraft.data.DataProvider {
+   private net.minecraft.data.PackOutput output;
+   public NeoForgeRegistryOrderReportProvider(net.minecraft.data.PackOutput p0) {
+      this.output = p0;
+   }
+   public java.util.concurrent.CompletableFuture<?> run(net.minecraft.data.CachedOutput p0) {
+      return (java.util.concurrent.CompletableFuture<?>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, this, NeoForgeRegistryOrderReportProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeRegistryOrderReportProvider", "run");
+   }
+   public java.lang.String getName() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NeoForgeRegistryOrderReportProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeRegistryOrderReportProvider", "getName");
+   }
 }

@@ -1,68 +1,21 @@
-/*
- * Copyright (c) Forge Development LLC and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.client.extensions;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.settings.IKeyConflictContext;
-import net.neoforged.neoforge.client.settings.KeyModifier;
-
-/**
- * Extension interface for {@link KeyMapping}.
- */
 public interface IKeyMappingExtension {
-    private KeyMapping self() {
-        return (KeyMapping) this;
-    }
-
-    InputConstants.Key getKey();
-
-    /**
-     * {@return true if the key conflict context and modifier are active and the keyCode matches this binding, false otherwise}
-     */
-    default boolean isActiveAndMatches(InputConstants.Key keyCode) {
-        return keyCode != InputConstants.UNKNOWN && keyCode.equals(getKey()) && getKeyConflictContext().isActive() && getKeyModifier().isActive(getKeyConflictContext());
-    }
-
-    public default void setToDefault() {
-        setKeyModifierAndCode(getDefaultKeyModifier(), self().getDefaultKey());
-    }
-
-    void setKeyConflictContext(IKeyConflictContext keyConflictContext);
-
-    IKeyConflictContext getKeyConflictContext();
-
-    KeyModifier getDefaultKeyModifier();
-
-    KeyModifier getKeyModifier();
-
-    void setKeyModifierAndCode(KeyModifier keyModifier, InputConstants.Key keyCode);
-
-    default boolean isConflictContextAndModifierActive() {
-        return getKeyConflictContext().isActive() && getKeyModifier().isActive(getKeyConflictContext());
-    }
-
-    /**
-     * Returns true when one of the bindings' key codes conflicts with the other's modifier.
-     */
-    default boolean hasKeyModifierConflict(KeyMapping other) {
-        if (getKeyConflictContext().conflicts(other.getKeyConflictContext()) || other.getKeyConflictContext().conflicts(getKeyConflictContext())) {
-            if (getKeyModifier().matches(other.getKey()) || other.getKeyModifier().matches(getKey())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * {@return the display name of this key mapping}
-     * Defaults to a {@linkplain Component#translatable(String) translatable component} of the {@link KeyMapping#getName() name}.
-     */
-    default Component getDisplayName() {
-        return Component.translatable(self().getName());
-    }
+   public abstract com.mojang.blaze3d.platform.InputConstants.Key getKey();
+   public default boolean isActiveAndMatches(com.mojang.blaze3d.platform.InputConstants.Key p0) {
+      return false;
+   }
+   public default void setToDefault() {
+   }
+   public abstract void setKeyConflictContext(net.neoforged.neoforge.client.settings.IKeyConflictContext p0);
+   public abstract net.neoforged.neoforge.client.settings.IKeyConflictContext getKeyConflictContext();
+   public abstract net.neoforged.neoforge.client.settings.KeyModifier getDefaultKeyModifier();
+   public abstract net.neoforged.neoforge.client.settings.KeyModifier getKeyModifier();
+   public abstract void setKeyModifierAndCode(net.neoforged.neoforge.client.settings.KeyModifier p0, com.mojang.blaze3d.platform.InputConstants.Key p1);
+   public default boolean isConflictContextAndModifierActive() {
+      return false;
+   }
+   public default boolean hasKeyModifierConflict(net.minecraft.client.KeyMapping p0) {
+      return false;
+   }
 }

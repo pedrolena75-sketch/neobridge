@@ -1,148 +1,213 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.items.wrapper;
 
+import java.util.function.IntUnaryOperator;
 import net.minecraft.core.Direction;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import org.jetbrains.annotations.Nullable;
 
 public class SidedInvWrapper implements IItemHandlerModifiable {
-   protected final WorldlyContainer inv;
-   protected final Direction side;
+    protected final WorldlyContainer inv;
+    @Nullable
+    protected final Direction side;
 
-   public SidedInvWrapper(WorldlyContainer inv, Direction side) {
-      this.inv = inv;
-      this.side = side;
-   }
+    private final IntUnaryOperator slotLimit;
+    private final InsertLimit newStackInsertLimit;
 
-   public static int getSlot(WorldlyContainer inv, int slot, Direction side) {
-      int[] slots = inv.getSlotsForFace(side);
-      return slot < slots.length ? slots[slot] : -1;
-   }
+    private interface InsertLimit {
+        int limitInsert(int wrapperSlot, int invSlot, ItemStack stack);
+    }
 
-   @Override
-   public int getSlots() {
-      return this.inv.getSlotsForFace(this.side).length;
-   }
+    public SidedInvWrapper(WorldlyContainer inv, @Nullable Direction side) {
+        this.inv = inv;
+        this.side = side;
 
-   @Override
-   public ItemStack getStackInSlot(int slot) {
-      int i = getSlot(this.inv, slot, this.side);
-      return i == -1 ? ItemStack.EMPTY : this.inv.getItem(i);
-   }
+        // A few special cases to account for canPlaceItem implementations attempting to limit specific inputs to 1,
+        // by returning false if there's already a contained item. This doesn't work with modded inserted sizes > 1.
+        // - Limit buckets to 1 in furnace fuel inputs.
+        // - Limit brewing stand "bottle" inputs to 1.
+        // Done using lambdas to avoid the overhead of instanceof checks in hot code.
+        if (inv instanceof BrewingStandBlockEntity)
+            this.slotLimit = wrapperSlot -> getSlot(inv, wrapperSlot, side) < 3 ? 1 : inv.getMaxStackSize();
+        else
+            this.slotLimit = wrapperSlot -> inv.getMaxStackSize();
+        if (inv instanceof AbstractFurnaceBlockEntity)
+            this.newStackInsertLimit = (wrapperSlot, invSlot, stack) -> invSlot == 1 && stack.is(Items.BUCKET) ? 1 : Math.min(stack.getMaxStackSize(), getSlotLimit(wrapperSlot));
+        else
+            this.newStackInsertLimit = (wrapperSlot, invSlot, stack) -> Math.min(stack.getMaxStackSize(), getSlotLimit(wrapperSlot));
+    }
 
-   @Override
-   public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-      if (stack.isEmpty()) {
-         return ItemStack.EMPTY;
-      }
+    public static int getSlot(WorldlyContainer inv, int slot, @Nullable Direction side) {
+        int[] slots = inv.getSlotsForFace(side);
+        if (slot < slots.length)
+            return slots[slot];
+        return -1;
+    }
 
-      int slot1 = getSlot(this.inv, slot, this.side);
-      if (slot1 == -1) {
-         return stack;
-      }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
 
-      ItemStack stackInSlot = this.inv.getItem(slot1);
-      if (!stackInSlot.isEmpty()) {
-         if (stackInSlot.getCount() >= Math.min(stackInSlot.getMaxStackSize(), this.getSlotLimit(slot))) {
-            return stack;
-         } else if (!ItemHandlerHelper.canItemStacksStack(stack, stackInSlot)) {
-            return stack;
-         } else if (!this.inv.canPlaceItemThroughFace(slot1, stack, this.side) || !this.inv.canPlaceItem(slot1, stack)) {
-            return stack;
-         } else {
-            int m = Math.min(stack.getMaxStackSize(), this.getSlotLimit(slot)) - stackInSlot.getCount();
-            if (stack.getCount() <= m) {
-               if (!simulate) {
-                  ItemStack copy = stack.copy();
-                  copy.grow(stackInSlot.getCount());
-                  this.setInventorySlotContents(slot1, copy);
-               }
+        SidedInvWrapper that = (SidedInvWrapper) o;
 
-               return ItemStack.EMPTY;
-            } else {
-               stack = stack.copy();
-               if (!simulate) {
-                  ItemStack copy = stack.split(m);
-                  copy.grow(stackInSlot.getCount());
-                  this.setInventorySlotContents(slot1, copy);
-               } else {
-                  stack.shrink(m);
-               }
+        return inv.equals(that.inv) && side == that.side;
+    }
 
-               return stack;
-            }
-         }
-      } else if (!this.inv.canPlaceItemThroughFace(slot1, stack, this.side) || !this.inv.canPlaceItem(slot1, stack)) {
-         return stack;
-      } else {
-         int m = Math.min(stack.getMaxStackSize(), this.getSlotLimit(slot));
-         if (m < stack.getCount()) {
-            stack = stack.copy();
-            if (!simulate) {
-               this.setInventorySlotContents(slot1, stack.split(m));
-            } else {
-               stack.shrink(m);
-            }
+    @Override
+    public int hashCode() {
+        int result = inv.hashCode();
+        result = 31 * result + (side == null ? 0 : side.hashCode());
+        return result;
+    }
 
-            return stack;
-         } else {
-            if (!simulate) {
-               this.setInventorySlotContents(slot1, stack);
-            }
+    @Override
+    public int getSlots() {
+        return inv.getSlotsForFace(side).length;
+    }
 
+    @Override
+    public ItemStack getStackInSlot(int slot) {
+        int i = getSlot(inv, slot, side);
+        return i == -1 ? ItemStack.EMPTY : inv.getItem(i);
+    }
+
+    @Override
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (stack.isEmpty())
             return ItemStack.EMPTY;
-         }
-      }
-   }
 
-   private void setInventorySlotContents(int slot, ItemStack stack) {
-      this.inv.setChanged();
-      this.inv.setItem(slot, stack);
-   }
+        int slot1 = getSlot(inv, slot, side);
 
-   @Override
-   public void setStackInSlot(int slot, ItemStack stack) {
-      int slot1 = getSlot(this.inv, slot, this.side);
-      if (slot1 != -1) {
-         this.inv.setItem(slot1, stack);
-      }
-   }
+        if (slot1 == -1)
+            return stack;
 
-   @Override
-   public ItemStack extractItem(int slot, int amount, boolean simulate) {
-      if (amount == 0) {
-         return ItemStack.EMPTY;
-      }
+        ItemStack stackInSlot = inv.getItem(slot1);
 
-      int slot1 = getSlot(this.inv, slot, this.side);
-      if (slot1 == -1) {
-         return ItemStack.EMPTY;
-      }
+        int m;
+        if (!stackInSlot.isEmpty()) {
+            if (stackInSlot.getCount() >= Math.min(stackInSlot.getMaxStackSize(), getSlotLimit(slot)))
+                return stack;
 
-      ItemStack stackInSlot = this.inv.getItem(slot1);
-      if (stackInSlot.isEmpty()) {
-         return ItemStack.EMPTY;
-      } else if (!this.inv.canTakeItemThroughFace(slot1, stackInSlot, this.side)) {
-         return ItemStack.EMPTY;
-      } else if (simulate) {
-         return stackInSlot.getCount() < amount ? stackInSlot.copy() : stackInSlot.copyWithCount(amount);
-      } else {
-         int m = Math.min(stackInSlot.getCount(), amount);
-         ItemStack ret = this.inv.removeItem(slot1, m);
-         this.inv.setChanged();
-         return ret;
-      }
-   }
+            if (!ItemStack.isSameItemSameComponents(stack, stackInSlot))
+                return stack;
 
-   @Override
-   public int getSlotLimit(int slot) {
-      return this.inv.getMaxStackSize();
-   }
+            if (!inv.canPlaceItemThroughFace(slot1, stack, side) || !inv.canPlaceItem(slot1, stack))
+                return stack;
 
-   @Override
-   public boolean isItemValid(int slot, ItemStack stack) {
-      int slot1 = getSlot(this.inv, slot, this.side);
-      return slot1 == -1 ? false : this.inv.canPlaceItem(slot1, stack);
-   }
+            m = Math.min(stack.getMaxStackSize(), getSlotLimit(slot)) - stackInSlot.getCount();
+
+            if (stack.getCount() <= m) {
+                if (!simulate) {
+                    ItemStack copy = stack.copy();
+                    copy.grow(stackInSlot.getCount());
+                    setInventorySlotContents(slot1, copy);
+                }
+
+                return ItemStack.EMPTY;
+            } else {
+                // copy the stack to not modify the original one
+                stack = stack.copy();
+                if (!simulate) {
+                    ItemStack copy = stack.split(m);
+                    copy.grow(stackInSlot.getCount());
+                    setInventorySlotContents(slot1, copy);
+                    return stack;
+                } else {
+                    stack.shrink(m);
+                    return stack;
+                }
+            }
+        } else {
+            if (!inv.canPlaceItemThroughFace(slot1, stack, side) || !inv.canPlaceItem(slot1, stack))
+                return stack;
+
+            m = newStackInsertLimit.limitInsert(slot, slot1, stack);
+
+            if (m < stack.getCount()) {
+                // copy the stack to not modify the original one
+                stack = stack.copy();
+                if (!simulate) {
+                    setInventorySlotContents(slot1, stack.split(m));
+                    return stack;
+                } else {
+                    stack.shrink(m);
+                    return stack;
+                }
+            } else {
+                if (!simulate)
+                    setInventorySlotContents(slot1, stack);
+                return ItemStack.EMPTY;
+            }
+        }
+    }
+
+    @Override
+    public void setStackInSlot(int slot, ItemStack stack) {
+        int slot1 = getSlot(inv, slot, side);
+
+        if (slot1 != -1)
+            setInventorySlotContents(slot1, stack);
+    }
+
+    private void setInventorySlotContents(int slot, ItemStack stack) {
+        inv.setChanged(); //Notify vanilla of updates, We change the handler to be responsible for this instead of the caller. So mimic vanilla behavior
+        inv.setItem(slot, stack);
+    }
+
+    @Override
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        if (amount == 0)
+            return ItemStack.EMPTY;
+
+        int slot1 = getSlot(inv, slot, side);
+
+        if (slot1 == -1)
+            return ItemStack.EMPTY;
+
+        ItemStack stackInSlot = inv.getItem(slot1);
+
+        if (stackInSlot.isEmpty())
+            return ItemStack.EMPTY;
+
+        if (!inv.canTakeItemThroughFace(slot1, stackInSlot, side))
+            return ItemStack.EMPTY;
+
+        if (simulate) {
+            if (stackInSlot.getCount() < amount) {
+                return stackInSlot.copy();
+            } else {
+                ItemStack copy = stackInSlot.copy();
+                copy.setCount(amount);
+                return copy;
+            }
+        } else {
+            int m = Math.min(stackInSlot.getCount(), amount);
+            ItemStack ret = inv.removeItem(slot1, m);
+            inv.setChanged();
+            return ret;
+        }
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        return slotLimit.applyAsInt(slot);
+    }
+
+    @Override
+    public boolean isItemValid(int slot, ItemStack stack) {
+        int slot1 = getSlot(inv, slot, side);
+        return slot1 == -1 ? false : inv.canPlaceItem(slot1, stack);
+    }
 }

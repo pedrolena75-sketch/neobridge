@@ -1,36 +1,22 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.network.configuration;
 
-import java.util.function.Consumer;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion;
-import net.neoforged.neoforge.network.payload.FrozenRegistrySyncCompletedPayload;
-import net.neoforged.neoforge.network.payload.FrozenRegistrySyncStartPayload;
-import net.neoforged.neoforge.registries.RegistryManager;
-import org.jetbrains.annotations.ApiStatus;
-
-/**
- * Syncs registries to the client
- */
-@ApiStatus.Internal
-public record SyncRegistries() implements ICustomConfigurationTask {
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(NeoForgeVersion.MOD_ID, "sync_registries");
-    public static final Type TYPE = new Type(ID);
-
-    @Override
-    public void run(Consumer<CustomPacketPayload> sender) {
-        sender.accept(new FrozenRegistrySyncStartPayload(RegistryManager.getRegistryNamesForSyncToClient()));
-        RegistryManager.generateRegistryPackets(false).forEach(sender);
-        sender.accept(FrozenRegistrySyncCompletedPayload.INSTANCE);
-    }
-
-    @Override
-    public Type type() {
-        return TYPE;
-    }
+public final class SyncRegistries implements net.neoforged.neoforge.network.configuration.ICustomConfigurationTask {
+   private static final net.minecraft.resources.ResourceLocation ID = null;
+   public static final net.minecraft.server.network.ConfigurationTask.Type TYPE = null;
+   public SyncRegistries() {
+   }
+   public void run(java.util.function.Consumer<net.minecraft.network.protocol.common.custom.CustomPacketPayload> p0) {
+   }
+   public net.minecraft.server.network.ConfigurationTask.Type type() {
+      return (net.minecraft.server.network.ConfigurationTask.Type)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.network.ConfigurationTask.Type.class, this, SyncRegistries.class, "net/neoforged/neoforge/network/configuration/SyncRegistries", "type");
+   }
+   public final java.lang.String toString() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, SyncRegistries.class, "net/neoforged/neoforge/network/configuration/SyncRegistries", "toString");
+   }
+   public final int hashCode() {
+      return 0;
+   }
+   public final boolean equals(java.lang.Object p0) {
+      return false;
+   }
 }

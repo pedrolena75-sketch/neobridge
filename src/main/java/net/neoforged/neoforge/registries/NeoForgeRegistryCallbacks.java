@@ -1,124 +1,58 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.registries;
 
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import net.minecraft.core.Holder;
-import net.minecraft.core.IdMapper;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.DebugLevelSource;
-import net.neoforged.neoforge.registries.callback.AddCallback;
-import net.neoforged.neoforge.registries.callback.BakeCallback;
-import net.neoforged.neoforge.registries.callback.ClearCallback;
-
 class NeoForgeRegistryCallbacks {
-    static class BlockCallbacks implements AddCallback<Block>, ClearCallback<Block>, BakeCallback<Block> {
-        static final BlockCallbacks INSTANCE = new BlockCallbacks();
-        static final ClearableObjectIntIdentityMap<BlockState> BLOCKSTATE_TO_ID_MAP = new ClearableObjectIntIdentityMap<>();
+   NeoForgeRegistryCallbacks() {
+   }
 
-        private final Set<Block> addedBlocks = new ReferenceOpenHashSet<>();
+   static class AttributeCallbacks implements net.neoforged.neoforge.registries.callback.BakeCallback<net.minecraft.world.entity.ai.attributes.Attribute> {
+      static final net.neoforged.neoforge.registries.NeoForgeRegistryCallbacks.AttributeCallbacks INSTANCE = null;
+      AttributeCallbacks() {
+      }
+      public void onBake(net.minecraft.core.Registry<net.minecraft.world.entity.ai.attributes.Attribute> p0) {
+      }
+   }
 
-        @Override
-        public void onAdd(Registry<Block> registry, int id, ResourceKey<Block> key, Block value) {
-            addedBlocks.add(value);
-        }
+   static class BlockCallbacks implements net.neoforged.neoforge.registries.callback.AddCallback<net.minecraft.world.level.block.Block>, net.neoforged.neoforge.registries.callback.ClearCallback<net.minecraft.world.level.block.Block>, net.neoforged.neoforge.registries.callback.BakeCallback<net.minecraft.world.level.block.Block> {
+      static final net.neoforged.neoforge.registries.NeoForgeRegistryCallbacks.BlockCallbacks INSTANCE = null;
+      static final net.neoforged.neoforge.registries.NeoForgeRegistryCallbacks.BlockCallbacks.ClearableObjectIntIdentityMap<net.minecraft.world.level.block.state.BlockState> BLOCKSTATE_TO_ID_MAP = null;
+      private java.util.Set<net.minecraft.world.level.block.Block> addedBlocks;
+      BlockCallbacks() {
+         this.addedBlocks = null;
+      }
+      public void onAdd(net.minecraft.core.Registry<net.minecraft.world.level.block.Block> p0, int p1, net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> p2, net.minecraft.world.level.block.Block p3) {
+      }
+      public void onClear(net.minecraft.core.Registry<net.minecraft.world.level.block.Block> p0, boolean p1) {
+      }
+      public void onBake(net.minecraft.core.Registry<net.minecraft.world.level.block.Block> p0) {
+      }
 
-        @Override
-        public void onClear(Registry<Block> registry, boolean full) {
-            BLOCKSTATE_TO_ID_MAP.clear();
-        }
+      static class ClearableObjectIntIdentityMap<T> extends net.minecraft.core.IdMapper<T> {
+         private ClearableObjectIntIdentityMap() {
+         }
+         void clear() {
+         }
+      }
+   }
 
-        @Override
-        public void onBake(Registry<Block> registry) {
-            // Vanilla does this in Blocks.<clinit>
+   static class ItemCallbacks implements net.neoforged.neoforge.registries.callback.AddCallback<net.minecraft.world.item.Item>, net.neoforged.neoforge.registries.callback.ClearCallback<net.minecraft.world.item.Item> {
+      static final net.neoforged.neoforge.registries.NeoForgeRegistryCallbacks.ItemCallbacks INSTANCE = null;
+      static final java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.world.item.Item> BLOCK_TO_ITEM_MAP = null;
+      ItemCallbacks() {
+      }
+      public void onAdd(net.minecraft.core.Registry<net.minecraft.world.item.Item> p0, int p1, net.minecraft.resources.ResourceKey<net.minecraft.world.item.Item> p2, net.minecraft.world.item.Item p3) {
+      }
+      public void onClear(net.minecraft.core.Registry<net.minecraft.world.item.Item> p0, boolean p1) {
+      }
+   }
 
-            // Init cache for new blocks only (the cache init is expensive).
-            // State cache init cannot be done in onAdd because some of it might depend on other registries being populated in mod code.
-            for (Block block : addedBlocks) {
-                block.getStateDefinition().getPossibleStates().forEach(BlockBehaviour.BlockStateBase::initCache);
-            }
-            addedBlocks.clear();
-
-            // Update block state ID map after each bake in case of registry changes.
-            for (Block block : registry) {
-                for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                    BLOCKSTATE_TO_ID_MAP.add(state);
-                }
-            }
-
-            DebugLevelSource.initValidStates();
-        }
-
-        private static class ClearableObjectIntIdentityMap<T> extends IdMapper<T> {
-            void clear() {
-                this.tToId.clear();
-                this.idToT.clear();
-                this.nextId = 0;
-            }
-        }
-    }
-
-    static class ItemCallbacks implements AddCallback<Item>, ClearCallback<Item> {
-        static final ItemCallbacks INSTANCE = new ItemCallbacks();
-        static final Map<Block, Item> BLOCK_TO_ITEM_MAP = new HashMap<>();
-
-        @Override
-        public void onAdd(Registry<Item> registry, int id, ResourceKey<Item> key, Item item) {
-            if (item instanceof BlockItem blockItem)
-                blockItem.registerBlocks(BLOCK_TO_ITEM_MAP, item);
-        }
-
-        @Override
-        public void onClear(Registry<Item> registry, boolean full) {
-            if (full)
-                BLOCK_TO_ITEM_MAP.clear();
-        }
-    }
-
-    static class AttributeCallbacks implements BakeCallback<Attribute> {
-        static final AttributeCallbacks INSTANCE = new AttributeCallbacks();
-
-        public void onBake(Registry<Attribute> registry) {
-            DefaultAttributes.validate();
-        }
-    }
-
-    static class PoiTypeCallbacks implements AddCallback<PoiType>, ClearCallback<PoiType> {
-        static final PoiTypeCallbacks INSTANCE = new PoiTypeCallbacks();
-        static final Map<BlockState, Holder<PoiType>> BLOCKSTATE_TO_POI_TYPE_MAP = new HashMap<>();
-
-        @Override
-        public void onAdd(Registry<PoiType> registry, int id, ResourceKey<PoiType> key, PoiType value) {
-            value.matchingStates().forEach(state -> {
-                Holder<PoiType> oldType = BLOCKSTATE_TO_POI_TYPE_MAP.put(state, registry.getOrThrow(key));
-                if (oldType != null) {
-                    throw new IllegalStateException(String.format(Locale.ENGLISH,
-                            "Point of interest types %s and %s both list %s in their blockstates, this is not allowed. Blockstates can only have one point of interest type each.",
-                            oldType, value, state));
-                }
-            });
-        }
-
-        @Override
-        public void onClear(Registry<PoiType> registry, boolean full) {
-            if (full)
-                BLOCKSTATE_TO_POI_TYPE_MAP.clear();
-        }
-    }
+   static class PoiTypeCallbacks implements net.neoforged.neoforge.registries.callback.AddCallback<net.minecraft.world.entity.ai.village.poi.PoiType>, net.neoforged.neoforge.registries.callback.ClearCallback<net.minecraft.world.entity.ai.village.poi.PoiType> {
+      static final net.neoforged.neoforge.registries.NeoForgeRegistryCallbacks.PoiTypeCallbacks INSTANCE = null;
+      static final java.util.Map<net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Holder<net.minecraft.world.entity.ai.village.poi.PoiType>> BLOCKSTATE_TO_POI_TYPE_MAP = null;
+      PoiTypeCallbacks() {
+      }
+      public void onAdd(net.minecraft.core.Registry<net.minecraft.world.entity.ai.village.poi.PoiType> p0, int p1, net.minecraft.resources.ResourceKey<net.minecraft.world.entity.ai.village.poi.PoiType> p2, net.minecraft.world.entity.ai.village.poi.PoiType p3) {
+      }
+      public void onClear(net.minecraft.core.Registry<net.minecraft.world.entity.ai.village.poi.PoiType> p0, boolean p1) {
+      }
+   }
 }

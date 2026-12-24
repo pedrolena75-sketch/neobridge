@@ -1,64 +1,71 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.common;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public final class WorldWorkerManager {
-   private static final List<WorldWorkerManager.IWorker> WORKERS = new ArrayList<>();
-   private static long startTime = -1L;
-   private static int index = 0;
+public class WorldWorkerManager {
+    private static List<IWorker> workers = new ArrayList<IWorker>();
+    private static long startTime = -1;
+    private static int index = 0;
 
-   private WorldWorkerManager() {
-   }
+    public static void tick(boolean start) {
+        if (start) {
+            startTime = System.currentTimeMillis();
+            return;
+        }
 
-   public static synchronized void tick(boolean start) {
-      if (start) {
-         startTime = System.currentTimeMillis();
-         return;
-      }
+        index = 0;
+        IWorker task = getNext();
+        if (task == null)
+            return;
 
-      index = 0;
-      WorldWorkerManager.IWorker task = getNext();
-      if (task != null) {
-         long time = 50L - (System.currentTimeMillis() - startTime);
-         if (time < 10L) {
-            time = 10L;
-         }
+        long time = 50 - (System.currentTimeMillis() - startTime);
+        if (time < 10)
+            time = 10; //If ticks are lagging, give us at least 10ms to do something.
+        time += System.currentTimeMillis();
 
-         long end = System.currentTimeMillis() + time;
-
-         while (System.currentTimeMillis() < end && task != null) {
+        while (System.currentTimeMillis() < time && task != null) {
             boolean again = task.doWork();
+
             if (!task.hasWork()) {
-               remove(task);
-               task = getNext();
+                remove(task);
+                task = getNext();
             } else if (!again) {
-               task = getNext();
+                task = getNext();
             }
-         }
-      }
-   }
+        }
+    }
 
-   public static synchronized void addWorker(WorldWorkerManager.IWorker worker) {
-      WORKERS.add(worker);
-   }
+    public static synchronized void addWorker(IWorker worker) {
+        workers.add(worker);
+    }
 
-   private static synchronized WorldWorkerManager.IWorker getNext() {
-      return WORKERS.size() > index ? WORKERS.get(index++) : null;
-   }
+    private static synchronized IWorker getNext() {
+        return workers.size() > index ? workers.get(index++) : null;
+    }
 
-   private static synchronized void remove(WorldWorkerManager.IWorker worker) {
-      WORKERS.remove(worker);
-      index--;
-   }
+    private static synchronized void remove(IWorker worker) {
+        workers.remove(worker);
+        index--;
+    }
 
-   public static synchronized void clear() {
-      WORKERS.clear();
-   }
+    //Internal only, used to clear everything when the server shuts down.
+    public static synchronized void clear() {
+        workers.clear();
+    }
 
-   public interface IWorker {
-      boolean hasWork();
+    public static interface IWorker {
+        boolean hasWork();
 
-      boolean doWork();
-   }
+        /**
+         * Perform a task, returning true from this will have the manager call this function again this tick if there is time left.
+         * Returning false will skip calling this worker until next tick.
+         */
+        boolean doWork();
+    }
 }

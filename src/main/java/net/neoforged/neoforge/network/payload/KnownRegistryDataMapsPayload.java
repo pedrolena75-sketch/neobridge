@@ -1,45 +1,50 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.network.payload;
 
-import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
-import net.minecraft.core.Registry;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
-import org.jetbrains.annotations.ApiStatus;
+public final class KnownRegistryDataMapsPayload implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+   private java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.List<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload.KnownDataMap>> dataMaps;
+   public static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload> TYPE = null;
+   public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload> STREAM_CODEC = null;
+   public KnownRegistryDataMapsPayload(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.List<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload.KnownDataMap>> p0) {
+      this.dataMaps = p0;
+   }
+   public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload> type() {
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, KnownRegistryDataMapsPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload", "type");
+   }
+   public final java.lang.String toString() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, KnownRegistryDataMapsPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload", "toString");
+   }
+   public final int hashCode() {
+      return 0;
+   }
+   public final boolean equals(java.lang.Object p0) {
+      return false;
+   }
+   public java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.List<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload.KnownDataMap>> dataMaps() {
+      return (java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.List<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload.KnownDataMap>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, KnownRegistryDataMapsPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload", "dataMaps");
+   }
 
-@ApiStatus.Internal
-public record KnownRegistryDataMapsPayload(Map<ResourceKey<? extends Registry<?>>, List<KnownDataMap>> dataMaps) implements CustomPacketPayload {
-    public static final Type<KnownRegistryDataMapsPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("neoforge", "known_registry_data_maps"));
-    public static final StreamCodec<FriendlyByteBuf, KnownRegistryDataMapsPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.map(
-                    Maps::newHashMapWithExpectedSize,
-                    NeoForgeStreamCodecs.registryKey(),
-                    KnownDataMap.STREAM_CODEC.apply(ByteBufCodecs.list())),
-            KnownRegistryDataMapsPayload::dataMaps,
-            KnownRegistryDataMapsPayload::new);
-
-    @Override
-    public Type<KnownRegistryDataMapsPayload> type() {
-        return TYPE;
-    }
-
-    public record KnownDataMap(ResourceLocation id, boolean mandatory) {
-        public static final StreamCodec<FriendlyByteBuf, KnownDataMap> STREAM_CODEC = StreamCodec.composite(
-                ResourceLocation.STREAM_CODEC,
-                KnownDataMap::id,
-                ByteBufCodecs.BOOL,
-                KnownDataMap::mandatory,
-                KnownDataMap::new);
-    }
+   public final static class KnownDataMap {
+      private net.minecraft.resources.ResourceLocation id;
+      private boolean mandatory;
+      public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload.KnownDataMap> STREAM_CODEC = null;
+      public KnownDataMap(net.minecraft.resources.ResourceLocation p0, boolean p1) {
+         this.id = p0;
+         this.mandatory = p1;
+      }
+      public final java.lang.String toString() {
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, KnownRegistryDataMapsPayload.KnownDataMap.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload$KnownDataMap", "toString");
+      }
+      public final int hashCode() {
+         return 0;
+      }
+      public final boolean equals(java.lang.Object p0) {
+         return false;
+      }
+      public net.minecraft.resources.ResourceLocation id() {
+         return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, KnownRegistryDataMapsPayload.KnownDataMap.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload$KnownDataMap", "id");
+      }
+      public boolean mandatory() {
+         return false;
+      }
+   }
 }

@@ -1,38 +1,25 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.network.payload;
 
-import com.google.common.collect.Maps;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Map;
-import net.minecraft.core.Registry;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
-import org.jetbrains.annotations.ApiStatus;
-
-@ApiStatus.Internal
-public record KnownRegistryDataMapsReplyPayload(
-        Map<ResourceKey<? extends Registry<?>>, Collection<ResourceLocation>> dataMaps) implements CustomPacketPayload {
-    public static final Type<KnownRegistryDataMapsReplyPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("neoforge", "known_registry_data_maps_reply"));
-    public static final StreamCodec<FriendlyByteBuf, KnownRegistryDataMapsReplyPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.map(
-                    Maps::newHashMapWithExpectedSize,
-                    NeoForgeStreamCodecs.registryKey(),
-                    ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.collection(ArrayList::new))),
-            KnownRegistryDataMapsReplyPayload::dataMaps,
-            KnownRegistryDataMapsReplyPayload::new);
-
-    @Override
-    public Type<KnownRegistryDataMapsReplyPayload> type() {
-        return TYPE;
-    }
+public final class KnownRegistryDataMapsReplyPayload implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+   private java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.Collection<net.minecraft.resources.ResourceLocation>> dataMaps;
+   public static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsReplyPayload> TYPE = null;
+   public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.neoforged.neoforge.network.payload.KnownRegistryDataMapsReplyPayload> STREAM_CODEC = null;
+   public KnownRegistryDataMapsReplyPayload(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.Collection<net.minecraft.resources.ResourceLocation>> p0) {
+      this.dataMaps = p0;
+   }
+   public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsReplyPayload> type() {
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsReplyPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, KnownRegistryDataMapsReplyPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsReplyPayload", "type");
+   }
+   public final java.lang.String toString() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, KnownRegistryDataMapsReplyPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsReplyPayload", "toString");
+   }
+   public final int hashCode() {
+      return 0;
+   }
+   public final boolean equals(java.lang.Object p0) {
+      return false;
+   }
+   public java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.Collection<net.minecraft.resources.ResourceLocation>> dataMaps() {
+      return (java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.Collection<net.minecraft.resources.ResourceLocation>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, KnownRegistryDataMapsReplyPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsReplyPayload", "dataMaps");
+   }
 }

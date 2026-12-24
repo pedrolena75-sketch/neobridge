@@ -1,35 +1,67 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.event.tick;
 
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.Event;
 
+/**
+ * Base class of the two level tick events.
+ * 
+ * @see LevelTickEvent.Pre
+ * @see LevelTickEvent.Post
+ */
 public abstract class LevelTickEvent extends Event {
-   private final BooleanSupplier hasTime;
-   private final Level level;
+    private final BooleanSupplier hasTime;
+    private final Level level;
 
-   protected LevelTickEvent(BooleanSupplier hasTime, Level level) {
-      this.hasTime = hasTime;
-      this.level = level;
-   }
+    protected LevelTickEvent(BooleanSupplier hasTime, Level level) {
+        this.hasTime = hasTime;
+        this.level = level;
+    }
 
-   public boolean hasTime() {
-      return this.hasTime.getAsBoolean();
-   }
+    /**
+     * On the server, returns true if the server has enough time to perform any
+     * additional tasks (usually IO related) during the current tick.
+     * 
+     * On the client, always returns true.
+     */
+    public boolean hasTime() {
+        return this.hasTime.getAsBoolean();
+    }
 
-   public Level getLevel() {
-      return this.level;
-   }
+    /**
+     * {@return the level being ticked}
+     */
+    public Level getLevel() {
+        return level;
+    }
 
-   public static class Post extends LevelTickEvent {
-      public Post(BooleanSupplier hasTime, Level level) {
-         super(hasTime, level);
-      }
-   }
+    /**
+     * {@link LevelTickEvent.Pre} is fired once per game tick, per level, before the level performs work for the current tick.
+     * <p>
+     * This event fires on both the logical client and logical server, for {@link ClientLevel} and {@link ServerLevel} respectively.
+     */
+    public static class Pre extends LevelTickEvent {
+        public Pre(BooleanSupplier haveTime, Level level) {
+            super(haveTime, level);
+        }
+    }
 
-   public static class Pre extends LevelTickEvent {
-      public Pre(BooleanSupplier hasTime, Level level) {
-         super(hasTime, level);
-      }
-   }
+    /**
+     * {@link LevelTickEvent.Post} is fired once per game tick, per level, after the level performs work for the current tick.
+     * <p>
+     * This event fires on both the logical client and logical server, for {@link ClientLevel} and {@link ServerLevel} respectively.
+     */
+    public static class Post extends LevelTickEvent {
+        public Post(BooleanSupplier haveTime, Level level) {
+            super(haveTime, level);
+        }
+    }
 }

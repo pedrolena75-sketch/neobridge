@@ -1,77 +1,118 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.fluids.crafting;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
+import java.util.Objects;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 
+/**
+ * Standard implementation for a FluidIngredient with an amount.
+ *
+ * <p>{@link FluidIngredient}, like its item counterpart, explicitly does not perform count checks,
+ * so this class is used to (a) wrap a standard FluidIngredient with an amount and (b) provide a
+ * standard serialization format for mods to use.
+ *
+ * @see net.neoforged.neoforge.common.crafting.SizedIngredient
+ */
 public final class SizedFluidIngredient {
-   public static final Codec<SizedFluidIngredient> FLAT_CODEC = RecordCodecBuilder.create(
-      i -> i.group(
-            FluidIngredient.MAP_CODEC_NONEMPTY.forGetter(SizedFluidIngredient::ingredient),
-            ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(SizedFluidIngredient::amount)
-         )
-         .apply(i, SizedFluidIngredient::new)
-   );
-   public static final Codec<SizedFluidIngredient> NESTED_CODEC = RecordCodecBuilder.create(
-      i -> i.group(
-            FluidIngredient.CODEC_NON_EMPTY.fieldOf("ingredient").forGetter(SizedFluidIngredient::ingredient),
-            ExtraCodecs.POSITIVE_INT.fieldOf("amount").forGetter(SizedFluidIngredient::amount)
-         )
-         .apply(i, SizedFluidIngredient::new)
-   );
-   public static final StreamCodec<RegistryFriendlyByteBuf, SizedFluidIngredient> STREAM_CODEC = StreamCodec.composite(
-      FluidIngredient.STREAM_CODEC, SizedFluidIngredient::ingredient, ByteBufCodecs.VAR_INT, SizedFluidIngredient::amount, SizedFluidIngredient::new
-   );
-   private final FluidIngredient ingredient;
-   private final int amount;
-   private FluidStack[] cachedStacks;
+    /**
+     * The codec for {@link SizedFluidIngredient}.
+     *
+     * <p>With this codec, the amount is serialized separately from the ingredient itself, for example:
+     *
+     * <pre>{@code
+     * {
+     *     "ingredient": "minecraft:lava",
+     *     "amount": 1000
+     * }
+     * }</pre>
+     *
+     * <p>
+     * or for custom ingredients:
+     *
+     * <pre>{@code
+     * {
+     *     "ingredient": {
+     *         "neoforge:type": "neoforge:intersection",
+     *         "children": [
+     *              "#example:tag1",
+     *              "#example:tag2"
+     *         ],
+     *     },
+     *     "amount": 4711
+     * }
+     * }</pre>
+     */
+    public static final Codec<SizedFluidIngredient> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            FluidIngredient.CODEC.fieldOf("ingredient").forGetter(SizedFluidIngredient::ingredient),
+            NeoForgeExtraCodecs.optionalFieldAlwaysWrite(ExtraCodecs.POSITIVE_INT, "amount", FluidType.BUCKET_VOLUME).forGetter(SizedFluidIngredient::amount))
+            .apply(instance, SizedFluidIngredient::new));
 
-   public SizedFluidIngredient(FluidIngredient ingredient, int amount) {
-      if (amount <= 0) {
-         throw new IllegalArgumentException("Quantidade invalida: " + amount);
-      }
+    public static final StreamCodec<RegistryFriendlyByteBuf, SizedFluidIngredient> STREAM_CODEC = StreamCodec.composite(
+            FluidIngredient.STREAM_CODEC,
+            SizedFluidIngredient::ingredient,
+            ByteBufCodecs.VAR_INT,
+            SizedFluidIngredient::amount,
+            SizedFluidIngredient::new);
 
-      this.ingredient = ingredient;
-      this.amount = amount;
-   }
+    public static SizedFluidIngredient of(Fluid fluid, int amount) {
+        return new SizedFluidIngredient(FluidIngredient.of(fluid), amount);
+    }
 
-   public static SizedFluidIngredient of(FluidStack stack) {
-      return new SizedFluidIngredient(FluidIngredient.single(stack), stack.getAmount());
-   }
+    private final FluidIngredient ingredient;
+    private final int amount;
 
-   public static SizedFluidIngredient of(Fluid fluid, int amount) {
-      return new SizedFluidIngredient(FluidIngredient.of(fluid), amount);
-   }
+    public SizedFluidIngredient(FluidIngredient ingredient, int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Size must be positive");
+        }
+        this.ingredient = ingredient;
+        this.amount = amount;
+    }
 
-   public static SizedFluidIngredient of(TagKey<Fluid> tag, int amount) {
-      return new SizedFluidIngredient(FluidIngredient.tag(tag), amount);
-   }
+    public FluidIngredient ingredient() {
+        return ingredient;
+    }
 
-   public FluidIngredient ingredient() {
-      return this.ingredient;
-   }
+    public int amount() {
+        return amount;
+    }
 
-   public int amount() {
-      return this.amount;
-   }
+    /**
+     * Performs a size-sensitive test on the given stack.
+     *
+     * @return {@code true} if the stack matches the ingredient and has at least the required amount.
+     */
+    public boolean test(FluidStack stack) {
+        return ingredient.test(stack) && stack.getAmount() >= amount;
+    }
 
-   public boolean test(FluidStack stack) {
-      return this.ingredient.test(stack) && stack.getAmount() >= this.amount;
-   }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof SizedFluidIngredient other)) return false;
+        return amount == other.amount && ingredient.equals(other.ingredient);
+    }
 
-   public FluidStack[] getFluids() {
-      if (this.cachedStacks == null) {
-         this.cachedStacks = Arrays.stream(this.ingredient.getStacks()).map(s -> s.copyWithAmount(this.amount)).toArray(FluidStack[]::new);
-      }
+    @Override
+    public int hashCode() {
+        return Objects.hash(ingredient, amount);
+    }
 
-      return this.cachedStacks;
-   }
+    @Override
+    public String toString() {
+        return amount + "x " + ingredient;
+    }
 }

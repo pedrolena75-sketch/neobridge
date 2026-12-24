@@ -1,61 +1,20 @@
-/*
- * Copyright (c) Forge Development LLC and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.event.entity;
 
-import com.google.common.collect.ImmutableList;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
-import net.neoforged.bus.api.Event;
-import net.neoforged.fml.event.IModBusEvent;
-
-/**
- * EntityAttributeModificationEvent.<br>
- * Use this event to add attributes to existing entity types.
- * This event is fired after registration and before common setup, and after {@link EntityAttributeCreationEvent}
- * <br>
- * Fired on the Mod bus {@link IModBusEvent}.<br>
- **/
-public class EntityAttributeModificationEvent extends Event implements IModBusEvent {
-    private final Map<EntityType<? extends LivingEntity>, AttributeSupplier.Builder> entityAttributes;
-    private final List<EntityType<? extends LivingEntity>> entityTypes;
-
-    @SuppressWarnings("unchecked")
-    public EntityAttributeModificationEvent(Map<EntityType<? extends LivingEntity>, AttributeSupplier.Builder> mapIn) {
-        this.entityAttributes = mapIn;
-        this.entityTypes = ImmutableList.copyOf(
-                BuiltInRegistries.ENTITY_TYPE.stream()
-                        .filter(DefaultAttributes::hasSupplier)
-                        .map(entityType -> (EntityType<? extends LivingEntity>) entityType)
-                        .collect(Collectors.toList()));
-    }
-
-    public void add(EntityType<? extends LivingEntity> entityType, Holder<Attribute> attribute, double value) {
-        AttributeSupplier.Builder attributes = entityAttributes.computeIfAbsent(entityType,
-                (type) -> new AttributeSupplier.Builder());
-        attributes.add(attribute, value);
-    }
-
-    public void add(EntityType<? extends LivingEntity> entityType, Holder<Attribute> attribute) {
-        add(entityType, attribute, attribute.value().getDefaultValue());
-    }
-
-    public boolean has(EntityType<? extends LivingEntity> entityType, Holder<Attribute> attribute) {
-        AttributeSupplier globalMap = DefaultAttributes.getSupplier(entityType);
-        return globalMap.hasAttribute(attribute) || (entityAttributes.get(entityType) != null && entityAttributes.get(entityType).hasAttribute(attribute));
-    }
-
-    public List<EntityType<? extends LivingEntity>> getTypes() {
-        return entityTypes;
-    }
+public class EntityAttributeModificationEvent extends net.neoforged.bus.api.Event implements net.neoforged.fml.event.IModBusEvent {
+   private java.util.Map<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>, net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder> entityAttributes;
+   private java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>> entityTypes;
+   public EntityAttributeModificationEvent(java.util.Map<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>, net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder> p0) {
+      this.entityAttributes = p0;
+      this.entityTypes = null;
+   }
+   public void add(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> p0, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> p1, double p2) {
+   }
+   public void add(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> p0, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> p1) {
+   }
+   public boolean has(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity> p0, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> p1) {
+      return false;
+   }
+   public java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>> getTypes() {
+      return (java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, EntityAttributeModificationEvent.class, "net/neoforged/neoforge/event/entity/EntityAttributeModificationEvent", "getTypes");
+   }
 }

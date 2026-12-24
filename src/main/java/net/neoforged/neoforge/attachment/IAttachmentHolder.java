@@ -1,54 +1,97 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.attachment;
 
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.jetbrains.annotations.Nullable;
 
+/**
+ * An object that can hold data attachments.
+ */
 public interface IAttachmentHolder {
-   boolean hasAttachments();
+    /**
+     * Returns {@code true} if there is any data attachments, {@code false} otherwise.
+     */
+    boolean hasAttachments();
 
-   boolean hasData(AttachmentType<?> var1);
+    /**
+     * Returns {@code true} if there is a data attachment of the give type, {@code false} otherwise.
+     */
+    boolean hasData(AttachmentType<?> type);
 
-   default <T> boolean hasData(Supplier<AttachmentType<T>> type) {
-      return this.hasData(type.get());
-   }
+    /**
+     * Returns {@code true} if there is a data attachment of the give type, {@code false} otherwise.
+     */
+    default <T> boolean hasData(Supplier<AttachmentType<T>> type) {
+        //Note: The unused T generic is necessary so that DeferredHolders can be properly matched as a Supplier
+        return hasData(type.get());
+    }
 
-   <T> T getData(AttachmentType<T> var1);
+    /**
+     * {@return the data attachment of the given type}
+     *
+     * <p>If there is no data attachment of the given type, <b>the default value is stored in this holder and returned.</b>
+     */
+    <T> T getData(AttachmentType<T> type);
 
-   default <T> T getData(Supplier<AttachmentType<T>> type) {
-      return this.getData(type.get());
-   }
+    /**
+     * {@return the data attachment of the given type}
+     *
+     * <p>If there is no data attachment of the given type, <b>the default value is stored in this holder and returned.</b>
+     */
+    default <T> T getData(Supplier<AttachmentType<T>> type) {
+        return getData(type.get());
+    }
 
-   default <T> Optional<T> getExistingData(AttachmentType<T> type) {
-      return this.hasData(type) ? Optional.of(this.getData(type)) : Optional.empty();
-   }
+    /**
+     * {@return an optional possibly containing a data attachment value of the given type}
+     *
+     * <p>If there is no data attachment of the given type, an empty optional is returned.
+     */
+    <T> Optional<T> getExistingData(AttachmentType<T> type);
 
-   default <T> Optional<T> getExistingData(Supplier<AttachmentType<T>> type) {
-      return this.getExistingData(type.get());
-   }
+    /**
+     * {@return an optional possibly containing a data attachment value of the given type}
+     *
+     * <p>If there is no data attachment of the given type, an empty optional is returned.
+     */
+    default <T> Optional<T> getExistingData(Supplier<AttachmentType<T>> type) {
+        return getExistingData(type.get());
+    }
 
-   default <T> T getExistingDataOrNull(AttachmentType<T> type) {
-      return this.hasData(type) ? this.getData(type) : null;
-   }
+    /**
+     * Sets the data attachment of the given type.
+     *
+     * @return the previous value for that attachment type, if any, or {@code null} if there was none
+     */
+    <T> @Nullable T setData(AttachmentType<T> type, T data);
 
-   default <T> T getExistingDataOrNull(Supplier<AttachmentType<T>> type) {
-      return this.getExistingDataOrNull(type.get());
-   }
+    /**
+     * Sets the data attachment of the given type.
+     *
+     * @return the previous value for that attachment type, if any, or {@code null} if there was none
+     */
+    default <T> @Nullable T setData(Supplier<AttachmentType<T>> type, T data) {
+        return setData(type.get(), data);
+    }
 
-   <T> T setData(AttachmentType<T> var1, T var2);
+    /**
+     * Removes the data attachment of the given type.
+     *
+     * @return the previous value for that attachment type, if any, or {@code null} if there was none
+     */
+    <T> @Nullable T removeData(AttachmentType<T> type);
 
-   default <T> T setData(Supplier<AttachmentType<T>> type, T data) {
-      return this.setData(type.get(), data);
-   }
-
-   <T> T removeData(AttachmentType<T> var1);
-
-   default <T> T removeData(Supplier<AttachmentType<T>> type) {
-      return this.removeData(type.get());
-   }
-
-   default void syncData(AttachmentType<?> type) {
-   }
-
-   default void syncData(Supplier<? extends AttachmentType<?>> type) {
-   }
+    /**
+     * Removes the data attachment of the given type.
+     *
+     * @return the previous value for that attachment type, if any, or {@code null} if there was none
+     */
+    default <T> @Nullable T removeData(Supplier<AttachmentType<T>> type) {
+        return removeData(type.get());
+    }
 }

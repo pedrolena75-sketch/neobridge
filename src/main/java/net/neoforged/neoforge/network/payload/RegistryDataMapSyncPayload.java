@@ -1,72 +1,41 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.network.payload;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
-import io.netty.handler.codec.DecoderException;
-import io.netty.handler.codec.EncoderException;
-import java.util.Map;
-import net.minecraft.core.Registry;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.neoforged.neoforge.registries.RegistryManager;
-import net.neoforged.neoforge.registries.datamaps.DataMapType;
-import org.jetbrains.annotations.ApiStatus;
-
-@ApiStatus.Internal
-@SuppressWarnings({ "unchecked", "rawtypes" })
-public record RegistryDataMapSyncPayload<T>(ResourceKey<? extends Registry<T>> registryKey,
-        Map<ResourceLocation, Map<ResourceKey<T>, ?>> dataMaps) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<RegistryDataMapSyncPayload<?>> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("neoforge", "registry_data_map_sync"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, RegistryDataMapSyncPayload<?>> STREAM_CODEC = StreamCodec.ofMember(
-            RegistryDataMapSyncPayload::write, RegistryDataMapSyncPayload::decode);
-
-    public static <T> RegistryDataMapSyncPayload<T> decode(RegistryFriendlyByteBuf buf) {
-        //noinspection RedundantCast javac complains about this cast
-        final ResourceKey<Registry<T>> registryKey = (ResourceKey<Registry<T>>) (Object) buf.readRegistryKey();
-        final Map<ResourceLocation, Map<ResourceKey<T>, ?>> attach = buf.readMap(FriendlyByteBuf::readResourceLocation, (b1, key) -> {
-            final DataMapType<T, ?> dataMap = RegistryManager.getDataMap(registryKey, key);
-            return b1.readMap(bf -> bf.readResourceKey(registryKey), bf -> readJsonWithRegistryCodec((RegistryFriendlyByteBuf) bf, dataMap.networkCodec()));
-        });
-        return new RegistryDataMapSyncPayload<>(registryKey, attach);
-    }
-
-    public void write(RegistryFriendlyByteBuf buf) {
-        buf.writeResourceKey(registryKey);
-        buf.writeMap(dataMaps, FriendlyByteBuf::writeResourceLocation, (b1, key, attach) -> {
-            final DataMapType<T, ?> dataMap = RegistryManager.getDataMap(registryKey, key);
-            // TODO - make datamaps use stream codecs once datapack registries use them too
-            b1.writeMap(attach, FriendlyByteBuf::writeResourceKey, (bf, value) -> writeJsonWithRegistryCodec((RegistryFriendlyByteBuf) bf, (Codec) dataMap.networkCodec(), value));
-        });
-    }
-
-    @Override
-    public Type<RegistryDataMapSyncPayload<?>> type() {
-        return TYPE;
-    }
-
-    private static final Gson GSON = new Gson();
-
-    private static <T> T readJsonWithRegistryCodec(RegistryFriendlyByteBuf buf, Codec<T> codec) {
-        JsonElement jsonelement = GsonHelper.fromJson(GSON, buf.readUtf(), JsonElement.class);
-        DataResult<T> dataresult = codec.parse(buf.registryAccess().createSerializationContext(JsonOps.INSTANCE), jsonelement);
-        return dataresult.getOrThrow(name -> new DecoderException("Failed to decode json: " + name));
-    }
-
-    private static <T> void writeJsonWithRegistryCodec(RegistryFriendlyByteBuf buf, Codec<T> codec, T value) {
-        DataResult<JsonElement> dataresult = codec.encodeStart(buf.registryAccess().createSerializationContext(JsonOps.INSTANCE), value);
-        buf.writeUtf(GSON.toJson(dataresult.getOrThrow(message -> new EncoderException("Failed to encode: " + message + " " + value))));
-    }
+public final class RegistryDataMapSyncPayload<T> implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+   private net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registryKey;
+   private java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>> dataMaps;
+   public static final net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<?>> TYPE = null;
+   public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<?>> STREAM_CODEC = null;
+   private static final com.google.gson.Gson GSON = null;
+   public RegistryDataMapSyncPayload(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> p0, java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>> p1) {
+      this.registryKey = p0;
+      this.dataMaps = p1;
+   }
+   public static <T> net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<T> decode(net.minecraft.network.RegistryFriendlyByteBuf p0) {
+      return (net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload.class, null, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "decode");
+   }
+   public void write(net.minecraft.network.RegistryFriendlyByteBuf p0) {
+   }
+   public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<?>> type() {
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<?>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "type");
+   }
+   private static <T> T readJsonWithRegistryCodec(net.minecraft.network.RegistryFriendlyByteBuf p0, com.mojang.serialization.Codec<T> p1) {
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, null, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "readJsonWithRegistryCodec");
+   }
+   private static <T> void writeJsonWithRegistryCodec(net.minecraft.network.RegistryFriendlyByteBuf p0, com.mojang.serialization.Codec<T> p1, T p2) {
+   }
+   public final java.lang.String toString() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "toString");
+   }
+   public final int hashCode() {
+      return 0;
+   }
+   public final boolean equals(java.lang.Object p0) {
+      return false;
+   }
+   public net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registryKey() {
+      return (net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceKey.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "registryKey");
+   }
+   public java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>> dataMaps() {
+      return (java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "dataMaps");
+   }
 }

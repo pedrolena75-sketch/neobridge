@@ -1,133 +1,56 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.registries;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.registries.callback.AddCallback;
-import net.neoforged.neoforge.registries.callback.BakeCallback;
-import net.neoforged.neoforge.registries.callback.ClearCallback;
-import net.neoforged.neoforge.registries.callback.RegistryCallback;
-import net.neoforged.neoforge.registries.datamaps.DataMapType;
-import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
-
-@ApiStatus.Internal
-public abstract class BaseMappedRegistry<T> implements Registry<T> {
-    protected final List<AddCallback<T>> addCallbacks = new ArrayList<>();
-    protected final List<BakeCallback<T>> bakeCallbacks = new ArrayList<>();
-    protected final List<ClearCallback<T>> clearCallbacks = new ArrayList<>();
-    final Map<ResourceLocation, ResourceLocation> aliases = new HashMap<>();
-    final Map<DataMapType<T, ?>, Map<ResourceKey<T>, ?>> dataMaps = new IdentityHashMap<>();
-
-    private int maxId = Integer.MAX_VALUE - 1;
-    private boolean sync;
-
-    void setSync(boolean sync) {
-        this.sync = sync;
-    }
-
-    @Override
-    public boolean doesSync() {
-        return this.sync;
-    }
-
-    void setMaxId(int maxId) {
-        this.maxId = maxId;
-    }
-
-    @Override
-    public int getMaxId() {
-        return this.maxId;
-    }
-
-    @Override
-    public void addCallback(RegistryCallback<T> callback) {
-        if (callback instanceof AddCallback<T> addCallback)
-            this.addCallbacks.add(addCallback);
-        if (callback instanceof BakeCallback<T> bakeCallback)
-            this.bakeCallbacks.add(bakeCallback);
-        if (callback instanceof ClearCallback<T> clearCallback)
-            this.clearCallbacks.add(clearCallback);
-    }
-
-    @Override
-    public void addAlias(ResourceLocation from, ResourceLocation to) {
-        if (from.equals(to))
-            return;
-        if (this.aliases.containsKey(from)) {
-            ResourceLocation old = this.aliases.get(from);
-            if (!old.equals(to))
-                throw new IllegalStateException("Duplicate alias with key \"" + from + "\" attempting to map to \"" + to + "\", found existing mapping \"" + old + "\"");
-        }
-        if (resolve(from).equals(to))
-            throw new IllegalStateException("Infinite alias loop detected: from " + from + " to " + to);
-        this.aliases.put(from, to);
-    }
-
-    @Override
-    public ResourceLocation resolve(ResourceLocation name) {
-        if (this.containsKey(name))
-            return name;
-
-        ResourceLocation alias = this.aliases.get(name);
-        if (alias == null)
-            return name;
-
-        return resolve(alias);
-    }
-
-    @Override
-    public ResourceKey<T> resolve(ResourceKey<T> key) {
-        ResourceLocation resolvedName = resolve(key.location());
-        // Try to reuse the key if possible
-        return resolvedName == key.location() ? key : ResourceKey.create(this.key(), resolvedName);
-    }
-
-    @Override
-    public int getId(ResourceKey<T> key) {
-        T value = this.getValue(key);
-        return value == null ? -1 : this.getId(value);
-    }
-
-    @Override
-    public int getId(ResourceLocation name) {
-        T value = this.getValue(name);
-        return value == null ? -1 : this.getId(value);
-    }
-
-    protected void clear(boolean full) {
-        this.aliases.clear();
-        if (full) {
-            this.dataMaps.clear();
-        }
-    }
-
-    /**
-     * Register a key <-> ID mapping.
-     * <b>The IDs must be registered in increasing order.</b>
-     */
-    protected abstract void registerIdMapping(ResourceKey<T> key, int id);
-
-    protected abstract void unfreeze(boolean clearTags);
-
-    @Override
-    public <A> @Nullable A getData(DataMapType<T, A> type, ResourceKey<T> key) {
-        final var innerMap = dataMaps.get(type);
-        return innerMap == null ? null : (A) innerMap.get(key);
-    }
-
-    @Override
-    public <A> Map<ResourceKey<T>, A> getDataMap(DataMapType<T, A> type) {
-        return (Map<ResourceKey<T>, A>) dataMaps.getOrDefault(type, Map.of());
-    }
+public abstract class BaseMappedRegistry<T> implements net.minecraft.core.Registry<T> {
+   protected java.util.List<net.neoforged.neoforge.registries.callback.AddCallback<T>> addCallbacks;
+   protected java.util.List<net.neoforged.neoforge.registries.callback.BakeCallback<T>> bakeCallbacks;
+   protected java.util.List<net.neoforged.neoforge.registries.callback.ClearCallback<T>> clearCallbacks;
+   java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.resources.ResourceLocation> aliases;
+   java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>> dataMaps;
+   private int maxId;
+   private boolean sync;
+   public BaseMappedRegistry() {
+      this.addCallbacks = null;
+      this.bakeCallbacks = null;
+      this.clearCallbacks = null;
+      this.aliases = null;
+      this.dataMaps = null;
+   }
+   void setSync(boolean p0) {
+      this.sync = p0;
+   }
+   public boolean doesSync() {
+      return false;
+   }
+   void setMaxId(int p0) {
+      this.maxId = p0;
+   }
+   public int getMaxId() {
+      return this.maxId;
+   }
+   public void addCallback(net.neoforged.neoforge.registries.callback.RegistryCallback<T> p0) {
+   }
+   public void addAlias(net.minecraft.resources.ResourceLocation p0, net.minecraft.resources.ResourceLocation p1) {
+   }
+   public net.minecraft.resources.ResourceLocation resolve(net.minecraft.resources.ResourceLocation p0) {
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "resolve");
+   }
+   public net.minecraft.resources.ResourceKey<T> resolve(net.minecraft.resources.ResourceKey<T> p0) {
+      return (net.minecraft.resources.ResourceKey<T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceKey.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "resolve");
+   }
+   public int getId(net.minecraft.resources.ResourceKey<T> p0) {
+      return 0;
+   }
+   public int getId(net.minecraft.resources.ResourceLocation p0) {
+      return 0;
+   }
+   protected void clear(boolean p0) {
+   }
+   protected abstract void registerIdMapping(net.minecraft.resources.ResourceKey<T> p0, int p1);
+   protected abstract void unfreeze();
+   public <A> A getData(net.neoforged.neoforge.registries.datamaps.DataMapType<T, A> p0, net.minecraft.resources.ResourceKey<T> p1) {
+      return (A)dev.neobridge.runtime.LateLink.stub(Object.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "getData");
+   }
+   public <A> java.util.Map<net.minecraft.resources.ResourceKey<T>, A> getDataMap(net.neoforged.neoforge.registries.datamaps.DataMapType<T, A> p0) {
+      return (java.util.Map<net.minecraft.resources.ResourceKey<T>, A>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "getDataMap");
+   }
 }

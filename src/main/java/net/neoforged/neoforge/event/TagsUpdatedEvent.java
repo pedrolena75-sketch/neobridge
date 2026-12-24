@@ -1,33 +1,61 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.event;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.neoforged.bus.api.Event;
 
+/**
+ * Fired when tags are updated on either server or client. This event can be used to refresh data that depends on tags.
+ */
 public class TagsUpdatedEvent extends Event {
-   private final RegistryAccess registryAccess;
-   private final TagsUpdatedEvent.UpdateCause updateCause;
-   private final boolean integratedServer;
+    private final HolderLookup.Provider lookupProvider;
+    private final UpdateCause updateCause;
+    private final boolean integratedServer;
 
-   public TagsUpdatedEvent(RegistryAccess registryAccess, boolean fromClientPacket, boolean isIntegratedServerConnection) {
-      this.registryAccess = registryAccess;
-      this.updateCause = fromClientPacket ? TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED : TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD;
-      this.integratedServer = isIntegratedServerConnection;
-   }
+    public TagsUpdatedEvent(HolderLookup.Provider lookupProvider, boolean fromClientPacket, boolean isIntegratedServerConnection) {
+        this.lookupProvider = lookupProvider;
+        this.updateCause = fromClientPacket ? UpdateCause.CLIENT_PACKET_RECEIVED : UpdateCause.SERVER_DATA_LOAD;
+        this.integratedServer = isIntegratedServerConnection;
+    }
 
-   public RegistryAccess getRegistryAccess() {
-      return this.registryAccess;
-   }
+    /**
+     * @return The dynamic registries that have had their tags rebound.
+     */
+    public HolderLookup.Provider getLookupProvider() {
+        return lookupProvider;
+    }
 
-   public TagsUpdatedEvent.UpdateCause getUpdateCause() {
-      return this.updateCause;
-   }
+    /**
+     * @return the cause for this tag update
+     */
+    public UpdateCause getUpdateCause() {
+        return updateCause;
+    }
 
-   public boolean shouldUpdateStaticData() {
-      return this.updateCause == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD || !this.integratedServer;
-   }
+    /**
+     * Whether static data (which in single player is shared between server and client thread) should be updated as a
+     * result of this event. Effectively this means that in single player only the server-side updates this data.
+     */
+    public boolean shouldUpdateStaticData() {
+        return updateCause == UpdateCause.SERVER_DATA_LOAD || !integratedServer;
+    }
 
-   public static enum UpdateCause {
-      SERVER_DATA_LOAD,
-      CLIENT_PACKET_RECEIVED;
-   }
+    /**
+     * Represents the cause for a tag update.
+     */
+    public enum UpdateCause {
+        /**
+         * The tag update is caused by the server loading datapack data. Note that in single player this still happens
+         * on the client thread.
+         */
+        SERVER_DATA_LOAD,
+        /**
+         * The tag update is caused by the client receiving the tag data from the server.
+         */
+        CLIENT_PACKET_RECEIVED
+    }
 }

@@ -1,39 +1,71 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.event.entity.player;
 
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.Item.TooltipContext;
+import org.jetbrains.annotations.Nullable;
 
 public class ItemTooltipEvent extends PlayerEvent {
-   private final ItemStack itemStack;
-   private final List<Component> toolTip;
-   private final TooltipFlag flags;
-   private final TooltipContext context;
+    private final TooltipFlag flags;
+    private final ItemStack itemStack;
+    private final List<Component> toolTip;
+    private final TooltipContext context;
 
-   public ItemTooltipEvent(ItemStack itemStack, Player player, List<Component> list, TooltipFlag flags, TooltipContext context) {
-      super(player);
-      this.itemStack = itemStack;
-      this.toolTip = list;
-      this.flags = flags;
-      this.context = context;
-   }
+    /**
+     * This event is fired in {@link ItemStack#getTooltipLines(TooltipContext, Player, TooltipFlag)}, which in turn is called from its respective GUIContainer.
+     * Tooltips are also gathered with a null player during startup by {@link Minecraft#createSearchTrees()}.
+     */
+    public ItemTooltipEvent(ItemStack itemStack, @Nullable Player player, List<Component> list, TooltipFlag flags, TooltipContext context) {
+        super(player);
+        this.itemStack = itemStack;
+        this.toolTip = list;
+        this.flags = flags;
+        this.context = context;
+    }
 
-   public TooltipFlag getFlags() {
-      return this.flags;
-   }
+    /**
+     * Use to determine if the advanced information on item tooltips is being shown, toggled by F3+H.
+     */
+    public TooltipFlag getFlags() {
+        return flags;
+    }
 
-   public ItemStack getItemStack() {
-      return this.itemStack;
-   }
+    /**
+     * The {@link ItemStack} with the tooltip.
+     */
+    public ItemStack getItemStack() {
+        return itemStack;
+    }
 
-   public List<Component> getToolTip() {
-      return this.toolTip;
-   }
+    /**
+     * The {@link ItemStack} tooltip.
+     */
+    public List<Component> getToolTip() {
+        return toolTip;
+    }
 
-   public TooltipContext getContext() {
-      return this.context;
-   }
+    /**
+     * This event is fired with a null player during startup when populating search trees for tooltips.
+     */
+    @Override
+    @Nullable
+    public Player getEntity() {
+        return super.getEntity();
+    }
+
+    /**
+     * The {@link TooltipContext tooltip context}.
+     */
+    public TooltipContext getContext() {
+        return context;
+    }
 }

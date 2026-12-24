@@ -1,112 +1,192 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client.settings;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.InputConstants.Key;
-import com.mojang.blaze3d.platform.InputConstants.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 public enum KeyModifier {
-   CONTROL(341, 345),
-   SHIFT(340, 344),
-   ALT(342, 346),
-   NONE();
+    CONTROL {
+        private static final InputConstants.Key[] KEYS = new InputConstants.Key[] {
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_CONTROL),
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_RIGHT_CONTROL)
+        };
+        private static final InputConstants.Key[] OSX_KEYS = new InputConstants.Key[] {
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_SUPER),
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_RIGHT_SUPER)
+        };
 
-   public static final KeyModifier[] MODIFIER_VALUES = new KeyModifier[]{SHIFT, CONTROL, ALT};
-   private final int[] keys;
-
-   private KeyModifier(int... keys) {
-      this.keys = keys;
-   }
-
-   public static KeyModifier getActiveModifier() {
-      for (KeyModifier m : MODIFIER_VALUES) {
-         if (m.isActive(null)) {
-            return m;
-         }
-      }
-
-      return NONE;
-   }
-
-   public static List<KeyModifier> getActiveModifiers() {
-      List<KeyModifier> out = new ArrayList<>();
-
-      for (KeyModifier m : MODIFIER_VALUES) {
-         if (m.isActive(null)) {
-            out.add(m);
-         }
-      }
-
-      return out;
-   }
-
-   public static KeyModifier getKeyModifier(Key key) {
-      for (KeyModifier m : MODIFIER_VALUES) {
-         if (m.matches(key)) {
-            return m;
-         }
-      }
-
-      return NONE;
-   }
-
-   public static boolean isKeyCodeModifier(Key key) {
-      return getKeyModifier(key) != NONE;
-   }
-
-   public static KeyModifier valueFromString(String name) {
-      try {
-         return valueOf(name);
-      } catch (NullPointerException | IllegalArgumentException var2) {
-         return NONE;
-      }
-   }
-
-   public boolean matches(Key key) {
-      if (key.getType() != Type.KEYSYM) {
-         return false;
-      } else {
-         for (int k : this.keys) {
-            if (k == key.getValue()) {
-               return true;
+        @Override
+        public boolean matches(InputConstants.Key key) {
+            int keyCode = key.getValue();
+            if (Minecraft.ON_OSX) {
+                return keyCode == GLFW.GLFW_KEY_LEFT_SUPER || keyCode == GLFW.GLFW_KEY_RIGHT_SUPER;
+            } else {
+                return keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL;
             }
-         }
+        }
 
-         return false;
-      }
-   }
+        @Override
+        public boolean isActive(@Nullable IKeyConflictContext conflictContext) {
+            return Screen.hasControlDown();
+        }
 
-   public boolean isActive(IKeyConflictContext context) {
-      if (this == NONE) {
-         return true;
-      } else {
-         long window = Minecraft.getInstance().getWindow().getWindow();
+        @Override
+        public Component getCombinedName(InputConstants.Key key, Supplier<Component> defaultLogic) {
+            String localizationFormatKey = Minecraft.ON_OSX ? "neoforge.controlsgui.control.mac" : "neoforge.controlsgui.control";
+            return Component.translatable(localizationFormatKey, defaultLogic.get());
+        }
 
-         for (int k : this.keys) {
-            if (InputConstants.isKeyDown(window, k)) {
-               return true;
+        @Override
+        public InputConstants.Key[] codes() {
+            return Minecraft.ON_OSX ? OSX_KEYS : KEYS;
+        }
+    },
+    SHIFT {
+        private static final InputConstants.Key[] KEYS = new InputConstants.Key[] {
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_SHIFT),
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_RIGHT_SHIFT)
+        };
+
+        @Override
+        public boolean matches(InputConstants.Key key) {
+            return key.getValue() == GLFW.GLFW_KEY_LEFT_SHIFT || key.getValue() == GLFW.GLFW_KEY_RIGHT_SHIFT;
+        }
+
+        @Override
+        public boolean isActive(@Nullable IKeyConflictContext conflictContext) {
+            return Screen.hasShiftDown();
+        }
+
+        @Override
+        public Component getCombinedName(InputConstants.Key key, Supplier<Component> defaultLogic) {
+            return Component.translatable("neoforge.controlsgui.shift", defaultLogic.get());
+        }
+
+        @Override
+        public InputConstants.Key[] codes() {
+            return KEYS;
+        }
+    },
+    ALT {
+        private static final InputConstants.Key[] KEYS = new InputConstants.Key[] {
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_ALT),
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_RIGHT_ALT)
+        };
+
+        @Override
+        public boolean matches(InputConstants.Key key) {
+            return key.getValue() == GLFW.GLFW_KEY_LEFT_ALT || key.getValue() == GLFW.GLFW_KEY_RIGHT_ALT;
+        }
+
+        @Override
+        public boolean isActive(@Nullable IKeyConflictContext conflictContext) {
+            return Screen.hasAltDown();
+        }
+
+        @Override
+        public Component getCombinedName(InputConstants.Key keyCode, Supplier<Component> defaultLogic) {
+            return Component.translatable("neoforge.controlsgui.alt", defaultLogic.get());
+        }
+
+        @Override
+        public InputConstants.Key[] codes() {
+            return KEYS;
+        }
+    },
+    NONE {
+        private static final InputConstants.Key[] KEYS = new InputConstants.Key[0];
+
+        @Override
+        public boolean matches(InputConstants.Key key) {
+            return false;
+        }
+
+        @Override
+        public boolean isActive(@Nullable IKeyConflictContext conflictContext) {
+            if (conflictContext != null && !conflictContext.conflicts(KeyConflictContext.IN_GAME)) {
+                for (KeyModifier keyModifier : MODIFIER_VALUES) {
+                    if (keyModifier.isActive(conflictContext)) {
+                        return false;
+                    }
+                }
             }
-         }
+            return true;
+        }
 
-         return false;
-      }
-   }
+        @Override
+        public Component getCombinedName(InputConstants.Key key, Supplier<Component> defaultLogic) {
+            return defaultLogic.get();
+        }
 
-   public Component getCombinedName(Key key, Supplier<Component> defaultLogic) {
-      return defaultLogic.get();
-   }
+        @Override
+        public InputConstants.Key[] codes() {
+            return KEYS;
+        }
+    };
 
-   public Key[] codes() {
-      Key[] out = new Key[this.keys.length];
+    public static final KeyModifier[] MODIFIER_VALUES = { SHIFT, CONTROL, ALT };
 
-      for (int i = 0; i < this.keys.length; i++) {
-         out[i] = Type.KEYSYM.getOrCreate(this.keys[i]);
-      }
+    /** @deprecated Use {@link #getActiveModifiers()} instead. */
+    @Deprecated(forRemoval = true, since = "1.21.4")
+    public static KeyModifier getActiveModifier() {
+        for (KeyModifier keyModifier : MODIFIER_VALUES) {
+            if (keyModifier.isActive(null)) {
+                return keyModifier;
+            }
+        }
+        return NONE;
+    }
 
-      return out;
-   }
+    public static List<KeyModifier> getActiveModifiers() {
+        List<KeyModifier> modifiers = new ArrayList<>();
+        for (KeyModifier keyModifier : MODIFIER_VALUES) {
+            if (keyModifier.isActive(null)) {
+                modifiers.add(keyModifier);
+            }
+        }
+        return modifiers;
+    }
+
+    public static KeyModifier getKeyModifier(InputConstants.Key key) {
+        for (KeyModifier keyModifier : MODIFIER_VALUES) {
+            if (keyModifier.matches(key)) {
+                return keyModifier;
+            }
+        }
+        return NONE;
+    }
+
+    public static boolean isKeyCodeModifier(InputConstants.Key key) {
+        return getKeyModifier(key) != NONE;
+    }
+
+    public static KeyModifier valueFromString(String stringValue) {
+        try {
+            return valueOf(stringValue);
+        } catch (NullPointerException | IllegalArgumentException ignored) {
+            return NONE;
+        }
+    }
+
+    public abstract boolean matches(InputConstants.Key key);
+
+    public abstract boolean isActive(@Nullable IKeyConflictContext conflictContext);
+
+    public abstract Component getCombinedName(InputConstants.Key key, Supplier<Component> defaultLogic);
+
+    // Neo: Make abstract in 1.21.5
+    public InputConstants.Key[] codes() {
+        return null;
+    }
 }

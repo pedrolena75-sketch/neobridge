@@ -1,36 +1,34 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.common.conditions;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 
-public record TagEmptyCondition(TagKey<Item> tag) implements ICondition {
-   public static final MapCodec<TagEmptyCondition> CODEC = ResourceLocation.CODEC
-      .fieldOf("tag")
-      .xmap(id -> new TagEmptyCondition(TagKey.create(Registries.ITEM, id)), c -> c.tag.location());
+public record TagEmptyCondition<T>(TagKey<T> tag) implements ICondition {
+    public static final MapCodec<TagEmptyCondition<?>> CODEC = RecordCodecBuilder.mapCodec(instance -> instance
+            .group(ResourceLocation.CODEC.optionalFieldOf("registry", Registries.ITEM.location()).forGetter(condition -> condition.tag().registry().location()),
+                    ResourceLocation.CODEC.fieldOf("tag").forGetter(condition -> condition.tag().location()))
+            .apply(instance, TagEmptyCondition::new));
 
-   public TagEmptyCondition(String location) {
-      this(ResourceLocation.parse(location));
-   }
+    private TagEmptyCondition(ResourceLocation registryType, ResourceLocation tagName) {
+        this(TagKey.create(ResourceKey.createRegistryKey(registryType), tagName));
+    }
 
-   public TagEmptyCondition(String namespace, String path) {
-      this(ResourceLocation.fromNamespaceAndPath(namespace, path));
-   }
+    @Override
+    public boolean test(ICondition.IContext context) {
+        return !context.isTagLoaded(tag);
+    }
 
-   public TagEmptyCondition(ResourceLocation tag) {
-      this(TagKey.create(Registries.ITEM, tag));
-   }
-
-   @Override
-   public boolean test(ICondition.IContext context) {
-      // Durante o carregamento as tags novas ainda nao estao ligadas; na duvida considera a tag nao vazia.
-      return false;
-   }
-
-   @Override
-   public MapCodec<? extends ICondition> codec() {
-      return CODEC;
-   }
+    @Override
+    public MapCodec<? extends ICondition> codec() {
+        return CODEC;
+    }
 }

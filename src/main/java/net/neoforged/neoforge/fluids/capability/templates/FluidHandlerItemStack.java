@@ -1,187 +1,65 @@
-/*
- * Copyright (c) Forge Development LLC and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.fluids.capability.templates;
 
-import java.util.function.Supplier;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+public class FluidHandlerItemStack implements net.neoforged.neoforge.fluids.capability.IFluidHandlerItem {
+   protected java.util.function.Supplier<net.minecraft.core.component.DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> componentType;
+   protected net.minecraft.world.item.ItemStack container;
+   protected int capacity;
+   public FluidHandlerItemStack(java.util.function.Supplier<net.minecraft.core.component.DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> p0, net.minecraft.world.item.ItemStack p1, int p2) {
+      this.componentType = p0;
+   }
+   public net.minecraft.world.item.ItemStack getContainer() {
+      return this.container;
+   }
+   public net.neoforged.neoforge.fluids.FluidStack getFluid() {
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "getFluid");
+   }
+   protected void setFluid(net.neoforged.neoforge.fluids.FluidStack p0) {
+   }
+   public int getTanks() {
+      return 0;
+   }
+   public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int p0) {
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "getFluidInTank");
+   }
+   public int getTankCapacity(int p0) {
+      return 0;
+   }
+   public boolean isFluidValid(int p0, net.neoforged.neoforge.fluids.FluidStack p1) {
+      return false;
+   }
+   public int fill(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
+      return 0;
+   }
+   public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "drain");
+   }
+   public net.neoforged.neoforge.fluids.FluidStack drain(int p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "drain");
+   }
+   public boolean canFillFluidType(net.neoforged.neoforge.fluids.FluidStack p0) {
+      return false;
+   }
+   public boolean canDrainFluidType(net.neoforged.neoforge.fluids.FluidStack p0) {
+      return false;
+   }
+   protected void setContainerToEmpty() {
+   }
 
-/**
- * FluidHandlerItemStack is a template capability provider for ItemStacks.
- * Data is stored in a {@link SimpleFluidContent} component.
- *
- * <p>This class allows an ItemStack to contain any partial level of fluid up to its capacity, unlike {@link FluidHandlerItemStackSimple}
- *
- * <p>Additional examples are provided to enable consumable fluid containers (see {@link Consumable}),
- * fluid containers with different empty and full items (see {@link SwapEmpty},
- */
-public class FluidHandlerItemStack implements IFluidHandlerItem {
-    protected final Supplier<DataComponentType<SimpleFluidContent>> componentType;
-    protected ItemStack container;
-    protected int capacity;
+   public static class Consumable extends net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack {
+      public Consumable(java.util.function.Supplier<net.minecraft.core.component.DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> p0, net.minecraft.world.item.ItemStack p1, int p2) {
+         super((java.util.function.Supplier<net.minecraft.core.component.DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>>)null, (net.minecraft.world.item.ItemStack)null, 0);
+      }
+      protected void setContainerToEmpty() {
+      }
+   }
 
-    /**
-     * @param componentType The data component type to use for data storage.
-     * @param container     The container itemStack, data is stored on it directly under a component.
-     * @param capacity      The maximum capacity of this fluid tank.
-     */
-    public FluidHandlerItemStack(Supplier<DataComponentType<SimpleFluidContent>> componentType, ItemStack container, int capacity) {
-        this.componentType = componentType;
-        this.container = container;
-        this.capacity = capacity;
-    }
-
-    @Override
-    public ItemStack getContainer() {
-        return container;
-    }
-
-    public FluidStack getFluid() {
-        return container.getOrDefault(componentType, SimpleFluidContent.EMPTY).copy();
-    }
-
-    protected void setFluid(FluidStack fluid) {
-        container.set(componentType, SimpleFluidContent.copyOf(fluid));
-    }
-
-    @Override
-    public int getTanks() {
-        return 1;
-    }
-
-    @Override
-    public FluidStack getFluidInTank(int tank) {
-        return getFluid();
-    }
-
-    @Override
-    public int getTankCapacity(int tank) {
-        return capacity;
-    }
-
-    @Override
-    public boolean isFluidValid(int tank, FluidStack stack) {
-        return true;
-    }
-
-    @Override
-    public int fill(FluidStack resource, FluidAction doFill) {
-        if (container.getCount() != 1 || resource.isEmpty() || !canFillFluidType(resource)) {
-            return 0;
-        }
-
-        FluidStack contained = getFluid();
-        if (contained.isEmpty()) {
-            int fillAmount = Math.min(capacity, resource.getAmount());
-
-            if (doFill.execute()) {
-                setFluid(resource.copyWithAmount(fillAmount));
-            }
-
-            return fillAmount;
-        } else {
-            if (FluidStack.isSameFluidSameComponents(contained, resource)) {
-                int fillAmount = Math.min(capacity - contained.getAmount(), resource.getAmount());
-
-                if (doFill.execute() && fillAmount > 0) {
-                    contained.grow(fillAmount);
-                    setFluid(contained);
-                }
-
-                return fillAmount;
-            }
-
-            return 0;
-        }
-    }
-
-    @Override
-    public FluidStack drain(FluidStack resource, FluidAction action) {
-        if (container.getCount() != 1 || resource.isEmpty() || !FluidStack.isSameFluidSameComponents(resource, getFluid())) {
-            return FluidStack.EMPTY;
-        }
-        return drain(resource.getAmount(), action);
-    }
-
-    @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
-        if (container.getCount() != 1 || maxDrain <= 0) {
-            return FluidStack.EMPTY;
-        }
-
-        FluidStack contained = getFluid();
-        if (contained.isEmpty() || !canDrainFluidType(contained)) {
-            return FluidStack.EMPTY;
-        }
-
-        final int drainAmount = Math.min(contained.getAmount(), maxDrain);
-
-        FluidStack drained = contained.copyWithAmount(drainAmount);
-
-        if (action.execute()) {
-            contained.shrink(drainAmount);
-            if (contained.isEmpty()) {
-                setContainerToEmpty();
-            } else {
-                setFluid(contained);
-            }
-        }
-
-        return drained;
-    }
-
-    public boolean canFillFluidType(FluidStack fluid) {
-        return true;
-    }
-
-    public boolean canDrainFluidType(FluidStack fluid) {
-        return true;
-    }
-
-    /**
-     * Override this method for special handling.
-     * Can be used to swap out or destroy the container.
-     */
-    protected void setContainerToEmpty() {
-        container.remove(componentType);
-    }
-
-    /**
-     * Destroys the container item when it's emptied.
-     */
-    public static class Consumable extends FluidHandlerItemStack {
-        public Consumable(Supplier<DataComponentType<SimpleFluidContent>> componentType, ItemStack container, int capacity) {
-            super(componentType, container, capacity);
-        }
-
-        @Override
-        protected void setContainerToEmpty() {
-            super.setContainerToEmpty();
-            container.shrink(1);
-        }
-    }
-
-    /**
-     * Swaps the container item for a different one when it's emptied.
-     */
-    public static class SwapEmpty extends FluidHandlerItemStack {
-        protected final ItemStack emptyContainer;
-
-        public SwapEmpty(Supplier<DataComponentType<SimpleFluidContent>> componentType, ItemStack container, ItemStack emptyContainer, int capacity) {
-            super(componentType, container, capacity);
-            this.emptyContainer = emptyContainer;
-        }
-
-        @Override
-        protected void setContainerToEmpty() {
-            super.setContainerToEmpty();
-            container = emptyContainer;
-        }
-    }
+   public static class SwapEmpty extends net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack {
+      protected net.minecraft.world.item.ItemStack emptyContainer;
+      public SwapEmpty(java.util.function.Supplier<net.minecraft.core.component.DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> p0, net.minecraft.world.item.ItemStack p1, net.minecraft.world.item.ItemStack p2, int p3) {
+         super((java.util.function.Supplier<net.minecraft.core.component.DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>>)null, (net.minecraft.world.item.ItemStack)null, 0);
+         this.emptyContainer = p1;
+      }
+      protected void setContainerToEmpty() {
+      }
+   }
 }

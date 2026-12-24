@@ -1,39 +1,14 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.common.advancements.critereon;
 
-import com.mojang.serialization.MapCodec;
-import net.minecraft.advancements.critereon.EntitySubPredicate;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
-
-public class PiglinNeutralArmorEntityPredicate implements EntitySubPredicate {
-    public static final PiglinNeutralArmorEntityPredicate INSTANCE = new PiglinNeutralArmorEntityPredicate();
-    public static final MapCodec<PiglinNeutralArmorEntityPredicate> CODEC = MapCodec.unit(INSTANCE);
-
-    private PiglinNeutralArmorEntityPredicate() {}
-
-    @Override
-    public MapCodec<PiglinNeutralArmorEntityPredicate> codec() {
-        return CODEC;
-    }
-
-    @Override
-    public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
-        if (entity instanceof LivingEntity living) {
-            for (ItemStack armor : living.getArmorSlots()) {
-                if (!armor.isEmpty() && armor.makesPiglinsNeutral(living)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
+public class PiglinNeutralArmorEntityPredicate implements net.minecraft.advancements.critereon.EntitySubPredicate {
+   public static final net.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate INSTANCE = null;
+   public static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate> CODEC = null;
+   private PiglinNeutralArmorEntityPredicate() {
+   }
+   public com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate> codec() {
+      return (com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, PiglinNeutralArmorEntityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/PiglinNeutralArmorEntityPredicate", "codec");
+   }
+   public boolean matches(net.minecraft.world.entity.Entity p0, net.minecraft.server.level.ServerLevel p1, net.minecraft.world.phys.Vec3 p2) {
+      return false;
+   }
 }

@@ -1,45 +1,38 @@
-/*
- * Copyright (c) NeoForged and contributors
- * SPDX-License-Identifier: LGPL-2.1-only
- */
-
 package net.neoforged.neoforge.client.textures;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.client.renderer.texture.atlas.SpriteSource;
-import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
-import net.minecraft.client.renderer.texture.atlas.sources.DirectoryLister;
-import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion;
-
-/**
- * Namespace-aware version of {@link DirectoryLister}. This version should be preferred when several textures from
- * high-traffic directories should be stitched to an atlas without adding assets from other mods that should not be
- * stitched to this atlas
- */
-public record NamespacedDirectoryLister(String namespace, String sourcePath, String idPrefix) implements SpriteSource {
-
-    private static final MapCodec<NamespacedDirectoryLister> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-            Codec.STRING.fieldOf("namespace").forGetter(lister -> lister.namespace),
-            Codec.STRING.fieldOf("source").forGetter(lister -> lister.sourcePath),
-            Codec.STRING.fieldOf("prefix").forGetter(lister -> lister.idPrefix)).apply(inst, NamespacedDirectoryLister::new));
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(NeoForgeVersion.MOD_ID, "namespaced_directory");
-    public static final SpriteSourceType TYPE = new SpriteSourceType(CODEC);
-    @Override
-    public void run(ResourceManager resourceManager, Output output) {
-        FileToIdConverter converter = new FileToIdConverter("textures/" + this.sourcePath, ".png");
-        converter.listMatchingResourcesFromNamespace(resourceManager, this.namespace).forEach((path, resource) -> {
-            ResourceLocation id = converter.fileToId(path).withPrefix(this.idPrefix);
-            output.add(id, resource);
-        });
-    }
-
-    @Override
-    public SpriteSourceType type() {
-        return TYPE;
-    }
+public final class NamespacedDirectoryLister implements net.minecraft.client.renderer.texture.atlas.SpriteSource {
+   private java.lang.String namespace;
+   private java.lang.String sourcePath;
+   private java.lang.String idPrefix;
+   private static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.client.textures.NamespacedDirectoryLister> CODEC = null;
+   public static final net.minecraft.resources.ResourceLocation ID = null;
+   public static final net.minecraft.client.renderer.texture.atlas.SpriteSourceType TYPE = null;
+   public NamespacedDirectoryLister(java.lang.String p0, java.lang.String p1, java.lang.String p2) {
+      this.namespace = p0;
+      this.sourcePath = p1;
+      this.idPrefix = p2;
+   }
+   public void run(net.minecraft.server.packs.resources.ResourceManager p0, net.minecraft.client.renderer.texture.atlas.SpriteSource.Output p1) {
+   }
+   public net.minecraft.client.renderer.texture.atlas.SpriteSourceType type() {
+      return (net.minecraft.client.renderer.texture.atlas.SpriteSourceType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.texture.atlas.SpriteSourceType.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "type");
+   }
+   public final java.lang.String toString() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "toString");
+   }
+   public final int hashCode() {
+      return 0;
+   }
+   public final boolean equals(java.lang.Object p0) {
+      return false;
+   }
+   public java.lang.String namespace() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "namespace");
+   }
+   public java.lang.String sourcePath() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "sourcePath");
+   }
+   public java.lang.String idPrefix() {
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "idPrefix");
+   }
 }

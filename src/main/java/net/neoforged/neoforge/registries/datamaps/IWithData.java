@@ -1,14 +1,26 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.registries.datamaps;
 
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Um objeto de registo (normalmente um Holder) a que se podem pendurar data maps.
- * O valor por omissao e nulo, como no NeoForge: quem quiser dados a serio sobrepoe o metodo.
+ * Represents a registry object (usually a {@link net.minecraft.core.Holder}) that has data maps.
+ *
+ * @param <R> the type of the object
  */
 public interface IWithData<R> {
-   @Nullable
-   default <T> T getData(DataMapType<R, T> type) {
-      return null;
-   }
+    /**
+     * {@return the data of the given type that is attached to this object, or {@code null} if one isn't}
+     *
+     * @param type the data type
+     * @param <T>  the type of the data
+     */
+    @Nullable
+    default <T> T getData(DataMapType<R, T> type) {
+        return null;
+    }
 }

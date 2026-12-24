@@ -1,35 +1,34 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.items.wrapper;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.neoforged.neoforge.items.IItemHandler;
 
-/** IItemHandler visto como RecipeInput, para testar receitas contra um inventario. */
 public class RecipeWrapper implements RecipeInput {
-   protected final IItemHandler inv;
+    protected final IItemHandler inv;
 
-   public RecipeWrapper(IItemHandler inv) {
-      this.inv = inv;
-   }
+    public RecipeWrapper(IItemHandler inv) {
+        this.inv = inv;
+    }
 
-   @Override
-   public int size() {
-      return this.inv.getSlots();
-   }
+    /**
+     * Returns the size of this inventory.
+     */
+    @Override
+    public int size() {
+        return inv.getSlots();
+    }
 
-   @Override
-   public ItemStack getItem(int slot) {
-      return this.inv.getStackInSlot(slot);
-   }
-
-   @Override
-   public boolean isEmpty() {
-      for (int i = 0; i < this.inv.getSlots(); i++) {
-         if (!this.inv.getStackInSlot(i).isEmpty()) {
-            return false;
-         }
-      }
-
-      return true;
-   }
+    /**
+     * Returns the stack in this slot. This stack should be a modifiable reference, not a copy of a stack in your inventory.
+     */
+    @Override
+    public ItemStack getItem(int slot) {
+        return inv.getStackInSlot(slot);
+    }
 }
