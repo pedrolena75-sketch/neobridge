@@ -1,88 +1,118 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client.extensions.common;
 
-import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import java.util.Arrays;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.fml.LogicalSide;
 import net.neoforged.fml.event.IModBusEvent;
+import net.neoforged.neoforge.fluids.FluidType;
 
-/** Renderizadores customizados de itens viram entradas do BuiltinItemRendererRegistry do Fabric. */
-public class RegisterClientExtensionsEvent extends Event implements IModBusEvent {
-   public void registerItem(IClientItemExtensions extensions, ItemLike... items) {
-      for (ItemLike like : items) {
-         Item item = like.asItem();
-         IClientItemExtensions.NEOBRIDGE$BY_ITEM.put(item, extensions);
-         BlockEntityWithoutLevelRenderer custom = null;
-         try {
-            custom = extensions.getCustomRenderer();
-         } catch (RuntimeException ignored) {
-         }
+/**
+ * Allows registering client extensions for various game objects.
+ *
+ * <p>
+ * This event is not {@linkplain ICancellableEvent cancellable}.
+ *
+ * <p>
+ * This event is fired on the mod-specific event bus, only on the {@linkplain LogicalSide#CLIENT logical client}.
+ */
+public final class RegisterClientExtensionsEvent extends Event implements IModBusEvent {
+    RegisterClientExtensionsEvent() {}
 
-         if (custom != null && custom != net.minecraft.client.Minecraft.getInstance().getItemRenderer().blockEntityRenderer) {
-            BlockEntityWithoutLevelRenderer renderer = custom;
-            try {
-               BuiltinItemRendererRegistry.INSTANCE.register(item, renderer::renderByItem);
-            } catch (IllegalArgumentException alreadyRegistered) {
-               dev.neobridge.NeoBridge.LOG.debug("Item {} ja tem renderizador builtin", item);
-            }
-         }
-      }
-   }
+    /**
+     * Register the given {@link IClientBlockExtensions} for the given {@link Block}s
+     */
+    public void registerBlock(IClientBlockExtensions extensions, Block... blocks) {
+        ClientExtensionsManager.register(extensions, ClientExtensionsManager.BLOCK_EXTENSIONS, blocks);
+    }
 
-   public void registerItem(IClientItemExtensions extensions, Item... items) {
-      this.registerItem(extensions, (ItemLike[])items);
-   }
+    /**
+     * Register the given {@link IClientBlockExtensions} for the given {@link Block}s
+     */
+    @SafeVarargs
+    public final void registerBlock(IClientBlockExtensions extensions, Holder<Block>... blocks) {
+        registerBlock(extensions, Arrays.stream(blocks).map(Holder::value).toArray(Block[]::new));
+    }
 
-   @SafeVarargs
-   public final void registerItem(IClientItemExtensions extensions, net.minecraft.core.Holder<Item>... items) {
-      for (net.minecraft.core.Holder<Item> holder : items) {
-         this.registerItem(extensions, (ItemLike)holder.value());
-      }
-   }
+    /**
+     * {@return whether a {@link IClientBlockExtensions} has been registered for the given {@link Block}}
+     */
+    public boolean isBlockRegistered(Block block) {
+        return ClientExtensionsManager.BLOCK_EXTENSIONS.containsKey(block);
+    }
 
-   public boolean isItemRegistered(Item item) {
-      return IClientItemExtensions.NEOBRIDGE$BY_ITEM.containsKey(item);
-   }
+    /**
+     * Register the given {@link IClientItemExtensions} for the given {@link Item}s
+     */
+    public void registerItem(IClientItemExtensions extensions, Item... items) {
+        ClientExtensionsManager.register(extensions, ClientExtensionsManager.ITEM_EXTENSIONS, items);
+    }
 
-   public void registerBlock(IClientBlockExtensions extensions, Block... blocks) {
-      for (Block block : blocks) {
-         IClientBlockExtensions.NEOBRIDGE$BY_BLOCK.put(block, extensions);
-      }
-   }
+    /**
+     * Register the given {@link IClientItemExtensions} for the given {@link Item}s
+     */
+    @SafeVarargs
+    public final void registerItem(IClientItemExtensions extensions, Holder<Item>... items) {
+        registerItem(extensions, Arrays.stream(items).map(Holder::value).toArray(Item[]::new));
+    }
 
-   public boolean isBlockRegistered(Block block) {
-      return IClientBlockExtensions.NEOBRIDGE$BY_BLOCK.containsKey(block);
-   }
+    /**
+     * {@return whether a {@link IClientItemExtensions} has been registered for the given {@link Item}}
+     */
+    public boolean isItemRegistered(Item item) {
+        return ClientExtensionsManager.ITEM_EXTENSIONS.containsKey(item);
+    }
 
-   @SafeVarargs
-   public final void registerBlock(IClientBlockExtensions extensions, net.minecraft.core.Holder<Block>... blocks) {
-      for (net.minecraft.core.Holder<Block> holder : blocks) {
-         this.registerBlock(extensions, holder.value());
-      }
-   }
+    /**
+     * Register the given {@link IClientMobEffectExtensions} for the given {@link MobEffect}s
+     */
+    public void registerMobEffect(IClientMobEffectExtensions extensions, MobEffect... mobEffects) {
+        ClientExtensionsManager.register(extensions, ClientExtensionsManager.MOB_EFFECT_EXTENSIONS, mobEffects);
+    }
 
-   /** Aspeto dos fluidos: no mundo quem os desenha e o FluidRenderHandler do Fabric. */
-   public void registerFluidType(IClientFluidTypeExtensions extensions, net.neoforged.neoforge.fluids.FluidType... fluidTypes) {
-      for (net.neoforged.neoforge.fluids.FluidType type : fluidTypes) {
-         IClientFluidTypeExtensions.NEOBRIDGE$BY_TYPE.put(type, extensions);
-         for (net.minecraft.world.level.material.Fluid fluid : net.minecraft.core.registries.BuiltInRegistries.FLUID) {
-            if (((net.neoforged.neoforge.common.extensions.IFluidExtension)fluid).getFluidType() == type) {
-               IClientFluidTypeExtensions.neobridge$registerRenderer(fluid, extensions);
-            }
-         }
-      }
-   }
+    /**
+     * Register the given {@link IClientMobEffectExtensions} for the given {@link MobEffect}s
+     */
+    @SafeVarargs
+    public final void registerMobEffect(IClientMobEffectExtensions extensions, Holder<MobEffect>... mobEffects) {
+        registerMobEffect(extensions, Arrays.stream(mobEffects).map(Holder::value).toArray(MobEffect[]::new));
+    }
 
-   @SafeVarargs
-   public final void registerFluidType(IClientFluidTypeExtensions extensions, net.minecraft.core.Holder<net.neoforged.neoforge.fluids.FluidType>... fluidTypes) {
-      for (net.minecraft.core.Holder<net.neoforged.neoforge.fluids.FluidType> holder : fluidTypes) {
-         this.registerFluidType(extensions, holder.value());
-      }
-   }
+    /**
+     * {@return whether a {@link IClientMobEffectExtensions} has been registered for the given {@link MobEffect}}
+     */
+    public boolean isMobEffectRegistered(MobEffect mobEffect) {
+        return ClientExtensionsManager.MOB_EFFECT_EXTENSIONS.containsKey(mobEffect);
+    }
 
-   public void registerMobEffect(Object extensions, Object... mobEffects) {
-   }
+    /**
+     * Register the given {@link IClientFluidTypeExtensions} for the given {@link FluidType}s
+     */
+    public void registerFluidType(IClientFluidTypeExtensions extensions, FluidType... fluidTypes) {
+        ClientExtensionsManager.register(extensions, ClientExtensionsManager.FLUID_TYPE_EXTENSIONS, fluidTypes);
+    }
 
+    /**
+     * Register the given {@link IClientFluidTypeExtensions} for the given {@link FluidType}s
+     */
+    @SafeVarargs
+    public final void registerFluidType(IClientFluidTypeExtensions extensions, Holder<FluidType>... fluidTypes) {
+        registerFluidType(extensions, Arrays.stream(fluidTypes).map(Holder::value).toArray(FluidType[]::new));
+    }
+
+    /**
+     * {@return whether a {@link IClientFluidTypeExtensions} has been registered for the given {@link FluidType}}
+     */
+    public boolean isFluidTypeRegistered(FluidType fluidType) {
+        return ClientExtensionsManager.FLUID_TYPE_EXTENSIONS.containsKey(fluidType);
+    }
 }
