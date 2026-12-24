@@ -1,0 +1,26 @@
+package net.neoforged.neoforge.common.data.internal;
+
+public final class NeoForgeDamageTypeTagsProvider extends net.minecraft.data.tags.DamageTypeTagsProvider {
+   private java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.tags.TagBuilder> vanillaBuilders;
+   private boolean inVanilla;
+   public NeoForgeDamageTypeTagsProvider(net.minecraft.data.PackOutput p0, java.util.concurrent.CompletableFuture<net.minecraft.core.HolderLookup.Provider> p1, net.neoforged.neoforge.common.data.ExistingFileHelper p2) {
+      super((net.minecraft.data.PackOutput)null, (java.util.concurrent.CompletableFuture<net.minecraft.core.HolderLookup.Provider>)null);
+      this.vanillaBuilders = null;
+   }
+   protected net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType> tag(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> p0) {
+      return null;
+   }
+   protected void addTags(net.minecraft.core.HolderLookup.Provider p0) {
+   }
+   private net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType> addAsVanilla(net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> p0) {
+      return null;
+   }
+   private void tag(net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> p0, net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType>... p1) {
+   }
+   private net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType> tagWithOptionalLegacy(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> p0) {
+      return null;
+   }
+   public java.lang.String getName() {
+      return null;
+   }
+}

@@ -1,0 +1,20 @@
+package net.neoforged.neoforge.server.command;
+
+class TPSCommand {
+   private static final java.text.DecimalFormat TIME_FORMATTER = null;
+   private static final long[] UNLOADED = null;
+   TPSCommand() {
+   }
+   static com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?> register() {
+      return null;
+   }
+   private static int sendTime(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> p0, net.minecraft.server.level.ServerLevel p1) {
+      return 0;
+   }
+   private static net.minecraft.network.chat.Component createComponent(net.minecraft.server.MinecraftServer p0, net.minecraft.server.level.ServerLevel p1) {
+      return null;
+   }
+   private static int calculateTPSColor(net.minecraft.world.TickRateManager p0, double p1) {
+      return 0;
+   }
+}

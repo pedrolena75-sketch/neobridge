@@ -1,3 +1,20 @@
+## 0.7.17 - A API do NeoForge estava a meio: faltavam 594 classes
+
+- Faltavam 594 classes da API do NeoForge, mais de metade dela. Um mod que tocasse numa delas nao
+  carregava, e a mensagem nao dizia qual faltava. Foram escritas a partir das assinaturas reais do
+  NeoForge 21.1, sem copiar codigo nenhum: 93 eventos que simplesmente nao existiam, entre eles o
+  ExplosionEvent, o PistonEvent, o AnvilRepairEvent, o CriticalHitEvent, o LivingHealEvent, o
+  ItemFishedEvent, o NoteBlockEvent e o CropGrowEvent, mais 44 interfaces de extensao e o resto da
+  arvore de common, client, registries e capabilities.
+- Os eventos novos sao fieis: guardam os campos e devolvem-nos, prontos a serem disparados. As outras
+  classes tem a forma certa mas o corpo por encher, por isso um mod ja se liga a elas sem rebentar,
+  mas elas ainda nao mudam nada no jogo. Isto corta o problema a meio: deixa de ser "o mod nao
+  carrega" e passa a ser "aquela funcao ainda nao faz nada", que e visivel e corrigivel aos poucos.
+- Ficaram de fora 34 classes do arranque, do ecra de carregamento, da consola e da geracao de dados
+  do NeoForge, que o NeoBridge substitui pelas do Fabric e que nenhum mod chama.
+- O javac parava aos 100 erros e escondia o total, o que fazia parecer que havia menos trabalho do
+  que havia. O build passa a mostra-los todos.
+
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 
 - As afinacoes que um modpack traz para os mods nao chegavam a valer nada. Os configs de servidor do NeoForge nao vivem na pasta config/ do jogo: vivem dentro do mundo, em serverconfig/, e o NeoForge copia-os de defaultconfigs/ quando o mundo nasce. E assim que um modpack afina os mods, e e por isso que cada mundo pode ter afinacoes suas. O NeoBridge lia-os todos da pasta config/, e portanto quem mexesse no serverconfig do mundo, ou quem instalasse um modpack com afinacoes, nao via diferenca nenhuma. Agora sao lidos de dentro do mundo quando ele abre, vindos de defaultconfigs/ a primeira vez, e os mods sao avisados (ModConfigEvent.Loading e Unloading). Testado com um mod feito para isso: ao arrancar le 7, que e o valor do proprio mod, e mal o mundo abre passa a ler 42, que e o do modpack.

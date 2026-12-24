@@ -1,0 +1,27 @@
+package net.neoforged.neoforge.server.command;
+
+class TimeSpeedCommand {
+   TimeSpeedCommand() {
+   }
+   static com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?> register() {
+      return null;
+   }
+   private static int query(net.minecraft.commands.CommandSourceStack p0) {
+      return 0;
+   }
+   private static net.minecraft.network.chat.Component levelName(net.minecraft.commands.CommandSourceStack p0) {
+      return null;
+   }
+   private static float minutes(float p0) {
+      return 0.0F;
+   }
+   private static int setSpeed(net.minecraft.commands.CommandSourceStack p0, float p1) {
+      return 0;
+   }
+   private static int setDaylength(net.minecraft.commands.CommandSourceStack p0, int p1) {
+      return 0;
+   }
+   private static int setDefault(net.minecraft.commands.CommandSourceStack p0) {
+      return 0;
+   }
+}

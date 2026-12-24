@@ -50,6 +50,8 @@ java {
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
     it.options.encoding = 'UTF-8'
+    // o javac para aos 100 erros por omissao, e entao o numero que se le e um minimo, nao o total
+    it.options.compilerArgs << '-Xmaxerrs' << '3000'
 }
 
 processResources {

@@ -1,0 +1,12 @@
+package net.neoforged.neoforge.common.advancements.critereon;
+
+public class PiglinCurrencyItemPredicate implements net.minecraft.advancements.critereon.ItemSubPredicate {
+   public static final net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate INSTANCE = null;
+   public static final com.mojang.serialization.Codec<net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate> CODEC = null;
+   public static final net.minecraft.advancements.critereon.ItemSubPredicate.Type<net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate> TYPE = null;
+   private PiglinCurrencyItemPredicate() {
+   }
+   public boolean matches(net.minecraft.world.item.ItemStack p0) {
+      return false;
+   }
+}
