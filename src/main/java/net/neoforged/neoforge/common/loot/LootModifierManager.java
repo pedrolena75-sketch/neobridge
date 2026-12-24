@@ -9,11 +9,11 @@ public class LootModifierManager extends net.minecraft.server.packs.resources.Si
       super((com.google.gson.Gson)null, (java.lang.String)null);
    }
    protected java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> prepare(net.minecraft.server.packs.resources.ResourceManager p0, net.minecraft.util.profiling.ProfilerFiller p1) {
-      return null;
+      return (java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, LootModifierManager.class, "net/neoforged/neoforge/common/loot/LootModifierManager", "prepare");
    }
    protected void apply(java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> p0, net.minecraft.server.packs.resources.ResourceManager p1, net.minecraft.util.profiling.ProfilerFiller p2) {
    }
    public java.util.Collection<net.neoforged.neoforge.common.loot.IGlobalLootModifier> getAllLootMods() {
-      return null;
+      return (java.util.Collection<net.neoforged.neoforge.common.loot.IGlobalLootModifier>)dev.neobridge.runtime.LateLink.stub(java.util.Collection.class, this, LootModifierManager.class, "net/neoforged/neoforge/common/loot/LootModifierManager", "getAllLootMods");
    }
 }

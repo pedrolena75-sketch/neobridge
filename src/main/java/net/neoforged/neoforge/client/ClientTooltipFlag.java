@@ -29,10 +29,10 @@ public final class ClientTooltipFlag implements net.minecraft.world.item.Tooltip
       return false;
    }
    public static net.minecraft.world.item.TooltipFlag of(net.minecraft.world.item.TooltipFlag p0) {
-      return null;
+      return (net.minecraft.world.item.TooltipFlag)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.TooltipFlag.class, null, ClientTooltipFlag.class, "net/neoforged/neoforge/client/ClientTooltipFlag", "of");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ClientTooltipFlag.class, "net/neoforged/neoforge/client/ClientTooltipFlag", "toString");
    }
    public final int hashCode() {
       return 0;

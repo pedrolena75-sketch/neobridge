@@ -5,10 +5,10 @@ public class KeyMappingLookup {
    public KeyMappingLookup() {
    }
    public java.util.List<net.minecraft.client.KeyMapping> getAll(com.mojang.blaze3d.platform.InputConstants.Key p0) {
-      return null;
+      return (java.util.List<net.minecraft.client.KeyMapping>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, KeyMappingLookup.class, "net/neoforged/neoforge/client/settings/KeyMappingLookup", "getAll");
    }
    private java.util.List<net.minecraft.client.KeyMapping> findKeybinds(com.mojang.blaze3d.platform.InputConstants.Key p0, net.neoforged.neoforge.client.settings.KeyModifier p1) {
-      return null;
+      return (java.util.List<net.minecraft.client.KeyMapping>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, KeyMappingLookup.class, "net/neoforged/neoforge/client/settings/KeyMappingLookup", "findKeybinds");
    }
    public void put(com.mojang.blaze3d.platform.InputConstants.Key p0, net.minecraft.client.KeyMapping p1) {
    }

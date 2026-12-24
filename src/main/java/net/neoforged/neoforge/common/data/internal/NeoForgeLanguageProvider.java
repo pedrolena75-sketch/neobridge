@@ -9,6 +9,6 @@ public final class NeoForgeLanguageProvider extends net.neoforged.neoforge.commo
    private <T> void addColored(net.minecraft.tags.TagKey<T> p0, java.lang.String p1) {
    }
    public java.lang.String getName() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NeoForgeLanguageProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeLanguageProvider", "getName");
    }
 }

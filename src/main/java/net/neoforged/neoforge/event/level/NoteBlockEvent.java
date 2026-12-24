@@ -6,10 +6,10 @@ public abstract class NoteBlockEvent extends net.neoforged.neoforge.event.level.
       super((net.minecraft.world.level.LevelAccessor)null, (net.minecraft.core.BlockPos)null, (net.minecraft.world.level.block.state.BlockState)null);
    }
    public net.neoforged.neoforge.event.level.NoteBlockEvent.Note getNote() {
-      return null;
+      return (net.neoforged.neoforge.event.level.NoteBlockEvent.Note)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.event.level.NoteBlockEvent.Note.class, this, NoteBlockEvent.class, "net/neoforged/neoforge/event/level/NoteBlockEvent", "getNote");
    }
    public net.neoforged.neoforge.event.level.NoteBlockEvent.Octave getOctave() {
-      return null;
+      return (net.neoforged.neoforge.event.level.NoteBlockEvent.Octave)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.event.level.NoteBlockEvent.Octave.class, this, NoteBlockEvent.class, "net/neoforged/neoforge/event/level/NoteBlockEvent", "getOctave");
    }
    public int getVanillaNoteId() {
       return 0;
@@ -39,7 +39,7 @@ public abstract class NoteBlockEvent extends net.neoforged.neoforge.event.level.
       private Note() {
       }
       static net.neoforged.neoforge.event.level.NoteBlockEvent.Note fromId(int p0) {
-         return null;
+         return (net.neoforged.neoforge.event.level.NoteBlockEvent.Note)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.event.level.NoteBlockEvent.Note.class, null, NoteBlockEvent.Note.class, "net/neoforged/neoforge/event/level/NoteBlockEvent$Note", "fromId");
       }
    }
 
@@ -48,7 +48,7 @@ public abstract class NoteBlockEvent extends net.neoforged.neoforge.event.level.
       private Octave() {
       }
       static net.neoforged.neoforge.event.level.NoteBlockEvent.Octave fromId(int p0) {
-         return null;
+         return (net.neoforged.neoforge.event.level.NoteBlockEvent.Octave)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.event.level.NoteBlockEvent.Octave.class, null, NoteBlockEvent.Octave.class, "net/neoforged/neoforge/event/level/NoteBlockEvent$Octave", "fromId");
       }
    }
 

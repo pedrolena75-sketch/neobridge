@@ -115,6 +115,6 @@ public abstract class ScrollPanel extends net.minecraft.client.gui.components.ev
    protected void drawGradientRect(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, int p3, int p4, int p5, int p6) {
    }
    public java.util.List<? extends net.minecraft.client.gui.components.events.GuiEventListener> children() {
-      return null;
+      return (java.util.List<? extends net.minecraft.client.gui.components.events.GuiEventListener>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ScrollPanel.class, "net/neoforged/neoforge/client/gui/widget/ScrollPanel", "children");
    }
 }

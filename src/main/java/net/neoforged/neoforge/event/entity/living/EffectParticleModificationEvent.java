@@ -14,10 +14,10 @@ public class EffectParticleModificationEvent extends net.neoforged.neoforge.even
       return this.effect;
    }
    public net.minecraft.core.particles.ParticleOptions getOriginalParticleOptions() {
-      return null;
+      return (net.minecraft.core.particles.ParticleOptions)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.particles.ParticleOptions.class, this, EffectParticleModificationEvent.class, "net/neoforged/neoforge/event/entity/living/EffectParticleModificationEvent", "getOriginalParticleOptions");
    }
    public net.minecraft.core.particles.ParticleOptions getParticleOptions() {
-      return null;
+      return (net.minecraft.core.particles.ParticleOptions)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.particles.ParticleOptions.class, this, EffectParticleModificationEvent.class, "net/neoforged/neoforge/event/entity/living/EffectParticleModificationEvent", "getParticleOptions");
    }
    public void setParticleOptions(net.minecraft.core.particles.ParticleOptions p0) {
    }

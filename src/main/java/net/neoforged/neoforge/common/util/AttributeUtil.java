@@ -18,16 +18,16 @@ public class AttributeUtil {
    public static void addPotionTooltip(java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier>> p0, java.util.function.Consumer<net.minecraft.network.chat.Component> p1) {
    }
    public static com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> sortedMap() {
-      return null;
+      return (com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.Multimap.class, null, AttributeUtil.class, "net/neoforged/neoforge/common/util/AttributeUtil", "sortedMap");
    }
    public static com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> getSortedModifiers(net.minecraft.world.item.ItemStack p0, net.minecraft.world.entity.EquipmentSlotGroup p1) {
-      return null;
+      return (com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.Multimap.class, null, AttributeUtil.class, "net/neoforged/neoforge/common/util/AttributeUtil", "getSortedModifiers");
    }
    private static net.minecraft.network.chat.MutableComponent listHeader() {
-      return null;
+      return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, null, AttributeUtil.class, "net/neoforged/neoforge/common/util/AttributeUtil", "listHeader");
    }
    private static net.minecraft.world.item.TooltipFlag getTooltipFlag() {
-      return null;
+      return (net.minecraft.world.item.TooltipFlag)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.TooltipFlag.class, null, AttributeUtil.class, "net/neoforged/neoforge/common/util/AttributeUtil", "getTooltipFlag");
    }
 
    final static class BaseModifier {
@@ -38,7 +38,7 @@ public class AttributeUtil {
          this.children = p1;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -47,10 +47,10 @@ public class AttributeUtil {
          return false;
       }
       public net.minecraft.world.entity.ai.attributes.AttributeModifier base() {
-         return null;
+         return (net.minecraft.world.entity.ai.attributes.AttributeModifier)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.ai.attributes.AttributeModifier.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "base");
       }
       public java.util.List<net.minecraft.world.entity.ai.attributes.AttributeModifier> children() {
-         return null;
+         return (java.util.List<net.minecraft.world.entity.ai.attributes.AttributeModifier>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "children");
       }
    }
 
@@ -58,7 +58,7 @@ public class AttributeUtil {
       private ClientAccess() {
       }
       static net.minecraft.world.item.TooltipFlag getTooltipFlag() {
-         return null;
+         return (net.minecraft.world.item.TooltipFlag)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.TooltipFlag.class, null, AttributeUtil.ClientAccess.class, "net/neoforged/neoforge/common/util/AttributeUtil$ClientAccess", "getTooltipFlag");
       }
    }
 

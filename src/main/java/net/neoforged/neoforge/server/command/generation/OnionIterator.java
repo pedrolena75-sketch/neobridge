@@ -15,7 +15,7 @@ public class OnionIterator implements java.util.Iterator<net.minecraft.world.lev
       this.radius = p0;
    }
    public net.minecraft.world.level.ChunkPos next() {
-      return null;
+      return (net.minecraft.world.level.ChunkPos)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.ChunkPos.class, this, OnionIterator.class, "net/neoforged/neoforge/server/command/generation/OnionIterator", "next");
    }
    public boolean hasNext() {
       return false;

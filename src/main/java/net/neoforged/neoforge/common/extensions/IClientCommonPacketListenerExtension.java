@@ -6,6 +6,6 @@ public interface IClientCommonPacketListenerExtension extends net.neoforged.neof
    public default void disconnect(net.minecraft.network.chat.Component p0) {
    }
    public default net.minecraft.util.thread.ReentrantBlockableEventLoop<?> getMainThreadEventLoop() {
-      return null;
+      return (net.minecraft.util.thread.ReentrantBlockableEventLoop<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.util.thread.ReentrantBlockableEventLoop.class, this, IClientCommonPacketListenerExtension.class, "net/neoforged/neoforge/common/extensions/IClientCommonPacketListenerExtension", "getMainThreadEventLoop");
    }
 }

@@ -9,9 +9,9 @@ public final class AnimationParser {
    private AnimationParser() {
    }
    static com.mojang.serialization.Codec<net.minecraft.client.animation.Keyframe> keyframeCodec(net.neoforged.neoforge.client.entity.animation.AnimationTarget p0) {
-      return null;
+      return (com.mojang.serialization.Codec<net.minecraft.client.animation.Keyframe>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, null, AnimationParser.class, "net/neoforged/neoforge/client/entity/animation/json/AnimationParser", "keyframeCodec");
    }
    private static java.util.function.UnaryOperator<org.joml.Vector3f> keyframeTargetToUnaryOp(net.neoforged.neoforge.client.entity.animation.AnimationKeyframeTarget p0) {
-      return null;
+      return (java.util.function.UnaryOperator<org.joml.Vector3f>)dev.neobridge.runtime.LateLink.stub(java.util.function.UnaryOperator.class, null, AnimationParser.class, "net/neoforged/neoforge/client/entity/animation/json/AnimationParser", "keyframeTargetToUnaryOp");
    }
 }

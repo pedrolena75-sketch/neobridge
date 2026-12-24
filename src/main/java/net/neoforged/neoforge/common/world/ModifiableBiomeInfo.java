@@ -8,7 +8,7 @@ public class ModifiableBiomeInfo {
       this.originalBiomeInfo = p0;
    }
    public net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo get() {
-      return null;
+      return (net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.class, this, ModifiableBiomeInfo.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo", "get");
    }
    public net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo getOriginalBiomeInfo() {
       return this.originalBiomeInfo;
@@ -32,7 +32,7 @@ public class ModifiableBiomeInfo {
          this.mobSpawnSettings = p3;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModifiableBiomeInfo.BiomeInfo.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -41,16 +41,16 @@ public class ModifiableBiomeInfo {
          return false;
       }
       public net.minecraft.world.level.biome.Biome.ClimateSettings climateSettings() {
-         return null;
+         return (net.minecraft.world.level.biome.Biome.ClimateSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.biome.Biome.ClimateSettings.class, this, ModifiableBiomeInfo.BiomeInfo.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo", "climateSettings");
       }
       public net.minecraft.world.level.biome.BiomeSpecialEffects effects() {
-         return null;
+         return (net.minecraft.world.level.biome.BiomeSpecialEffects)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.biome.BiomeSpecialEffects.class, this, ModifiableBiomeInfo.BiomeInfo.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo", "effects");
       }
       public net.minecraft.world.level.biome.BiomeGenerationSettings generationSettings() {
-         return null;
+         return (net.minecraft.world.level.biome.BiomeGenerationSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.biome.BiomeGenerationSettings.class, this, ModifiableBiomeInfo.BiomeInfo.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo", "generationSettings");
       }
       public net.minecraft.world.level.biome.MobSpawnSettings mobSpawnSettings() {
-         return null;
+         return (net.minecraft.world.level.biome.MobSpawnSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.biome.MobSpawnSettings.class, this, ModifiableBiomeInfo.BiomeInfo.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo", "mobSpawnSettings");
       }
 
       public static class Builder {
@@ -61,16 +61,16 @@ public class ModifiableBiomeInfo {
          private Builder(net.neoforged.neoforge.common.world.ClimateSettingsBuilder p0, net.neoforged.neoforge.common.world.BiomeSpecialEffectsBuilder p1, net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder p2, net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder p3) {
          }
          public static net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder copyOf(net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo p0) {
-            return null;
+            return (net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder.class, null, ModifiableBiomeInfo.BiomeInfo.Builder.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo$Builder", "copyOf");
          }
          public net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo build() {
-            return null;
+            return (net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.class, this, ModifiableBiomeInfo.BiomeInfo.Builder.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo$Builder", "build");
          }
          public net.neoforged.neoforge.common.world.ClimateSettingsBuilder getClimateSettings() {
             return this.climateSettings;
          }
          public net.neoforged.neoforge.common.world.BiomeSpecialEffectsBuilder getSpecialEffects() {
-            return null;
+            return (net.neoforged.neoforge.common.world.BiomeSpecialEffectsBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.BiomeSpecialEffectsBuilder.class, this, ModifiableBiomeInfo.BiomeInfo.Builder.class, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo$Builder", "getSpecialEffects");
          }
          public net.neoforged.neoforge.common.world.BiomeGenerationSettingsBuilder getGenerationSettings() {
             return this.generationSettings;

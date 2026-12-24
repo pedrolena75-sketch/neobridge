@@ -8,10 +8,10 @@ public class ExplosionKnockbackEvent extends net.neoforged.neoforge.event.level.
       this.entity = p2;
    }
    public java.util.List<net.minecraft.core.BlockPos> getAffectedBlocks() {
-      return null;
+      return (java.util.List<net.minecraft.core.BlockPos>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ExplosionKnockbackEvent.class, "net/neoforged/neoforge/event/level/ExplosionKnockbackEvent", "getAffectedBlocks");
    }
    public net.minecraft.world.entity.Entity getAffectedEntity() {
-      return null;
+      return (net.minecraft.world.entity.Entity)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.Entity.class, this, ExplosionKnockbackEvent.class, "net/neoforged/neoforge/event/level/ExplosionKnockbackEvent", "getAffectedEntity");
    }
    public net.minecraft.world.phys.Vec3 getKnockbackVelocity() {
       return this.knockbackVelocity;

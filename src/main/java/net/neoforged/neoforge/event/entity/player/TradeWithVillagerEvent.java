@@ -9,7 +9,7 @@ public class TradeWithVillagerEvent extends net.neoforged.neoforge.event.entity.
       this.abstractVillager = p2;
    }
    public net.minecraft.world.item.trading.MerchantOffer getMerchantOffer() {
-      return null;
+      return (net.minecraft.world.item.trading.MerchantOffer)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.trading.MerchantOffer.class, this, TradeWithVillagerEvent.class, "net/neoforged/neoforge/event/entity/player/TradeWithVillagerEvent", "getMerchantOffer");
    }
    public net.minecraft.world.entity.npc.AbstractVillager getAbstractVillager() {
       return this.abstractVillager;

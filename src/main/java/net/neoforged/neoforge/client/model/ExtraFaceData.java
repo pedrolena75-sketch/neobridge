@@ -15,10 +15,10 @@ public final class ExtraFaceData {
       this.ambientOcclusion = p3;
    }
    public static net.neoforged.neoforge.client.model.ExtraFaceData read(com.google.gson.JsonElement p0, net.neoforged.neoforge.client.model.ExtraFaceData p1) {
-      return null;
+      return (net.neoforged.neoforge.client.model.ExtraFaceData)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.ExtraFaceData.class, null, ExtraFaceData.class, "net/neoforged/neoforge/client/model/ExtraFaceData", "read");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ExtraFaceData.class, "net/neoforged/neoforge/client/model/ExtraFaceData", "toString");
    }
    public final int hashCode() {
       return 0;

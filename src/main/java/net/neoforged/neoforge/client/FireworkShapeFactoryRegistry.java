@@ -7,7 +7,7 @@ public class FireworkShapeFactoryRegistry {
    public static void register(net.minecraft.world.item.component.FireworkExplosion.Shape p0, net.neoforged.neoforge.client.FireworkShapeFactoryRegistry.Factory p1) {
    }
    public static net.neoforged.neoforge.client.FireworkShapeFactoryRegistry.Factory get(net.minecraft.world.item.component.FireworkExplosion.Shape p0) {
-      return null;
+      return (net.neoforged.neoforge.client.FireworkShapeFactoryRegistry.Factory)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.FireworkShapeFactoryRegistry.Factory.class, null, FireworkShapeFactoryRegistry.class, "net/neoforged/neoforge/client/FireworkShapeFactoryRegistry", "get");
    }
 
    public interface Factory {

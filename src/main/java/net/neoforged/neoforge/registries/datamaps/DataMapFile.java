@@ -10,10 +10,10 @@ public final class DataMapFile<T, R> {
       this.removals = p2;
    }
    public static <T, R> com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapFile<T, R>> codec(net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<R>> p0, net.neoforged.neoforge.registries.datamaps.DataMapType<R, T> p1) {
-      return null;
+      return (com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapFile<T, R>>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, null, DataMapFile.class, "net/neoforged/neoforge/registries/datamaps/DataMapFile", "codec");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, DataMapFile.class, "net/neoforged/neoforge/registries/datamaps/DataMapFile", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -25,6 +25,6 @@ public final class DataMapFile<T, R> {
       return false;
    }
    public java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapEntry.Removal<T, R>> removals() {
-      return null;
+      return (java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapEntry.Removal<T, R>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, DataMapFile.class, "net/neoforged/neoforge/registries/datamaps/DataMapFile", "removals");
    }
 }

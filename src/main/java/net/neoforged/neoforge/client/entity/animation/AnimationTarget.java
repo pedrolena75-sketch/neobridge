@@ -13,10 +13,10 @@ public final class AnimationTarget {
       this.inverseKeyframeTarget = p2;
    }
    private static org.joml.Vector3f inverseDegreeVec(float p0, float p1, float p2) {
-      return null;
+      return (org.joml.Vector3f)dev.neobridge.runtime.LateLink.stub(org.joml.Vector3f.class, null, AnimationTarget.class, "net/neoforged/neoforge/client/entity/animation/AnimationTarget", "inverseDegreeVec");
    }
    private static org.joml.Vector3f inverseScaleVec(double p0, double p1, double p2) {
-      return null;
+      return (org.joml.Vector3f)dev.neobridge.runtime.LateLink.stub(org.joml.Vector3f.class, null, AnimationTarget.class, "net/neoforged/neoforge/client/entity/animation/AnimationTarget", "inverseScaleVec");
    }
    public boolean equals(java.lang.Object p0) {
       return false;
@@ -25,15 +25,15 @@ public final class AnimationTarget {
       return 0;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AnimationTarget.class, "net/neoforged/neoforge/client/entity/animation/AnimationTarget", "toString");
    }
    public net.minecraft.client.animation.AnimationChannel.Target channelTarget() {
-      return null;
+      return (net.minecraft.client.animation.AnimationChannel.Target)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.animation.AnimationChannel.Target.class, this, AnimationTarget.class, "net/neoforged/neoforge/client/entity/animation/AnimationTarget", "channelTarget");
    }
    public net.neoforged.neoforge.client.entity.animation.AnimationKeyframeTarget keyframeTarget() {
-      return null;
+      return (net.neoforged.neoforge.client.entity.animation.AnimationKeyframeTarget)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.entity.animation.AnimationKeyframeTarget.class, this, AnimationTarget.class, "net/neoforged/neoforge/client/entity/animation/AnimationTarget", "keyframeTarget");
    }
    public net.neoforged.neoforge.client.entity.animation.AnimationKeyframeTarget inverseKeyframeTarget() {
-      return null;
+      return (net.neoforged.neoforge.client.entity.animation.AnimationKeyframeTarget)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.entity.animation.AnimationKeyframeTarget.class, this, AnimationTarget.class, "net/neoforged/neoforge/client/entity/animation/AnimationTarget", "inverseKeyframeTarget");
    }
 }

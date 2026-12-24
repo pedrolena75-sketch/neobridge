@@ -8,10 +8,10 @@ public class CreateFluidSourceEvent extends net.neoforged.neoforge.event.level.B
       this.vanillaResult = false;
    }
    public net.minecraft.world.level.Level getLevel() {
-      return null;
+      return (net.minecraft.world.level.Level)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.Level.class, this, CreateFluidSourceEvent.class, "net/neoforged/neoforge/event/level/block/CreateFluidSourceEvent", "getLevel");
    }
    public net.minecraft.world.level.material.FluidState getFluidState() {
-      return null;
+      return (net.minecraft.world.level.material.FluidState)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.material.FluidState.class, this, CreateFluidSourceEvent.class, "net/neoforged/neoforge/event/level/block/CreateFluidSourceEvent", "getFluidState");
    }
    public boolean getVanillaResult() {
       return this.vanillaResult;

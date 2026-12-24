@@ -20,13 +20,13 @@ public class GenericPacketSplitter extends io.netty.handler.codec.MessageToMessa
    private void receivedPacket(net.neoforged.neoforge.network.payload.SplitPacketPayload p0, net.neoforged.neoforge.network.handling.IPayloadContext p1) {
    }
    private static net.minecraft.network.protocol.Packet<?> createPacket(net.minecraft.network.protocol.PacketFlow p0, byte[] p1) {
-      return null;
+      return (net.minecraft.network.protocol.Packet<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.Packet.class, null, GenericPacketSplitter.class, "net/neoforged/neoforge/network/filters/GenericPacketSplitter", "createPacket");
    }
    public boolean isNecessary(net.minecraft.network.Connection p0) {
       return false;
    }
    public static net.neoforged.neoforge.network.filters.GenericPacketSplitter.RemoteCompatibility getRemoteCompatibility(net.minecraft.network.Connection p0) {
-      return null;
+      return (net.neoforged.neoforge.network.filters.GenericPacketSplitter.RemoteCompatibility)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.filters.GenericPacketSplitter.RemoteCompatibility.class, null, GenericPacketSplitter.class, "net/neoforged/neoforge/network/filters/GenericPacketSplitter", "getRemoteCompatibility");
    }
    public static boolean isRemoteCompatible(net.minecraft.network.Connection p0) {
       return false;
@@ -53,7 +53,7 @@ public class GenericPacketSplitter extends io.netty.handler.codec.MessageToMessa
          this.part = p1;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, GenericPacketSplitter.SizeLimits.class, "net/neoforged/neoforge/network/filters/GenericPacketSplitter$SizeLimits", "toString");
       }
       public final int hashCode() {
          return 0;

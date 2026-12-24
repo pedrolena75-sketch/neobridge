@@ -14,13 +14,13 @@ public final class AnimationHolder {
    void bind(net.minecraft.client.animation.AnimationDefinition p0) {
    }
    public net.minecraft.resources.ResourceLocation key() {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, AnimationHolder.class, "net/neoforged/neoforge/client/entity/animation/json/AnimationHolder", "key");
    }
    public net.minecraft.client.animation.AnimationDefinition get() {
-      return null;
+      return (net.minecraft.client.animation.AnimationDefinition)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.animation.AnimationDefinition.class, this, AnimationHolder.class, "net/neoforged/neoforge/client/entity/animation/json/AnimationHolder", "get");
    }
    public net.minecraft.client.animation.AnimationDefinition getOrNull() {
-      return null;
+      return (net.minecraft.client.animation.AnimationDefinition)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.animation.AnimationDefinition.class, this, AnimationHolder.class, "net/neoforged/neoforge/client/entity/animation/json/AnimationHolder", "getOrNull");
    }
    public boolean isBound() {
       return false;

@@ -9,19 +9,19 @@ public class SimpleFluidContent implements net.minecraft.core.component.DataComp
       this.fluidStack = p0;
    }
    public static net.neoforged.neoforge.fluids.SimpleFluidContent copyOf(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return null;
+      return (net.neoforged.neoforge.fluids.SimpleFluidContent)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.SimpleFluidContent.class, null, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "copyOf");
    }
    public net.neoforged.neoforge.fluids.FluidStack copy() {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "copy");
    }
    public boolean isEmpty() {
       return false;
    }
    public net.minecraft.world.level.material.Fluid getFluid() {
-      return null;
+      return (net.minecraft.world.level.material.Fluid)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.material.Fluid.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getFluid");
    }
    public net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid> getFluidHolder() {
-      return null;
+      return (net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.Holder.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getFluidHolder");
    }
    public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> p0) {
       return false;
@@ -42,7 +42,7 @@ public class SimpleFluidContent implements net.minecraft.core.component.DataComp
       return 0;
    }
    public net.neoforged.neoforge.fluids.FluidType getFluidType() {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidType.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getFluidType");
    }
    public boolean is(net.neoforged.neoforge.fluids.FluidType p0) {
       return false;
@@ -60,7 +60,7 @@ public class SimpleFluidContent implements net.minecraft.core.component.DataComp
       return false;
    }
    public net.minecraft.core.component.DataComponentMap getComponents() {
-      return null;
+      return (net.minecraft.core.component.DataComponentMap)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.component.DataComponentMap.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getComponents");
    }
    public boolean equals(java.lang.Object p0) {
       return false;

@@ -15,7 +15,7 @@ public abstract class CropGrowEvent extends net.neoforged.neoforge.event.level.B
          return this.originalState;
       }
       public net.minecraft.world.level.block.state.BlockState getState() {
-         return null;
+         return (net.minecraft.world.level.block.state.BlockState)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.block.state.BlockState.class, this, CropGrowEvent.Post.class, "net/neoforged/neoforge/event/level/block/CropGrowEvent$Post", "getState");
       }
    }
 

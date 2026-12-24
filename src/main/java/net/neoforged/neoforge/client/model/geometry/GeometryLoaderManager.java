@@ -6,10 +6,10 @@ public final class GeometryLoaderManager {
    private GeometryLoaderManager() {
    }
    public static net.neoforged.neoforge.client.model.geometry.IGeometryLoader<?> get(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (net.neoforged.neoforge.client.model.geometry.IGeometryLoader<?>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.geometry.IGeometryLoader.class, null, GeometryLoaderManager.class, "net/neoforged/neoforge/client/model/geometry/GeometryLoaderManager", "get");
    }
    public static java.lang.String getLoaderList() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, GeometryLoaderManager.class, "net/neoforged/neoforge/client/model/geometry/GeometryLoaderManager", "getLoaderList");
    }
    public static void init() {
    }

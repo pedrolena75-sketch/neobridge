@@ -8,24 +8,24 @@ public class TablePrinter<T> {
       this.rows = null;
    }
    public net.neoforged.neoforge.common.util.TablePrinter<T> header(java.lang.String p0, java.util.function.Function<T, java.lang.String> p1) {
-      return null;
+      return (net.neoforged.neoforge.common.util.TablePrinter<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TablePrinter.class, this, TablePrinter.class, "net/neoforged/neoforge/common/util/TablePrinter", "header");
    }
    public net.neoforged.neoforge.common.util.TablePrinter<T> header(java.lang.String p0, java.util.function.Function<T, java.lang.String> p1, boolean p2) {
-      return null;
+      return (net.neoforged.neoforge.common.util.TablePrinter<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TablePrinter.class, this, TablePrinter.class, "net/neoforged/neoforge/common/util/TablePrinter", "header");
    }
    public void clearRows() {
    }
    public net.neoforged.neoforge.common.util.TablePrinter<T> add(T p0) {
-      return null;
+      return (net.neoforged.neoforge.common.util.TablePrinter<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TablePrinter.class, this, TablePrinter.class, "net/neoforged/neoforge/common/util/TablePrinter", "add");
    }
    public net.neoforged.neoforge.common.util.TablePrinter<T> add(T p0, T... p1) {
-      return null;
+      return (net.neoforged.neoforge.common.util.TablePrinter<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TablePrinter.class, this, TablePrinter.class, "net/neoforged/neoforge/common/util/TablePrinter", "add");
    }
    public net.neoforged.neoforge.common.util.TablePrinter<T> add(java.util.Collection<? extends T> p0) {
-      return null;
+      return (net.neoforged.neoforge.common.util.TablePrinter<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TablePrinter.class, this, TablePrinter.class, "net/neoforged/neoforge/common/util/TablePrinter", "add");
    }
    public java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, TablePrinter.class, "net/neoforged/neoforge/common/util/TablePrinter", "toString");
    }
    public void build(java.lang.StringBuilder p0) {
    }

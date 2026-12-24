@@ -7,6 +7,6 @@ public class VanillaHopperItemHandler extends net.neoforged.neoforge.items.wrapp
       this.hopper = p0;
    }
    public net.minecraft.world.item.ItemStack insertItem(int p0, net.minecraft.world.item.ItemStack p1, boolean p2) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, VanillaHopperItemHandler.class, "net/neoforged/neoforge/items/VanillaHopperItemHandler", "insertItem");
    }
 }

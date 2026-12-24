@@ -15,10 +15,10 @@ public final class NamespacedDirectoryLister implements net.minecraft.client.ren
    public void run(net.minecraft.server.packs.resources.ResourceManager p0, net.minecraft.client.renderer.texture.atlas.SpriteSource.Output p1) {
    }
    public net.minecraft.client.renderer.texture.atlas.SpriteSourceType type() {
-      return null;
+      return (net.minecraft.client.renderer.texture.atlas.SpriteSourceType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.texture.atlas.SpriteSourceType.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -27,12 +27,12 @@ public final class NamespacedDirectoryLister implements net.minecraft.client.ren
       return false;
    }
    public java.lang.String namespace() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "namespace");
    }
    public java.lang.String sourcePath() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "sourcePath");
    }
    public java.lang.String idPrefix() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NamespacedDirectoryLister.class, "net/neoforged/neoforge/client/textures/NamespacedDirectoryLister", "idPrefix");
    }
 }

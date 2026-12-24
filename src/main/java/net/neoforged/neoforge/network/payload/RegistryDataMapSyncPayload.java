@@ -11,20 +11,20 @@ public final class RegistryDataMapSyncPayload<T> implements net.minecraft.networ
       this.dataMaps = p1;
    }
    public static <T> net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<T> decode(net.minecraft.network.RegistryFriendlyByteBuf p0) {
-      return null;
+      return (net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload.class, null, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "decode");
    }
    public void write(net.minecraft.network.RegistryFriendlyByteBuf p0) {
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<?>> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.RegistryDataMapSyncPayload<?>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "type");
    }
    private static <T> T readJsonWithRegistryCodec(net.minecraft.network.RegistryFriendlyByteBuf p0, com.mojang.serialization.Codec<T> p1) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, null, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "readJsonWithRegistryCodec");
    }
    private static <T> void writeJsonWithRegistryCodec(net.minecraft.network.RegistryFriendlyByteBuf p0, com.mojang.serialization.Codec<T> p1, T p2) {
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -33,9 +33,9 @@ public final class RegistryDataMapSyncPayload<T> implements net.minecraft.networ
       return false;
    }
    public net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registryKey() {
-      return null;
+      return (net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceKey.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "registryKey");
    }
    public java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>> dataMaps() {
-      return null;
+      return (java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "dataMaps");
    }
 }

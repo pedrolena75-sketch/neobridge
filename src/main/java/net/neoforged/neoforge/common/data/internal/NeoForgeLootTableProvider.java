@@ -9,15 +9,15 @@ public final class NeoForgeLootTableProvider extends net.minecraft.data.loot.Loo
    protected void validate(net.minecraft.core.WritableRegistry<net.minecraft.world.level.storage.loot.LootTable> p0, net.minecraft.world.level.storage.loot.ValidationContext p1, net.minecraft.util.ProblemReporter.Collector p2) {
    }
    public java.util.List<net.minecraft.data.loot.LootTableProvider.SubProviderEntry> getTables() {
-      return null;
+      return (java.util.List<net.minecraft.data.loot.LootTableProvider.SubProviderEntry>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, NeoForgeLootTableProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeLootTableProvider", "getTables");
    }
    private net.minecraft.data.loot.LootTableSubProvider replaceAndFilterChangesOnly(net.minecraft.data.loot.LootTableSubProvider p0) {
-      return null;
+      return (net.minecraft.data.loot.LootTableSubProvider)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.loot.LootTableSubProvider.class, this, NeoForgeLootTableProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeLootTableProvider", "replaceAndFilterChangesOnly");
    }
    private void replaceLootItemCondition(java.util.function.Function<net.minecraft.world.level.storage.loot.predicates.LootItemCondition, net.minecraft.world.level.storage.loot.predicates.LootItemCondition.Builder> p0) {
    }
    private net.minecraft.world.level.storage.loot.LootTable.Builder findAndReplaceInLootTableBuilder(net.minecraft.world.level.storage.loot.LootTable.Builder p0) {
-      return null;
+      return (net.minecraft.world.level.storage.loot.LootTable.Builder)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.storage.loot.LootTable.Builder.class, this, NeoForgeLootTableProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeLootTableProvider", "findAndReplaceInLootTableBuilder");
    }
    private boolean findAndReplaceInLootPool(net.minecraft.world.level.storage.loot.LootPool p0, net.minecraft.world.level.storage.loot.LootTable.Builder p1) {
       return false;
@@ -38,6 +38,6 @@ public final class NeoForgeLootTableProvider extends net.minecraft.data.loot.Loo
       return false;
    }
    private <T, C> T getPrivateValue(java.lang.Class<C> p0, C p1, java.lang.String p2) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, NeoForgeLootTableProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeLootTableProvider", "getPrivateValue");
    }
 }

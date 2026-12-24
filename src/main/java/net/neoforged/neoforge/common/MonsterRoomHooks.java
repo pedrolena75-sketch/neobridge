@@ -7,7 +7,7 @@ public class MonsterRoomHooks {
    public static void onDataMapsUpdated(net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent p0) {
    }
    public static net.minecraft.world.entity.EntityType<?> getRandomMonsterRoomMob(net.minecraft.util.RandomSource p0) {
-      return null;
+      return (net.minecraft.world.entity.EntityType<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.EntityType.class, null, MonsterRoomHooks.class, "net/neoforged/neoforge/common/MonsterRoomHooks", "getRandomMonsterRoomMob");
    }
 
    public final static class MobEntry implements net.minecraft.util.random.WeightedEntry {
@@ -21,7 +21,7 @@ public class MonsterRoomHooks {
          return this.weight;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, MonsterRoomHooks.MobEntry.class, "net/neoforged/neoforge/common/MonsterRoomHooks$MobEntry", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -30,10 +30,10 @@ public class MonsterRoomHooks {
          return false;
       }
       public net.minecraft.world.entity.EntityType<?> type() {
-         return null;
+         return (net.minecraft.world.entity.EntityType<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.EntityType.class, this, MonsterRoomHooks.MobEntry.class, "net/neoforged/neoforge/common/MonsterRoomHooks$MobEntry", "type");
       }
       public net.minecraft.util.random.Weight weight() {
-         return null;
+         return (net.minecraft.util.random.Weight)dev.neobridge.runtime.LateLink.stub(net.minecraft.util.random.Weight.class, this, MonsterRoomHooks.MobEntry.class, "net/neoforged/neoforge/common/MonsterRoomHooks$MobEntry", "weight");
       }
    }
 }

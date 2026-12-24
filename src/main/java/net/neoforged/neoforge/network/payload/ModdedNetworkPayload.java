@@ -9,10 +9,10 @@ public final class ModdedNetworkPayload implements net.minecraft.network.protoco
       this.setup = p0;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ModdedNetworkPayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ModdedNetworkPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, ModdedNetworkPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkPayload", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkPayload", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -21,6 +21,6 @@ public final class ModdedNetworkPayload implements net.minecraft.network.protoco
       return false;
    }
    public net.neoforged.neoforge.network.registration.NetworkPayloadSetup setup() {
-      return null;
+      return (net.neoforged.neoforge.network.registration.NetworkPayloadSetup)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.registration.NetworkPayloadSetup.class, this, ModdedNetworkPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkPayload", "setup");
    }
 }

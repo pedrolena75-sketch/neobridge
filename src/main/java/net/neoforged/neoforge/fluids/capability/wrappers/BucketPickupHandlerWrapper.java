@@ -16,7 +16,7 @@ public class BucketPickupHandlerWrapper implements net.neoforged.neoforge.fluids
       return 0;
    }
    public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int p0) {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, BucketPickupHandlerWrapper.class, "net/neoforged/neoforge/fluids/capability/wrappers/BucketPickupHandlerWrapper", "getFluidInTank");
    }
    public int getTankCapacity(int p0) {
       return 0;
@@ -28,9 +28,9 @@ public class BucketPickupHandlerWrapper implements net.neoforged.neoforge.fluids
       return 0;
    }
    public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, BucketPickupHandlerWrapper.class, "net/neoforged/neoforge/fluids/capability/wrappers/BucketPickupHandlerWrapper", "drain");
    }
    public net.neoforged.neoforge.fluids.FluidStack drain(int p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, BucketPickupHandlerWrapper.class, "net/neoforged/neoforge/fluids/capability/wrappers/BucketPickupHandlerWrapper", "drain");
    }
 }

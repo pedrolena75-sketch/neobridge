@@ -12,13 +12,13 @@ public final class AdvancedContainerSetDataPayload implements net.minecraft.netw
       this.value = p2;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.AdvancedContainerSetDataPayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.AdvancedContainerSetDataPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, AdvancedContainerSetDataPayload.class, "net/neoforged/neoforge/network/payload/AdvancedContainerSetDataPayload", "type");
    }
    public net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket toVanillaPacket() {
-      return null;
+      return (net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket.class, this, AdvancedContainerSetDataPayload.class, "net/neoforged/neoforge/network/payload/AdvancedContainerSetDataPayload", "toVanillaPacket");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AdvancedContainerSetDataPayload.class, "net/neoforged/neoforge/network/payload/AdvancedContainerSetDataPayload", "toString");
    }
    public final int hashCode() {
       return 0;

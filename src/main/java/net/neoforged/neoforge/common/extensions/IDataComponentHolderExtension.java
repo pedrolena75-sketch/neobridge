@@ -2,10 +2,10 @@ package net.neoforged.neoforge.common.extensions;
 
 public interface IDataComponentHolderExtension {
    public default <T> T get(java.util.function.Supplier<? extends net.minecraft.core.component.DataComponentType<? extends T>> p0) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, IDataComponentHolderExtension.class, "net/neoforged/neoforge/common/extensions/IDataComponentHolderExtension", "get");
    }
    public default <T> T getOrDefault(java.util.function.Supplier<? extends net.minecraft.core.component.DataComponentType<? extends T>> p0, T p1) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, IDataComponentHolderExtension.class, "net/neoforged/neoforge/common/extensions/IDataComponentHolderExtension", "getOrDefault");
    }
    public default boolean has(java.util.function.Supplier<? extends net.minecraft.core.component.DataComponentType<?>> p0) {
       return false;

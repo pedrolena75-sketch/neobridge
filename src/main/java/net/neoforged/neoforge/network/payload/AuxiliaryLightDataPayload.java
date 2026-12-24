@@ -10,10 +10,10 @@ public final class AuxiliaryLightDataPayload implements net.minecraft.network.pr
       this.entries = p1;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.AuxiliaryLightDataPayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.AuxiliaryLightDataPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, AuxiliaryLightDataPayload.class, "net/neoforged/neoforge/network/payload/AuxiliaryLightDataPayload", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AuxiliaryLightDataPayload.class, "net/neoforged/neoforge/network/payload/AuxiliaryLightDataPayload", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -22,9 +22,9 @@ public final class AuxiliaryLightDataPayload implements net.minecraft.network.pr
       return false;
    }
    public net.minecraft.world.level.ChunkPos pos() {
-      return null;
+      return (net.minecraft.world.level.ChunkPos)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.ChunkPos.class, this, AuxiliaryLightDataPayload.class, "net/neoforged/neoforge/network/payload/AuxiliaryLightDataPayload", "pos");
    }
    public java.util.Map<net.minecraft.core.BlockPos, java.lang.Byte> entries() {
-      return null;
+      return (java.util.Map<net.minecraft.core.BlockPos, java.lang.Byte>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, AuxiliaryLightDataPayload.class, "net/neoforged/neoforge/network/payload/AuxiliaryLightDataPayload", "entries");
    }
 }

@@ -11,13 +11,13 @@ public class VanillaConnectionNetworkFilter extends net.neoforged.neoforge.netwo
       return false;
    }
    private static net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket filterEntityProperties(net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket p0) {
-      return null;
+      return (net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket.class, null, VanillaConnectionNetworkFilter.class, "net/neoforged/neoforge/network/filters/VanillaConnectionNetworkFilter", "filterEntityProperties");
    }
    private static net.minecraft.network.protocol.game.ClientboundCommandsPacket filterCommandList(net.minecraft.network.protocol.game.ClientboundCommandsPacket p0) {
-      return null;
+      return (net.minecraft.network.protocol.game.ClientboundCommandsPacket)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.game.ClientboundCommandsPacket.class, null, VanillaConnectionNetworkFilter.class, "net/neoforged/neoforge/network/filters/VanillaConnectionNetworkFilter", "filterCommandList");
    }
    private static net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket filterCustomTagTypes(net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket p0) {
-      return null;
+      return (net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket.class, null, VanillaConnectionNetworkFilter.class, "net/neoforged/neoforge/network/filters/VanillaConnectionNetworkFilter", "filterCustomTagTypes");
    }
    private static boolean isVanillaRegistry(net.minecraft.resources.ResourceLocation p0) {
       return false;

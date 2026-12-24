@@ -19,13 +19,13 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
          this.source = p3;
       }
       public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
-         return null;
+         return (net.minecraft.world.effect.MobEffectInstance)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.effect.MobEffectInstance.class, this, MobEffectEvent.Added.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Added", "getEffectInstance");
       }
       public net.minecraft.world.effect.MobEffectInstance getOldEffectInstance() {
          return this.oldEffectInstance;
       }
       public net.minecraft.world.entity.Entity getEffectSource() {
-         return null;
+         return (net.minecraft.world.entity.Entity)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.Entity.class, this, MobEffectEvent.Added.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Added", "getEffectSource");
       }
    }
 
@@ -35,7 +35,7 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
          super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.effect.MobEffectInstance)null);
       }
       public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
-         return null;
+         return (net.minecraft.world.effect.MobEffectInstance)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.effect.MobEffectInstance.class, this, MobEffectEvent.Applicable.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Applicable", "getEffectInstance");
       }
       public void setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result p0) {
          this.result = p0;
@@ -80,7 +80,7 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
          return this.cure;
       }
       public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
-         return null;
+         return (net.minecraft.world.effect.MobEffectInstance)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.effect.MobEffectInstance.class, this, MobEffectEvent.Remove.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Remove", "getEffectInstance");
       }
    }
 }

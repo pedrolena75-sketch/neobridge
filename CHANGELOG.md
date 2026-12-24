@@ -1,3 +1,18 @@
+## 0.7.18 - Os metodos por encher deixaram de falhar calados
+
+- As 594 classes que o 0.7.17 trouxe tinham 981 metodos por encher que devolviam null sem dizer nada.
+  Um mod chamava um deles, recebia null, e rebentava com um NullPointerException dez linhas a frente,
+  longe da causa.
+- Pior: a rede de seguranca do NeoBridge so apanha erros de ligacao (NoSuchMethodError e companhia), e
+  um metodo que existe e devolve null nao lanca erro nenhum, por isso passava-lhe ao lado. Antes do
+  0.7.17 estas classes nem existiam e caiam na rede; ao escreve-las, tirei-as de la sem reparar.
+- Agora os 981 passam todos pelo LateLink: devolvem um valor seguro, colecoes e Optional vazios em vez
+  de null e o proprio objeto nos metodos de cadeia, e registam-se. O /neobridge tempo-real exportar
+  passa a dizer que metodos ficaram sem resposta e que mod os pediu, que e a lista por onde se comeca
+  a encher os corpos a serio.
+- Isto nao enche os corpos: o metodo continua sem fazer o que faz no NeoForge. Mas deixa de falhar em
+  silencio, e passa a haver uma lista do que falta em vez de um crash sem explicacao.
+
 ## 0.7.17 - A API do NeoForge estava a meio: faltavam 594 classes
 
 - Faltavam 594 classes da API do NeoForge, mais de metade dela. Um mod que tocasse numa delas nao

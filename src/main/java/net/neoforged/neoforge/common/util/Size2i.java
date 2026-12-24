@@ -14,6 +14,6 @@ public final class Size2i {
       return 0;
    }
    public java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, Size2i.class, "net/neoforged/neoforge/common/util/Size2i", "toString");
    }
 }

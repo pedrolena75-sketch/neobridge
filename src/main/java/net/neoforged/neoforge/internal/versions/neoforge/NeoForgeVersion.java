@@ -8,15 +8,15 @@ public class NeoForgeVersion {
    public NeoForgeVersion() {
    }
    public static java.lang.String getFmlVersion() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, NeoForgeVersion.class, "net/neoforged/neoforge/internal/versions/neoforge/NeoForgeVersion", "getFmlVersion");
    }
    public static java.lang.String getVersion() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, NeoForgeVersion.class, "net/neoforged/neoforge/internal/versions/neoforge/NeoForgeVersion", "getVersion");
    }
    public static net.neoforged.fml.VersionChecker.Status getStatus() {
-      return null;
+      return (net.neoforged.fml.VersionChecker.Status)dev.neobridge.runtime.LateLink.stub(net.neoforged.fml.VersionChecker.Status.class, null, NeoForgeVersion.class, "net/neoforged/neoforge/internal/versions/neoforge/NeoForgeVersion", "getStatus");
    }
    public static java.lang.String getTarget() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, NeoForgeVersion.class, "net/neoforged/neoforge/internal/versions/neoforge/NeoForgeVersion", "getTarget");
    }
 }

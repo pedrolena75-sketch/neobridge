@@ -21,10 +21,10 @@ public abstract class ExplosionEvent extends net.neoforged.bus.api.Event {
          this.entityList = p2;
       }
       public java.util.List<net.minecraft.core.BlockPos> getAffectedBlocks() {
-         return null;
+         return (java.util.List<net.minecraft.core.BlockPos>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ExplosionEvent.Detonate.class, "net/neoforged/neoforge/event/level/ExplosionEvent$Detonate", "getAffectedBlocks");
       }
       public java.util.List<net.minecraft.world.entity.Entity> getAffectedEntities() {
-         return null;
+         return (java.util.List<net.minecraft.world.entity.Entity>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ExplosionEvent.Detonate.class, "net/neoforged/neoforge/event/level/ExplosionEvent$Detonate", "getAffectedEntities");
       }
    }
 

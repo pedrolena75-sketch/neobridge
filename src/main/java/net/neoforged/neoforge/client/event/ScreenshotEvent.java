@@ -24,6 +24,6 @@ public class ScreenshotEvent extends net.neoforged.bus.api.Event implements net.
       this.resultMessage = p0;
    }
    public net.minecraft.network.chat.Component getCancelMessage() {
-      return null;
+      return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, ScreenshotEvent.class, "net/neoforged/neoforge/client/event/ScreenshotEvent", "getCancelMessage");
    }
 }

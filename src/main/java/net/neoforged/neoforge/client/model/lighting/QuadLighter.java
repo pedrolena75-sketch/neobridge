@@ -43,15 +43,15 @@ public abstract class QuadLighter {
    public final void computeLightingForQuad(int[] p0, boolean p1) {
    }
    public final float[] getComputedBrightness() {
-      return null;
+      return (float[])dev.neobridge.runtime.LateLink.stub(float[].class, this, QuadLighter.class, "net/neoforged/neoforge/client/model/lighting/QuadLighter", "getComputedBrightness");
    }
    public final int[] getComputedLightmap() {
-      return null;
+      return (int[])dev.neobridge.runtime.LateLink.stub(int[].class, this, QuadLighter.class, "net/neoforged/neoforge/client/model/lighting/QuadLighter", "getComputedLightmap");
    }
    public final void process(com.mojang.blaze3d.vertex.VertexConsumer p0, com.mojang.blaze3d.vertex.PoseStack.Pose p1, net.minecraft.client.renderer.block.model.BakedQuad p2, int p3) {
    }
    private float[] getColorFast(int p0) {
-      return null;
+      return (float[])dev.neobridge.runtime.LateLink.stub(float[].class, this, QuadLighter.class, "net/neoforged/neoforge/client/model/lighting/QuadLighter", "getColorFast");
    }
    public static float calculateShade(float p0, float p1, float p2, boolean p3) {
       return 0.0F;

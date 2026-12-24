@@ -9,13 +9,13 @@ public abstract class StackCopySlot extends net.minecraft.world.inventory.Slot {
    protected abstract net.minecraft.world.item.ItemStack getStackCopy();
    protected abstract void setStackCopy(net.minecraft.world.item.ItemStack p0);
    public final net.minecraft.world.item.ItemStack getItem() {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, StackCopySlot.class, "net/neoforged/neoforge/items/StackCopySlot", "getItem");
    }
    public final void set(net.minecraft.world.item.ItemStack p0) {
    }
    public final void setChanged() {
    }
    public final net.minecraft.world.item.ItemStack remove(int p0) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, StackCopySlot.class, "net/neoforged/neoforge/items/StackCopySlot", "remove");
    }
 }

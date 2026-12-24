@@ -10,10 +10,10 @@ public abstract class AttachmentHolder implements net.neoforged.neoforge.attachm
    private void validateAttachmentType(net.neoforged.neoforge.attachment.AttachmentType<?> p0) {
    }
    final java.util.Map<net.neoforged.neoforge.attachment.AttachmentType<?>, java.lang.Object> getAttachmentMap() {
-      return null;
+      return (java.util.Map<net.neoforged.neoforge.attachment.AttachmentType<?>, java.lang.Object>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getAttachmentMap");
    }
    net.neoforged.neoforge.attachment.IAttachmentHolder getExposedHolder() {
-      return null;
+      return (net.neoforged.neoforge.attachment.IAttachmentHolder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.attachment.IAttachmentHolder.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getExposedHolder");
    }
    public final boolean hasAttachments() {
       return false;
@@ -22,19 +22,19 @@ public abstract class AttachmentHolder implements net.neoforged.neoforge.attachm
       return false;
    }
    public final <T> T getData(net.neoforged.neoforge.attachment.AttachmentType<T> p0) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getData");
    }
    public <T> java.util.Optional<T> getExistingData(net.neoforged.neoforge.attachment.AttachmentType<T> p0) {
-      return null;
+      return (java.util.Optional<T>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getExistingData");
    }
    public <T> T setData(net.neoforged.neoforge.attachment.AttachmentType<T> p0, T p1) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "setData");
    }
    public <T> T removeData(net.neoforged.neoforge.attachment.AttachmentType<T> p0) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "removeData");
    }
    public final net.minecraft.nbt.CompoundTag serializeAttachments(net.minecraft.core.HolderLookup.Provider p0) {
-      return null;
+      return (net.minecraft.nbt.CompoundTag)dev.neobridge.runtime.LateLink.stub(net.minecraft.nbt.CompoundTag.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "serializeAttachments");
    }
    protected final void deserializeAttachments(net.minecraft.core.HolderLookup.Provider p0, net.minecraft.nbt.CompoundTag p1) {
    }

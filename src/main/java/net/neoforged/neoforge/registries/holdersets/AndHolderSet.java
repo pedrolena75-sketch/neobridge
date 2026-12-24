@@ -8,23 +8,23 @@ public class AndHolderSet<T> extends net.neoforged.neoforge.registries.holderset
       super((java.util.List<net.minecraft.core.HolderSet<T>>)null);
    }
    public net.neoforged.neoforge.registries.holdersets.HolderSetType type() {
-      return null;
+      return (net.neoforged.neoforge.registries.holdersets.HolderSetType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.holdersets.HolderSetType.class, this, AndHolderSet.class, "net/neoforged/neoforge/registries/holdersets/AndHolderSet", "type");
    }
    protected java.util.Set<net.minecraft.core.Holder<T>> createSet() {
-      return null;
+      return (java.util.Set<net.minecraft.core.Holder<T>>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, AndHolderSet.class, "net/neoforged/neoforge/registries/holdersets/AndHolderSet", "createSet");
    }
    public java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AndHolderSet.class, "net/neoforged/neoforge/registries/holdersets/AndHolderSet", "toString");
    }
 
    public static class Type<T> implements net.neoforged.neoforge.registries.holdersets.HolderSetType {
       public Type() {
       }
       public <T> com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.registries.holdersets.ICustomHolderSet<T>> makeCodec(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> p0, com.mojang.serialization.Codec<net.minecraft.core.Holder<T>> p1, boolean p2) {
-         return null;
+         return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.registries.holdersets.ICustomHolderSet<T>>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, AndHolderSet.Type.class, "net/neoforged/neoforge/registries/holdersets/AndHolderSet$Type", "makeCodec");
       }
       public <T> net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ? extends net.neoforged.neoforge.registries.holdersets.ICustomHolderSet<T>> makeStreamCodec(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> p0) {
-         return null;
+         return (net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ? extends net.neoforged.neoforge.registries.holdersets.ICustomHolderSet<T>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.codec.StreamCodec.class, this, AndHolderSet.Type.class, "net/neoforged/neoforge/registries/holdersets/AndHolderSet$Type", "makeStreamCodec");
       }
    }
 }

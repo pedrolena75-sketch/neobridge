@@ -7,6 +7,6 @@ public final class ExtensibleEnumAcknowledgePayload implements net.minecraft.net
    private ExtensibleEnumAcknowledgePayload() {
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ExtensibleEnumAcknowledgePayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ExtensibleEnumAcknowledgePayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, ExtensibleEnumAcknowledgePayload.class, "net/neoforged/neoforge/network/payload/ExtensibleEnumAcknowledgePayload", "type");
    }
 }

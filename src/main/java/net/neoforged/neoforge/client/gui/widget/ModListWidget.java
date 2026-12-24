@@ -9,7 +9,7 @@ public class ModListWidget extends net.minecraft.client.gui.components.ObjectSel
       this.listWidth = p1;
    }
    private static java.lang.String stripControlCodes(java.lang.String p0) {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, ModListWidget.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget", "stripControlCodes");
    }
    protected int getScrollbarPosition() {
       return 0;
@@ -28,7 +28,7 @@ public class ModListWidget extends net.minecraft.client.gui.components.ObjectSel
          this.parent = p2;
       }
       public net.minecraft.network.chat.Component getNarration() {
-         return null;
+         return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, ModListWidget.ModEntry.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget$ModEntry", "getNarration");
       }
       public void render(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, boolean p8, float p9) {
       }
@@ -41,7 +41,7 @@ public class ModListWidget extends net.minecraft.client.gui.components.ObjectSel
          return false;
       }
       public net.neoforged.neoforgespi.language.IModInfo getInfo() {
-         return null;
+         return (net.neoforged.neoforgespi.language.IModInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforgespi.language.IModInfo.class, this, ModListWidget.ModEntry.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget$ModEntry", "getInfo");
       }
       public net.neoforged.fml.ModContainer getContainer() {
          return this.container;

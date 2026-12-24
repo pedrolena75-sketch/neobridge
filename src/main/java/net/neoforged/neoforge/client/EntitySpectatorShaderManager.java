@@ -5,7 +5,7 @@ public final class EntitySpectatorShaderManager {
    private EntitySpectatorShaderManager() {
    }
    public static net.minecraft.resources.ResourceLocation get(net.minecraft.world.entity.EntityType<?> p0) {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, null, EntitySpectatorShaderManager.class, "net/neoforged/neoforge/client/EntitySpectatorShaderManager", "get");
    }
    public static void init() {
    }

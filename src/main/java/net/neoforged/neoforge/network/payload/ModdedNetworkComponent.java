@@ -9,7 +9,7 @@ public final class ModdedNetworkComponent {
       this.version = p1;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkComponent", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -18,9 +18,9 @@ public final class ModdedNetworkComponent {
       return false;
    }
    public net.minecraft.resources.ResourceLocation id() {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, ModdedNetworkComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkComponent", "id");
    }
    public java.util.Optional<java.lang.String> version() {
-      return null;
+      return (java.util.Optional<java.lang.String>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, ModdedNetworkComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkComponent", "version");
    }
 }

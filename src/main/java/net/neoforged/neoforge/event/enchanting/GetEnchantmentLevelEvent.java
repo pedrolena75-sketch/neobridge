@@ -27,7 +27,7 @@ public class GetEnchantmentLevelEvent extends net.neoforged.bus.api.Event {
       return false;
    }
    public java.util.Optional<net.minecraft.core.Holder.Reference<net.minecraft.world.item.enchantment.Enchantment>> getHolder(net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> p0) {
-      return null;
+      return (java.util.Optional<net.minecraft.core.Holder.Reference<net.minecraft.world.item.enchantment.Enchantment>>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, GetEnchantmentLevelEvent.class, "net/neoforged/neoforge/event/enchanting/GetEnchantmentLevelEvent", "getHolder");
    }
    public net.minecraft.core.HolderLookup.RegistryLookup<net.minecraft.world.item.enchantment.Enchantment> getLookup() {
       return this.lookup;

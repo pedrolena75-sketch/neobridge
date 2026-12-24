@@ -9,9 +9,9 @@ public final class NeoForgeBiomeTagsProvider extends net.minecraft.data.tags.Bio
    private void tag(net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> p0, net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome>... p1) {
    }
    private net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.level.biome.Biome> tagWithOptionalLegacy(net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> p0) {
-      return null;
+      return (net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.level.biome.Biome>)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.tags.TagsProvider.TagAppender.class, this, NeoForgeBiomeTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeBiomeTagsProvider", "tagWithOptionalLegacy");
    }
    public java.lang.String getName() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NeoForgeBiomeTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeBiomeTagsProvider", "getName");
    }
 }

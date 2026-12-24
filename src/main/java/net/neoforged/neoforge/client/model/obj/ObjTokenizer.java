@@ -6,7 +6,7 @@ public class ObjTokenizer implements java.lang.AutoCloseable {
       this.lineReader = null;
    }
    public java.lang.String[] readAndSplitLine(boolean p0) {
-      return null;
+      return (java.lang.String[])dev.neobridge.runtime.LateLink.stub(java.lang.String[].class, this, ObjTokenizer.class, "net/neoforged/neoforge/client/model/obj/ObjTokenizer", "readAndSplitLine");
    }
    public void close() {
    }

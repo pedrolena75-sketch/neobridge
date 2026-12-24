@@ -21,7 +21,7 @@ public final class ExtendedServerListData {
       this.truncated = p4;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ExtendedServerListData.class, "net/neoforged/neoforge/client/ExtendedServerListData", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -30,7 +30,7 @@ public final class ExtendedServerListData {
       return false;
    }
    public java.lang.String type() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ExtendedServerListData.class, "net/neoforged/neoforge/client/ExtendedServerListData", "type");
    }
    public boolean isCompatible() {
       return false;
@@ -39,7 +39,7 @@ public final class ExtendedServerListData {
       return 0;
    }
    public java.lang.String extraReason() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ExtendedServerListData.class, "net/neoforged/neoforge/client/ExtendedServerListData", "extraReason");
    }
    public boolean truncated() {
       return false;

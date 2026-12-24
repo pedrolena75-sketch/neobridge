@@ -19,10 +19,10 @@ public final class CauldronFluidContent {
       return 0;
    }
    public static net.neoforged.neoforge.fluids.CauldronFluidContent getForBlock(net.minecraft.world.level.block.Block p0) {
-      return null;
+      return (net.neoforged.neoforge.fluids.CauldronFluidContent)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.CauldronFluidContent.class, null, CauldronFluidContent.class, "net/neoforged/neoforge/fluids/CauldronFluidContent", "getForBlock");
    }
    public static net.neoforged.neoforge.fluids.CauldronFluidContent getForFluid(net.minecraft.world.level.material.Fluid p0) {
-      return null;
+      return (net.neoforged.neoforge.fluids.CauldronFluidContent)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.CauldronFluidContent.class, null, CauldronFluidContent.class, "net/neoforged/neoforge/fluids/CauldronFluidContent", "getForFluid");
    }
    public static void init() {
    }

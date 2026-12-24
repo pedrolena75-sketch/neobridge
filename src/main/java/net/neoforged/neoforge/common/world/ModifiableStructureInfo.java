@@ -7,7 +7,7 @@ public class ModifiableStructureInfo {
       this.originalStructureInfo = p0;
    }
    public net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo get() {
-      return null;
+      return (net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.class, this, ModifiableStructureInfo.class, "net/neoforged/neoforge/common/world/ModifiableStructureInfo", "get");
    }
    public net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo getOriginalStructureInfo() {
       return this.originalStructureInfo;
@@ -24,7 +24,7 @@ public class ModifiableStructureInfo {
          this.structureSettings = p0;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModifiableStructureInfo.StructureInfo.class, "net/neoforged/neoforge/common/world/ModifiableStructureInfo$StructureInfo", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -33,7 +33,7 @@ public class ModifiableStructureInfo {
          return false;
       }
       public net.minecraft.world.level.levelgen.structure.Structure.StructureSettings structureSettings() {
-         return null;
+         return (net.minecraft.world.level.levelgen.structure.Structure.StructureSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.levelgen.structure.Structure.StructureSettings.class, this, ModifiableStructureInfo.StructureInfo.class, "net/neoforged/neoforge/common/world/ModifiableStructureInfo$StructureInfo", "structureSettings");
       }
 
       public static class Builder {
@@ -41,10 +41,10 @@ public class ModifiableStructureInfo {
          private Builder(net.neoforged.neoforge.common.world.StructureSettingsBuilder p0) {
          }
          public static net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder copyOf(net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo p0) {
-            return null;
+            return (net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder.class, null, ModifiableStructureInfo.StructureInfo.Builder.class, "net/neoforged/neoforge/common/world/ModifiableStructureInfo$StructureInfo$Builder", "copyOf");
          }
          public net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo build() {
-            return null;
+            return (net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.class, this, ModifiableStructureInfo.StructureInfo.Builder.class, "net/neoforged/neoforge/common/world/ModifiableStructureInfo$StructureInfo$Builder", "build");
          }
          public net.neoforged.neoforge.common.world.StructureSettingsBuilder getStructureSettings() {
             return this.structureSettings;

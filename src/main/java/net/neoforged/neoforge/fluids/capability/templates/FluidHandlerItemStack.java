@@ -11,7 +11,7 @@ public class FluidHandlerItemStack implements net.neoforged.neoforge.fluids.capa
       return this.container;
    }
    public net.neoforged.neoforge.fluids.FluidStack getFluid() {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "getFluid");
    }
    protected void setFluid(net.neoforged.neoforge.fluids.FluidStack p0) {
    }
@@ -19,7 +19,7 @@ public class FluidHandlerItemStack implements net.neoforged.neoforge.fluids.capa
       return 0;
    }
    public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int p0) {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "getFluidInTank");
    }
    public int getTankCapacity(int p0) {
       return 0;
@@ -31,10 +31,10 @@ public class FluidHandlerItemStack implements net.neoforged.neoforge.fluids.capa
       return 0;
    }
    public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "drain");
    }
    public net.neoforged.neoforge.fluids.FluidStack drain(int p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return null;
+      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, FluidHandlerItemStack.class, "net/neoforged/neoforge/fluids/capability/templates/FluidHandlerItemStack", "drain");
    }
    public boolean canFillFluidType(net.neoforged.neoforge.fluids.FluidStack p0) {
       return false;

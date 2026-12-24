@@ -6,10 +6,10 @@ public final class FluidSpriteCache {
    private FluidSpriteCache() {
    }
    public static net.minecraft.client.renderer.texture.TextureAtlasSprite[] getFluidSprites(net.minecraft.world.level.BlockAndTintGetter p0, net.minecraft.core.BlockPos p1, net.minecraft.world.level.material.FluidState p2) {
-      return null;
+      return (net.minecraft.client.renderer.texture.TextureAtlasSprite[])dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.texture.TextureAtlasSprite[].class, null, FluidSpriteCache.class, "net/neoforged/neoforge/client/textures/FluidSpriteCache", "getFluidSprites");
    }
    public static net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (net.minecraft.client.renderer.texture.TextureAtlasSprite)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.texture.TextureAtlasSprite.class, null, FluidSpriteCache.class, "net/neoforged/neoforge/client/textures/FluidSpriteCache", "getSprite");
    }
    public static void reload() {
    }

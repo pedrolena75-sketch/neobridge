@@ -19,9 +19,9 @@ public abstract class ParticleDescriptionProvider implements net.minecraft.data.
    protected void spriteSet(net.minecraft.core.particles.ParticleType<?> p0, java.lang.Iterable<net.minecraft.resources.ResourceLocation> p1) {
    }
    public java.util.concurrent.CompletableFuture<?> run(net.minecraft.data.CachedOutput p0) {
-      return null;
+      return (java.util.concurrent.CompletableFuture<?>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, this, ParticleDescriptionProvider.class, "net/neoforged/neoforge/common/data/ParticleDescriptionProvider", "run");
    }
    public java.lang.String getName() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ParticleDescriptionProvider.class, "net/neoforged/neoforge/common/data/ParticleDescriptionProvider", "getName");
    }
 }

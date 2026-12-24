@@ -9,10 +9,10 @@ public class DimensionTransitionScreenManager {
    static void init() {
    }
    public static net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory getScreenFromLevel(net.minecraft.world.level.Level p0, net.minecraft.world.level.Level p1) {
-      return null;
+      return (net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory.class, null, DimensionTransitionScreenManager.class, "net/neoforged/neoforge/client/DimensionTransitionScreenManager", "getScreenFromLevel");
    }
    public static net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory getScreen(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p0, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p1) {
-      return null;
+      return (net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory.class, null, DimensionTransitionScreenManager.class, "net/neoforged/neoforge/client/DimensionTransitionScreenManager", "getScreen");
    }
 
    public interface ReceivingLevelScreenFactory {

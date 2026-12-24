@@ -8,19 +8,19 @@ public class ChannelAttributes {
    public ChannelAttributes() {
    }
    public static net.neoforged.neoforge.network.registration.NetworkPayloadSetup getPayloadSetup(net.minecraft.network.Connection p0) {
-      return null;
+      return (net.neoforged.neoforge.network.registration.NetworkPayloadSetup)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.registration.NetworkPayloadSetup.class, null, ChannelAttributes.class, "net/neoforged/neoforge/network/registration/ChannelAttributes", "getPayloadSetup");
    }
    public static void setPayloadSetup(net.minecraft.network.Connection p0, net.neoforged.neoforge.network.registration.NetworkPayloadSetup p1) {
    }
    public static net.neoforged.neoforge.network.connection.ConnectionType getConnectionType(net.minecraft.network.Connection p0) {
-      return null;
+      return (net.neoforged.neoforge.network.connection.ConnectionType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.connection.ConnectionType.class, null, ChannelAttributes.class, "net/neoforged/neoforge/network/registration/ChannelAttributes", "getConnectionType");
    }
    public static void setConnectionType(net.minecraft.network.Connection p0, net.neoforged.neoforge.network.connection.ConnectionType p1) {
    }
    public static java.util.Set<net.minecraft.resources.ResourceLocation> getOrCreateAdHocChannels(net.minecraft.network.Connection p0) {
-      return null;
+      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, null, ChannelAttributes.class, "net/neoforged/neoforge/network/registration/ChannelAttributes", "getOrCreateAdHocChannels");
    }
    public static java.util.Set<net.minecraft.resources.ResourceLocation> getOrCreateCommonChannels(net.minecraft.network.Connection p0, net.minecraft.network.ConnectionProtocol p1) {
-      return null;
+      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, null, ChannelAttributes.class, "net/neoforged/neoforge/network/registration/ChannelAttributes", "getOrCreateCommonChannels");
    }
 }

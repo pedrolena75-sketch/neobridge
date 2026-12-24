@@ -10,10 +10,10 @@ public final class AndCondition implements net.neoforged.neoforge.common.conditi
       return false;
    }
    public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition> codec() {
-      return null;
+      return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, AndCondition.class, "net/neoforged/neoforge/common/conditions/AndCondition", "codec");
    }
    public java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AndCondition.class, "net/neoforged/neoforge/common/conditions/AndCondition", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -22,6 +22,6 @@ public final class AndCondition implements net.neoforged.neoforge.common.conditi
       return false;
    }
    public java.util.List<net.neoforged.neoforge.common.conditions.ICondition> children() {
-      return null;
+      return (java.util.List<net.neoforged.neoforge.common.conditions.ICondition>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, AndCondition.class, "net/neoforged/neoforge/common/conditions/AndCondition", "children");
    }
 }

@@ -8,19 +8,19 @@ public final class NeoForgeDamageTypeTagsProvider extends net.minecraft.data.tag
       this.vanillaBuilders = null;
    }
    protected net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType> tag(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> p0) {
-      return null;
+      return (net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType>)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.tags.TagsProvider.TagAppender.class, this, NeoForgeDamageTypeTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeDamageTypeTagsProvider", "tag");
    }
    protected void addTags(net.minecraft.core.HolderLookup.Provider p0) {
    }
    private net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType> addAsVanilla(net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> p0) {
-      return null;
+      return (net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType>)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.tags.TagsProvider.TagAppender.class, this, NeoForgeDamageTypeTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeDamageTypeTagsProvider", "addAsVanilla");
    }
    private void tag(net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> p0, net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType>... p1) {
    }
    private net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType> tagWithOptionalLegacy(net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> p0) {
-      return null;
+      return (net.minecraft.data.tags.TagsProvider.TagAppender<net.minecraft.world.damagesource.DamageType>)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.tags.TagsProvider.TagAppender.class, this, NeoForgeDamageTypeTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeDamageTypeTagsProvider", "tagWithOptionalLegacy");
    }
    public java.lang.String getName() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NeoForgeDamageTypeTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeDamageTypeTagsProvider", "getName");
    }
 }

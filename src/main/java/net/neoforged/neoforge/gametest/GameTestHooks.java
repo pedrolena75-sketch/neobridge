@@ -15,12 +15,12 @@ public class GameTestHooks {
    public static void registerGametests() {
    }
    private static java.util.Set<java.lang.String> getEnabledNamespaces() {
-      return null;
+      return (java.util.Set<java.lang.String>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, null, GameTestHooks.class, "net/neoforged/neoforge/gametest/GameTestHooks", "getEnabledNamespaces");
    }
    private static void addGameTestMethods(net.neoforged.neoforgespi.language.ModFileScanData.AnnotationData p0, java.util.Set<java.lang.reflect.Method> p1) {
    }
    public static java.lang.String getTemplateNamespace(java.lang.reflect.Method p0) {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, GameTestHooks.class, "net/neoforged/neoforge/gametest/GameTestHooks", "getTemplateNamespace");
    }
    public static boolean prefixGameTestTemplate(java.lang.reflect.Method p0) {
       return false;

@@ -13,13 +13,13 @@ public final class CommonRegisterPayload implements net.minecraft.network.protoc
       this.channels = p2;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.CommonRegisterPayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.CommonRegisterPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "type");
    }
    private static net.minecraft.network.ConnectionProtocol protocolById(java.lang.String p0) {
-      return null;
+      return (net.minecraft.network.ConnectionProtocol)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.ConnectionProtocol.class, null, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "protocolById");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -31,9 +31,9 @@ public final class CommonRegisterPayload implements net.minecraft.network.protoc
       return 0;
    }
    public net.minecraft.network.ConnectionProtocol protocol() {
-      return null;
+      return (net.minecraft.network.ConnectionProtocol)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.ConnectionProtocol.class, this, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "protocol");
    }
    public java.util.Set<net.minecraft.resources.ResourceLocation> channels() {
-      return null;
+      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "channels");
    }
 }

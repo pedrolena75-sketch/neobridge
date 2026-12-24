@@ -16,10 +16,10 @@ public final class ClientboundCustomSetTimePayload implements net.minecraft.netw
       this.dayTimePerTick = p4;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ClientboundCustomSetTimePayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ClientboundCustomSetTimePayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, ClientboundCustomSetTimePayload.class, "net/neoforged/neoforge/network/payload/ClientboundCustomSetTimePayload", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ClientboundCustomSetTimePayload.class, "net/neoforged/neoforge/network/payload/ClientboundCustomSetTimePayload", "toString");
    }
    public final int hashCode() {
       return 0;

@@ -11,7 +11,7 @@ public class GatherSkippedAttributeTooltipsEvent extends net.neoforged.bus.api.E
       this.ctx = p1;
    }
    public net.neoforged.neoforge.common.util.AttributeTooltipContext getContext() {
-      return null;
+      return (net.neoforged.neoforge.common.util.AttributeTooltipContext)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.AttributeTooltipContext.class, this, GatherSkippedAttributeTooltipsEvent.class, "net/neoforged/neoforge/client/event/GatherSkippedAttributeTooltipsEvent", "getContext");
    }
    public net.minecraft.world.item.ItemStack getStack() {
       return this.stack;

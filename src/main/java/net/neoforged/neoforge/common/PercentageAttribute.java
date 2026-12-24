@@ -11,6 +11,6 @@ public class PercentageAttribute extends net.minecraft.world.entity.ai.attribute
       this.scaleFactor = p1;
    }
    public net.minecraft.network.chat.MutableComponent toValueComponent(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation p0, double p1, net.minecraft.world.item.TooltipFlag p2) {
-      return null;
+      return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, this, PercentageAttribute.class, "net/neoforged/neoforge/common/PercentageAttribute", "toValueComponent");
    }
 }

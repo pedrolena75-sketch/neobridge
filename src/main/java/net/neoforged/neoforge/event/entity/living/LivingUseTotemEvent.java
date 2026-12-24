@@ -17,6 +17,6 @@ public class LivingUseTotemEvent extends net.neoforged.neoforge.event.entity.liv
       return this.totem;
    }
    public net.minecraft.world.InteractionHand getHandHolding() {
-      return null;
+      return (net.minecraft.world.InteractionHand)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.InteractionHand.class, this, LivingUseTotemEvent.class, "net/neoforged/neoforge/event/entity/living/LivingUseTotemEvent", "getHandHolding");
    }
 }

@@ -8,13 +8,13 @@ public class TextTable {
       this.rows = null;
    }
    public static net.neoforged.neoforge.common.util.TextTable.Column column(java.lang.String p0) {
-      return null;
+      return (net.neoforged.neoforge.common.util.TextTable.Column)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TextTable.Column.class, null, TextTable.class, "net/neoforged/neoforge/common/util/TextTable", "column");
    }
    public static net.neoforged.neoforge.common.util.TextTable.Column column(java.lang.String p0, net.neoforged.neoforge.common.util.TextTable.Alignment p1) {
-      return null;
+      return (net.neoforged.neoforge.common.util.TextTable.Column)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TextTable.Column.class, null, TextTable.class, "net/neoforged/neoforge/common/util/TextTable", "column");
    }
    public java.lang.String build(java.lang.String p0) {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, TextTable.class, "net/neoforged/neoforge/common/util/TextTable", "build");
    }
    public void append(java.lang.StringBuilder p0, java.lang.String p1) {
    }
@@ -45,13 +45,13 @@ public class TextTable {
       public Column(java.lang.String p0, net.neoforged.neoforge.common.util.TextTable.Alignment p1) {
       }
       public java.lang.String formatHeader(java.lang.String p0) {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, TextTable.Column.class, "net/neoforged/neoforge/common/util/TextTable$Column", "formatHeader");
       }
       public java.lang.String format(java.lang.String p0, java.lang.String p1) {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, TextTable.Column.class, "net/neoforged/neoforge/common/util/TextTable$Column", "format");
       }
       public java.lang.String getSeparator(char p0) {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, TextTable.Column.class, "net/neoforged/neoforge/common/util/TextTable$Column", "getSeparator");
       }
       public void fit(java.lang.String p0) {
       }
@@ -68,7 +68,7 @@ public class TextTable {
          this.values = null;
       }
       public java.util.List<java.lang.String> format(java.util.List<net.neoforged.neoforge.common.util.TextTable.Column> p0, java.lang.String p1) {
-         return null;
+         return (java.util.List<java.lang.String>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, TextTable.Row.class, "net/neoforged/neoforge/common/util/TextTable$Row", "format");
       }
    }
 }

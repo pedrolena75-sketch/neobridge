@@ -7,6 +7,6 @@ public final class NeoForgeFluidTagsProvider extends net.minecraft.data.tags.Flu
    public void addTags(net.minecraft.core.HolderLookup.Provider p0) {
    }
    private net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<net.minecraft.world.level.material.Fluid> tagWithOptionalLegacy(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> p0) {
-      return null;
+      return (net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<net.minecraft.world.level.material.Fluid>)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender.class, this, NeoForgeFluidTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeFluidTagsProvider", "tagWithOptionalLegacy");
    }
 }

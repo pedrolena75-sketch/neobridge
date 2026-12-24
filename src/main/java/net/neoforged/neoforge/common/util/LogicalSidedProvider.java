@@ -16,6 +16,6 @@ public class LogicalSidedProvider<T> {
    public static void setServer(java.util.function.Supplier<net.minecraft.server.MinecraftServer> p0) {
    }
    public T get(net.neoforged.fml.LogicalSide p0) {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, LogicalSidedProvider.class, "net/neoforged/neoforge/common/util/LogicalSidedProvider", "get");
    }
 }

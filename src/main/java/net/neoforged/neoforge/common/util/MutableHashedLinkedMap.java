@@ -39,7 +39,7 @@ public class MutableHashedLinkedMap<K, V> implements java.lang.Iterable<java.uti
       this.insertTest = p2;
    }
    public V put(K p0, V p1) {
-      return null;
+      return (V)dev.neobridge.runtime.LateLink.stub(Object.class, this, MutableHashedLinkedMap.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap", "put");
    }
    public boolean contains(K p0) {
       return false;
@@ -48,22 +48,22 @@ public class MutableHashedLinkedMap<K, V> implements java.lang.Iterable<java.uti
       return false;
    }
    public V remove(K p0) {
-      return null;
+      return (V)dev.neobridge.runtime.LateLink.stub(Object.class, this, MutableHashedLinkedMap.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap", "remove");
    }
    public V get(K p0) {
-      return null;
+      return (V)dev.neobridge.runtime.LateLink.stub(Object.class, this, MutableHashedLinkedMap.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap", "get");
    }
    public java.util.Iterator<java.util.Map.Entry<K, V>> iterator() {
-      return null;
+      return (java.util.Iterator<java.util.Map.Entry<K, V>>)dev.neobridge.runtime.LateLink.stub(java.util.Iterator.class, this, MutableHashedLinkedMap.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap", "iterator");
    }
    public V putFirst(K p0, V p1) {
-      return null;
+      return (V)dev.neobridge.runtime.LateLink.stub(Object.class, this, MutableHashedLinkedMap.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap", "putFirst");
    }
    public V putAfter(K p0, K p1, V p2) {
-      return null;
+      return (V)dev.neobridge.runtime.LateLink.stub(Object.class, this, MutableHashedLinkedMap.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap", "putAfter");
    }
    public V putBefore(K p0, K p1, V p2) {
-      return null;
+      return (V)dev.neobridge.runtime.LateLink.stub(Object.class, this, MutableHashedLinkedMap.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap", "putBefore");
    }
    private void remove(net.neoforged.neoforge.common.util.MutableHashedLinkedMap.Entry p0) {
    }
@@ -86,7 +86,7 @@ public class MutableHashedLinkedMap<K, V> implements java.lang.Iterable<java.uti
          V antigo = this.value; this.value = p0; return antigo;
       }
       public java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, MutableHashedLinkedMap.Entry.class, "net/neoforged/neoforge/common/util/MutableHashedLinkedMap$Entry", "toString");
       }
       public boolean equals(java.lang.Object p0) {
          return false;

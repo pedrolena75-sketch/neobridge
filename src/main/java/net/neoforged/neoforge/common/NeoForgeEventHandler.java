@@ -28,7 +28,7 @@ public class NeoForgeEventHandler {
    public void onResourceReload(net.neoforged.neoforge.event.AddReloadListenerEvent p0) {
    }
    static net.neoforged.neoforge.common.loot.LootModifierManager getLootModifierManager() {
-      return null;
+      return (net.neoforged.neoforge.common.loot.LootModifierManager)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.loot.LootModifierManager.class, null, NeoForgeEventHandler.class, "net/neoforged/neoforge/common/NeoForgeEventHandler", "getLootModifierManager");
    }
    public void resourceReloadListeners(net.neoforged.neoforge.event.AddReloadListenerEvent p0) {
    }

@@ -8,7 +8,7 @@ public final class MonsterRoomMob {
       this.weight = p0;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, MonsterRoomMob.class, "net/neoforged/neoforge/registries/datamaps/builtin/MonsterRoomMob", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -17,6 +17,6 @@ public final class MonsterRoomMob {
       return false;
    }
    public net.minecraft.util.random.Weight weight() {
-      return null;
+      return (net.minecraft.util.random.Weight)dev.neobridge.runtime.LateLink.stub(net.minecraft.util.random.Weight.class, this, MonsterRoomMob.class, "net/neoforged/neoforge/registries/datamaps/builtin/MonsterRoomMob", "weight");
    }
 }

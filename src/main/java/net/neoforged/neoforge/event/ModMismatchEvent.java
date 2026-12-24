@@ -13,10 +13,10 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
       return this.levelDirectory;
    }
    public org.apache.maven.artifact.versioning.ArtifactVersion getPreviousVersion(java.lang.String p0) {
-      return null;
+      return (org.apache.maven.artifact.versioning.ArtifactVersion)dev.neobridge.runtime.LateLink.stub(org.apache.maven.artifact.versioning.ArtifactVersion.class, this, ModMismatchEvent.class, "net/neoforged/neoforge/event/ModMismatchEvent", "getPreviousVersion");
    }
    public org.apache.maven.artifact.versioning.ArtifactVersion getCurrentVersion(java.lang.String p0) {
-      return null;
+      return (org.apache.maven.artifact.versioning.ArtifactVersion)dev.neobridge.runtime.LateLink.stub(org.apache.maven.artifact.versioning.ArtifactVersion.class, this, ModMismatchEvent.class, "net/neoforged/neoforge/event/ModMismatchEvent", "getCurrentVersion");
    }
    public void markResolved(java.lang.String p0) {
    }
@@ -24,22 +24,22 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
       return false;
    }
    public java.util.Optional<net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo> getVersionDifference(java.lang.String p0) {
-      return null;
+      return (java.util.Optional<net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, ModMismatchEvent.class, "net/neoforged/neoforge/event/ModMismatchEvent", "getVersionDifference");
    }
    public java.util.Optional<net.neoforged.fml.ModContainer> getResolver(java.lang.String p0) {
-      return null;
+      return (java.util.Optional<net.neoforged.fml.ModContainer>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, ModMismatchEvent.class, "net/neoforged/neoforge/event/ModMismatchEvent", "getResolver");
    }
    public boolean anyUnresolved() {
       return false;
    }
    public java.util.stream.Stream<net.neoforged.neoforge.event.ModMismatchEvent.MismatchResolutionResult> getUnresolved() {
-      return null;
+      return (java.util.stream.Stream<net.neoforged.neoforge.event.ModMismatchEvent.MismatchResolutionResult>)dev.neobridge.runtime.LateLink.stub(java.util.stream.Stream.class, this, ModMismatchEvent.class, "net/neoforged/neoforge/event/ModMismatchEvent", "getUnresolved");
    }
    public boolean anyResolved() {
       return false;
    }
    public java.util.stream.Stream<net.neoforged.neoforge.event.ModMismatchEvent.MismatchResolutionResult> getResolved() {
-      return null;
+      return (java.util.stream.Stream<net.neoforged.neoforge.event.ModMismatchEvent.MismatchResolutionResult>)dev.neobridge.runtime.LateLink.stub(java.util.stream.Stream.class, this, ModMismatchEvent.class, "net/neoforged/neoforge/event/ModMismatchEvent", "getResolved");
    }
 
    public final static class MismatchResolutionResult {
@@ -55,7 +55,7 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
          return false;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -64,13 +64,13 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
          return false;
       }
       public java.lang.String modid() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "modid");
       }
       public net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo versionDifference() {
-         return null;
+         return (net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "versionDifference");
       }
       public net.neoforged.fml.ModContainer resolver() {
-         return null;
+         return (net.neoforged.fml.ModContainer)dev.neobridge.runtime.LateLink.stub(net.neoforged.fml.ModContainer.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "resolver");
       }
    }
 
@@ -88,7 +88,7 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
          return false;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModMismatchEvent.MismatchedVersionInfo.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchedVersionInfo", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -97,10 +97,10 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
          return false;
       }
       public org.apache.maven.artifact.versioning.ArtifactVersion oldVersion() {
-         return null;
+         return (org.apache.maven.artifact.versioning.ArtifactVersion)dev.neobridge.runtime.LateLink.stub(org.apache.maven.artifact.versioning.ArtifactVersion.class, this, ModMismatchEvent.MismatchedVersionInfo.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchedVersionInfo", "oldVersion");
       }
       public org.apache.maven.artifact.versioning.ArtifactVersion newVersion() {
-         return null;
+         return (org.apache.maven.artifact.versioning.ArtifactVersion)dev.neobridge.runtime.LateLink.stub(org.apache.maven.artifact.versioning.ArtifactVersion.class, this, ModMismatchEvent.MismatchedVersionInfo.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchedVersionInfo", "newVersion");
       }
    }
 }

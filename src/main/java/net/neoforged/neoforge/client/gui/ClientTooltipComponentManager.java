@@ -5,7 +5,7 @@ public final class ClientTooltipComponentManager {
    private ClientTooltipComponentManager() {
    }
    public static net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent createClientTooltipComponent(net.minecraft.world.inventory.tooltip.TooltipComponent p0) {
-      return null;
+      return (net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.class, null, ClientTooltipComponentManager.class, "net/neoforged/neoforge/client/gui/ClientTooltipComponentManager", "createClientTooltipComponent");
    }
    public static void init() {
    }

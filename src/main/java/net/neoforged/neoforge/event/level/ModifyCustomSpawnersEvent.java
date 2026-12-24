@@ -8,7 +8,7 @@ public class ModifyCustomSpawnersEvent extends net.neoforged.bus.api.Event {
       this.customSpawners = p1;
    }
    public net.minecraft.server.level.ServerLevel getLevel() {
-      return null;
+      return (net.minecraft.server.level.ServerLevel)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.level.ServerLevel.class, this, ModifyCustomSpawnersEvent.class, "net/neoforged/neoforge/event/level/ModifyCustomSpawnersEvent", "getLevel");
    }
    public java.util.List<net.minecraft.world.level.CustomSpawner> getCustomSpawners() {
       return this.customSpawners;

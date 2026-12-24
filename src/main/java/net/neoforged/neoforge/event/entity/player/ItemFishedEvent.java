@@ -15,9 +15,9 @@ public class ItemFishedEvent extends net.neoforged.neoforge.event.entity.player.
    public void damageRodBy(int p0) {
    }
    public net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> getDrops() {
-      return null;
+      return (net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.NonNullList.class, this, ItemFishedEvent.class, "net/neoforged/neoforge/event/entity/player/ItemFishedEvent", "getDrops");
    }
    public net.minecraft.world.entity.projectile.FishingHook getHookEntity() {
-      return null;
+      return (net.minecraft.world.entity.projectile.FishingHook)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.projectile.FishingHook.class, this, ItemFishedEvent.class, "net/neoforged/neoforge/event/entity/player/ItemFishedEvent", "getHookEntity");
    }
 }

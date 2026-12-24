@@ -26,25 +26,25 @@ public class RemappingVertexPipeline implements com.mojang.blaze3d.vertex.Vertex
       this.misc = null;
    }
    public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float p0, float p1, float p2) {
-      return null;
+      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "addVertex");
    }
    public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float p0, float p1, float p2) {
-      return null;
+      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setNormal");
    }
    public com.mojang.blaze3d.vertex.VertexConsumer setColor(int p0, int p1, int p2, int p3) {
-      return null;
+      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setColor");
    }
    public com.mojang.blaze3d.vertex.VertexConsumer setUv(float p0, float p1) {
-      return null;
+      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setUv");
    }
    public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int p0, int p1) {
-      return null;
+      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setUv1");
    }
    public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int p0, int p1) {
-      return null;
+      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setUv2");
    }
    public com.mojang.blaze3d.vertex.VertexConsumer misc(com.mojang.blaze3d.vertex.VertexFormatElement p0, int... p1) {
-      return null;
+      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "misc");
    }
    public void endVertex() {
    }

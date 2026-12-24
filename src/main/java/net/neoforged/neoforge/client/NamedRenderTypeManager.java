@@ -5,7 +5,7 @@ public final class NamedRenderTypeManager {
    private NamedRenderTypeManager() {
    }
    public static net.neoforged.neoforge.client.RenderTypeGroup get(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (net.neoforged.neoforge.client.RenderTypeGroup)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.RenderTypeGroup.class, null, NamedRenderTypeManager.class, "net/neoforged/neoforge/client/NamedRenderTypeManager", "get");
    }
    public static void init() {
    }

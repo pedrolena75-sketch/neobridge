@@ -2,7 +2,7 @@ package net.neoforged.neoforge.common.extensions;
 
 public interface IPlayerListExtension {
    public default net.minecraft.server.players.PlayerList self() {
-      return null;
+      return (net.minecraft.server.players.PlayerList)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.players.PlayerList.class, this, IPlayerListExtension.class, "net/neoforged/neoforge/common/extensions/IPlayerListExtension", "self");
    }
    public default void broadcastAll(net.minecraft.network.protocol.common.custom.CustomPacketPayload p0) {
    }

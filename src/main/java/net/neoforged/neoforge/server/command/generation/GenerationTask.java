@@ -59,7 +59,7 @@ public class GenerationTask {
    private void acceptChunkResult(long p0, net.minecraft.server.level.ChunkResult<net.minecraft.world.level.chunk.ChunkAccess> p1) {
    }
    private it.unimi.dsi.fastutil.longs.LongList collectChunks(int p0) {
-      return null;
+      return (it.unimi.dsi.fastutil.longs.LongList)dev.neobridge.runtime.LateLink.stub(it.unimi.dsi.fastutil.longs.LongList.class, this, GenerationTask.class, "net/neoforged/neoforge/server/command/generation/GenerationTask", "collectChunks");
    }
    private void acquireChunk(long p0) {
    }

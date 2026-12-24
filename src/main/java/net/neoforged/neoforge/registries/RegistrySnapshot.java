@@ -23,6 +23,6 @@ public class RegistrySnapshot {
       return this.aliases;
    }
    public <T> net.minecraft.core.Registry<T> getFullBackup() {
-      return null;
+      return (net.minecraft.core.Registry<T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.Registry.class, this, RegistrySnapshot.class, "net/neoforged/neoforge/registries/RegistrySnapshot", "getFullBackup");
    }
 }

@@ -11,26 +11,26 @@ public class DataMapLoader implements net.minecraft.server.packs.resources.Prepa
       this.registryAccess = p1;
    }
    public java.util.concurrent.CompletableFuture<java.lang.Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener.PreparationBarrier p0, net.minecraft.server.packs.resources.ResourceManager p1, net.minecraft.util.profiling.ProfilerFiller p2, net.minecraft.util.profiling.ProfilerFiller p3, java.util.concurrent.Executor p4, java.util.concurrent.Executor p5) {
-      return null;
+      return (java.util.concurrent.CompletableFuture<java.lang.Void>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, this, DataMapLoader.class, "net/neoforged/neoforge/registries/DataMapLoader", "reload");
    }
    public void apply() {
    }
    private <T> void apply(net.neoforged.neoforge.registries.BaseMappedRegistry<T> p0, net.neoforged.neoforge.registries.DataMapLoader.LoadResult<T> p1) {
    }
    private <T, R> java.util.Map<net.minecraft.resources.ResourceKey<R>, T> buildDataMap(net.minecraft.core.Registry<R> p0, net.neoforged.neoforge.registries.datamaps.DataMapType<R, T> p1, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<T, R>> p2) {
-      return null;
+      return (java.util.Map<net.minecraft.resources.ResourceKey<R>, T>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, DataMapLoader.class, "net/neoforged/neoforge/registries/DataMapLoader", "buildDataMap");
    }
    private java.util.concurrent.CompletableFuture<java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.neoforged.neoforge.registries.DataMapLoader.LoadResult<?>>> load(net.minecraft.server.packs.resources.ResourceManager p0, java.util.concurrent.Executor p1, net.minecraft.util.profiling.ProfilerFiller p2) {
-      return null;
+      return (java.util.concurrent.CompletableFuture<java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.neoforged.neoforge.registries.DataMapLoader.LoadResult<?>>>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, this, DataMapLoader.class, "net/neoforged/neoforge/registries/DataMapLoader", "load");
    }
    private static java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.neoforged.neoforge.registries.DataMapLoader.LoadResult<?>> load(net.minecraft.server.packs.resources.ResourceManager p0, net.minecraft.util.profiling.ProfilerFiller p1, net.minecraft.core.RegistryAccess p2, net.neoforged.neoforge.common.conditions.ICondition.IContext p3) {
-      return null;
+      return (java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.neoforged.neoforge.registries.DataMapLoader.LoadResult<?>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, null, DataMapLoader.class, "net/neoforged/neoforge/registries/DataMapLoader", "load");
    }
    public static java.lang.String getFolderLocation(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, DataMapLoader.class, "net/neoforged/neoforge/registries/DataMapLoader", "getFolderLocation");
    }
    private static <A, T> java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<A, T>> readData(net.minecraft.resources.RegistryOps<com.google.gson.JsonElement> p0, net.neoforged.neoforge.registries.datamaps.DataMapType<T, A> p1, net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<T>> p2, java.util.List<net.minecraft.server.packs.resources.Resource> p3) {
-      return null;
+      return (java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<A, T>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, null, DataMapLoader.class, "net/neoforged/neoforge/registries/DataMapLoader", "readData");
    }
 
    final static class LoadResult<T> {
@@ -39,7 +39,7 @@ public class DataMapLoader implements net.minecraft.server.packs.resources.Prepa
          this.results = p0;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, DataMapLoader.LoadResult.class, "net/neoforged/neoforge/registries/DataMapLoader$LoadResult", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -48,7 +48,7 @@ public class DataMapLoader implements net.minecraft.server.packs.resources.Prepa
          return false;
       }
       public java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<?, T>>> results() {
-         return null;
+         return (java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<?, T>>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, DataMapLoader.LoadResult.class, "net/neoforged/neoforge/registries/DataMapLoader$LoadResult", "results");
       }
    }
 }

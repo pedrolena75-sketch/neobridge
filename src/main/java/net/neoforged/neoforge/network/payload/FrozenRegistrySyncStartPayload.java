@@ -8,10 +8,10 @@ public final class FrozenRegistrySyncStartPayload implements net.minecraft.netwo
       this.toAccess = p0;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.FrozenRegistrySyncStartPayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.FrozenRegistrySyncStartPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, FrozenRegistrySyncStartPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistrySyncStartPayload", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, FrozenRegistrySyncStartPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistrySyncStartPayload", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -20,6 +20,6 @@ public final class FrozenRegistrySyncStartPayload implements net.minecraft.netwo
       return false;
    }
    public java.util.List<net.minecraft.resources.ResourceLocation> toAccess() {
-      return null;
+      return (java.util.List<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, FrozenRegistrySyncStartPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistrySyncStartPayload", "toAccess");
    }
 }

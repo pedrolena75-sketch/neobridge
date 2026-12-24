@@ -8,7 +8,7 @@ public final class MainThreadPayloadHandler<T extends net.minecraft.network.prot
    public void handle(T p0, net.neoforged.neoforge.network.handling.IPayloadContext p1) {
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, MainThreadPayloadHandler.class, "net/neoforged/neoforge/network/handling/MainThreadPayloadHandler", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -17,6 +17,6 @@ public final class MainThreadPayloadHandler<T extends net.minecraft.network.prot
       return false;
    }
    public net.neoforged.neoforge.network.handling.IPayloadHandler<T> handler() {
-      return null;
+      return (net.neoforged.neoforge.network.handling.IPayloadHandler<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.handling.IPayloadHandler.class, this, MainThreadPayloadHandler.class, "net/neoforged/neoforge/network/handling/MainThreadPayloadHandler", "handler");
    }
 }

@@ -12,7 +12,7 @@ public class TimeTracker<T> {
    public TimeTracker() {
    }
    public com.google.common.collect.ImmutableList<net.neoforged.neoforge.server.timings.ObjectTimings<T>> getTimingData() {
-      return null;
+      return (com.google.common.collect.ImmutableList<net.neoforged.neoforge.server.timings.ObjectTimings<T>>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.ImmutableList.class, this, TimeTracker.class, "net/neoforged/neoforge/server/timings/TimeTracker", "getTimingData");
    }
    public void reset() {
    }

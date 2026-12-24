@@ -5,7 +5,7 @@ public abstract class PotionBrewEvent extends net.neoforged.bus.api.Event {
    protected PotionBrewEvent(net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> p0) {
    }
    public net.minecraft.world.item.ItemStack getItem(int p0) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, PotionBrewEvent.class, "net/neoforged/neoforge/event/brewing/PotionBrewEvent", "getItem");
    }
    public void setItem(int p0, net.minecraft.world.item.ItemStack p1) {
    }

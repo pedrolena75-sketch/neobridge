@@ -13,7 +13,7 @@ public class NetworkRegistry {
    public static <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload, B extends net.minecraft.network.FriendlyByteBuf> void register(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> p0, net.minecraft.network.codec.StreamCodec<? super B, T> p1, net.neoforged.neoforge.network.handling.IPayloadHandler<T> p2, java.util.List<net.minecraft.network.ConnectionProtocol> p3, java.util.Optional<net.minecraft.network.protocol.PacketFlow> p4, java.lang.String p5, boolean p6) {
    }
    public static net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.FriendlyByteBuf, ? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> getCodec(net.minecraft.resources.ResourceLocation p0, net.minecraft.network.ConnectionProtocol p1, net.minecraft.network.protocol.PacketFlow p2) {
-      return null;
+      return (net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.FriendlyByteBuf, ? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.codec.StreamCodec.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "getCodec");
    }
    public static boolean isModdedPayload(net.minecraft.network.protocol.common.custom.CustomPacketPayload p0) {
       return false;
@@ -47,7 +47,7 @@ public class NetworkRegistry {
       return false;
    }
    public static <T extends net.minecraft.network.PacketListener> java.util.List<net.minecraft.network.protocol.Packet<?>> filterGameBundlePackets(io.netty.channel.ChannelHandlerContext p0, java.lang.Iterable<net.minecraft.network.protocol.Packet<? super T>> p1) {
-      return null;
+      return (java.util.List<net.minecraft.network.protocol.Packet<?>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "filterGameBundlePackets");
    }
    public static void configureMockConnection(net.minecraft.network.Connection p0) {
    }
@@ -56,25 +56,25 @@ public class NetworkRegistry {
    public static void onMinecraftUnregister(net.minecraft.network.Connection p0, java.util.Set<net.minecraft.resources.ResourceLocation> p1) {
    }
    public static java.util.Set<net.minecraft.resources.ResourceLocation> getInitialListeningChannels(net.minecraft.network.protocol.PacketFlow p0) {
-      return null;
+      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "getInitialListeningChannels");
    }
    public static java.util.Set<net.minecraft.resources.ResourceLocation> getInitialServerUnregisterChannels() {
-      return null;
+      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "getInitialServerUnregisterChannels");
    }
    public static void checkCommonVersion(net.neoforged.neoforge.common.extensions.ICommonPacketListener p0, net.neoforged.neoforge.network.payload.CommonVersionPayload p1) {
    }
    public static void onCommonRegister(net.neoforged.neoforge.common.extensions.ICommonPacketListener p0, net.neoforged.neoforge.network.payload.CommonRegisterPayload p1) {
    }
    public static java.util.Set<net.minecraft.resources.ResourceLocation> getCommonPlayChannels(net.minecraft.network.protocol.PacketFlow p0) {
-      return null;
+      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "getCommonPlayChannels");
    }
    public static void onConfigurationFinished(net.neoforged.neoforge.common.extensions.ICommonPacketListener p0) {
    }
    public static net.neoforged.neoforge.network.connection.ConnectionType getConnectionType(net.minecraft.network.Connection p0) {
-      return null;
+      return (net.neoforged.neoforge.network.connection.ConnectionType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.connection.ConnectionType.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "getConnectionType");
    }
    public static <T> java.util.concurrent.CompletableFuture<T> guard(java.util.concurrent.CompletableFuture<T> p0, net.minecraft.resources.ResourceLocation p1) {
-      return null;
+      return (java.util.concurrent.CompletableFuture<T>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "guard");
    }
    public static <T extends net.minecraft.network.PacketListener> void handlePacketUnchecked(net.minecraft.network.protocol.Packet<T> p0, net.minecraft.network.PacketListener p1) {
    }

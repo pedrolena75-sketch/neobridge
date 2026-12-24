@@ -8,10 +8,10 @@ public class CapabilityRegistry<C> {
       this.constructor = p0;
    }
    public C create(net.minecraft.resources.ResourceLocation p0, java.lang.Class<?> p1, java.lang.Class<?> p2) {
-      return null;
+      return (C)dev.neobridge.runtime.LateLink.stub(Object.class, this, CapabilityRegistry.class, "net/neoforged/neoforge/capabilities/CapabilityRegistry", "create");
    }
    public java.util.List<C> getAll() {
-      return null;
+      return (java.util.List<C>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, CapabilityRegistry.class, "net/neoforged/neoforge/capabilities/CapabilityRegistry", "getAll");
    }
 
    public interface CapabilityConstructor<C> {
@@ -28,7 +28,7 @@ public class CapabilityRegistry<C> {
          this.contextClass = p2;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, CapabilityRegistry.StoredCap.class, "net/neoforged/neoforge/capabilities/CapabilityRegistry$StoredCap", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -37,13 +37,13 @@ public class CapabilityRegistry<C> {
          return false;
       }
       public C cap() {
-         return null;
+         return (C)dev.neobridge.runtime.LateLink.stub(Object.class, this, CapabilityRegistry.StoredCap.class, "net/neoforged/neoforge/capabilities/CapabilityRegistry$StoredCap", "cap");
       }
       public java.lang.Class<?> typeClass() {
-         return null;
+         return (java.lang.Class<?>)dev.neobridge.runtime.LateLink.stub(java.lang.Class.class, this, CapabilityRegistry.StoredCap.class, "net/neoforged/neoforge/capabilities/CapabilityRegistry$StoredCap", "typeClass");
       }
       public java.lang.Class<?> contextClass() {
-         return null;
+         return (java.lang.Class<?>)dev.neobridge.runtime.LateLink.stub(java.lang.Class.class, this, CapabilityRegistry.StoredCap.class, "net/neoforged/neoforge/capabilities/CapabilityRegistry$StoredCap", "contextClass");
       }
    }
 }

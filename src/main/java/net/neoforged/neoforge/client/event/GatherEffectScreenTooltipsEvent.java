@@ -13,7 +13,7 @@ public class GatherEffectScreenTooltipsEvent extends net.neoforged.bus.api.Event
       return this.screen;
    }
    public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
-      return null;
+      return (net.minecraft.world.effect.MobEffectInstance)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.effect.MobEffectInstance.class, this, GatherEffectScreenTooltipsEvent.class, "net/neoforged/neoforge/client/event/GatherEffectScreenTooltipsEvent", "getEffectInstance");
    }
    public java.util.List<net.minecraft.network.chat.Component> getTooltip() {
       return this.tooltip;

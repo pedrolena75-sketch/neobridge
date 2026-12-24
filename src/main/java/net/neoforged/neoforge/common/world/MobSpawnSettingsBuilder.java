@@ -8,24 +8,24 @@ public class MobSpawnSettingsBuilder extends net.minecraft.world.level.biome.Mob
       this.costView = null;
    }
    public java.util.Set<net.minecraft.world.entity.MobCategory> getSpawnerTypes() {
-      return null;
+      return (java.util.Set<net.minecraft.world.entity.MobCategory>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, MobSpawnSettingsBuilder.class, "net/neoforged/neoforge/common/world/MobSpawnSettingsBuilder", "getSpawnerTypes");
    }
    public java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> getSpawner(net.minecraft.world.entity.MobCategory p0) {
-      return null;
+      return (java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, MobSpawnSettingsBuilder.class, "net/neoforged/neoforge/common/world/MobSpawnSettingsBuilder", "getSpawner");
    }
    public java.util.Set<net.minecraft.world.entity.EntityType<?>> getEntityTypes() {
-      return null;
+      return (java.util.Set<net.minecraft.world.entity.EntityType<?>>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, MobSpawnSettingsBuilder.class, "net/neoforged/neoforge/common/world/MobSpawnSettingsBuilder", "getEntityTypes");
    }
    public net.minecraft.world.level.biome.MobSpawnSettings.MobSpawnCost getCost(net.minecraft.world.entity.EntityType<?> p0) {
-      return null;
+      return (net.minecraft.world.level.biome.MobSpawnSettings.MobSpawnCost)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.biome.MobSpawnSettings.MobSpawnCost.class, this, MobSpawnSettingsBuilder.class, "net/neoforged/neoforge/common/world/MobSpawnSettingsBuilder", "getCost");
    }
    public float getProbability() {
       return 0.0F;
    }
    public net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder disablePlayerSpawn() {
-      return null;
+      return (net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder.class, this, MobSpawnSettingsBuilder.class, "net/neoforged/neoforge/common/world/MobSpawnSettingsBuilder", "disablePlayerSpawn");
    }
    public net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder removeSpawnCost(net.minecraft.world.entity.EntityType<?>... p0) {
-      return null;
+      return (net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.MobSpawnSettingsBuilder.class, this, MobSpawnSettingsBuilder.class, "net/neoforged/neoforge/common/world/MobSpawnSettingsBuilder", "removeSpawnCost");
    }
 }

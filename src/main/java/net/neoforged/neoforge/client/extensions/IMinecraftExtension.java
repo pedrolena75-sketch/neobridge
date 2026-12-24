@@ -6,6 +6,6 @@ public interface IMinecraftExtension {
    public default void popGuiLayer() {
    }
    public default java.util.Locale getLocale() {
-      return null;
+      return (java.util.Locale)dev.neobridge.runtime.LateLink.stub(java.util.Locale.class, this, IMinecraftExtension.class, "net/neoforged/neoforge/client/extensions/IMinecraftExtension", "getLocale");
    }
 }

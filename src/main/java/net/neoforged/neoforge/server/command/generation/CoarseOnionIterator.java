@@ -11,10 +11,10 @@ public class CoarseOnionIterator extends com.google.common.collect.AbstractItera
       this.cells = null;
    }
    protected net.minecraft.world.level.ChunkPos computeNext() {
-      return null;
+      return (net.minecraft.world.level.ChunkPos)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.ChunkPos.class, this, CoarseOnionIterator.class, "net/neoforged/neoforge/server/command/generation/CoarseOnionIterator", "computeNext");
    }
    private net.neoforged.neoforge.server.command.generation.CoarseOnionIterator.CellIterator createCellIterator(net.minecraft.world.level.ChunkPos p0) {
-      return null;
+      return (net.neoforged.neoforge.server.command.generation.CoarseOnionIterator.CellIterator)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.server.command.generation.CoarseOnionIterator.CellIterator.class, this, CoarseOnionIterator.class, "net/neoforged/neoforge/server/command/generation/CoarseOnionIterator", "createCellIterator");
    }
 
    final static class CellIterator implements java.util.Iterator<net.minecraft.world.level.ChunkPos> {
@@ -32,7 +32,7 @@ public class CoarseOnionIterator extends com.google.common.collect.AbstractItera
          return false;
       }
       public net.minecraft.world.level.ChunkPos next() {
-         return null;
+         return (net.minecraft.world.level.ChunkPos)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.ChunkPos.class, this, CoarseOnionIterator.CellIterator.class, "net/neoforged/neoforge/server/command/generation/CoarseOnionIterator$CellIterator", "next");
       }
    }
 }

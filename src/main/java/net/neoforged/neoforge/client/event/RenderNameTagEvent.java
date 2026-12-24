@@ -22,7 +22,7 @@ public class RenderNameTagEvent extends net.neoforged.neoforge.event.entity.Enti
       this.canRender = p0;
    }
    public net.neoforged.neoforge.common.util.TriState canRender() {
-      return null;
+      return (net.neoforged.neoforge.common.util.TriState)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TriState.class, this, RenderNameTagEvent.class, "net/neoforged/neoforge/client/event/RenderNameTagEvent", "canRender");
    }
    public void setContent(net.minecraft.network.chat.Component p0) {
       this.content = p0;

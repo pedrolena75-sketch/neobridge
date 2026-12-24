@@ -8,12 +8,12 @@ public final class RegistryDataMapNegotiation implements net.neoforged.neoforge.
       this.listener = p0;
    }
    public net.minecraft.server.network.ConfigurationTask.Type type() {
-      return null;
+      return (net.minecraft.server.network.ConfigurationTask.Type)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.network.ConfigurationTask.Type.class, this, RegistryDataMapNegotiation.class, "net/neoforged/neoforge/network/configuration/RegistryDataMapNegotiation", "type");
    }
    public void run(java.util.function.Consumer<net.minecraft.network.protocol.common.custom.CustomPacketPayload> p0) {
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, RegistryDataMapNegotiation.class, "net/neoforged/neoforge/network/configuration/RegistryDataMapNegotiation", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -22,6 +22,6 @@ public final class RegistryDataMapNegotiation implements net.neoforged.neoforge.
       return false;
    }
    public net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener listener() {
-      return null;
+      return (net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener.class, this, RegistryDataMapNegotiation.class, "net/neoforged/neoforge/network/configuration/RegistryDataMapNegotiation", "listener");
    }
 }

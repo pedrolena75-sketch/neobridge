@@ -15,14 +15,14 @@ public class DualStackUtils {
       return false;
    }
    public static java.net.InetAddress getLocalAddress() {
-      return null;
+      return (java.net.InetAddress)dev.neobridge.runtime.LateLink.stub(java.net.InetAddress.class, null, DualStackUtils.class, "net/neoforged/neoforge/network/DualStackUtils", "getLocalAddress");
    }
    public static java.lang.String getMulticastGroup() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, DualStackUtils.class, "net/neoforged/neoforge/network/DualStackUtils", "getMulticastGroup");
    }
    public static void logInitialPreferences() {
    }
    public static java.lang.String getAddressString(java.net.SocketAddress p0) {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, DualStackUtils.class, "net/neoforged/neoforge/network/DualStackUtils", "getAddressString");
    }
 }

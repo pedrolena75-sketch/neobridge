@@ -8,7 +8,7 @@ public final class IOUtilities {
    public static void cleanupTempFiles(java.nio.file.Path p0, java.lang.String p1) {
    }
    private static java.util.function.BiPredicate<java.nio.file.Path, java.nio.file.attribute.BasicFileAttributes> createPredicate(java.lang.String p0) {
-      return null;
+      return (java.util.function.BiPredicate<java.nio.file.Path, java.nio.file.attribute.BasicFileAttributes>)dev.neobridge.runtime.LateLink.stub(java.util.function.BiPredicate.class, null, IOUtilities.class, "net/neoforged/neoforge/common/IOUtilities", "createPredicate");
    }
    public static void writeNbtCompressed(net.minecraft.nbt.CompoundTag p0, java.nio.file.Path p1) {
    }

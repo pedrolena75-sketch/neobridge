@@ -8,7 +8,7 @@ public final class NegotiatedNetworkComponent {
       this.version = p1;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NegotiatedNetworkComponent.class, "net/neoforged/neoforge/network/negotiation/NegotiatedNetworkComponent", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -17,9 +17,9 @@ public final class NegotiatedNetworkComponent {
       return false;
    }
    public net.minecraft.resources.ResourceLocation id() {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, NegotiatedNetworkComponent.class, "net/neoforged/neoforge/network/negotiation/NegotiatedNetworkComponent", "id");
    }
    public java.lang.String version() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NegotiatedNetworkComponent.class, "net/neoforged/neoforge/network/negotiation/NegotiatedNetworkComponent", "version");
    }
 }

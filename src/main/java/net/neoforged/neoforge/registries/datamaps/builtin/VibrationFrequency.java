@@ -8,7 +8,7 @@ public final class VibrationFrequency {
       this.frequency = p0;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, VibrationFrequency.class, "net/neoforged/neoforge/registries/datamaps/builtin/VibrationFrequency", "toString");
    }
    public final int hashCode() {
       return 0;

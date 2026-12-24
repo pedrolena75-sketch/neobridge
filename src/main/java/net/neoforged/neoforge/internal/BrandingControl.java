@@ -9,7 +9,7 @@ public class BrandingControl {
    private static void computeBranding() {
    }
    private static java.util.List<java.lang.String> getBrandings(boolean p0, boolean p1) {
-      return null;
+      return (java.util.List<java.lang.String>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, null, BrandingControl.class, "net/neoforged/neoforge/internal/BrandingControl", "getBrandings");
    }
    private static void computeOverCopyrightBrandings() {
    }
@@ -18,13 +18,13 @@ public class BrandingControl {
    public static void forEachAboveCopyrightLine(java.util.function.BiConsumer<java.lang.Integer, java.lang.String> p0) {
    }
    public static java.lang.String getClientBranding() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, BrandingControl.class, "net/neoforged/neoforge/internal/BrandingControl", "getClientBranding");
    }
    public static java.lang.String getServerBranding() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, BrandingControl.class, "net/neoforged/neoforge/internal/BrandingControl", "getServerBranding");
    }
    public static net.minecraft.server.packs.resources.ResourceManagerReloadListener resourceManagerReloadListener() {
-      return null;
+      return (net.minecraft.server.packs.resources.ResourceManagerReloadListener)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.packs.resources.ResourceManagerReloadListener.class, null, BrandingControl.class, "net/neoforged/neoforge/internal/BrandingControl", "resourceManagerReloadListener");
    }
    private static void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager p0) {
    }

@@ -10,7 +10,7 @@ public class BlockGrowFeatureEvent extends net.neoforged.neoforge.event.level.Le
       this.pos = p2;
    }
    public net.minecraft.util.RandomSource getRandom() {
-      return null;
+      return (net.minecraft.util.RandomSource)dev.neobridge.runtime.LateLink.stub(net.minecraft.util.RandomSource.class, this, BlockGrowFeatureEvent.class, "net/neoforged/neoforge/event/level/BlockGrowFeatureEvent", "getRandom");
    }
    public net.minecraft.core.BlockPos getPos() {
       return this.pos;

@@ -11,13 +11,13 @@ public abstract class EntityEquipmentInvWrapper implements net.neoforged.neoforg
       return 0;
    }
    public net.minecraft.world.item.ItemStack getStackInSlot(int p0) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "getStackInSlot");
    }
    public net.minecraft.world.item.ItemStack insertItem(int p0, net.minecraft.world.item.ItemStack p1, boolean p2) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "insertItem");
    }
    public net.minecraft.world.item.ItemStack extractItem(int p0, int p1, boolean p2) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "extractItem");
    }
    public int getSlotLimit(int p0) {
       return 0;
@@ -31,6 +31,6 @@ public abstract class EntityEquipmentInvWrapper implements net.neoforged.neoforg
       return false;
    }
    protected net.minecraft.world.entity.EquipmentSlot validateSlotIndex(int p0) {
-      return null;
+      return (net.minecraft.world.entity.EquipmentSlot)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.EquipmentSlot.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "validateSlotIndex");
    }
 }

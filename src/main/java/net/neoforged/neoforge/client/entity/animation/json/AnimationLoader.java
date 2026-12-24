@@ -11,10 +11,10 @@ public final class AnimationLoader extends net.minecraft.server.packs.resources.
       this.strongHolderReferences = null;
    }
    public net.minecraft.client.animation.AnimationDefinition getAnimation(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (net.minecraft.client.animation.AnimationDefinition)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.animation.AnimationDefinition.class, this, AnimationLoader.class, "net/neoforged/neoforge/client/entity/animation/json/AnimationLoader", "getAnimation");
    }
    public net.neoforged.neoforge.client.entity.animation.json.AnimationHolder getAnimationHolder(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (net.neoforged.neoforge.client.entity.animation.json.AnimationHolder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.entity.animation.json.AnimationHolder.class, this, AnimationLoader.class, "net/neoforged/neoforge/client/entity/animation/json/AnimationLoader", "getAnimationHolder");
    }
    protected void apply(java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> p0, net.minecraft.server.packs.resources.ResourceManager p1, net.minecraft.util.profiling.ProfilerFiller p2) {
    }

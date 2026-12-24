@@ -10,10 +10,10 @@ public final class FrozenRegistryPayload implements net.minecraft.network.protoc
       this.snapshot = p1;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.FrozenRegistryPayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.FrozenRegistryPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, FrozenRegistryPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistryPayload", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, FrozenRegistryPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistryPayload", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -22,9 +22,9 @@ public final class FrozenRegistryPayload implements net.minecraft.network.protoc
       return false;
    }
    public net.minecraft.resources.ResourceLocation registryName() {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, FrozenRegistryPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistryPayload", "registryName");
    }
    public net.neoforged.neoforge.registries.RegistrySnapshot snapshot() {
-      return null;
+      return (net.neoforged.neoforge.registries.RegistrySnapshot)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.RegistrySnapshot.class, this, FrozenRegistryPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistryPayload", "snapshot");
    }
 }

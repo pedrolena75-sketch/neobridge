@@ -16,12 +16,12 @@ public class ItemExistsCondition implements net.neoforged.neoforge.common.condit
       return false;
    }
    public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition> codec() {
-      return null;
+      return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, ItemExistsCondition.class, "net/neoforged/neoforge/common/conditions/ItemExistsCondition", "codec");
    }
    public net.minecraft.resources.ResourceLocation getItem() {
       return this.item;
    }
    public java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ItemExistsCondition.class, "net/neoforged/neoforge/common/conditions/ItemExistsCondition", "toString");
    }
 }

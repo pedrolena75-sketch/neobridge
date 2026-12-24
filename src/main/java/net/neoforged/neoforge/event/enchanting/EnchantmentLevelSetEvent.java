@@ -29,7 +29,7 @@ public class EnchantmentLevelSetEvent extends net.neoforged.bus.api.Event {
       return this.power;
    }
    public net.minecraft.world.item.ItemStack getItem() {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, EnchantmentLevelSetEvent.class, "net/neoforged/neoforge/event/enchanting/EnchantmentLevelSetEvent", "getItem");
    }
    public int getOriginalLevel() {
       return this.originalLevel;

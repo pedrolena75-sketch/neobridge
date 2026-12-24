@@ -43,13 +43,13 @@ public class ModMismatchDisconnectedScreen extends net.minecraft.client.gui.scre
       private void updateListContent() {
       }
       private java.util.Map<java.util.List<net.minecraft.resources.ResourceLocation>, net.minecraft.network.chat.Component> sortAndMergeChannelData(java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.network.chat.Component> p0) {
-         return null;
+         return (java.util.Map<java.util.List<net.minecraft.resources.ResourceLocation>, net.minecraft.network.chat.Component>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, ModMismatchDisconnectedScreen.MismatchInfoPanel.class, "net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen$MismatchInfoPanel", "sortAndMergeChannelData");
       }
       private java.util.List<org.apache.commons.lang3.tuple.Pair<net.minecraft.util.FormattedCharSequence, net.minecraft.util.FormattedCharSequence>> splitLineToWidth(net.minecraft.network.chat.MutableComponent p0, net.minecraft.network.chat.MutableComponent p1) {
-         return null;
+         return (java.util.List<org.apache.commons.lang3.tuple.Pair<net.minecraft.util.FormattedCharSequence, net.minecraft.util.FormattedCharSequence>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ModMismatchDisconnectedScreen.MismatchInfoPanel.class, "net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen$MismatchInfoPanel", "splitLineToWidth");
       }
       private net.minecraft.network.chat.MutableComponent toChannelComponent(java.util.List<net.minecraft.resources.ResourceLocation> p0, net.minecraft.ChatFormatting p1) {
-         return null;
+         return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, this, ModMismatchDisconnectedScreen.MismatchInfoPanel.class, "net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen$MismatchInfoPanel", "toChannelComponent");
       }
       public void toggleSimplifiedView() {
       }
@@ -61,13 +61,13 @@ public class ModMismatchDisconnectedScreen extends net.minecraft.client.gui.scre
       public void render(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, float p3) {
       }
       public net.minecraft.network.chat.Style getComponentStyleAt(double p0, double p1) {
-         return null;
+         return (net.minecraft.network.chat.Style)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Style.class, this, ModMismatchDisconnectedScreen.MismatchInfoPanel.class, "net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen$MismatchInfoPanel", "getComponentStyleAt");
       }
       public boolean mouseClicked(double p0, double p1, int p2) {
          return false;
       }
       public net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority narrationPriority() {
-         return null;
+         return (net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority.class, this, ModMismatchDisconnectedScreen.MismatchInfoPanel.class, "net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen$MismatchInfoPanel", "narrationPriority");
       }
       public void updateNarration(net.minecraft.client.gui.narration.NarrationElementOutput p0) {
       }

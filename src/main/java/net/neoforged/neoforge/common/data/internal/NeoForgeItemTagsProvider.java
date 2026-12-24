@@ -7,7 +7,7 @@ public final class NeoForgeItemTagsProvider extends net.minecraft.data.tags.Item
    public void addTags(net.minecraft.core.HolderLookup.Provider p0) {
    }
    private net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<net.minecraft.world.item.Item> tagWithOptionalLegacy(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> p0) {
-      return null;
+      return (net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender<net.minecraft.world.item.Item>)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.tags.IntrinsicHolderTagsProvider.IntrinsicTagAppender.class, this, NeoForgeItemTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeItemTagsProvider", "tagWithOptionalLegacy");
    }
    private void tagColoredWithOptionalLegacy(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> p0) {
    }
@@ -16,12 +16,12 @@ public final class NeoForgeItemTagsProvider extends net.minecraft.data.tags.Item
    private void addColoredTags(java.util.function.Consumer<net.minecraft.tags.TagKey<net.minecraft.world.item.Item>> p0, net.minecraft.tags.TagKey<net.minecraft.world.item.Item> p1) {
    }
    private net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> getForgeBlockTag(java.lang.String p0) {
-      return null;
+      return (net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>)dev.neobridge.runtime.LateLink.stub(net.minecraft.tags.TagKey.class, this, NeoForgeItemTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeItemTagsProvider", "getForgeBlockTag");
    }
    private net.minecraft.tags.TagKey<net.minecraft.world.item.Item> getForgeItemTag(java.lang.String p0) {
-      return null;
+      return (net.minecraft.tags.TagKey<net.minecraft.world.item.Item>)dev.neobridge.runtime.LateLink.stub(net.minecraft.tags.TagKey.class, this, NeoForgeItemTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeItemTagsProvider", "getForgeItemTag");
    }
    public java.lang.String getName() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NeoForgeItemTagsProvider.class, "net/neoforged/neoforge/common/data/internal/NeoForgeItemTagsProvider", "getName");
    }
 }

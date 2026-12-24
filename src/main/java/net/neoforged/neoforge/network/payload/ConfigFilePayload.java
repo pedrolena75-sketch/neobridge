@@ -10,10 +10,10 @@ public final class ConfigFilePayload implements net.minecraft.network.protocol.c
       this.contents = p1;
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ConfigFilePayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ConfigFilePayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, ConfigFilePayload.class, "net/neoforged/neoforge/network/payload/ConfigFilePayload", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ConfigFilePayload.class, "net/neoforged/neoforge/network/payload/ConfigFilePayload", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -22,9 +22,9 @@ public final class ConfigFilePayload implements net.minecraft.network.protocol.c
       return false;
    }
    public java.lang.String fileName() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ConfigFilePayload.class, "net/neoforged/neoforge/network/payload/ConfigFilePayload", "fileName");
    }
    public byte[] contents() {
-      return null;
+      return (byte[])dev.neobridge.runtime.LateLink.stub(byte[].class, this, ConfigFilePayload.class, "net/neoforged/neoforge/network/payload/ConfigFilePayload", "contents");
    }
 }

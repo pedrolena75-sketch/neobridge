@@ -28,7 +28,7 @@ public class ExtendedSlider extends net.minecraft.client.gui.components.Abstract
    public void setValue(double p0) {
    }
    public java.lang.String getValueString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ExtendedSlider.class, "net/neoforged/neoforge/client/gui/widget/ExtendedSlider", "getValueString");
    }
    public void onClick(double p0, double p1) {
    }

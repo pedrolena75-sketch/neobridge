@@ -12,15 +12,15 @@ public final class StructureModifiers {
          this.spawners = p1;
       }
       public static net.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier singleSpawn(net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> p0, net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData p1) {
-         return null;
+         return (net.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier.class, null, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "singleSpawn");
       }
       public void modify(net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> p0, net.neoforged.neoforge.common.world.StructureModifier.Phase p1, net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder p2) {
       }
       public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier> codec() {
-         return null;
+         return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "codec");
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -29,10 +29,10 @@ public final class StructureModifiers {
          return false;
       }
       public net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures() {
-         return null;
+         return (net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "structures");
       }
       public java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> spawners() {
-         return null;
+         return (java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "spawners");
       }
    }
 
@@ -46,10 +46,10 @@ public final class StructureModifiers {
       public void modify(net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> p0, net.neoforged.neoforge.common.world.StructureModifier.Phase p1, net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder p2) {
       }
       public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier> codec() {
-         return null;
+         return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "codec");
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -58,10 +58,10 @@ public final class StructureModifiers {
          return false;
       }
       public net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures() {
-         return null;
+         return (net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "structures");
       }
       public java.util.Set<net.minecraft.world.entity.MobCategory> categories() {
-         return null;
+         return (java.util.Set<net.minecraft.world.entity.MobCategory>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "categories");
       }
    }
 
@@ -75,10 +75,10 @@ public final class StructureModifiers {
       public void modify(net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> p0, net.neoforged.neoforge.common.world.StructureModifier.Phase p1, net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder p2) {
       }
       public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier> codec() {
-         return null;
+         return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "codec");
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -87,10 +87,10 @@ public final class StructureModifiers {
          return false;
       }
       public net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures() {
-         return null;
+         return (net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "structures");
       }
       public net.minecraft.core.HolderSet<net.minecraft.world.entity.EntityType<?>> entityTypes() {
-         return null;
+         return (net.minecraft.core.HolderSet<net.minecraft.world.entity.EntityType<?>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "entityTypes");
       }
    }
 }

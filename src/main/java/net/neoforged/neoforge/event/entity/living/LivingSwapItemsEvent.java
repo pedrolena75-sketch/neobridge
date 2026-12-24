@@ -12,10 +12,10 @@ public abstract class LivingSwapItemsEvent extends net.neoforged.neoforge.event.
          super((net.minecraft.world.entity.LivingEntity)null);
       }
       public net.minecraft.world.item.ItemStack getItemSwappedToMainHand() {
-         return null;
+         return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, LivingSwapItemsEvent.Hands.class, "net/neoforged/neoforge/event/entity/living/LivingSwapItemsEvent$Hands", "getItemSwappedToMainHand");
       }
       public net.minecraft.world.item.ItemStack getItemSwappedToOffHand() {
-         return null;
+         return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, LivingSwapItemsEvent.Hands.class, "net/neoforged/neoforge/event/entity/living/LivingSwapItemsEvent$Hands", "getItemSwappedToOffHand");
       }
       public void setItemSwappedToMainHand(net.minecraft.world.item.ItemStack p0) {
       }

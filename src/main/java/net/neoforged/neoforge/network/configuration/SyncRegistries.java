@@ -8,10 +8,10 @@ public final class SyncRegistries implements net.neoforged.neoforge.network.conf
    public void run(java.util.function.Consumer<net.minecraft.network.protocol.common.custom.CustomPacketPayload> p0) {
    }
    public net.minecraft.server.network.ConfigurationTask.Type type() {
-      return null;
+      return (net.minecraft.server.network.ConfigurationTask.Type)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.network.ConfigurationTask.Type.class, this, SyncRegistries.class, "net/neoforged/neoforge/network/configuration/SyncRegistries", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, SyncRegistries.class, "net/neoforged/neoforge/network/configuration/SyncRegistries", "toString");
    }
    public final int hashCode() {
       return 0;

@@ -23,7 +23,7 @@ public class ForcedChunkManager {
    public static void reinstatePersistentChunks(net.minecraft.server.level.ServerLevel p0, net.minecraft.world.level.ForcedChunksSavedData p1) {
    }
    private static <T extends java.lang.Comparable<? super T>> java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<T, net.neoforged.neoforge.common.world.chunk.TicketSet>> gatherTicketsById(net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.TicketTracker<T> p0) {
-      return null;
+      return (java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<T, net.neoforged.neoforge.common.world.chunk.TicketSet>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, null, ForcedChunkManager.class, "net/neoforged/neoforge/common/world/chunk/ForcedChunkManager", "gatherTicketsById");
    }
    private static <T extends java.lang.Comparable<? super T>> void gatherTicketsById(java.util.Map<net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.TicketOwner<T>, it.unimi.dsi.fastutil.longs.LongSet> p0, java.util.function.Function<net.neoforged.neoforge.common.world.chunk.TicketSet, it.unimi.dsi.fastutil.longs.LongSet> p1, java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<T, net.neoforged.neoforge.common.world.chunk.TicketSet>> p2) {
    }
@@ -40,10 +40,10 @@ public class ForcedChunkManager {
    private static void readBlockForcedChunks(net.minecraft.resources.ResourceLocation p0, long p1, net.minecraft.nbt.CompoundTag p2, java.lang.String p3, java.util.Map<net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.TicketOwner<net.minecraft.core.BlockPos>, it.unimi.dsi.fastutil.longs.LongSet> p4) {
    }
    private static net.minecraft.core.BlockPos readBlockPos(net.minecraft.nbt.CompoundTag p0) {
-      return null;
+      return (net.minecraft.core.BlockPos)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.BlockPos.class, null, ForcedChunkManager.class, "net/neoforged/neoforge/common/world/chunk/ForcedChunkManager", "readBlockPos");
    }
    public static net.minecraft.nbt.CompoundTag writeBlockPos(net.minecraft.core.BlockPos p0) {
-      return null;
+      return (net.minecraft.nbt.CompoundTag)dev.neobridge.runtime.LateLink.stub(net.minecraft.nbt.CompoundTag.class, null, ForcedChunkManager.class, "net/neoforged/neoforge/common/world/chunk/ForcedChunkManager", "writeBlockPos");
    }
    private static void readEntityForcedChunks(net.minecraft.resources.ResourceLocation p0, long p1, net.minecraft.nbt.CompoundTag p2, java.lang.String p3, java.util.Map<net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.TicketOwner<java.util.UUID>, it.unimi.dsi.fastutil.longs.LongSet> p4) {
    }
@@ -83,7 +83,7 @@ public class ForcedChunkManager {
          return false;
       }
       private java.util.Map<net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.TicketOwner<T>, it.unimi.dsi.fastutil.longs.LongSet> getTickets(boolean p0) {
-         return null;
+         return (java.util.Map<net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.TicketOwner<T>, it.unimi.dsi.fastutil.longs.LongSet>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, ForcedChunkManager.TicketTracker.class, "net/neoforged/neoforge/common/world/chunk/ForcedChunkManager$TicketTracker", "getTickets");
       }
       public boolean remove(net.neoforged.neoforge.common.world.chunk.ForcedChunkManager.TicketOwner<T> p0, long p1, boolean p2) {
          return false;

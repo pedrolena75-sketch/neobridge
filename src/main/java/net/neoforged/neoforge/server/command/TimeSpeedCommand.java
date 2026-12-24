@@ -4,13 +4,13 @@ class TimeSpeedCommand {
    TimeSpeedCommand() {
    }
    static com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?> register() {
-      return null;
+      return (com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?>)dev.neobridge.runtime.LateLink.stub(com.mojang.brigadier.builder.ArgumentBuilder.class, null, TimeSpeedCommand.class, "net/neoforged/neoforge/server/command/TimeSpeedCommand", "register");
    }
    private static int query(net.minecraft.commands.CommandSourceStack p0) {
       return 0;
    }
    private static net.minecraft.network.chat.Component levelName(net.minecraft.commands.CommandSourceStack p0) {
-      return null;
+      return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, null, TimeSpeedCommand.class, "net/neoforged/neoforge/server/command/TimeSpeedCommand", "levelName");
    }
    private static float minutes(float p0) {
       return 0.0F;

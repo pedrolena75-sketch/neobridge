@@ -10,6 +10,6 @@ public class EnderManAngerEvent extends net.neoforged.neoforge.event.entity.livi
       return this.player;
    }
    public net.minecraft.world.entity.monster.EnderMan getEntity() {
-      return null;
+      return (net.minecraft.world.entity.monster.EnderMan)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.monster.EnderMan.class, this, EnderManAngerEvent.class, "net/neoforged/neoforge/event/entity/living/EnderManAngerEvent", "getEntity");
    }
 }

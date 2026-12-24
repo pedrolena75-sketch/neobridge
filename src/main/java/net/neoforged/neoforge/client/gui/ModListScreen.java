@@ -24,7 +24,7 @@ public class ModListScreen extends net.minecraft.client.gui.screens.Screen {
       this.unsortedMods = null;
    }
    private static java.lang.String stripControlCodes(java.lang.String p0) {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, ModListScreen.class, "net/neoforged/neoforge/client/gui/ModListScreen", "stripControlCodes");
    }
    public void init() {
    }
@@ -41,10 +41,10 @@ public class ModListScreen extends net.minecraft.client.gui.screens.Screen {
    public void render(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, float p3) {
    }
    public net.minecraft.client.Minecraft getMinecraftInstance() {
-      return null;
+      return (net.minecraft.client.Minecraft)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.Minecraft.class, this, ModListScreen.class, "net/neoforged/neoforge/client/gui/ModListScreen", "getMinecraftInstance");
    }
    public net.minecraft.client.gui.Font getFontRenderer() {
-      return null;
+      return (net.minecraft.client.gui.Font)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.Font.class, this, ModListScreen.class, "net/neoforged/neoforge/client/gui/ModListScreen", "getFontRenderer");
    }
    public void setSelected(net.neoforged.neoforge.client.gui.widget.ModListWidget.ModEntry p0) {
       this.selected = p0;
@@ -68,7 +68,7 @@ public class ModListScreen extends net.minecraft.client.gui.screens.Screen {
       void clearInfo() {
       }
       private java.util.List<net.minecraft.util.FormattedCharSequence> resizeContent(java.util.List<java.lang.String> p0) {
-         return null;
+         return (java.util.List<net.minecraft.util.FormattedCharSequence>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ModListScreen.InfoPanel.class, "net/neoforged/neoforge/client/gui/ModListScreen$InfoPanel", "resizeContent");
       }
       public int getContentHeight() {
          return 0;
@@ -79,13 +79,13 @@ public class ModListScreen extends net.minecraft.client.gui.screens.Screen {
       protected void drawPanel(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, com.mojang.blaze3d.vertex.Tesselator p3, int p4, int p5) {
       }
       private net.minecraft.network.chat.Style findTextLine(int p0, int p1) {
-         return null;
+         return (net.minecraft.network.chat.Style)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Style.class, this, ModListScreen.InfoPanel.class, "net/neoforged/neoforge/client/gui/ModListScreen$InfoPanel", "findTextLine");
       }
       public boolean mouseClicked(double p0, double p1, int p2) {
          return false;
       }
       public net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority narrationPriority() {
-         return null;
+         return (net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority.class, this, ModListScreen.InfoPanel.class, "net/neoforged/neoforge/client/gui/ModListScreen$InfoPanel", "narrationPriority");
       }
       public void updateNarration(net.minecraft.client.gui.narration.NarrationElementOutput p0) {
       }
@@ -103,7 +103,7 @@ public class ModListScreen extends net.minecraft.client.gui.screens.Screen {
          return 0;
       }
       net.minecraft.network.chat.Component getButtonText() {
-         return null;
+         return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, ModListScreen.SortType.class, "net/neoforged/neoforge/client/gui/ModListScreen$SortType", "getButtonText");
       }
    }
 }

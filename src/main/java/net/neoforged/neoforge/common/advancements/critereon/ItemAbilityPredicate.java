@@ -11,7 +11,7 @@ public final class ItemAbilityPredicate implements net.minecraft.advancements.cr
       return false;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ItemAbilityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/ItemAbilityPredicate", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -20,6 +20,6 @@ public final class ItemAbilityPredicate implements net.minecraft.advancements.cr
       return false;
    }
    public net.neoforged.neoforge.common.ItemAbility action() {
-      return null;
+      return (net.neoforged.neoforge.common.ItemAbility)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.ItemAbility.class, this, ItemAbilityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/ItemAbilityPredicate", "action");
    }
 }

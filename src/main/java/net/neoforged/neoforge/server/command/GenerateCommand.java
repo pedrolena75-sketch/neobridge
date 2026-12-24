@@ -6,7 +6,7 @@ class GenerateCommand {
    GenerateCommand() {
    }
    static com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?> register() {
-      return null;
+      return (com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?>)dev.neobridge.runtime.LateLink.stub(com.mojang.brigadier.builder.ArgumentBuilder.class, null, GenerateCommand.class, "net/neoforged/neoforge/server/command/GenerateCommand", "register");
    }
    private static int getInt(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> p0, java.lang.String p1) {
       return 0;
@@ -27,6 +27,6 @@ class GenerateCommand {
       return 0;
    }
    private static net.neoforged.neoforge.server.command.generation.GenerationTask.Listener createPregenListener(net.minecraft.commands.CommandSourceStack p0) {
-      return null;
+      return (net.neoforged.neoforge.server.command.generation.GenerationTask.Listener)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.server.command.generation.GenerationTask.Listener.class, null, GenerateCommand.class, "net/neoforged/neoforge/server/command/GenerateCommand", "createPregenListener");
    }
 }

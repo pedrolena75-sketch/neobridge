@@ -9,7 +9,7 @@ public class XpOrbTargetingEvent extends net.neoforged.bus.api.Event {
       this.scanDistance = p1;
    }
    public net.minecraft.world.entity.player.Player getFollowingPlayer() {
-      return null;
+      return (net.minecraft.world.entity.player.Player)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.player.Player.class, this, XpOrbTargetingEvent.class, "net/neoforged/neoforge/entity/XpOrbTargetingEvent", "getFollowingPlayer");
    }
    public void setFollowingPlayer(net.minecraft.world.entity.player.Player p0) {
    }

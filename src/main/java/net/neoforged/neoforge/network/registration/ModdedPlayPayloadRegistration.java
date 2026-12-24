@@ -12,7 +12,7 @@ public final class ModdedPlayPayloadRegistration<T extends net.minecraft.network
       this.reader = p3;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedPlayPayloadRegistration.class, "net/neoforged/neoforge/network/registration/ModdedPlayPayloadRegistration", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -21,15 +21,15 @@ public final class ModdedPlayPayloadRegistration<T extends net.minecraft.network
       return false;
    }
    public net.minecraft.resources.ResourceLocation id() {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, ModdedPlayPayloadRegistration.class, "net/neoforged/neoforge/network/registration/ModdedPlayPayloadRegistration", "id");
    }
    public java.lang.Class<T> type() {
-      return null;
+      return (java.lang.Class<T>)dev.neobridge.runtime.LateLink.stub(java.lang.Class.class, this, ModdedPlayPayloadRegistration.class, "net/neoforged/neoforge/network/registration/ModdedPlayPayloadRegistration", "type");
    }
    public net.neoforged.neoforge.network.handling.IPayloadHandler<T> handler() {
-      return null;
+      return (net.neoforged.neoforge.network.handling.IPayloadHandler<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.handling.IPayloadHandler.class, this, ModdedPlayPayloadRegistration.class, "net/neoforged/neoforge/network/registration/ModdedPlayPayloadRegistration", "handler");
    }
    public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, T> reader() {
-      return null;
+      return (net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.codec.StreamCodec.class, this, ModdedPlayPayloadRegistration.class, "net/neoforged/neoforge/network/registration/ModdedPlayPayloadRegistration", "reader");
    }
 }

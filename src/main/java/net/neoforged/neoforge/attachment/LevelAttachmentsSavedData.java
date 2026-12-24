@@ -12,7 +12,7 @@ public class LevelAttachmentsSavedData extends net.minecraft.world.level.savedda
    public static void init(net.minecraft.server.level.ServerLevel p0) {
    }
    public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag p0, net.minecraft.core.HolderLookup.Provider p1) {
-      return null;
+      return (net.minecraft.nbt.CompoundTag)dev.neobridge.runtime.LateLink.stub(net.minecraft.nbt.CompoundTag.class, this, LevelAttachmentsSavedData.class, "net/neoforged/neoforge/attachment/LevelAttachmentsSavedData", "save");
    }
    public boolean isDirty() {
       return false;

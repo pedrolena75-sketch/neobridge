@@ -7,6 +7,6 @@ public final class PresetEditorManager {
    static void init() {
    }
    public static net.minecraft.client.gui.screens.worldselection.PresetEditor get(net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.presets.WorldPreset> p0) {
-      return null;
+      return (net.minecraft.client.gui.screens.worldselection.PresetEditor)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.screens.worldselection.PresetEditor.class, null, PresetEditorManager.class, "net/neoforged/neoforge/client/PresetEditorManager", "get");
    }
 }

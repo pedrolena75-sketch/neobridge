@@ -15,6 +15,6 @@ public class EntityAttributeModificationEvent extends net.neoforged.bus.api.Even
       return false;
    }
    public java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>> getTypes() {
-      return null;
+      return (java.util.List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, EntityAttributeModificationEvent.class, "net/neoforged/neoforge/event/entity/EntityAttributeModificationEvent", "getTypes");
    }
 }

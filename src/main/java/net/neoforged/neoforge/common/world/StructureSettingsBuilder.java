@@ -9,10 +9,10 @@ public class StructureSettingsBuilder {
       this.spawnOverrides = null;
    }
    public static net.neoforged.neoforge.common.world.StructureSettingsBuilder copyOf(net.minecraft.world.level.levelgen.structure.Structure.StructureSettings p0) {
-      return null;
+      return (net.neoforged.neoforge.common.world.StructureSettingsBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.StructureSettingsBuilder.class, null, StructureSettingsBuilder.class, "net/neoforged/neoforge/common/world/StructureSettingsBuilder", "copyOf");
    }
    public net.minecraft.world.level.levelgen.structure.Structure.StructureSettings build() {
-      return null;
+      return (net.minecraft.world.level.levelgen.structure.Structure.StructureSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.levelgen.structure.Structure.StructureSettings.class, this, StructureSettingsBuilder.class, "net/neoforged/neoforge/common/world/StructureSettingsBuilder", "build");
    }
    public net.minecraft.core.HolderSet<net.minecraft.world.level.biome.Biome> getBiomes() {
       return this.biomes;
@@ -21,15 +21,15 @@ public class StructureSettingsBuilder {
       this.biomes = p0;
    }
    public net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder getSpawnOverrides(net.minecraft.world.entity.MobCategory p0) {
-      return null;
+      return (net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder.class, this, StructureSettingsBuilder.class, "net/neoforged/neoforge/common/world/StructureSettingsBuilder", "getSpawnOverrides");
    }
    public net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder getOrAddSpawnOverrides(net.minecraft.world.entity.MobCategory p0) {
-      return null;
+      return (net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder.class, this, StructureSettingsBuilder.class, "net/neoforged/neoforge/common/world/StructureSettingsBuilder", "getOrAddSpawnOverrides");
    }
    public void removeSpawnOverrides(net.minecraft.world.entity.MobCategory p0) {
    }
    public net.minecraft.world.level.levelgen.GenerationStep.Decoration getDecorationStep() {
-      return null;
+      return (net.minecraft.world.level.levelgen.GenerationStep.Decoration)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.levelgen.GenerationStep.Decoration.class, this, StructureSettingsBuilder.class, "net/neoforged/neoforge/common/world/StructureSettingsBuilder", "getDecorationStep");
    }
    public void setDecorationStep(net.minecraft.world.level.levelgen.GenerationStep.Decoration p0) {
    }
@@ -49,7 +49,7 @@ public class StructureSettingsBuilder {
          this.spawnsView = null;
       }
       public static net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder copyOf(net.minecraft.world.level.levelgen.structure.StructureSpawnOverride p0) {
-         return null;
+         return (net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.StructureSettingsBuilder.StructureSpawnOverrideBuilder.class, null, StructureSettingsBuilder.StructureSpawnOverrideBuilder.class, "net/neoforged/neoforge/common/world/StructureSettingsBuilder$StructureSpawnOverrideBuilder", "copyOf");
       }
       public net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.BoundingBoxType getBoundingBox() {
          return this.boundingBox;
@@ -67,7 +67,7 @@ public class StructureSettingsBuilder {
       public void removeSpawns(java.util.function.Predicate<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> p0) {
       }
       public net.minecraft.world.level.levelgen.structure.StructureSpawnOverride build() {
-         return null;
+         return (net.minecraft.world.level.levelgen.structure.StructureSpawnOverride)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.levelgen.structure.StructureSpawnOverride.class, this, StructureSettingsBuilder.StructureSpawnOverrideBuilder.class, "net/neoforged/neoforge/common/world/StructureSettingsBuilder$StructureSpawnOverrideBuilder", "build");
       }
    }
 }

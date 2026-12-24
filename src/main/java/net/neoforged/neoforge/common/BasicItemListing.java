@@ -40,6 +40,6 @@ public class BasicItemListing implements net.minecraft.world.entity.npc.Villager
       this.priceMult = 0.0F;
    }
    public net.minecraft.world.item.trading.MerchantOffer getOffer(net.minecraft.world.entity.Entity p0, net.minecraft.util.RandomSource p1) {
-      return null;
+      return (net.minecraft.world.item.trading.MerchantOffer)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.trading.MerchantOffer.class, this, BasicItemListing.class, "net/neoforged/neoforge/common/BasicItemListing", "getOffer");
    }
 }

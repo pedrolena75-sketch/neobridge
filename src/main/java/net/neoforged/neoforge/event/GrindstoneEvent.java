@@ -9,10 +9,10 @@ public abstract class GrindstoneEvent extends net.neoforged.bus.api.Event {
       this.bottom = p1;
    }
    public net.minecraft.world.item.ItemStack getTopItem() {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, GrindstoneEvent.class, "net/neoforged/neoforge/event/GrindstoneEvent", "getTopItem");
    }
    public net.minecraft.world.item.ItemStack getBottomItem() {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, GrindstoneEvent.class, "net/neoforged/neoforge/event/GrindstoneEvent", "getBottomItem");
    }
    public int getXp() {
       return this.xp;
@@ -41,10 +41,10 @@ public abstract class GrindstoneEvent extends net.neoforged.bus.api.Event {
          super((net.minecraft.world.item.ItemStack)null, (net.minecraft.world.item.ItemStack)null, 0);
       }
       public net.minecraft.world.item.ItemStack getNewTopItem() {
-         return null;
+         return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, GrindstoneEvent.OnTakeItem.class, "net/neoforged/neoforge/event/GrindstoneEvent$OnTakeItem", "getNewTopItem");
       }
       public net.minecraft.world.item.ItemStack getNewBottomItem() {
-         return null;
+         return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, GrindstoneEvent.OnTakeItem.class, "net/neoforged/neoforge/event/GrindstoneEvent$OnTakeItem", "getNewBottomItem");
       }
       public void setNewTopItem(net.minecraft.world.item.ItemStack p0) {
       }

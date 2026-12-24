@@ -9,7 +9,7 @@ public class ClientInformationUpdatedEvent extends net.neoforged.neoforge.event.
       this.updatedInformation = p2;
    }
    public net.minecraft.server.level.ServerPlayer getEntity() {
-      return null;
+      return (net.minecraft.server.level.ServerPlayer)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.level.ServerPlayer.class, this, ClientInformationUpdatedEvent.class, "net/neoforged/neoforge/event/entity/player/ClientInformationUpdatedEvent", "getEntity");
    }
    public net.minecraft.server.level.ClientInformation getUpdatedInformation() {
       return this.updatedInformation;

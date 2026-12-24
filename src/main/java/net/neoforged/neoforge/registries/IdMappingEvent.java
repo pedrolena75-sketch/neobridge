@@ -10,10 +10,10 @@ public class IdMappingEvent extends net.neoforged.bus.api.Event {
       this.isFrozen = p1;
    }
    public com.google.common.collect.ImmutableSet<net.minecraft.resources.ResourceLocation> getRegistries() {
-      return null;
+      return (com.google.common.collect.ImmutableSet<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.ImmutableSet.class, this, IdMappingEvent.class, "net/neoforged/neoforge/registries/IdMappingEvent", "getRegistries");
    }
    public com.google.common.collect.ImmutableList<net.neoforged.neoforge.registries.IdMappingEvent.ModRemapping> getRemaps(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (com.google.common.collect.ImmutableList<net.neoforged.neoforge.registries.IdMappingEvent.ModRemapping>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.ImmutableList.class, this, IdMappingEvent.class, "net/neoforged/neoforge/registries/IdMappingEvent", "getRemaps");
    }
    public boolean isFrozen() {
       return false;
@@ -27,7 +27,7 @@ public class IdMappingEvent extends net.neoforged.bus.api.Event {
          this.newId = p1;
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, IdMappingEvent.IdRemapping.class, "net/neoforged/neoforge/registries/IdMappingEvent$IdRemapping", "toString");
       }
       public final int hashCode() {
          return 0;

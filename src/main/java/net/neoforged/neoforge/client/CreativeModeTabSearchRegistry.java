@@ -9,24 +9,24 @@ public class CreativeModeTabSearchRegistry {
    public CreativeModeTabSearchRegistry() {
    }
    public static java.util.Map<net.minecraft.world.item.CreativeModeTab, net.minecraft.client.multiplayer.SessionSearchTrees.Key> getNameSearchKeys() {
-      return null;
+      return (java.util.Map<net.minecraft.world.item.CreativeModeTab, net.minecraft.client.multiplayer.SessionSearchTrees.Key>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, null, CreativeModeTabSearchRegistry.class, "net/neoforged/neoforge/client/CreativeModeTabSearchRegistry", "getNameSearchKeys");
    }
    public static java.util.Map<net.minecraft.world.item.CreativeModeTab, net.minecraft.client.multiplayer.SessionSearchTrees.Key> getTagSearchKeys() {
-      return null;
+      return (java.util.Map<net.minecraft.world.item.CreativeModeTab, net.minecraft.client.multiplayer.SessionSearchTrees.Key>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, null, CreativeModeTabSearchRegistry.class, "net/neoforged/neoforge/client/CreativeModeTabSearchRegistry", "getTagSearchKeys");
    }
    public static net.minecraft.client.multiplayer.SessionSearchTrees.Key getNameSearchKey(net.minecraft.world.item.CreativeModeTab p0) {
-      return null;
+      return (net.minecraft.client.multiplayer.SessionSearchTrees.Key)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.multiplayer.SessionSearchTrees.Key.class, null, CreativeModeTabSearchRegistry.class, "net/neoforged/neoforge/client/CreativeModeTabSearchRegistry", "getNameSearchKey");
    }
    public static net.minecraft.client.multiplayer.SessionSearchTrees.Key getTagSearchKey(net.minecraft.world.item.CreativeModeTab p0) {
-      return null;
+      return (net.minecraft.client.multiplayer.SessionSearchTrees.Key)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.multiplayer.SessionSearchTrees.Key.class, null, CreativeModeTabSearchRegistry.class, "net/neoforged/neoforge/client/CreativeModeTabSearchRegistry", "getTagSearchKey");
    }
    public static java.util.concurrent.CompletableFuture<net.minecraft.client.searchtree.SearchTree<net.minecraft.world.item.ItemStack>> getNameSearchTree(net.minecraft.client.multiplayer.SessionSearchTrees.Key p0) {
-      return null;
+      return (java.util.concurrent.CompletableFuture<net.minecraft.client.searchtree.SearchTree<net.minecraft.world.item.ItemStack>>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, null, CreativeModeTabSearchRegistry.class, "net/neoforged/neoforge/client/CreativeModeTabSearchRegistry", "getNameSearchTree");
    }
    public static void putNameSearchTree(net.minecraft.client.multiplayer.SessionSearchTrees.Key p0, java.util.concurrent.CompletableFuture<net.minecraft.client.searchtree.SearchTree<net.minecraft.world.item.ItemStack>> p1) {
    }
    public static java.util.concurrent.CompletableFuture<net.minecraft.client.searchtree.SearchTree<net.minecraft.world.item.ItemStack>> getTagSearchTree(net.minecraft.client.multiplayer.SessionSearchTrees.Key p0) {
-      return null;
+      return (java.util.concurrent.CompletableFuture<net.minecraft.client.searchtree.SearchTree<net.minecraft.world.item.ItemStack>>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, null, CreativeModeTabSearchRegistry.class, "net/neoforged/neoforge/client/CreativeModeTabSearchRegistry", "getTagSearchTree");
    }
    public static void putTagSearchTree(net.minecraft.client.multiplayer.SessionSearchTrees.Key p0, java.util.concurrent.CompletableFuture<net.minecraft.client.searchtree.SearchTree<net.minecraft.world.item.ItemStack>> p1) {
    }

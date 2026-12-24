@@ -12,10 +12,10 @@ public final class DataMapEntry<T> {
       this.replace = p1;
    }
    public static <T> com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapEntry<T>> codec(net.neoforged.neoforge.registries.datamaps.DataMapType<?, T> p0) {
-      return null;
+      return (com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapEntry<T>>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, null, DataMapEntry.class, "net/neoforged/neoforge/registries/datamaps/DataMapEntry", "codec");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, DataMapEntry.class, "net/neoforged/neoforge/registries/datamaps/DataMapEntry", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -24,7 +24,7 @@ public final class DataMapEntry<T> {
       return false;
    }
    public T value() {
-      return null;
+      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, DataMapEntry.class, "net/neoforged/neoforge/registries/datamaps/DataMapEntry", "value");
    }
    public boolean replace() {
       return false;
@@ -42,10 +42,10 @@ public final class DataMapEntry<T> {
          this.remover = p1;
       }
       public static <T, R> com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapEntry.Removal<T, R>> codec(com.mojang.serialization.Codec<com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<R>, net.minecraft.resources.ResourceKey<R>>> p0, net.neoforged.neoforge.registries.datamaps.DataMapType<R, T> p1) {
-         return null;
+         return (com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapEntry.Removal<T, R>>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, null, DataMapEntry.Removal.class, "net/neoforged/neoforge/registries/datamaps/DataMapEntry$Removal", "codec");
       }
       public final java.lang.String toString() {
-         return null;
+         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, DataMapEntry.Removal.class, "net/neoforged/neoforge/registries/datamaps/DataMapEntry$Removal", "toString");
       }
       public final int hashCode() {
          return 0;
@@ -54,10 +54,10 @@ public final class DataMapEntry<T> {
          return false;
       }
       public com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<R>, net.minecraft.resources.ResourceKey<R>> key() {
-         return null;
+         return (com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<R>, net.minecraft.resources.ResourceKey<R>>)dev.neobridge.runtime.LateLink.stub(com.mojang.datafixers.util.Either.class, this, DataMapEntry.Removal.class, "net/neoforged/neoforge/registries/datamaps/DataMapEntry$Removal", "key");
       }
       public java.util.Optional<net.neoforged.neoforge.registries.datamaps.DataMapValueRemover<R, T>> remover() {
-         return null;
+         return (java.util.Optional<net.neoforged.neoforge.registries.datamaps.DataMapValueRemover<R, T>>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, DataMapEntry.Removal.class, "net/neoforged/neoforge/registries/datamaps/DataMapEntry$Removal", "remover");
       }
    }
 }

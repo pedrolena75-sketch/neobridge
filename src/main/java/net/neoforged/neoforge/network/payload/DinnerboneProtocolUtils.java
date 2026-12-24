@@ -6,7 +6,7 @@ public final class DinnerboneProtocolUtils {
    private DinnerboneProtocolUtils() {
    }
    private static java.util.Set<net.minecraft.resources.ResourceLocation> readChannels(net.minecraft.network.FriendlyByteBuf p0) {
-      return null;
+      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, null, DinnerboneProtocolUtils.class, "net/neoforged/neoforge/network/payload/DinnerboneProtocolUtils", "readChannels");
    }
    private static void parseAndAddChannel(java.lang.StringBuilder p0, java.util.Set<net.minecraft.resources.ResourceLocation> p1) {
    }

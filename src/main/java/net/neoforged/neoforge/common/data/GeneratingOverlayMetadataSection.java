@@ -9,7 +9,7 @@ public final class GeneratingOverlayMetadataSection {
       this.overlays = p0;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, GeneratingOverlayMetadataSection.class, "net/neoforged/neoforge/common/data/GeneratingOverlayMetadataSection", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -18,6 +18,6 @@ public final class GeneratingOverlayMetadataSection {
       return false;
    }
    public java.util.List<net.neoforged.neoforge.common.conditions.WithConditions<net.minecraft.server.packs.OverlayMetadataSection.OverlayEntry>> overlays() {
-      return null;
+      return (java.util.List<net.neoforged.neoforge.common.conditions.WithConditions<net.minecraft.server.packs.OverlayMetadataSection.OverlayEntry>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, GeneratingOverlayMetadataSection.class, "net/neoforged/neoforge/common/data/GeneratingOverlayMetadataSection", "overlays");
    }
 }

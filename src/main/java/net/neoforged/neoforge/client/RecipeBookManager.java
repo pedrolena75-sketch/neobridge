@@ -8,13 +8,13 @@ public final class RecipeBookManager {
    public RecipeBookManager() {
    }
    public static <T extends net.minecraft.world.item.crafting.Recipe<?>> net.minecraft.client.RecipeBookCategories findCategories(net.minecraft.world.item.crafting.RecipeType<T> p0, net.minecraft.world.item.crafting.RecipeHolder<T> p1) {
-      return null;
+      return (net.minecraft.client.RecipeBookCategories)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.RecipeBookCategories.class, null, RecipeBookManager.class, "net/neoforged/neoforge/client/RecipeBookManager", "findCategories");
    }
    public static java.util.Map<net.minecraft.client.RecipeBookCategories, java.util.List<net.minecraft.client.RecipeBookCategories>> getAggregateCategories() {
-      return null;
+      return (java.util.Map<net.minecraft.client.RecipeBookCategories, java.util.List<net.minecraft.client.RecipeBookCategories>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, null, RecipeBookManager.class, "net/neoforged/neoforge/client/RecipeBookManager", "getAggregateCategories");
    }
    public static java.util.List<net.minecraft.client.RecipeBookCategories> getCustomCategoriesOrEmpty(net.minecraft.world.inventory.RecipeBookType p0) {
-      return null;
+      return (java.util.List<net.minecraft.client.RecipeBookCategories>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, null, RecipeBookManager.class, "net/neoforged/neoforge/client/RecipeBookManager", "getCustomCategoriesOrEmpty");
    }
    public static void init() {
    }

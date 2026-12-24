@@ -24,7 +24,7 @@ public final class NegotiableNetworkComponent {
       this.optional = p3;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NegotiableNetworkComponent.class, "net/neoforged/neoforge/network/negotiation/NegotiableNetworkComponent", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -33,13 +33,13 @@ public final class NegotiableNetworkComponent {
       return false;
    }
    public net.minecraft.resources.ResourceLocation id() {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, NegotiableNetworkComponent.class, "net/neoforged/neoforge/network/negotiation/NegotiableNetworkComponent", "id");
    }
    public java.lang.String version() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NegotiableNetworkComponent.class, "net/neoforged/neoforge/network/negotiation/NegotiableNetworkComponent", "version");
    }
    public java.util.Optional<net.minecraft.network.protocol.PacketFlow> flow() {
-      return null;
+      return (java.util.Optional<net.minecraft.network.protocol.PacketFlow>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, NegotiableNetworkComponent.class, "net/neoforged/neoforge/network/negotiation/NegotiableNetworkComponent", "flow");
    }
    public boolean optional() {
       return false;

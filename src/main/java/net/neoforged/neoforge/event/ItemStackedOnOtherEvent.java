@@ -25,7 +25,7 @@ public class ItemStackedOnOtherEvent extends net.neoforged.bus.api.Event impleme
       return this.slot;
    }
    public net.minecraft.world.inventory.ClickAction getClickAction() {
-      return null;
+      return (net.minecraft.world.inventory.ClickAction)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.inventory.ClickAction.class, this, ItemStackedOnOtherEvent.class, "net/neoforged/neoforge/event/ItemStackedOnOtherEvent", "getClickAction");
    }
    public net.minecraft.world.entity.player.Player getPlayer() {
       return this.player;

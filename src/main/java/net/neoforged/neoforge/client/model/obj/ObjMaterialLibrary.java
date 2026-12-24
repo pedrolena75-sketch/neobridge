@@ -10,7 +10,7 @@ public class ObjMaterialLibrary {
       this.materials = null;
    }
    public net.neoforged.neoforge.client.model.obj.ObjMaterialLibrary.Material getMaterial(java.lang.String p0) {
-      return null;
+      return (net.neoforged.neoforge.client.model.obj.ObjMaterialLibrary.Material)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.obj.ObjMaterialLibrary.Material.class, this, ObjMaterialLibrary.class, "net/neoforged/neoforge/client/model/obj/ObjMaterialLibrary", "getMaterial");
    }
 
    public static class Material {

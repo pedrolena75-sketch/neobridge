@@ -32,10 +32,10 @@ public abstract class BaseMappedRegistry<T> implements net.minecraft.core.Regist
    public void addAlias(net.minecraft.resources.ResourceLocation p0, net.minecraft.resources.ResourceLocation p1) {
    }
    public net.minecraft.resources.ResourceLocation resolve(net.minecraft.resources.ResourceLocation p0) {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "resolve");
    }
    public net.minecraft.resources.ResourceKey<T> resolve(net.minecraft.resources.ResourceKey<T> p0) {
-      return null;
+      return (net.minecraft.resources.ResourceKey<T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceKey.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "resolve");
    }
    public int getId(net.minecraft.resources.ResourceKey<T> p0) {
       return 0;
@@ -48,9 +48,9 @@ public abstract class BaseMappedRegistry<T> implements net.minecraft.core.Regist
    protected abstract void registerIdMapping(net.minecraft.resources.ResourceKey<T> p0, int p1);
    protected abstract void unfreeze();
    public <A> A getData(net.neoforged.neoforge.registries.datamaps.DataMapType<T, A> p0, net.minecraft.resources.ResourceKey<T> p1) {
-      return null;
+      return (A)dev.neobridge.runtime.LateLink.stub(Object.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "getData");
    }
    public <A> java.util.Map<net.minecraft.resources.ResourceKey<T>, A> getDataMap(net.neoforged.neoforge.registries.datamaps.DataMapType<T, A> p0) {
-      return null;
+      return (java.util.Map<net.minecraft.resources.ResourceKey<T>, A>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "getDataMap");
    }
 }

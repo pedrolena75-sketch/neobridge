@@ -7,18 +7,18 @@ public class ArmorHurtEvent extends net.neoforged.neoforge.event.entity.living.L
       this.armorEntries = p0;
    }
    public net.minecraft.world.item.ItemStack getArmorItemStack(net.minecraft.world.entity.EquipmentSlot p0) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, ArmorHurtEvent.class, "net/neoforged/neoforge/event/entity/living/ArmorHurtEvent", "getArmorItemStack");
    }
    public java.lang.Float getOriginalDamage(net.minecraft.world.entity.EquipmentSlot p0) {
-      return null;
+      return (java.lang.Float)dev.neobridge.runtime.LateLink.stub(java.lang.Float.class, this, ArmorHurtEvent.class, "net/neoforged/neoforge/event/entity/living/ArmorHurtEvent", "getOriginalDamage");
    }
    public java.lang.Float getNewDamage(net.minecraft.world.entity.EquipmentSlot p0) {
-      return null;
+      return (java.lang.Float)dev.neobridge.runtime.LateLink.stub(java.lang.Float.class, this, ArmorHurtEvent.class, "net/neoforged/neoforge/event/entity/living/ArmorHurtEvent", "getNewDamage");
    }
    public void setNewDamage(net.minecraft.world.entity.EquipmentSlot p0, float p1) {
    }
    public java.util.Map<net.minecraft.world.entity.EquipmentSlot, net.neoforged.neoforge.event.entity.living.ArmorHurtEvent.ArmorEntry> getArmorMap() {
-      return null;
+      return (java.util.Map<net.minecraft.world.entity.EquipmentSlot, net.neoforged.neoforge.event.entity.living.ArmorHurtEvent.ArmorEntry>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, ArmorHurtEvent.class, "net/neoforged/neoforge/event/entity/living/ArmorHurtEvent", "getArmorMap");
    }
 
    public static class ArmorEntry {

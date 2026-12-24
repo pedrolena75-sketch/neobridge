@@ -8,13 +8,13 @@ public class ClimateSettingsBuilder {
    private ClimateSettingsBuilder(boolean p0, float p1, net.minecraft.world.level.biome.Biome.TemperatureModifier p2, float p3) {
    }
    public static net.neoforged.neoforge.common.world.ClimateSettingsBuilder copyOf(net.minecraft.world.level.biome.Biome.ClimateSettings p0) {
-      return null;
+      return (net.neoforged.neoforge.common.world.ClimateSettingsBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ClimateSettingsBuilder.class, null, ClimateSettingsBuilder.class, "net/neoforged/neoforge/common/world/ClimateSettingsBuilder", "copyOf");
    }
    public static net.neoforged.neoforge.common.world.ClimateSettingsBuilder create(boolean p0, float p1, net.minecraft.world.level.biome.Biome.TemperatureModifier p2, float p3) {
-      return null;
+      return (net.neoforged.neoforge.common.world.ClimateSettingsBuilder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.ClimateSettingsBuilder.class, null, ClimateSettingsBuilder.class, "net/neoforged/neoforge/common/world/ClimateSettingsBuilder", "create");
    }
    public net.minecraft.world.level.biome.Biome.ClimateSettings build() {
-      return null;
+      return (net.minecraft.world.level.biome.Biome.ClimateSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.biome.Biome.ClimateSettings.class, this, ClimateSettingsBuilder.class, "net/neoforged/neoforge/common/world/ClimateSettingsBuilder", "build");
    }
    public boolean hasPrecipitation() {
       return false;

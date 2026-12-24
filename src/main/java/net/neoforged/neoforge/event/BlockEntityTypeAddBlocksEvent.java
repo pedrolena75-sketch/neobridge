@@ -14,9 +14,9 @@ public class BlockEntityTypeAddBlocksEvent extends net.neoforged.bus.api.Event i
    private void addValidBlock(net.minecraft.world.level.block.Block p0, java.lang.Class<?> p1, java.util.Set<net.minecraft.world.level.block.Block> p2) {
    }
    private java.lang.Class<?> getCommonSuperClassForExistingValidBlocks(java.util.Set<net.minecraft.world.level.block.Block> p0) {
-      return null;
+      return (java.lang.Class<?>)dev.neobridge.runtime.LateLink.stub(java.lang.Class.class, this, BlockEntityTypeAddBlocksEvent.class, "net/neoforged/neoforge/event/BlockEntityTypeAddBlocksEvent", "getCommonSuperClassForExistingValidBlocks");
    }
    private static java.lang.Class<?> findClosestCommonSuper(java.lang.Class<?> p0, java.lang.Class<?> p1) {
-      return null;
+      return (java.lang.Class<?>)dev.neobridge.runtime.LateLink.stub(java.lang.Class.class, null, BlockEntityTypeAddBlocksEvent.class, "net/neoforged/neoforge/event/BlockEntityTypeAddBlocksEvent", "findClosestCommonSuper");
    }
 }

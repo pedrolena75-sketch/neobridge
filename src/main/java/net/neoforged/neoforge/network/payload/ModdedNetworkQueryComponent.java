@@ -19,7 +19,7 @@ public final class ModdedNetworkQueryComponent {
       this.optional = p3;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -28,13 +28,13 @@ public final class ModdedNetworkQueryComponent {
       return false;
    }
    public net.minecraft.resources.ResourceLocation id() {
-      return null;
+      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "id");
    }
    public java.lang.String version() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "version");
    }
    public java.util.Optional<net.minecraft.network.protocol.PacketFlow> flow() {
-      return null;
+      return (java.util.Optional<net.minecraft.network.protocol.PacketFlow>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "flow");
    }
    public boolean optional() {
       return false;

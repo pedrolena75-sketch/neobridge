@@ -17,6 +17,6 @@ public class LightPipelineAwareModelBlockRenderer extends net.minecraft.client.r
       return false;
    }
    public net.neoforged.neoforge.client.model.lighting.QuadLighter getQuadLighter(boolean p0) {
-      return null;
+      return (net.neoforged.neoforge.client.model.lighting.QuadLighter)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.lighting.QuadLighter.class, this, LightPipelineAwareModelBlockRenderer.class, "net/neoforged/neoforge/client/model/lighting/LightPipelineAwareModelBlockRenderer", "getQuadLighter");
    }
 }

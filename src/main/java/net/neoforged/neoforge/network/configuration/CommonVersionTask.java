@@ -5,12 +5,12 @@ public final class CommonVersionTask implements net.neoforged.neoforge.network.c
    public CommonVersionTask() {
    }
    public net.minecraft.server.network.ConfigurationTask.Type type() {
-      return null;
+      return (net.minecraft.server.network.ConfigurationTask.Type)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.network.ConfigurationTask.Type.class, this, CommonVersionTask.class, "net/neoforged/neoforge/network/configuration/CommonVersionTask", "type");
    }
    public void run(java.util.function.Consumer<net.minecraft.network.protocol.common.custom.CustomPacketPayload> p0) {
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, CommonVersionTask.class, "net/neoforged/neoforge/network/configuration/CommonVersionTask", "toString");
    }
    public final int hashCode() {
       return 0;

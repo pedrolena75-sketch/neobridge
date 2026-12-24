@@ -6,7 +6,7 @@ public final class BrewingRecipeRegistry {
       this.recipes = p0;
    }
    public net.minecraft.world.item.ItemStack getOutput(net.minecraft.world.item.ItemStack p0, net.minecraft.world.item.ItemStack p1) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, BrewingRecipeRegistry.class, "net/neoforged/neoforge/common/brewing/BrewingRecipeRegistry", "getOutput");
    }
    public boolean hasOutput(net.minecraft.world.item.ItemStack p0, net.minecraft.world.item.ItemStack p1) {
       return false;
@@ -18,7 +18,7 @@ public final class BrewingRecipeRegistry {
       return false;
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, BrewingRecipeRegistry.class, "net/neoforged/neoforge/common/brewing/BrewingRecipeRegistry", "toString");
    }
    public final int hashCode() {
       return 0;
@@ -27,6 +27,6 @@ public final class BrewingRecipeRegistry {
       return false;
    }
    public java.util.List<net.neoforged.neoforge.common.brewing.IBrewingRecipe> recipes() {
-      return null;
+      return (java.util.List<net.neoforged.neoforge.common.brewing.IBrewingRecipe>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, BrewingRecipeRegistry.class, "net/neoforged/neoforge/common/brewing/BrewingRecipeRegistry", "recipes");
    }
 }

@@ -12,13 +12,13 @@ public class ForwardingItemHandler implements net.neoforged.neoforge.items.IItem
       return 0;
    }
    public net.minecraft.world.item.ItemStack getStackInSlot(int p0) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, ForwardingItemHandler.class, "net/neoforged/neoforge/items/wrapper/ForwardingItemHandler", "getStackInSlot");
    }
    public net.minecraft.world.item.ItemStack insertItem(int p0, net.minecraft.world.item.ItemStack p1, boolean p2) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, ForwardingItemHandler.class, "net/neoforged/neoforge/items/wrapper/ForwardingItemHandler", "insertItem");
    }
    public net.minecraft.world.item.ItemStack extractItem(int p0, int p1, boolean p2) {
-      return null;
+      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, ForwardingItemHandler.class, "net/neoforged/neoforge/items/wrapper/ForwardingItemHandler", "extractItem");
    }
    public int getSlotLimit(int p0) {
       return 0;

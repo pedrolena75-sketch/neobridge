@@ -12,6 +12,6 @@ public class SpawnClusterSizeEvent extends net.neoforged.neoforge.event.entity.l
       this.size = p0;
    }
    public net.minecraft.world.entity.Mob getEntity() {
-      return null;
+      return (net.minecraft.world.entity.Mob)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.Mob.class, this, SpawnClusterSizeEvent.class, "net/neoforged/neoforge/event/entity/living/SpawnClusterSizeEvent", "getEntity");
    }
 }

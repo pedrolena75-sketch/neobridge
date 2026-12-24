@@ -14,16 +14,16 @@ public final class InsertingContents implements net.minecraft.network.chat.Compo
    public static void popTranslation() {
    }
    public <T> java.util.Optional<T> visit(net.minecraft.network.chat.FormattedText.ContentConsumer<T> p0) {
-      return null;
+      return (java.util.Optional<T>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, InsertingContents.class, "net/neoforged/neoforge/common/util/InsertingContents", "visit");
    }
    public <T> java.util.Optional<T> visit(net.minecraft.network.chat.FormattedText.StyledContentConsumer<T> p0, net.minecraft.network.chat.Style p1) {
-      return null;
+      return (java.util.Optional<T>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, InsertingContents.class, "net/neoforged/neoforge/common/util/InsertingContents", "visit");
    }
    public net.minecraft.network.chat.ComponentContents.Type<?> type() {
-      return null;
+      return (net.minecraft.network.chat.ComponentContents.Type<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.ComponentContents.Type.class, this, InsertingContents.class, "net/neoforged/neoforge/common/util/InsertingContents", "type");
    }
    public final java.lang.String toString() {
-      return null;
+      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, InsertingContents.class, "net/neoforged/neoforge/common/util/InsertingContents", "toString");
    }
    public final int hashCode() {
       return 0;

@@ -502,6 +502,17 @@ public final class LateLink {
       }
    }
 
+   /**
+    * Chamado pelos metodos por encher das classes escritas a partir das assinaturas do NeoForge. Antes devolviam
+    * null em silencio, o que rebentava no mod longe da causa e passava ao lado desta rede, que so apanha erros de
+    * ligacao. Agora registam-se como os outros, e o /neobridge tempo-real diz que metodos e que mod ficaram sem
+    * resposta -- que e a lista por onde se comeca a encher os corpos a serio.
+    */
+   public static Object stub(Class<?> type, Object self, Class<?> owner, String ownerName, String member) {
+      stubCalled(ownerName, member);
+      return defaultValue(type, self, owner);
+   }
+
    /** Valor inicial de um campo estatico de uma classe vazia (ex.: TagKey de Tags.Items -&gt; tag vazia). */
    public static Object staticDefault(String owner, String name, Class<?> type) {
       try {

@@ -7,6 +7,6 @@ public final class FrozenRegistrySyncCompletedPayload implements net.minecraft.n
    private FrozenRegistrySyncCompletedPayload() {
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.FrozenRegistrySyncCompletedPayload> type() {
-      return null;
+      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.FrozenRegistrySyncCompletedPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, FrozenRegistrySyncCompletedPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistrySyncCompletedPayload", "type");
    }
 }
