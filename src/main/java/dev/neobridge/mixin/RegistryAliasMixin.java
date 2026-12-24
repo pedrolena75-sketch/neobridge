@@ -20,16 +20,16 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(MappedRegistry.class)
 public abstract class RegistryAliasMixin<T> {
-   @ModifyReturnValue(method = "get(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;", at = @At("RETURN"))
+   @ModifyReturnValue(method = "getValue(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;", at = @At("RETURN"))
    private T neobridge$aliasValue(T value, ResourceLocation name) {
       ResourceLocation real = this.neobridge$alias(name, value != null);
-      return real == null ? value : this.neobridge$self().get(real);
+      return real == null ? value : this.neobridge$self().getValue(real);
    }
 
-   @ModifyReturnValue(method = "getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;", at = @At("RETURN"))
+   @ModifyReturnValue(method = "get(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;", at = @At("RETURN"))
    private Optional<Holder.Reference<T>> neobridge$aliasHolder(Optional<Holder.Reference<T>> value, ResourceLocation name) {
       ResourceLocation real = this.neobridge$alias(name, value.isPresent());
-      return real == null ? value : this.neobridge$self().getHolder(real);
+      return real == null ? value : this.neobridge$self().get(real);
    }
 
    @ModifyReturnValue(method = "containsKey(Lnet/minecraft/resources/ResourceLocation;)Z", at = @At("RETURN"))

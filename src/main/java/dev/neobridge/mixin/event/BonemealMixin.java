@@ -32,8 +32,10 @@ public abstract class BonemealMixin {
       Level level = context.getLevel();
       BlockPos pos = context.getClickedPos();
       BonemealEvent event = bus.post(new BonemealEvent(context.getPlayer(), level, pos, level.getBlockState(pos), context.getItemInHand()));
+      // O sidedSuccess(boolean) saiu no 1.21.4: o SUCCESS novo ja trata os dois lados
+      // (balanca o braco no cliente, consome no servidor), que era o que o antigo fazia.
       if (event.isCanceled()) {
-         cir.setReturnValue(event.isSuccessful() ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.FAIL);
+         cir.setReturnValue(event.isSuccessful() ? InteractionResult.SUCCESS : InteractionResult.FAIL);
       }
    }
 }

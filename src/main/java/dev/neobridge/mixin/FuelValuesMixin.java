@@ -30,7 +30,7 @@ public class FuelValuesMixin {
       }
 
       FurnaceFuelBurnTimeEvent event =
-            bus.post(new FurnaceFuelBurnTimeEvent(stack, cir.getReturnValueI(), RecipeType.SMELTING));
+            bus.post(new FurnaceFuelBurnTimeEvent(stack, cir.getReturnValueI(), RecipeType.SMELTING, (FuelValues)(Object)this));
       if (event.isCanceled()) {
          cir.setReturnValue(Math.max(0, event.getBurnTime()));
       }

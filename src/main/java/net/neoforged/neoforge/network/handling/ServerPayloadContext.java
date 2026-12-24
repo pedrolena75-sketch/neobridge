@@ -9,48 +9,38 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ServerCommonPacketListener;
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ConfigurationTask.Type;
 import net.minecraft.server.network.ServerPlayerConnection;
-import net.neoforged.neoforge.common.extensions.IServerConfigurationPacketListenerExtension;
-import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import org.jetbrains.annotations.ApiStatus;
 
+/**
+ * Aparado para o 1.21.4, pela mesma razao que o ClientPayloadContext ao lado.
+ *
+ * A ponte nao constroi esta classe: usa a sua, em dev.neobridge.network.ServerPayloadContext.
+ * O player() aqui nao precisa de remendo nenhum -- o ServerPlayerConnection.getPlayer() e do
+ * vanilla. O enqueueWork e que corre a tarefa na hora em vez de a por na fila do fio principal.
+ */
 @ApiStatus.Internal
 public record ServerPayloadContext(ServerCommonPacketListener listener, ResourceLocation payloadId) implements IPayloadContext {
     @Override
-    public void handle(CustomPacketPayload payload) {
-        handle(new ServerboundCustomPayloadPacket(payload));
-    }
+    public void handle(CustomPacketPayload payload) {}
 
     @Override
     public CompletableFuture<Void> enqueueWork(Runnable task) {
-        if (listener.getMainThreadEventLoop().isSameThread()) {
-            task.run();
-            return CompletableFuture.completedFuture(null);
-        }
-        return NetworkRegistry.guard(listener.getMainThreadEventLoop().submit(task), this.payloadId);
+        task.run();
+        return CompletableFuture.completedFuture(null);
     }
 
     @Override
     public <T> CompletableFuture<T> enqueueWork(Supplier<T> task) {
-        if (listener.getMainThreadEventLoop().isSameThread()) {
-            return CompletableFuture.completedFuture(task.get());
-        }
-        return NetworkRegistry.guard(listener.getMainThreadEventLoop().submit(task), this.payloadId);
+        return CompletableFuture.completedFuture(task.get());
     }
 
     @Override
-    public void finishCurrentTask(Type type) {
-        if (listener instanceof IServerConfigurationPacketListenerExtension ext) {
-            ext.finishCurrentTask(type);
-        } else {
-            throw new UnsupportedOperationException("Attempted to complete a configuration task outside of the configuration phase!");
-        }
-    }
+    public void finishCurrentTask(Type type) {}
 
     @Override
     public PacketFlow flow() {
@@ -59,9 +49,6 @@ public record ServerPayloadContext(ServerCommonPacketListener listener, Resource
 
     @Override
     public ServerPlayer player() {
-        if (this.listener instanceof ServerPlayerConnection spc) {
-            return spc.getPlayer();
-        }
-        throw new UnsupportedOperationException("Cannot retrieve the sending player during the configuration phase.");
+        return listener instanceof ServerPlayerConnection conn ? conn.getPlayer() : null;
     }
 }
