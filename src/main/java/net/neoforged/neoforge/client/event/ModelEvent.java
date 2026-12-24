@@ -9,7 +9,6 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
-import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 
 public abstract class ModelEvent extends Event {
    protected ModelEvent() {
@@ -82,10 +81,4 @@ public abstract class ModelEvent extends Event {
       }
    }
 
-   /** Carregadores de geometria ("loader" nos JSON dos modelos): ver dev.neobridge.client.GeometryLoaders. */
-   public static class RegisterGeometryLoaders extends ModelEvent implements IModBusEvent {
-      public void register(ResourceLocation key, IGeometryLoader<?> loader) {
-         dev.neobridge.client.GeometryLoaders.register(key, loader);
-      }
-   }
 }

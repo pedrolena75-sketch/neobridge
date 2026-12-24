@@ -2,7 +2,6 @@ package dev.neobridge;
 
 import dev.neobridge.bridge.BiomeModifierBridge;
 import dev.neobridge.bridge.CreativeTabBridge;
-import dev.neobridge.bridge.FuelBridge;
 import dev.neobridge.bridge.GameEventBridge;
 import dev.neobridge.compat.CustomIngredientBridge;
 import dev.neobridge.ext.PersistentData;
@@ -82,7 +81,6 @@ public final class NeoBridgeInit implements ModInitializer {
             }
          });
          CreativeTabBridge.install();
-         FuelBridge.install();
          DataMapLoader.install();
          dev.neobridge.ext.ElytraBridge.install();
          GlobalLootModifiers.install();

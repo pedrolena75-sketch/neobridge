@@ -52,7 +52,6 @@ public final class NeoBridgeClient implements ClientModInitializer {
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Block(), "registrar cores de blocos");
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Item(), "registrar cores de itens");
       registerSpawnEggColors();
-      NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders(), "registrar geometrias");
       NeoModManager.postToAll(c -> new RegisterParticleProvidersEvent(), "registrar particulas");
       registerClientExtensions();
       NeoModManager.postToAll(c -> new RegisterMenuScreensEvent(), "registrar telas de menu");

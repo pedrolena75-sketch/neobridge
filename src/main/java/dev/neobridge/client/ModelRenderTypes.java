@@ -125,15 +125,9 @@ public final class ModelRenderTypes {
          return 0;
       }
 
-      int best = rank(GeometryLoaders.renderType(model));
-      BlockModel owner = GeometryLoaders.withGeometry(model);
-      if (owner != null && ((GeometryLoaders.Holder)owner).neobridge$ownGeometry() instanceof CompositeGeometry composite) {
-         for (BlockModel child : composite.children()) {
-            best = Math.max(best, rank(child));
-         }
-      }
-
-      return best;
+      // a geometria propria do NeoForge esta em api-morta-no-1.21.4/modelos/: o sistema de modelos mudou no 1.21.4
+      // e as classes dela foram apagadas a montante. Sem ela nao ha render type proprio a somar aqui.
+      return 0;
    }
 
    private static int rank(@Nullable ResourceLocation type) {
