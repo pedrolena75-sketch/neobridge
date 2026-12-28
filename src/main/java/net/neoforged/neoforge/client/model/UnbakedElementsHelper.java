@@ -48,7 +48,10 @@ public final class UnbakedElementsHelper {
      * The {@link Direction#NORTH} and {@link Direction#SOUTH} faces take up the whole surface.
      */
     public static List<BlockElement> createUnbakedItemElements(int layerIndex, TextureAtlasSprite sprite, @Nullable ExtraFaceData faceData) {
-       return (List<BlockElement>)dev.neobridge.runtime.LateLink.stub(List.class, null, UnbakedElementsHelper.class, "net/neoforged/neoforge/client/model/UnbakedElementsHelper", "createUnbakedItemElements");
+        var elements = ITEM_MODEL_GENERATOR.processFrames(layerIndex, "layer" + layerIndex, sprite.contents());
+        ClientHooks.fixItemModelSeams(elements, sprite);
+        // shortcut: a cor e a luz por face (faceData) sao do patch do NeoForge; o BlockElement da vanilla nao as leva
+        return elements;
     }
 
     /**
@@ -145,6 +148,16 @@ public final class UnbakedElementsHelper {
      * Bakes a list of {@linkplain BlockElement block elements} and feeds the baked quads to a {@linkplain IModelBuilder model builder}.
      */
     public static void bakeElements(IModelBuilder<?> builder, List<BlockElement> elements, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState) {
+        for (BlockElement element : elements) {
+            element.faces.forEach((side, face) -> {
+                var sprite = spriteGetter.apply(new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.parse(face.texture())));
+                BakedQuad quad = SimpleBakedModel.bakeFace(element, face, sprite, side, modelState);
+                if (face.cullForDirection() == null)
+                    builder.addUnculledFace(quad);
+                else
+                    builder.addCulledFace(Direction.rotate(modelState.getRotation().getMatrix(), face.cullForDirection()), quad);
+            });
+        }
     }
 
     /**
@@ -162,6 +175,9 @@ public final class UnbakedElementsHelper {
      * {@return a {@link ModelState} that combines the existing model state and the {@linkplain Transformation root transform}}
      */
     public static ModelState composeRootTransformIntoModelState(ModelState modelState, Transformation rootTransform) {
-       return (ModelState)dev.neobridge.runtime.LateLink.stub(ModelState.class, null, UnbakedElementsHelper.class, "net/neoforged/neoforge/client/model/UnbakedElementsHelper", "composeRootTransformIntoModelState");
+        // Move the origin of the root transform as if the negative corner were the block center to match the way the
+        // ModelState transform is applied in the FaceBakery by moving the vertices to be centered on that corner
+        rootTransform = ((net.neoforged.neoforge.common.extensions.ITransformationExtension)(Object)rootTransform).applyOrigin(new Vector3f(-.5F, -.5F, -.5F));
+        return new SimpleModelState(modelState.getRotation().compose(rootTransform), modelState.isUvLocked());
     }
 }

@@ -53,7 +53,54 @@ public class ReloadListenerSort {
      * @throws IllegalArgumentException if cycles were detected in the dependency graph.
      */
     public static List<PreparableReloadListener> sortListeners(NameLookup lookup, MutableGraph<PreparableReloadListener> graph, Map<ResourceLocation, PreparableReloadListener> registry, PreparableReloadListener lastVanilla) {
-       return (List<PreparableReloadListener>)dev.neobridge.runtime.LateLink.stub(List.class, null, ReloadListenerSort.class, "net/neoforged/neoforge/resource/ReloadListenerSort", "sortListeners");
+        // For any entries without a dependency, ensure they depend on the last vanilla loader.
+        for (Map.Entry<ResourceLocation, PreparableReloadListener> entry : registry.entrySet()) {
+            if (needsToBeLinkedToVanilla(lookup, graph, entry.getValue())) {
+                graph.putEdge(lastVanilla, entry.getValue());
+            }
+        }
+
+        // Then build the index mapping in a way that can be used as a comparator to preserve insertion order.
+        Object2IntMap<PreparableReloadListener> insertionOrder = new Object2IntOpenHashMap<>();
+        int idx = 0;
+        for (PreparableReloadListener listener : registry.values()) {
+            insertionOrder.put(listener, idx++);
+        }
+
+        // Then do the sort.
+        try {
+            List<PreparableReloadListener> sorted = TopologicalSort.topologicalSort(graph, Comparator.comparingInt(insertionOrder::getInt));
+            return Collections.unmodifiableList(sorted);
+        } catch (CyclePresentException ex) {
+            // If a cycle is found, we have to transform the information in the exception back into the registered keys.
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            Set<Set<PreparableReloadListener>> cycles = (Set)ex.getCycles();
+            Set<Set<ResourceLocation>> keyedCycles = cycles.stream().map(set -> {
+                return set.stream().map(lookup::apply).collect(Collectors.toCollection(LinkedHashSet::new));
+            }).collect(Collectors.toSet());
+
+            // Finally, build a real error message and re-throw.
+            StringBuilder sb = new StringBuilder();
+            sb.append("Cycles were detected during reload listener sorting:").append('\n');
+
+            idx = 0;
+            for (Set<ResourceLocation> cycle : keyedCycles) {
+                StringBuilder msg = new StringBuilder();
+
+                msg.append(idx++).append(": ");
+
+                for (ResourceLocation key : cycle) {
+                    msg.append(key).append("->");
+                }
+
+                msg.append(cycle.iterator().next());
+
+                sb.append(msg);
+                sb.append('\n');
+            }
+
+            throw new IllegalArgumentException(sb.toString());
+        }
     }
 
     /**

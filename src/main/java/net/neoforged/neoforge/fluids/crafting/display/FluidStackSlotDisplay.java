@@ -27,9 +27,11 @@ public record FluidStackSlotDisplay(FluidStack stack) implements SlotDisplay {
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidStackSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             FluidStack.STREAM_CODEC, FluidStackSlotDisplay::stack, FluidStackSlotDisplay::new);
 
+    public static final SlotDisplay.Type<FluidStackSlotDisplay> TYPE = new SlotDisplay.Type<>(MAP_CODEC, STREAM_CODEC);
+
     @Override
     public SlotDisplay.Type<FluidStackSlotDisplay> type() {
-       return (SlotDisplay.Type<FluidStackSlotDisplay>)dev.neobridge.runtime.LateLink.stub(SlotDisplay.Type.class, this, FluidStackSlotDisplay.class, "net/neoforged/neoforge/fluids/crafting/display/FluidStackSlotDisplay", "type");
+        return TYPE;
     }
 
     @Override

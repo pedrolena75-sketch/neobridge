@@ -89,6 +89,9 @@ public final class NeoForgeRecipeProvider extends VanillaRecipeProvider {
         // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
         // Fica como metodo proprio, para o nome nao sair da API.
         public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+            Recipe<?> modified = enhance(id, recipe);
+            if (modified != null)
+                dev.neobridge.compat.VanillaStatics.recipeAccept(output, id.location(), modified, null, conditions);
         }
 
         @Nullable
@@ -133,7 +136,31 @@ public final class NeoForgeRecipeProvider extends VanillaRecipeProvider {
 
         @Nullable
         private Ingredient enhance(ResourceKey<Recipe<?>> name, Ingredient vanilla) {
-           return (Ingredient)dev.neobridge.runtime.LateLink.stub(Ingredient.class, this, NeoForgeRecipeProvider.InterceptingRecipeOutput.class, "net/neoforged/neoforge/common/data/internal/NeoForgeRecipeProvider$InterceptingRecipeOutput", "enhance");
+            if (excludes.contains(name))
+                return null;
+
+            return vanilla.values.unwrap().map(
+                    tagKey -> null,
+                    items -> {
+                        if (items.size() == 1) {
+                            var specialReplacement = specialReplacements.get(items.getFirst().value());
+                            if (specialReplacement != null) {
+                                return specialReplacement;
+                            }
+
+                            var replacement = replacements.get(items.getFirst().value());
+                            if (replacement != null) {
+                                return Ingredient.of(this.items.getOrThrow(replacement));
+                            }
+                        }
+
+                        for (var holder : items) {
+                            if (replacements.containsKey(holder.value())) {
+                                throw new IllegalArgumentException("Cannot replace '%s' which is part of a multi-item ingredient.".formatted(holder.value()));
+                            }
+                        }
+                        return null;
+                    });
         }
        
        // Gerado para o 1.21.4: o InterceptingRecipeOutput so declarava a forma publica e este

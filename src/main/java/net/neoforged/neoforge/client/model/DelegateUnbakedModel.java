@@ -23,7 +23,9 @@ public abstract class DelegateUnbakedModel implements ExtendedUnbakedModel {
 
     @Override
     public BakedModel bake(TextureSlots textures, ModelBaker baker, ModelState modelState, boolean useAmbientOcclusion, boolean usesBlockLight, ItemTransforms itemTransforms, ContextMap additionalProperties) {
-       return (BakedModel)dev.neobridge.runtime.LateLink.stub(BakedModel.class, this, DelegateUnbakedModel.class, "net/neoforged/neoforge/client/model/DelegateUnbakedModel", "bake");
+        return this.wrapped instanceof ExtendedUnbakedModel extended
+            ? extended.bake(textures, baker, modelState, useAmbientOcclusion, usesBlockLight, itemTransforms, additionalProperties)
+            : this.wrapped.bake(textures, baker, modelState, useAmbientOcclusion, usesBlockLight, itemTransforms);
     }
 
     @Override
@@ -60,8 +62,10 @@ public abstract class DelegateUnbakedModel implements ExtendedUnbakedModel {
         return this.wrapped.getParent();
     }
 
-    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
-    // Fica como metodo proprio, para o nome nao sair da API.
+    @Override
     public void fillAdditionalProperties(ContextMap.Builder propertiesBuilder) {
+        if (this.wrapped instanceof ExtendedUnbakedModel extended) {
+            extended.fillAdditionalProperties(propertiesBuilder);
+        }
     }
 }

@@ -14,5 +14,11 @@ public final class NeoBridgePreLaunch implements PreLaunchEntrypoint {
       } catch (Throwable var2) {
          NeoBridge.LOG.error("Falha ao preparar mods NeoForge; eles nao serao carregados", var2);
       }
+
+      try {
+         dev.neobridge.runtime.MixinAudit.runIfAsked();
+      } catch (ReflectiveOperationException e) {
+         NeoBridge.LOG.error("A autoverificacao dos mixins nao correu", e);
+      }
    }
 }

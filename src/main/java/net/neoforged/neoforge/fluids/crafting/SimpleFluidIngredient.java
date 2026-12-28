@@ -39,6 +39,11 @@ public class SimpleFluidIngredient extends FluidIngredient {
     static final StreamCodec<RegistryFriendlyByteBuf, SimpleFluidIngredient> CONTENTS_STREAM_CODEC = ByteBufCodecs.holderSet(Registries.FLUID)
             .map(SimpleFluidIngredient::new, SimpleFluidIngredient::fluidSet);
 
+    /** Um so, porque o registo procura o tipo pela instancia; a parte, para nascer depois dos codecs. */
+    public static final class Tipo {
+        public static final FluidIngredientType<SimpleFluidIngredient> INSTANCE = FluidIngredientCodecs.simpleType();
+    }
+
     private final HolderSet<Fluid> values;
 
     public SimpleFluidIngredient(HolderSet<Fluid> values) {
@@ -69,7 +74,7 @@ public class SimpleFluidIngredient extends FluidIngredient {
 
     @Override
     public FluidIngredientType<?> getType() {
-       return (FluidIngredientType<?>)dev.neobridge.runtime.LateLink.stub(FluidIngredientType.class, this, SimpleFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/SimpleFluidIngredient", "getType");
+        return Tipo.INSTANCE;
     }
 
     @Override

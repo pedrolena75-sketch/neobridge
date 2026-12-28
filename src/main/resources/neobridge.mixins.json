@@ -79,7 +79,8 @@
     "ext.PacketFlowExtensionMixin",
     "ext.PlayerExtensionMixin",
     "ext.ServerCommonPacketListenerMixin",
-    "ext.SlotMixin"
+    "ext.SlotMixin",
+    "ext.TransformationExtensionMixin"
   ],
   "client": [
     "client.GuiRenderMixin",
@@ -117,6 +118,7 @@
     "ext.client.ClientCommonPacketListenerMixin",
     "ext.client.CreativeScreenPagesMixin",
     "ext.client.EntityRenderDispatcherMixin",
+    "ext.client.RenderStateExtensionMixin",
     "ext.client.ScreenMixin"
   ],
   "injectors": {

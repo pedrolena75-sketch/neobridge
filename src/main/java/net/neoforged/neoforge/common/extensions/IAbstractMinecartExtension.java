@@ -26,7 +26,7 @@ public interface IAbstractMinecartExtension {
    }
 
    default boolean canBeRidden() {
-      return false;
+      return this.self().isRideable();
    }
 
    default boolean canUseRail() {
@@ -49,6 +49,6 @@ public interface IAbstractMinecartExtension {
    }
 
    default boolean isPoweredCart() {
-      return false;
+      return this.self().isFurnace();
    }
 }

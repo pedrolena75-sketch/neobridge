@@ -42,11 +42,20 @@ public final class EventHooks {
    }
 
    public static boolean doPlayerHarvestCheck(Player player, BlockState state, BlockGetter level, BlockPos pos) {
-      return false;
+      return NeoForge.EVENT_BUS.post(new PlayerEvent.HarvestCheck(player, state, level, pos, player.hasCorrectToolForDrops(state))).canHarvest();
    }
 
    public static boolean canEntityGrief(Level level, Entity entity) {
-      return false;
+      return level instanceof net.minecraft.server.level.ServerLevel server && canEntityGrief(server, entity);
+   }
+
+   /** A forma do 1.21.4: as regras do jogo so existem no servidor. */
+   public static boolean canEntityGrief(net.minecraft.server.level.ServerLevel level, Entity entity) {
+      if (entity == null) {
+         return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+      }
+
+      return NeoForge.EVENT_BUS.post(new EntityMobGriefingEvent(level, entity)).canGrief();
    }
 
    public static float getBreakSpeed(Player player, BlockState state, float original, BlockPos pos) {
@@ -59,6 +68,11 @@ public final class EventHooks {
    }
 
    public static void firePlayerSmeltedEvent(Player player, ItemStack smelted) {
+      firePlayerSmeltedEvent(player, smelted, smelted.getCount());
+   }
+
+   public static void firePlayerSmeltedEvent(Player player, ItemStack smelted, int amountRemoved) {
+      NeoForge.EVENT_BUS.post(new PlayerEvent.ItemSmeltedEvent(player, smelted, amountRemoved));
    }
 
    /** @return true se o evento foi cancelado */

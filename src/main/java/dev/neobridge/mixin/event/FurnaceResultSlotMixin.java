@@ -16,11 +16,13 @@ public abstract class FurnaceResultSlotMixin {
    @Shadow
    @Final
    private Player player;
+   @Shadow
+   private int removeCount;
 
    @Inject(method = "checkTakeAchievements", at = @At("HEAD"))
    private void neobridge$smelted(ItemStack stack, CallbackInfo ci) {
       if (!stack.isEmpty()) {
-         EventHooks.firePlayerSmeltedEvent(this.player, stack);
+         EventHooks.firePlayerSmeltedEvent(this.player, stack, this.removeCount);
       }
    }
 }

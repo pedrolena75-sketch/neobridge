@@ -33,5 +33,7 @@ public final class FeatureFlagLoader {
     private FeatureFlagLoader() {}
 
     public static void loadModdedFlags(FeatureFlagRegistry.Builder builder) {
+        // shortcut: ninguem chama isto; as flags de mods pedem um mixin no FeatureFlags antes do registo fechar
+        dev.neobridge.runtime.LateLink.stubCalled("net/neoforged/neoforge/common/util/flag/FeatureFlagLoader", "loadModdedFlags");
     }
 }

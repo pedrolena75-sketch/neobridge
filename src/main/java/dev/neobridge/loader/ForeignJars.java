@@ -37,7 +37,7 @@ final class ForeignJars {
    }
 
    static String minecraft() {
-      return FabricLoader.getInstance().getModContainer("minecraft").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("1.21.1");
+      return FabricLoader.getInstance().getModContainer("minecraft").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("1.21.4");
    }
 
    /** Jar que nao e um mod NeoForge para o Fabric (o NeoModScanner recusou-o): o que e, ou null se nao for nada conhecido. */

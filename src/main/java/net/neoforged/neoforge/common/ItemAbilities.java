@@ -160,4 +160,32 @@ public class ItemAbilities {
     private static Set<ItemAbility> of(ItemAbility... actions) {
         return Stream.of(actions).collect(Collectors.toCollection(Sets::newIdentityHashSet));
     }
+
+   /** No NeoForge cada item da vanilla responde por si (patches); aqui responde-se por todos. */
+   public static boolean vanillaDefault(net.minecraft.world.item.ItemStack stack, ItemAbility ability) {
+      net.minecraft.world.item.Item item = stack.getItem();
+      if (item instanceof net.minecraft.world.item.AxeItem) {
+         return DEFAULT_AXE_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.PickaxeItem) {
+         return DEFAULT_PICKAXE_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.ShovelItem) {
+         return DEFAULT_SHOVEL_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.HoeItem) {
+         return DEFAULT_HOE_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.SwordItem) {
+         return DEFAULT_SWORD_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.ShearsItem) {
+         return DEFAULT_SHEARS_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.ShieldItem) {
+         return DEFAULT_SHIELD_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.FishingRodItem) {
+         return DEFAULT_FISHING_ROD_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.TridentItem) {
+         return DEFAULT_TRIDENT_ACTIONS.contains(ability);
+      } else if (item instanceof net.minecraft.world.item.BrushItem) {
+         return DEFAULT_BRUSH_ACTIONS.contains(ability);
+      } else {
+         return item instanceof net.minecraft.world.item.FlintAndSteelItem ? DEFAULT_FLINT_ACTIONS.contains(ability) : false;
+      }
+   }
 }

@@ -34,9 +34,11 @@ public record FluidTagSlotDisplay(TagKey<Fluid> tag) implements SlotDisplay {
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidTagSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             TagKey.streamCodec(Registries.FLUID), FluidTagSlotDisplay::tag, FluidTagSlotDisplay::new);
 
+    public static final SlotDisplay.Type<FluidTagSlotDisplay> TYPE = new SlotDisplay.Type<>(MAP_CODEC, STREAM_CODEC);
+
     @Override
     public SlotDisplay.Type<FluidTagSlotDisplay> type() {
-       return (SlotDisplay.Type<FluidTagSlotDisplay>)dev.neobridge.runtime.LateLink.stub(SlotDisplay.Type.class, this, FluidTagSlotDisplay.class, "net/neoforged/neoforge/fluids/crafting/display/FluidTagSlotDisplay", "type");
+        return TYPE;
     }
 
     @Override

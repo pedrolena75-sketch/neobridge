@@ -50,15 +50,20 @@ public interface IItemExtension {
    }
 
    default boolean canPerformAction(ItemStack stack, ItemAbility itemAbility) {
-      return false;
+      return ItemAbilities.vanillaDefault(stack, itemAbility);
    }
 
    default boolean hasCraftingRemainingItem(ItemStack stack) {
-      return false;
+      return !this.getCraftingRemainingItem(stack).isEmpty();
    }
 
    default ItemStack getCraftingRemainingItem(ItemStack itemStack) {
-      return (ItemStack)dev.neobridge.runtime.LateLink.stub(ItemStack.class, this, IItemExtension.class, "net/neoforged/neoforge/common/extensions;/IItemExtension", "getCraftingRemainingItem");
+      return this.self().getCraftingRemainder();
+   }
+
+   /** O nome do 1.21.4. */
+   default ItemStack getCraftingRemainder(ItemStack itemStack) {
+      return this.getCraftingRemainingItem(itemStack);
    }
 
    default boolean isRepairable(ItemStack stack) {
@@ -67,11 +72,12 @@ public interface IItemExtension {
 
    /** Asas de mods (elytra do Mekanism, MekaSuit): ligadas ao voo pelo ElytraBridge. */
    default boolean canElytraFly(ItemStack stack, LivingEntity entity) {
-      return false;
+      // no 1.21.4 voa quem tiver o componente GLIDER, e a vanilla ja o trata
+      return LivingEntity.canGlideUsing(stack, net.minecraft.world.entity.EquipmentSlot.CHEST);
    }
 
    default boolean elytraFlightTick(ItemStack stack, LivingEntity entity, int flightTicks) {
-      return false;
+      return this.canElytraFly(stack, entity); // o gasto da peca e da vanilla (updateFallFlying)
    }
 
    default int getBurnTime(ItemStack itemStack, RecipeType<?> recipeType, FuelValues fuelValues) {
@@ -119,7 +125,7 @@ public interface IItemExtension {
    }
 
    default ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
-      return (ItemAttributeModifiers)dev.neobridge.runtime.LateLink.stub(ItemAttributeModifiers.class, this, IItemExtension.class, "net/neoforged/neoforge/common/extensions;/IItemExtension", "getDefaultAttributeModifiers");
+      return this.self().components().getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
    }
 
    default int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
@@ -147,7 +153,7 @@ public interface IItemExtension {
    }
 
    default boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
-      return false;
+      return stack.is(net.minecraft.tags.ItemTags.PIGLIN_SAFE_ARMOR);
    }
 
    default void onStopUsing(ItemStack stack, LivingEntity entity, int count) {

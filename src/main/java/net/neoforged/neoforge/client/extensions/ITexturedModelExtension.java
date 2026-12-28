@@ -14,7 +14,7 @@ public interface ITexturedModelExtension {
      * Returns a new textured model holding the modified {@link ModelTemplate}
      */
     default TexturedModel updateTemplate(UnaryOperator<ModelTemplate> modifier) {
-       return (TexturedModel)dev.neobridge.runtime.LateLink.stub(TexturedModel.class, this, ITexturedModelExtension.class, "net/neoforged/neoforge/client/extensions/ITexturedModelExtension", "updateTemplate");
+        return new TexturedModel(self().getMapping(), modifier.apply(self().getTemplate()));
     }
 
     private TexturedModel self() {
@@ -26,7 +26,10 @@ public interface ITexturedModelExtension {
          * Returns a new provider which mutates the backing {@link ModelTemplate}
          */
         default TexturedModel.Provider updateTemplate(UnaryOperator<ModelTemplate> modifier) {
-           return (TexturedModel.Provider)dev.neobridge.runtime.LateLink.stub(TexturedModel.Provider.class, this, ITexturedModelExtension.Provider.class, "net/neoforged/neoforge/client/extensions/ITexturedModelExtension$Provider", "updateTemplate");
+            return block -> {
+                TexturedModel model = self().get(block);
+                return new TexturedModel(model.getMapping(), modifier.apply(model.getTemplate()));
+            };
         }
 
         private TexturedModel.Provider self() {

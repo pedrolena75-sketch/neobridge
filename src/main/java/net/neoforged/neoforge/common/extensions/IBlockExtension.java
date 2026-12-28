@@ -65,7 +65,12 @@ public interface IBlockExtension {
    }
 
    default ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
-      return (ItemStack)dev.neobridge.runtime.LateLink.stub(ItemStack.class, this, IBlockExtension.class, "net/neoforged/neoforge/common/extensions/IBlockExtension", "getCloneItemStack");
+      return state.getCloneItemStack(level, pos, false);
+   }
+
+   /** A forma do 1.21.4 (o HitResult saiu, entrou o "com os dados do bloco"). */
+   default ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
+      return this.getCloneItemStack(state, null, level, pos, player);
    }
 
    default float getFriction(BlockState state, LevelReader level, BlockPos pos, Entity entity) {
@@ -123,6 +128,14 @@ public interface IBlockExtension {
    }
 
    default void onBlockExploded(BlockState state, Level level, BlockPos pos, Explosion explosion) {
+      level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+      if (level instanceof net.minecraft.server.level.ServerLevel server) {
+         this.self().wasExploded(server, pos, explosion);
+      }
+   }
+
+   default void onBlockExploded(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, Explosion explosion) {
+      this.onBlockExploded(state, (Level)level, pos, explosion);
    }
 
    default boolean canStickTo(BlockState state, BlockState other) {

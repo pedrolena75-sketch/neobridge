@@ -44,7 +44,7 @@ public class AddServerReloadListenersEvent extends SortedReloadListenerEvent {
      * @return The condition context for the currently active reload.
      */
     public ICondition.IContext getConditionContext() {
-       return (ICondition.IContext)dev.neobridge.runtime.LateLink.stub(ICondition.IContext.class, this, AddServerReloadListenersEvent.class, "net/neoforged/neoforge/event/AddServerReloadListenersEvent", "getConditionContext");
+        return ICondition.IContext.EMPTY;
     }
 
     /**

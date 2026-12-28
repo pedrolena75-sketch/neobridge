@@ -509,4 +509,12 @@ public final class ModelExt {
    public static net.minecraft.client.particle.TerrainParticle updateSprite(net.minecraft.client.particle.TerrainParticle particle, BlockState state, BlockPos pos) {
       return particle;
    }
+
+   /** ModelBaker.findSprite do NeoForge. */
+   public static TextureAtlasSprite findSprite(
+      net.minecraft.client.resources.model.ModelBaker baker, net.minecraft.client.renderer.block.model.TextureSlots slots, String slotName
+   ) {
+      net.minecraft.client.resources.model.Material material = slots.getMaterial(slotName);
+      return material != null ? baker.sprites().get(material) : baker.sprites().reportMissingReference(slotName);
+   }
 }

@@ -28,7 +28,11 @@ public final class CompoundFluidIngredient extends FluidIngredient {
    }
 
    public static FluidIngredient of(List<FluidIngredient> children) {
-      return (FluidIngredient)dev.neobridge.runtime.LateLink.stub(FluidIngredient.class, null, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "of");
+      if (children.isEmpty()) {
+         return EmptyFluidIngredient.INSTANCE;
+      }
+
+      return children.size() == 1 ? children.get(0) : new CompoundFluidIngredient(children);
    }
 
    // No 1.21.4 o FluidIngredient ja declara of(Stream<Fluid>) publico; as duas apagam para of(Stream),
@@ -49,7 +53,7 @@ public final class CompoundFluidIngredient extends FluidIngredient {
    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
    // Fica como metodo proprio, para o nome nao sair da API.
    protected Stream<FluidStack> generateStacks() {
-      return (Stream<FluidStack>)dev.neobridge.runtime.LateLink.stub(Stream.class, this, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "generateStacks");
+      return this.fluids().stream().map(h -> new FluidStack(h, net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME));
    }
 
    @Override
@@ -75,6 +79,6 @@ public final class CompoundFluidIngredient extends FluidIngredient {
    // Gerado para o 1.21.4: o CompoundFluidIngredient so declarava a forma publica e este
    // metodo abstrato do supertipo ficou por implementar.
    protected java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> generateFluids() {
-      return java.util.stream.Stream.empty();
+      return this.children.stream().flatMap(FluidIngredient::generateFluids);
    }
 }

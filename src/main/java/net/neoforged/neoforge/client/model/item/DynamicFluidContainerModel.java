@@ -81,7 +81,69 @@ public class DynamicFluidContainerModel implements ItemModel {
     }
 
     private ItemModel bakeModelForFluid(Fluid fluid) {
-       return (ItemModel)dev.neobridge.runtime.LateLink.stub(ItemModel.class, this, DynamicFluidContainerModel.class, "net/neoforged/neoforge/client/model/item/DynamicFluidContainerModel", "bakeModelForFluid");
+        var sprites = bakingContext.blockModelBaker().sprites();
+
+        Material particleLocation = unbakedModel.textures.particle.map(ClientHooks::getBlockMaterial).orElse(null);
+        Material baseLocation = unbakedModel.textures.base.map(ClientHooks::getBlockMaterial).orElse(null);
+        Material fluidMaskLocation = unbakedModel.textures.fluid.map(ClientHooks::getBlockMaterial).orElse(null);
+        Material coverLocation = unbakedModel.textures.cover.map(ClientHooks::getBlockMaterial).orElse(null);
+
+        TextureAtlasSprite baseSprite = baseLocation != null ? sprites.get(baseLocation) : null;
+        TextureAtlasSprite fluidSprite = fluid != Fluids.EMPTY ? sprites.get(ClientHooks.getBlockMaterial(IClientFluidTypeExtensions.of(fluid).getStillTexture())) : null;
+        TextureAtlasSprite coverSprite = (coverLocation != null && (!unbakedModel.coverIsMask || baseLocation != null)) ? sprites.get(coverLocation) : null;
+
+        TextureAtlasSprite particleSprite = particleLocation != null ? sprites.get(particleLocation) : null;
+
+        if (particleSprite == null) particleSprite = fluidSprite;
+        if (particleSprite == null) particleSprite = baseSprite;
+        if (particleSprite == null && !unbakedModel.coverIsMask) particleSprite = coverSprite;
+
+        // If the fluid is lighter than air, rotate 180deg to turn it upside down
+        ModelState state = BlockModelRotation.X0_Y0;
+        if (unbakedModel.flipGas && fluid != Fluids.EMPTY && net.neoforged.neoforge.fluids.FluidType.of(fluid).isLighterThanAir()) {
+            state = new SimpleModelState(
+                    state.getRotation().compose(
+                            new Transformation(null, new Quaternionf(0, 0, 1, 0), null, null)));
+        }
+
+        // We need to disable GUI 3D and block lighting for this to render properly
+        var modelBuilder = UnbakedCompositeModel.Baked.builder(true, false, false, particleSprite, itemTransforms);
+
+        var normalRenderTypes = getLayerRenderTypes(false);
+
+        if (baseLocation != null) {
+            // Base texture
+            var unbaked = UnbakedElementsHelper.createUnbakedItemElements(0, baseSprite);
+            var quads = UnbakedElementsHelper.bakeElements(unbaked, $ -> baseSprite, state);
+            modelBuilder.addQuads(normalRenderTypes, quads);
+        }
+
+        if (fluidMaskLocation != null && fluidSprite != null) {
+            TextureAtlasSprite templateSprite = sprites.get(fluidMaskLocation);
+            // Fluid layer
+            var transformedState = new SimpleModelState(state.getRotation().compose(FLUID_TRANSFORM), state.isUvLocked());
+            var unbaked = UnbakedElementsHelper.createUnbakedItemMaskElements(1, templateSprite); // Use template as mask
+            var quads = UnbakedElementsHelper.bakeElements(unbaked, $ -> fluidSprite, transformedState); // Bake with fluid texture
+
+            var emissive = unbakedModel.applyFluidLuminosity && net.neoforged.neoforge.fluids.FluidType.of(fluid).getLightLevel() > 0;
+            var renderTypes = getLayerRenderTypes(emissive);
+            if (emissive) QuadTransformers.settingMaxEmissivity().processInPlace(quads);
+
+            modelBuilder.addQuads(renderTypes, quads);
+        }
+
+        if (coverSprite != null) {
+            var sprite = unbakedModel.coverIsMask ? baseSprite : coverSprite;
+            // Cover/overlay
+            var transformedState = new SimpleModelState(state.getRotation().compose(COVER_TRANSFORM), state.isUvLocked());
+            var unbaked = UnbakedElementsHelper.createUnbakedItemMaskElements(2, coverSprite); // Use cover as mask
+            var quads = UnbakedElementsHelper.bakeElements(unbaked, $ -> sprite, transformedState); // Bake with selected texture
+            modelBuilder.addQuads(normalRenderTypes, quads);
+        }
+
+        modelBuilder.setParticle(particleSprite);
+
+        return new BlockModelWrapper(modelBuilder.build(), List.of(new Constant(-1), FluidContentsTint.INSTANCE));
     }
 
     @Override

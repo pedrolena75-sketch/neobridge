@@ -36,6 +36,7 @@ public class FluidType {
    private final boolean canDrown;
    private final boolean canExtinguish;
    private final boolean canHydrate;
+   private final boolean supportsBoating;
 
    public FluidType(FluidType.Properties properties) {
       this.derivedFrom = null;
@@ -51,6 +52,7 @@ public class FluidType {
       this.canDrown = properties.canDrown;
       this.canExtinguish = properties.canExtinguish;
       this.canHydrate = properties.canHydrate;
+      this.supportsBoating = properties.supportsBoating;
    }
 
    private FluidType(Fluid fluid) {
@@ -71,6 +73,7 @@ public class FluidType {
       this.canDrown = fluid.isSame(Fluids.WATER);
       this.canExtinguish = fluid.isSame(Fluids.WATER);
       this.canHydrate = fluid.isSame(Fluids.WATER);
+      this.supportsBoating = fluid.isSame(Fluids.WATER);
    }
 
    public static FluidType of(Fluid fluid) {
@@ -167,6 +170,14 @@ public class FluidType {
 
    public boolean canHydrate(Entity entity) {
       return this.canHydrate;
+   }
+
+   public boolean supportsBoating(net.minecraft.world.entity.vehicle.AbstractBoat boat) {
+      return this.supportsBoating;
+   }
+
+   public boolean supportsBoating(net.minecraft.world.level.material.FluidState state, net.minecraft.world.entity.vehicle.AbstractBoat boat) {
+      return this.supportsBoating(boat);
    }
 
    public SoundEvent getSound(SoundAction action) {
@@ -279,7 +290,10 @@ public class FluidType {
          return this;
       }
 
+      private boolean supportsBoating;
+
       public FluidType.Properties supportsBoating(boolean supportsBoating) {
+         this.supportsBoating = supportsBoating;
          return this;
       }
 

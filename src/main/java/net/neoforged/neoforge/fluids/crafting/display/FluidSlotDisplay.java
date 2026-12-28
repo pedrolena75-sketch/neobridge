@@ -33,9 +33,11 @@ public record FluidSlotDisplay(Holder<Fluid> fluid) implements SlotDisplay {
     public static final StreamCodec<RegistryFriendlyByteBuf, FluidSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.holderRegistry(Registries.FLUID), FluidSlotDisplay::fluid, FluidSlotDisplay::new);
 
+    public static final SlotDisplay.Type<FluidSlotDisplay> TYPE = new SlotDisplay.Type<>(MAP_CODEC, STREAM_CODEC);
+
     @Override
     public Type<FluidSlotDisplay> type() {
-       return (Type<FluidSlotDisplay>)dev.neobridge.runtime.LateLink.stub(Type.class, this, FluidSlotDisplay.class, "net/neoforged/neoforge/fluids/crafting/display/FluidSlotDisplay", "type");
+        return TYPE;
     }
 
     @Override

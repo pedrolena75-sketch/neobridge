@@ -15,6 +15,7 @@ import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.util.context.ContextMap;
 import net.neoforged.neoforge.client.model.ExtendedUnbakedModel;
 import net.neoforged.neoforge.client.model.NeoForgeModelProperties;
+import java.util.Map;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,6 +23,8 @@ import org.jetbrains.annotations.Nullable;
  * Extension type for the {@link UnbakedModel} interface.
  */
 public interface IUnbakedModelExtension {
+    ContextMap EMPTY_PROPERTIES = new ContextMap(Map.of());
+
     private UnbakedModel self() {
         return (UnbakedModel) this;
     }
@@ -55,9 +58,17 @@ public interface IUnbakedModelExtension {
      * Resolves additional properties by walking the model child-parent chain and calling {@link #fillAdditionalProperties(ContextMap.Builder)}.
      */
     static ContextMap getTopAdditionalProperties(UnbakedModel topModel) {
-       return (ContextMap)dev.neobridge.runtime.LateLink.stub(ContextMap.class, null, IUnbakedModelExtension.class, "net/neoforged/neoforge/client/extensions/IUnbakedModelExtension", "getTopAdditionalProperties");
+        var builder = new ContextMap.Builder();
+        fillAdditionalProperties(topModel, builder);
+        return new ContextMap(Map.copyOf(builder.params)); // sem a verificacao de chaves, que o NeoForge tambem desliga
     }
 
     private static void fillAdditionalProperties(@Nullable UnbakedModel model, ContextMap.Builder propertiesBuilder) {
+        if (model != null) {
+            fillAdditionalProperties(model.getParent(), propertiesBuilder);
+            if (model instanceof IUnbakedModelExtension extended) {
+                extended.fillAdditionalProperties(propertiesBuilder);
+            }
+        }
     }
 }

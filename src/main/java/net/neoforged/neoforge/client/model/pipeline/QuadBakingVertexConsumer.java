@@ -15,6 +15,7 @@ public class QuadBakingVertexConsumer implements VertexConsumer {
    private Direction direction = Direction.DOWN;
    private TextureAtlasSprite sprite;
    private boolean shade = true;
+   private int lightEmission;
 
    @Override
    public VertexConsumer addVertex(float x, float y, float z) {
@@ -88,7 +89,18 @@ public class QuadBakingVertexConsumer implements VertexConsumer {
    public void setHasAmbientOcclusion(boolean hasAmbientOcclusion) {
    }
 
+   public void setLightEmission(int lightEmission) {
+      this.lightEmission = lightEmission;
+   }
+
    public BakedQuad bakeQuad() {
-      return (BakedQuad)dev.neobridge.runtime.LateLink.stub(BakedQuad.class, this, QuadBakingVertexConsumer.class, "net/neoforged/neoforge/client/model/pipeline/QuadBakingVertexConsumer", "bakeQuad");
+      if (this.vertexIndex != 3) {
+         throw new IllegalStateException("Quad incompleto: " + (this.vertexIndex + 1) + " vertices");
+      }
+
+      BakedQuad quad = new BakedQuad(this.quadData.clone(), this.tintIndex, this.direction, this.sprite, this.shade, this.lightEmission);
+      this.vertexIndex = -1;
+      java.util.Arrays.fill(this.quadData, 0);
+      return quad;
    }
 }

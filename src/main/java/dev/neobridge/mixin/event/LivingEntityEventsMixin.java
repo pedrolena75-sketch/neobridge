@@ -158,15 +158,15 @@ public abstract class LivingEntityEventsMixin {
    }
 
    @WrapMethod(method = "actuallyHurt")
-   private void neobridge$damagePre(DamageSource source, float amount, Operation<Void> original) {
-      if (this.neobridge$self().level().isClientSide() || !neobridge$bus().hasListeners(LivingDamageEvent.Pre.class)) {
-         original.call(source, amount);
+   private void neobridge$damagePre(ServerLevel level, DamageSource source, float amount, Operation<Void> original) {
+      if (!neobridge$bus().hasListeners(LivingDamageEvent.Pre.class)) {
+         original.call(level, source, amount);
          return;
       }
 
       DamageContainer container = new DamageContainer(source, amount);
       neobridge$bus().post(new LivingDamageEvent.Pre(this.neobridge$self(), container));
-      original.call(source, container.getNewDamage());
+      original.call(level, source, container.getNewDamage());
    }
 
    @Inject(method = "getVisibilityPercent", at = @At("RETURN"), cancellable = true)

@@ -115,7 +115,10 @@ public final class FaceBuilder {
     }
 
     BlockElementFace build() {
-       return (BlockElementFace)dev.neobridge.runtime.LateLink.stub(BlockElementFace.class, this, FaceBuilder.class, "net/neoforged/neoforge/client/model/generators/template/FaceBuilder", "build");
+        if (this.texture == null) {
+            throw new IllegalStateException("A model face must have a texture");
+        }
+        return new BlockElementFace(cullface, tintindex, texture.toString(), new BlockFaceUV(uvs, rotation.rotation)); // a cor e a luz por face sao do patch do NeoForge
     }
 
     FaceBuilder copy() {

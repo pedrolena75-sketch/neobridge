@@ -62,6 +62,9 @@ public class RecipePriorityManager extends SimplePreparableReloadListener<Object
 
     @Override
     protected void apply(Object2IntMap<ResourceKey<Recipe<?>>> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        this.recipePriorities = map;
+        // shortcut: o RecipeManager da vanilla nao ordena por prioridade; ligar quando um mod precisar
+        LOGGER.info("Loaded {} recipe priority overrides", this.recipePriorities.size());
     }
 
     /**

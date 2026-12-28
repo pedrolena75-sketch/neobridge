@@ -21,7 +21,7 @@ public interface IAbstractBoatExtension {
      * @return {@code true} if the boat can be used, {@code false} otherwise
      */
     default boolean canBoatInFluid(FluidState state) {
-       return false;
+        return canBoatInFluid(FluidType.of(state.getType()));
     }
 
     /**
@@ -31,6 +31,6 @@ public interface IAbstractBoatExtension {
      * @return {@code true} if the boat can be used, {@code false} otherwise
      */
     default boolean canBoatInFluid(FluidType type) {
-       return false;
+        return type.supportsBoating(self());
     }
 }

@@ -35,6 +35,8 @@ public final class CustomDisplayFluidIngredient extends FluidIngredient {
             CustomDisplayFluidIngredient::display,
             CustomDisplayFluidIngredient::new);
 
+    public static final FluidIngredientType<CustomDisplayFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
+
     private final FluidIngredient base;
     private final SlotDisplay display;
 
@@ -64,7 +66,7 @@ public final class CustomDisplayFluidIngredient extends FluidIngredient {
 
     @Override
     public FluidIngredientType<?> getType() {
-       return (FluidIngredientType<?>)dev.neobridge.runtime.LateLink.stub(FluidIngredientType.class, this, CustomDisplayFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CustomDisplayFluidIngredient", "getType");
+        return TYPE;
     }
 
     public FluidIngredient base() {

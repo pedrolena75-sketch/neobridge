@@ -28,7 +28,7 @@ public interface IForgeRegistry<V> extends Iterable<V> {
    }
 
    default V getValue(ResourceLocation key) {
-      return (V)dev.neobridge.runtime.LateLink.stub(Object.class, this, IForgeRegistry.class, "net/neoforged/neoforge/registries/IForgeRegistry", "getValue");
+      return this.neobridge$registry().getValue(key);
    }
 
    default ResourceLocation getKey(V value) {
@@ -52,19 +52,19 @@ public interface IForgeRegistry<V> extends Iterable<V> {
    }
 
    default Optional<Holder.Reference<V>> getDelegate(ResourceLocation key) {
-      return (Optional<Holder.Reference<V>>)dev.neobridge.runtime.LateLink.stub(Optional.class, this, IForgeRegistry.class, "net/neoforged/neoforge/registries/IForgeRegistry", "getDelegate");
+      return this.neobridge$registry().get(key);
    }
 
    default Optional<Holder.Reference<V>> getHolder(ResourceLocation key) {
-      return (Optional<Holder.Reference<V>>)dev.neobridge.runtime.LateLink.stub(Optional.class, this, IForgeRegistry.class, "net/neoforged/neoforge/registries/IForgeRegistry", "getHolder");
+      return this.neobridge$registry().get(key);
    }
 
    default Optional<Holder.Reference<V>> getHolder(ResourceKey<V> key) {
-      return (Optional<Holder.Reference<V>>)dev.neobridge.runtime.LateLink.stub(Optional.class, this, IForgeRegistry.class, "net/neoforged/neoforge/registries/IForgeRegistry", "getHolder");
+      return this.neobridge$registry().get(key);
    }
 
    default Iterable<Holder<V>> getTag(TagKey<V> tag) {
-      return (Iterable<Holder<V>>)dev.neobridge.runtime.LateLink.stub(Iterable.class, this, IForgeRegistry.class, "net/neoforged/neoforge/registries/IForgeRegistry", "getTag");
+      return this.neobridge$registry().get(tag).map(set -> (Iterable<Holder<V>>)set).orElse(java.util.List.of());
    }
 
    /**

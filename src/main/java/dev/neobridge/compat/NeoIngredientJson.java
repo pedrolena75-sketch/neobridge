@@ -11,12 +11,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Receitas NeoForge escrevem ingredientes customizados com {@code "type"}; a API do Fabric le {@code "fabric:type"}.
+ * Receitas NeoForge escrevem ingredientes customizados com {@code "neoforge:ingredient_type"} (ate ao 1.21.1 era
+ * {@code "type"}); a API do Fabric le {@code "fabric:type"}.
  * Os tipos que o Fabric ja tem (compound, intersection, difference, components) passam para o formato Fabric; os
  * restantes (registados por mods) ganham {@code "fabric:type"}, que o CustomIngredientBridge serve.
  */
 public final class NeoIngredientJson {
    private static final String FABRIC_TYPE = "fabric:type";
+   private static final String NEO_TYPE = "neoforge:ingredient_type";
 
    private NeoIngredientJson() {
    }
@@ -44,7 +46,7 @@ public final class NeoIngredientJson {
             walk(e.getValue(), count);
          }
 
-         if (object.get("type") instanceof com.google.gson.JsonPrimitive p && p.isString() && !object.has(FABRIC_TYPE)) {
+         if (object.get(NEO_TYPE) instanceof com.google.gson.JsonPrimitive p && p.isString() && !object.has(FABRIC_TYPE)) {
             if (translate(object, p.getAsString())) {
                count[0]++;
             }
@@ -60,14 +62,14 @@ public final class NeoIngredientJson {
                return false; // ingrediente de fluido: o FluidIngredient trata
             }
 
-            object.remove("type");
+            object.remove(NEO_TYPE);
             object.remove("children");
             object.addProperty(FABRIC_TYPE, type.equals("neoforge:compound") ? "fabric:any" : "fabric:all");
             object.add("ingredients", children);
             return true;
          }
          case "neoforge:difference" -> {
-            object.remove("type");
+            object.remove(NEO_TYPE);
             object.addProperty(FABRIC_TYPE, "fabric:difference");
             return true;
          }
@@ -77,11 +79,11 @@ public final class NeoIngredientJson {
                return false; // {"fluids": ...}: ingrediente de fluido
             }
 
-            object.remove("type");
+            object.remove(NEO_TYPE);
             object.remove("items");
             object.remove("strict");
             object.addProperty(FABRIC_TYPE, "fabric:components");
-            object.add("base", itemsToIngredient(items));
+            object.add("base", items); // no 1.21.4 o ingrediente vanilla escreve-se como o "items" deles
             return true;
          }
          default -> {
@@ -106,24 +108,5 @@ public final class NeoIngredientJson {
       }
 
       return false;
-   }
-
-   /** "items" do NeoForge (id, "#tag" ou lista de ids) como ingrediente vanilla. */
-   private static JsonElement itemsToIngredient(JsonElement items) {
-      if (items instanceof JsonArray array) {
-         JsonArray out = new JsonArray();
-         array.forEach(e -> out.add(itemsToIngredient(e)));
-         return out;
-      }
-
-      String value = items.getAsString();
-      JsonObject out = new JsonObject();
-      if (value.startsWith("#")) {
-         out.addProperty("tag", value.substring(1));
-      } else {
-         out.addProperty("item", value);
-      }
-
-      return out;
    }
 }

@@ -76,7 +76,32 @@ public class RegistryBuilder<T> {
 
    @SuppressWarnings("unchecked")
    public Registry<T> create() {
-      return (Registry<T>)dev.neobridge.runtime.LateLink.stub(Registry.class, this, RegistryBuilder.class, "net/neoforged/neoforge/registries/RegistryBuilder", "create");
+      Registry<?> existing = BuiltInRegistries.REGISTRY.getValue(this.registryKey.location());
+      if (existing != null) {
+         return (Registry<T>)existing;
+      }
+
+      ResourceKey<Registry<T>> key = (ResourceKey<Registry<T>>)this.registryKey;
+      FabricRegistryBuilder<T, ? extends MappedRegistry<T>> builder;
+      if (this.intrusive) {
+         // ex.: Create (MountedItemStorageType) pede holders intrusivos no construtor dos objetos
+         MappedRegistry<T> registry = this.defaultKey != null
+            ? new DefaultedMappedRegistry<>(this.defaultKey.toString(), key, Lifecycle.stable(), true)
+            : new MappedRegistry<>(key, Lifecycle.stable(), true);
+         builder = FabricRegistryBuilder.from(registry);
+      } else {
+         builder = this.defaultKey != null ? FabricRegistryBuilder.createDefaulted(key, this.defaultKey) : FabricRegistryBuilder.createSimple(key);
+      }
+      if (this.sync) {
+         builder.attribute(RegistryAttribute.SYNCED);
+      }
+
+      Registry<T> registry = builder.buildAndRegister();
+      for (RegistryCallback<T> cb : this.callbacks) {
+         neobridge$addCallback(registry, cb);
+      }
+
+      return registry;
    }
 
    /** IRegistryExtension.addCallback: o JarPatcher redireciona Registry.addCallback para aqui. */

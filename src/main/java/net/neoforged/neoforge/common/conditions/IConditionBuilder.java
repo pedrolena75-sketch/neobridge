@@ -39,6 +39,6 @@ public interface IConditionBuilder {
    }
 
    default ICondition tagEmpty(ResourceLocation tag) {
-      return (ICondition)dev.neobridge.runtime.LateLink.stub(ICondition.class, this, IConditionBuilder.class, "net/neoforged/neoforge/common/conditions/IConditionBuilder", "tagEmpty");
+      return new TagEmptyCondition<>(TagKey.create(net.minecraft.core.registries.Registries.ITEM, tag));
    }
 }

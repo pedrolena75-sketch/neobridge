@@ -1180,3 +1180,7 @@ accessible	method	net/minecraft/world/entity/npc/VillagerTrades$TypeSpecificTrad
 accessible	method	net/minecraft/world/entity/npc/VillagerTrades$FailureItemListing	<init>	()V
 accessible	method	net/minecraft/world/entity/npc/VillagerTrades$ItemsAndEmeraldsToItems	<init>	(Lnet/minecraft/world/level/ItemLike;IILnet/minecraft/world/item/ItemStack;IIIF)V
 accessible	method	net/minecraft/world/entity/npc/VillagerTrades$ItemsAndEmeraldsToItems	<init>	(Lnet/minecraft/world/level/ItemLike;IILnet/minecraft/world/level/ItemLike;IIIFLnet/minecraft/resources/ResourceKey;)V
+accessible	method	net/minecraft/util/context/ContextMap	<init>	(Ljava/util/Map;)V
+accessible	field	net/minecraft/util/context/ContextMap$Builder	params	Ljava/util/Map;
+accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
+accessible	field	net/minecraft/client/resources/model/UnbakedModel$GuiLight	name	Ljava/lang/String;

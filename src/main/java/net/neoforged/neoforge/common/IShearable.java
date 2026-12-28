@@ -18,5 +18,20 @@ public interface IShearable {
    }
 
    default void spawnShearedDrop(Level level, BlockPos pos, ItemStack drop) {
+      if (this instanceof Entity entity && level instanceof net.minecraft.server.level.ServerLevel server) {
+         ItemEntity item = entity.spawnAtLocation(server, drop, 1.0F);
+         if (item != null) {
+            item.setDeltaMovement(
+               item.getDeltaMovement()
+                  .add(
+                     (entity.getRandom().nextFloat() - entity.getRandom().nextFloat()) * 0.1F,
+                     entity.getRandom().nextFloat() * 0.05F,
+                     (entity.getRandom().nextFloat() - entity.getRandom().nextFloat()) * 0.1F
+                  )
+            );
+         }
+      } else {
+         net.minecraft.world.level.block.Block.popResource(level, pos, drop);
+      }
    }
 }

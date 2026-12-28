@@ -31,9 +31,14 @@ public final class CustomIngredientBridge {
    }
 
    public static void registerBuiltins() {
-      ResourceLocation id = ResourceLocation.fromNamespaceAndPath("neoforge", "block_tag");
+      builtin("block_tag", BlockTagIngredient.TYPE);
+      builtin("custom_display", net.neoforged.neoforge.common.crafting.CustomDisplayIngredient.TYPE);
+   }
+
+   private static void builtin(String name, IngredientType<?> type) {
+      ResourceLocation id = ResourceLocation.fromNamespaceAndPath("neoforge", name);
       if (!NeoForgeRegistries.INGREDIENT_TYPES.containsKey(id)) {
-         Registry.register(NeoForgeRegistries.INGREDIENT_TYPES, id, BlockTagIngredient.TYPE);
+         Registry.register(NeoForgeRegistries.INGREDIENT_TYPES, id, type);
       }
    }
 
@@ -98,8 +103,12 @@ public final class CustomIngredientBridge {
 
       @Override
       public Stream<Holder<Item>> getMatchingItems() {
-         // O ICustomIngredient do NeoForge da ItemStack; o lado da Fabric quer Holder<Item>.
-         return this.ingredient.getItems().map(ItemStack::getItemHolder);
+         return this.ingredient.items();
+      }
+
+      @Override
+      public net.minecraft.world.item.crafting.display.SlotDisplay toDisplay() {
+         return this.ingredient.display();
       }
 
       @Override

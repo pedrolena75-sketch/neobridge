@@ -53,12 +53,18 @@ public interface IItemStackExtension {
    }
 
    default int getBurnTime(RecipeType<?> recipeType) {
-      return 0;
+      net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+      return server == null ? 0 : this.getBurnTime(recipeType, server.fuelValues());
    }
 
    /** A forma do 1.21.4. O FuelValuesMixin ja junta o data map, o getBurnTime do item e o evento. */
    default int getBurnTime(RecipeType<?> recipeType, net.minecraft.world.level.block.entity.FuelValues fuelValues) {
       return fuelValues.burnDuration(this.self());
+   }
+
+   /** O nome do 1.21.4. */
+   default ItemStack getCraftingRemainder() {
+      return this.getCraftingRemainingItem();
    }
 
    default ItemStack getCraftingRemainingItem() {

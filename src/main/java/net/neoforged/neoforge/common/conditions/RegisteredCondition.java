@@ -24,7 +24,7 @@ public record RegisteredCondition<T>(ResourceKey<T> registryKey) implements ICon
 
     @Override
     public boolean test(IContext context) {
-       return false;
+        return context.registryAccess().lookup(registryKey.registryKey()).flatMap(registry -> registry.get(registryKey)).map(Holder::isBound).orElse(false);
     }
 
     @Override

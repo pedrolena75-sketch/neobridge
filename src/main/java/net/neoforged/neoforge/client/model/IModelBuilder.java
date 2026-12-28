@@ -91,7 +91,7 @@ public interface IModelBuilder<T extends IModelBuilder<T>> {
         @Deprecated
         @Override
         public BakedModel build() {
-           return (BakedModel)dev.neobridge.runtime.LateLink.stub(BakedModel.class, this, IModelBuilder.Simple.class, "net/neoforged/neoforge/client/model/IModelBuilder$Simple", "build");
+            return dev.neobridge.compat.client.RenderTypedModel.of(builder.build(), renderTypes);
         }
     }
 

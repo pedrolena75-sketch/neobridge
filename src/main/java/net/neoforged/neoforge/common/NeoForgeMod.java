@@ -53,6 +53,7 @@ public final class NeoForgeMod {
    }
 
    private static Holder<Attribute> attribute(String name, Attribute attribute) {
-      return (Holder<Attribute>)dev.neobridge.runtime.LateLink.stub(Holder.class, null, NeoForgeMod.class, "net/neoforged/neoforge/common/NeoForgeMod", "attribute");
+      ResourceLocation id = id(name);
+      return BuiltInRegistries.ATTRIBUTE.get(id).orElseGet(() -> Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, id, attribute));
    }
 }

@@ -34,10 +34,13 @@ public class UnbakedModelParser {
 
     @ApiStatus.Internal
     public static void init() {
+        var loaders = new HashMap<ResourceLocation, UnbakedModelLoader<?>>();
+        dev.neobridge.NeoModManager.postToAll(c -> new ModelEvent.RegisterLoaders(loaders), "registrar leitores de modelos");
+        LOADERS = ImmutableMap.copyOf(loaders);
     }
 
     public static UnbakedModel parse(Reader reader) {
-       return (UnbakedModel)dev.neobridge.runtime.LateLink.stub(UnbakedModel.class, null, UnbakedModelParser.class, "net/neoforged/neoforge/client/model/UnbakedModelParser", "parse");
+        return GsonHelper.fromJson(BlockModel.GSON, reader, UnbakedModel.class);
     }
 
     @ApiStatus.Internal

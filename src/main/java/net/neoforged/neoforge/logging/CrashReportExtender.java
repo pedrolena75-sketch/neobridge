@@ -19,7 +19,6 @@ import net.minecraft.ReportType;
 import net.minecraft.SystemReport;
 import net.minecraft.server.Bootstrap;
 import net.neoforged.fml.CrashReportCallables;
-import net.neoforged.fml.ISystemReportExtender;
 import net.neoforged.fml.ModLoadingIssue;
 import net.neoforged.fml.i18n.FMLTranslations;
 import net.neoforged.neoforge.forge.snapshots.ForgeSnapshotsMod;
@@ -29,6 +28,7 @@ import org.apache.logging.log4j.Logger;
 
 public class CrashReportExtender {
     public static void extendSystemReport(final SystemReport systemReport) {
+        CrashReportCallables.neobridge$headers().stream().filter(h -> h.active().getAsBoolean()).forEach(h -> systemReport.setDetail(h.name(), h.generator()));
     }
 
     public static void addCrashReportHeader(StringBuilder stringbuilder, CrashReport crashReport) {
@@ -53,7 +53,8 @@ public class CrashReportExtender {
     private static final StackTraceElement[] BLANK_STACK_TRACE = new StackTraceElement[0];
 
     public static File dumpModLoadingCrashReport(final Logger logger, final List<ModLoadingIssue> issues, final File topLevelDir) {
-       return (File)dev.neobridge.runtime.LateLink.stub(File.class, null, CrashReportExtender.class, "net/neoforged/neoforge/logging/CrashReportExtender", "dumpModLoadingCrashReport");
+        // shortcut: o relatorio de mods falhados e o do NeoBridge (DisabledModsNotice); aqui so os carregadores do NeoForge, que nao correm
+        return (File) dev.neobridge.runtime.LateLink.stub(File.class, null, CrashReportExtender.class, "net/neoforged/neoforge/logging/CrashReportExtender", "dumpModLoadingCrashReport");
     }
 
     /**

@@ -97,11 +97,21 @@ public final class NeoBridgeInit implements ModInitializer {
    private static void registerBuiltins() {
       NeoForgeConditions.register();
       CustomIngredientBridge.registerBuiltins();
-      fluidIngredient("single", net.neoforged.neoforge.fluids.crafting.FluidIngredientCodecs.simpleType());
+      fluidIngredient("simple", net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient.Tipo.INSTANCE);
       fluidIngredient("tag", TagFluidIngredient.TYPE);
       fluidIngredient("empty", EmptyFluidIngredient.TYPE);
       fluidIngredient("compound", net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient.TYPE);
       fluidIngredient("components", DataComponentFluidIngredient.TYPE);
+      fluidIngredient("difference", net.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient.TYPE);
+      fluidIngredient("intersection", net.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient.TYPE);
+      fluidIngredient("custom_display", net.neoforged.neoforge.fluids.crafting.CustomDisplayFluidIngredient.TYPE);
+      slotDisplay("fluid", net.neoforged.neoforge.fluids.crafting.display.FluidSlotDisplay.TYPE);
+      slotDisplay("fluid_stack", net.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay.TYPE);
+      slotDisplay("fluid_tag", net.neoforged.neoforge.fluids.crafting.display.FluidTagSlotDisplay.TYPE);
+   }
+
+   private static void slotDisplay(String name, net.minecraft.world.item.crafting.display.SlotDisplay.Type<?> type) {
+      Registry.register(BuiltInRegistries.SLOT_DISPLAY, ResourceLocation.fromNamespaceAndPath("neoforge", name), type);
    }
 
    private static void fluidIngredient(String name, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?> type) {

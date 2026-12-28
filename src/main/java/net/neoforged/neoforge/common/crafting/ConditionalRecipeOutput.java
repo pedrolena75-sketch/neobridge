@@ -37,6 +37,15 @@ public class ConditionalRecipeOutput implements RecipeOutput {
     // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
     // Fica como metodo proprio, para o nome nao sair da API.
     public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+        ICondition[] innerConditions;
+        if (conditions.length == 0) {
+            innerConditions = this.conditions;
+        } else if (this.conditions.length == 0) {
+            innerConditions = conditions;
+        } else {
+            innerConditions = ArrayUtils.addAll(this.conditions, conditions);
+        }
+        dev.neobridge.compat.VanillaStatics.recipeAccept(inner, id.location(), recipe, advancement, innerConditions);
     }
 
     @Override

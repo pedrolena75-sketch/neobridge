@@ -1,6 +1,7 @@
 package dev.neobridge.mixin;
 
 import dev.neobridge.event.BridgeEventBus;
+import dev.neobridge.ext.DadosDoChunk;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.nbt.CompoundTag;
@@ -29,25 +30,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 public final class ChunkEventsMixins {
    private ChunkEventsMixins() {
-   }
-
-   /**
-    * O 1.21.4 trocou o ChunkSerializer (dois metodos estaticos que recebiam tudo) pelo SerializableChunkData, um
-    * record onde o read() e o write() sao de INSTANCIA e ja nao recebem a tag nem o chunk: esses entram pelo
-    * parse(..., CompoundTag) e pelo copyOf(ServerLevel, ChunkAccess).
-    *
-    * <p>Os eventos do NeoForge precisam da tag, do nivel e do chunk, por isso guardam-se na propria instancia quando
-    * ela nasce, e leem-se no read/write. Mesmo truque do partialTick no LivingEntityRendererMixin: o que o jogo
-    * deixou de passar adiante fica guardado onde ainda esta a mao.
-    */
-   public interface DadosDoChunk {
-      void neobridge$guarda(CompoundTag tag, ServerLevel level, ChunkAccess chunk);
-
-      CompoundTag neobridge$tag();
-
-      ServerLevel neobridge$level();
-
-      ChunkAccess neobridge$chunk();
    }
 
    @Mixin(SerializableChunkData.class)

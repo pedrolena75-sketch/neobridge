@@ -51,7 +51,112 @@ public final class ExtendedModelTemplate extends ModelTemplate {
     // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
     // Fica como metodo proprio, para o nome nao sair da API.
     public JsonObject createBaseTemplate(ResourceLocation modelPath, Map<TextureSlot, ResourceLocation> textureMap) {
-       return (JsonObject)dev.neobridge.runtime.LateLink.stub(JsonObject.class, this, ExtendedModelTemplate.class, "net/neoforged/neoforge/client/model/generators/template/ExtendedModelTemplate", "createBaseTemplate");
+        var root = new JsonObject();
+        this.model.ifPresent(parent -> root.addProperty("parent", parent.toString()));
+        if (!textureMap.isEmpty()) {
+            JsonObject textures = new JsonObject();
+            textureMap.forEach((slot, texture) -> textures.addProperty(slot.getId(), texture.toString()));
+            root.add("textures", textures);
+        }
+
+        if (this.ambientOcclusion != null) {
+            root.addProperty("ambientocclusion", this.ambientOcclusion);
+        }
+
+        if (this.guiLight != null) {
+            root.addProperty("gui_light", this.guiLight.name);
+        }
+
+        if (this.renderType != null) {
+            root.addProperty("render_type", this.renderType.toString());
+        }
+
+        if (!this.transforms.isEmpty()) {
+            JsonObject display = new JsonObject();
+            for (Map.Entry<ItemDisplayContext, TransformVecBuilder> e : this.transforms.entrySet()) {
+                JsonObject transform = new JsonObject();
+                ItemTransform vec = e.getValue().build();
+                if (vec.equals(ItemTransform.NO_TRANSFORM)) continue;
+                if (!vec.translation.equals(ItemTransform.Deserializer.DEFAULT_TRANSLATION)) {
+                    transform.add("translation", serializeVector3f(vec.translation));
+                }
+                if (!vec.rotation.equals(ItemTransform.Deserializer.DEFAULT_ROTATION)) {
+                    transform.add("rotation", serializeVector3f(vec.rotation));
+                }
+                if (!vec.scale.equals(ItemTransform.Deserializer.DEFAULT_SCALE)) {
+                    transform.add("scale", serializeVector3f(vec.scale));
+                }
+                display.add(e.getKey().getSerializedName(), transform);
+            }
+            root.add("display", display);
+        }
+
+        if (!this.elements.isEmpty()) {
+            JsonArray elements = new JsonArray();
+            this.elements.stream().map(ElementBuilder::build).forEach(part -> {
+                JsonObject partObj = new JsonObject();
+                partObj.add("from", serializeVector3f(part.from));
+                partObj.add("to", serializeVector3f(part.to));
+
+                if (part.rotation != null) {
+                    JsonObject rotation = new JsonObject();
+                    rotation.add("origin", serializeVector3f(part.rotation.origin()));
+                    rotation.addProperty("axis", part.rotation.axis().getSerializedName());
+                    rotation.addProperty("angle", part.rotation.angle());
+                    if (part.rotation.rescale()) {
+                        rotation.addProperty("rescale", true);
+                    }
+                    partObj.add("rotation", rotation);
+                }
+
+                if (!part.shade) {
+                    partObj.addProperty("shade", false);
+                }
+
+                if (part.lightEmission != 0) {
+                    partObj.addProperty("light_emission", part.lightEmission);
+                }
+
+
+                JsonObject faces = new JsonObject();
+                for (Direction dir : Direction.values()) {
+                    BlockElementFace face = part.faces.get(dir);
+                    if (face == null) continue;
+
+                    JsonObject faceObj = new JsonObject();
+                    faceObj.addProperty("texture", serializeLocOrKey(face.texture()));
+                    if (!Arrays.equals(face.uv().uvs, part.uvsByFace(dir))) {
+                        faceObj.add("uv", new Gson().toJsonTree(face.uv().uvs));
+                    }
+                    if (face.cullForDirection() != null) {
+                        faceObj.addProperty("cullface", face.cullForDirection().getSerializedName());
+                    }
+                    if (face.uv().rotation != 0) {
+                        faceObj.addProperty("rotation", face.uv().rotation);
+                    }
+                    if (face.tintIndex() != -1) {
+                        faceObj.addProperty("tintindex", face.tintIndex());
+                    }
+                    faces.add(dir.getSerializedName(), faceObj);
+                }
+                if (!part.faces.isEmpty()) {
+                    partObj.add("faces", faces);
+                }
+                elements.add(partObj);
+            });
+            root.add("elements", elements);
+        }
+
+        // If there were any transform properties set, add them to the output.
+        JsonObject transform = rootTransforms.toJson();
+        if (!transform.isEmpty()) {
+            root.add("transform", transform);
+        }
+
+        if (customLoader != null)
+            return customLoader.toJson(root);
+
+        return root;
     }
 
     private static String serializeLocOrKey(String tex) {

@@ -1,10 +1,12 @@
 package dev.neobridge.mixin;
 
 import dev.neobridge.bridge.GameEventBridge;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.LayeredRegistryAccess;
+import net.minecraft.core.Registry;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -34,6 +36,7 @@ public abstract class ReloadableServerResourcesMixin {
    private static void neobridge$captureRegistries(
       ResourceManager manager,
       LayeredRegistryAccess<RegistryLayer> registries,
+      List<Registry.PendingTags<?>> pendingTags,
       FeatureFlagSet features,
       Commands.CommandSelection selection,
       int functionCompilationLevel,

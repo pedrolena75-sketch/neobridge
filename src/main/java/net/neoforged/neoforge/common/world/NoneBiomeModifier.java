@@ -12,6 +12,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 
 public class NoneBiomeModifier implements BiomeModifier {
     public static final NoneBiomeModifier INSTANCE = new NoneBiomeModifier();
+    public static final MapCodec<NoneBiomeModifier> CODEC = MapCodec.unit(INSTANCE);
 
     @Override
     public void modify(Holder<Biome> biome, Phase phase, ModifiableBiomeInfo.BiomeInfo.Builder builder) {
@@ -20,6 +21,6 @@ public class NoneBiomeModifier implements BiomeModifier {
 
     @Override
     public MapCodec<? extends BiomeModifier> codec() {
-       return (MapCodec<? extends BiomeModifier>)dev.neobridge.runtime.LateLink.stub(MapCodec.class, this, NoneBiomeModifier.class, "net/neoforged/neoforge/common/world/NoneBiomeModifier", "codec");
+        return CODEC;
     }
 }

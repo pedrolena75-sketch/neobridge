@@ -67,4 +67,38 @@ public final class ClientHooks {
          .map(e -> e.map(text -> ClientTooltipComponent.create(net.minecraft.locale.Language.getInstance().getVisualOrder(text)), ClientTooltipComponent::create))
          .toList();
    }
+
+    public static net.minecraft.client.resources.model.Material getBlockMaterial(net.minecraft.resources.ResourceLocation loc) {
+        return new net.minecraft.client.resources.model.Material(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS, loc);
+    }
+
+    public static java.util.List<net.minecraft.client.renderer.block.model.BlockElement> fixItemModelSeams(java.util.List<net.minecraft.client.renderer.block.model.BlockElement> elements, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite) {
+        float expand = -sprite.uvShrinkRatio();
+        for (net.minecraft.client.renderer.block.model.BlockElement element : elements) {
+            // Edge elements are guaranteed to have exactly one face, anything else is either invalid or the front/back
+            if (element.faces.size() != 1) continue;
+
+            var faceEntry = element.faces.entrySet().iterator().next();
+            if (faceEntry.getKey().getAxis() == net.minecraft.core.Direction.Axis.Z) continue;
+
+            // Move edge quads to account for sprite expansion of the front and back quads
+            element.from.x = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, element.from.x, 8F), 0F, 16F);
+            element.from.y = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, element.from.y, 8F), 0F, 16F);
+            element.to.x = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, element.to.x, 8F), 0F, 16F);
+            element.to.y = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, element.to.y, 8F), 0F, 16F);
+
+            float[] uv = faceEntry.getValue().uv().uvs;
+            // Counteract sprite expansion on edge quads to ensure alignment with pixels on the front and back quads
+            if (faceEntry.getKey().getAxis() == net.minecraft.core.Direction.Axis.Y) {
+                float centerU = (uv[0] + uv[0] + uv[2] + uv[2]) / 4.0F;
+                uv[0] = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, uv[0], centerU), 0F, 16F);
+                uv[2] = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, uv[2], centerU), 0F, 16F);
+            } else {
+                float centerV = (uv[1] + uv[1] + uv[3] + uv[3]) / 4.0F;
+                uv[1] = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, uv[1], centerV), 0F, 16F);
+                uv[3] = net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.lerp(expand, uv[3], centerV), 0F, 16F);
+            }
+        }
+        return elements;
+    }
 }
