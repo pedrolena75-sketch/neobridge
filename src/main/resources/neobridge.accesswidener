@@ -447,8 +447,8 @@ accessible	field	net/minecraft/world/inventory/ItemCombinerMenu	inputSlots	Lnet/
 accessible	field	net/minecraft/world/inventory/ItemCombinerMenu	resultSlots	Lnet/minecraft/world/inventory/ResultContainer;
 accessible	field	net/minecraft/world/inventory/ItemCombinerMenu	player	Lnet/minecraft/world/entity/player/Player;
 accessible	field	net/minecraft/client/resources/model/ModelManager	bakedRegistry	Ljava/util/Map;
-accessible	field	net/minecraft/world/level/block/state/BlockBehaviour$Properties	drops	Lnet/minecraft/resources/ResourceKey;
-mutable	field	net/minecraft/world/level/block/state/BlockBehaviour$Properties	drops	Lnet/minecraft/resources/ResourceKey;
+accessible	field	net/minecraft/server/packs/resources/ReloadableResourceManager	listeners	Ljava/util/List;
+accessible	method	net/minecraft/data/recipes/packs/VanillaRecipeProvider	<init>	(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/data/recipes/RecipeOutput;)V
 accessible	class	net/minecraft/client/resources/model/ModelManager$ReloadState
 accessible	field	net/minecraft/server/packs/repository/BuiltInPackSource	packType	Lnet/minecraft/server/packs/PackType;
 accessible	field	net/minecraft/server/network/ServerCommonPacketListenerImpl	connection	Lnet/minecraft/network/Connection;

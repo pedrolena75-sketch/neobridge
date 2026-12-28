@@ -29,7 +29,8 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
 
    public DeferredSpawnEggItem(Supplier<? extends EntityType<? extends Mob>> type, int backgroundColor, int highlightColor, Properties props) {
       // o mapa da vanilla (BY_ID) e um IdentityHashMap, por isso aceita a chave nula sem se queixar
-      super((EntityType<? extends Mob>)null, backgroundColor, highlightColor, props);
+      // no 1.21.4 as cores do ovo sao dados do item, nao parametros do construtor
+      super((EntityType<? extends Mob>)null, props);
       this.typeSupplier = type;
       MOD_EGGS.add(this);
    }
@@ -64,7 +65,19 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
    // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
    // Fica como metodo proprio, para o nome nao sair da API.
    public EntityType<?> getType(ItemStack stack) {
-      return (EntityType<?>)dev.neobridge.runtime.LateLink.stub(EntityType.class, this, DeferredSpawnEggItem.class, "net/neoforged/neoforge/common;/DeferredSpawnEggItem", "getType");
+      return this.getDefaultType();
+   }
+
+   /** A assinatura nova da vanilla no 1.21.4: e por aqui que passam o useOn, o use e o spawnsEntity. */
+   @Override
+   public EntityType<?> getType(net.minecraft.core.HolderLookup.Provider registries, ItemStack stack) {
+      if (registries != null) {
+         EntityType<?> fromStack = super.getType(registries, stack);
+         if (fromStack != null) {
+            return fromStack;
+         }
+      }
+      return this.getDefaultType();
    }
 
    @Override
@@ -80,7 +93,7 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
     */
    private static final DispenseItemBehavior DISPENSE = (source, stack) -> {
       Direction face = source.state().getValue(DispenserBlock.FACING);
-      EntityType<?> type = ((SpawnEggItem)stack.getItem()).getType(stack);
+      EntityType<?> type = ((SpawnEggItem)stack.getItem()).getType(source.level().registryAccess(), stack);
       if (type == null) {
          // o fornecedor ainda nao sabe o tipo; mais vale nao mexer no item do que engoli-lo
          return stack;

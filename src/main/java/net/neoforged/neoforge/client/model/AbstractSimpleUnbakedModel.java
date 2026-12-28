@@ -29,7 +29,8 @@ public abstract class AbstractSimpleUnbakedModel implements ExtendedUnbakedModel
             boolean usesBlockLight,
             ItemTransforms transforms,
             ContextMap additionalProperties) {
-        TextureAtlasSprite particle = baker.findSprite(slots, TextureSlot.PARTICLE.getId());
+        net.minecraft.client.resources.model.Material particleMat = slots.getMaterial(TextureSlot.PARTICLE.getId());
+        TextureAtlasSprite particle = particleMat != null ? baker.sprites().get(particleMat) : baker.sprites().reportMissingReference(TextureSlot.PARTICLE.getId());
         var renderTypes = additionalProperties.getOrDefault(NeoForgeModelProperties.RENDER_TYPE, RenderTypeGroup.EMPTY);
 
         IModelBuilder<?> builder = IModelBuilder.of(useAmbientOcclusion, usesBlockLight, isGui3d(),

@@ -4,9 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,10 +17,9 @@ public abstract class ClientPacketListenerMixin {
    @Unique
    private LocalPlayer neobridge$oldPlayer;
 
-   @Inject(method = "handleUpdateRecipes", at = @At("TAIL"))
-   private void neobridge$recipesUpdated(ClientboundUpdateRecipesPacket packet, CallbackInfo ci) {
-      NeoForge.EVENT_BUS.post(new RecipesUpdatedEvent(((ClientPacketListener)(Object)this).getRecipeManager()));
-   }
+   // No 1.21.4 o servidor ja nao manda as receitas ao cliente e o NeoForge trocou o RecipesUpdatedEvent pelo
+   // RecipesReceivedEvent, alimentado por um pacote seu (OnDatapackSyncEvent.sendRecipes).
+   // falta: esse pacote; ate la nenhum dos dois eventos corre no cliente.
 
    @Inject(method = "handleRespawn", at = @At("HEAD"))
    private void neobridge$beforeRespawn(ClientboundRespawnPacket packet, CallbackInfo ci) {

@@ -1,66 +1,74 @@
 package dev.neobridge.mixin.client.event;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.neobridge.compat.client.ModelExt;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Map;
+import net.fabricmc.fabric.api.client.model.loading.v1.FabricBakedModelManager;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.SpecialBlockModelRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.AtlasSet;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ModelManager.class)
 public abstract class ModelManagerMixin {
    @Shadow
-   private Map<ModelResourceLocation, BakedModel> bakedRegistry;
+   private BakedModel missingModel;
 
-   @Inject(method = "apply", at = @At("HEAD"))
-   private void neobridge$modifyBakingResult(ModelManager.ReloadState state, ProfilerFiller profiler, CallbackInfo ci) {
-      // no fio principal, antes de os chunks se refazerem: as camadas que os modelos dos blocos NeoForge pedem
-      Map<ModelResourceLocation, BakedModel> models = state.modelBakery().getBakedTopLevelModels();
-      dev.neobridge.client.ModelRenderTypes.apply(models);
-      // os mods procuram as classes do NeoForge (o Mekanism da luz a cada vista do SeparateTransformsModel.Baked da
-      // Meka-Tool): durante o evento veem o modelo sem o wrapper que um mod Fabric (ex.: Continuity) lhe pos
-      Map<ModelResourceLocation, BakedModel> wrappers = neobridge$unwrap(models);
-      try {
-         ModLoader.postEvent(new ModelEvent.ModifyBakingResult(models, state.modelBakery()));
-      } finally {
-         wrappers.forEach((location, wrapper) -> {
-            if (models.get(location) == net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel.unwrap(wrapper)) {
-               models.put(location, wrapper);
-            }
-         });
-      }
+   /** No mesmo ponto do patch do NeoForge: modelos ja cozidos, antes de cada estado de bloco ficar ligado ao seu. */
+   @Inject(
+      method = "loadModels",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/resources/model/ModelManager;createBlockStateToModelDispatch(Ljava/util/Map;Lnet/minecraft/client/resources/model/BakedModel;)Ljava/util/Map;"
+      )
+   )
+   private static void neobridge$modifyBakingResult(
+      ProfilerFiller profiler,
+      Map<ResourceLocation, AtlasSet.StitchResult> atlases,
+      ModelBakery bakery,
+      Object2IntMap<BlockState> modelGroups,
+      EntityModelSet entityModels,
+      SpecialBlockModelRenderer specialRenderer,
+      CallbackInfoReturnable<ModelManager.ReloadState> cir,
+      @Local ModelBakery.BakingResult result
+   ) {
+      ModLoader.postEvent(new ModelEvent.ModifyBakingResult(result, material -> {
+         AtlasSet.StitchResult atlas = atlases.get(material.atlasLocation());
+         TextureAtlasSprite sprite = atlas.getSprite(material.texture());
+         return sprite != null ? sprite : atlas.missing();
+      }, bakery));
    }
 
-   private static Map<ModelResourceLocation, BakedModel> neobridge$unwrap(Map<ModelResourceLocation, BakedModel> models) {
-      Map<ModelResourceLocation, BakedModel> wrappers = new java.util.HashMap<>();
-      for (Map.Entry<ModelResourceLocation, BakedModel> entry : models.entrySet()) {
-         if (entry.getValue() instanceof net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel) {
-            BakedModel inner = net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel.unwrap(entry.getValue());
-            if (inner instanceof net.neoforged.neoforge.client.model.SeparateTransformsModel.Baked) {
-               wrappers.put(entry.getKey(), entry.getValue());
-            }
-         }
-      }
-
-      wrappers.forEach((location, wrapper) -> models.put(location, net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel.unwrap(wrapper)));
-      return wrappers;
+   /** No fio principal, antes de os chunks se refazerem: as camadas que os modelos dos blocos NeoForge pedem. */
+   @Inject(method = "apply", at = @At("HEAD"))
+   private void neobridge$renderTypes(ModelManager.ReloadState state, ProfilerFiller profiler, CallbackInfo ci) {
+      dev.neobridge.client.ModelRenderTypes.apply(state.bakedModels().blockStateModels());
    }
 
    @Inject(method = "apply", at = @At("TAIL"))
    private void neobridge$bakingCompleted(ModelManager.ReloadState state, ProfilerFiller profiler, CallbackInfo ci) {
-      ModLoader.postEvent(new ModelEvent.BakingCompleted((ModelManager)(Object)this, java.util.Collections.unmodifiableMap(this.bakedRegistry), state.modelBakery()));
+      ModelManager self = (ModelManager)(Object)this;
+      ModLoader.postEvent(new ModelEvent.BakingCompleted(self, state.bakedModels(), ModelExt.getModelBakery(self)));
    }
 
-   /** Modelos "standalone" do NeoForge sao carregados pelo Fabric com a variante "fabric_resource". */
-   @ModifyVariable(method = "getModel", at = @At("HEAD"), argsOnly = true)
-   private ModelResourceLocation neobridge$standalone(ModelResourceLocation location) {
-      return "standalone".equals(location.variant()) ? new ModelResourceLocation(location.id(), "fabric_resource") : location;
+   /** Metodo que o NeoForge acrescenta: os modelos do RegisterAdditional, que aqui e a Fabric API que carrega. */
+   public BakedModel getStandaloneModel(ResourceLocation location) {
+      BakedModel model = ((FabricBakedModelManager)this).getModel(location);
+      return model != null ? model : this.missingModel;
    }
 }

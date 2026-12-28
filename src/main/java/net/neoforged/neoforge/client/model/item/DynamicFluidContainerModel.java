@@ -72,7 +72,8 @@ public class DynamicFluidContainerModel implements ItemModel {
         this.unbakedModel = unbakedModel;
         this.bakingContext = bakingContext;
         // Source ItemTransforms from the base item model
-        var baseItemModel = bakingContext.blockModelBaker().getModel(ResourceLocation.withDefaultNamespace("item/generated"));
+        var baseItemModel = bakingContext.blockModelBaker()
+                .bake(ResourceLocation.withDefaultNamespace("item/generated"), net.minecraft.client.resources.model.BlockModelRotation.X0_Y0);
         if (baseItemModel == null) {
             throw new IllegalStateException("Failed to access item/generated model");
         }

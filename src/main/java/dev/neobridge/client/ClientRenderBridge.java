@@ -45,12 +45,12 @@ final class ClientRenderBridge {
             return true;
          }
 
-         return !bus.post(new RenderHighlightEvent.Block(ctx.worldRenderer(), ctx.camera(), blockHit, ctx.tickCounter(), poseStack(ctx), ctx.consumers())).isCanceled();
+         return !bus.post(new RenderHighlightEvent.Block(ctx.worldRenderer(), ctx.camera(), blockHit, ctx.tickCounter(), poseStack(ctx), ctx.consumers(), false)).isCanceled();
       });
       ModelLoadingPlugin.register(pluginContext -> {
-         Set<ModelResourceLocation> extra = new HashSet<>();
-         ModLoader.postEvent(new ModelEvent.RegisterAdditional(extra));
-         pluginContext.addModels(extra.stream().map(ModelResourceLocation::id).toList());
+         Set<net.minecraft.resources.ResourceLocation> extra = new HashSet<>();
+         ModLoader.postEvent(new ModelEvent.RegisterAdditional(extra::add));
+         pluginContext.addModels(extra);
       });
    }
 
@@ -66,6 +66,7 @@ final class ClientRenderBridge {
          bus.post(
             new RenderLevelStageEvent(
                stage,
+               ctx.world(),
                ctx.worldRenderer(),
                poseStack(ctx),
                ctx.positionMatrix(),
@@ -73,7 +74,8 @@ final class ClientRenderBridge {
                (int)ctx.world().getGameTime(),
                ctx.tickCounter(),
                ctx.camera(),
-               ctx.frustum()
+               ctx.frustum(),
+               java.util.List.of()
             )
          );
       }

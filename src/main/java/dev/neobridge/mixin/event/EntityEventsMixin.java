@@ -41,12 +41,12 @@ public abstract class EntityEventsMixin {
    }
 
    /** Drops capturados (LivingDropsEvent): o item entra na colecao em vez de ir para o mundo. */
-   @Inject(method = "spawnAtLocation(Lnet/minecraft/world/item/ItemStack;F)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true)
-   private void neobridge$captureDrop(ItemStack stack, float offsetY, CallbackInfoReturnable<ItemEntity> cir) {
+   @Inject(method = "spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;F)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true)
+   private void neobridge$captureDrop(net.minecraft.server.level.ServerLevel level, ItemStack stack, float offsetY, CallbackInfoReturnable<ItemEntity> cir) {
       Collection<ItemEntity> captured = ((IEntityExtension)this).captureDrops();
-      if (captured != null && !stack.isEmpty() && !this.neobridge$self().level().isClientSide) {
+      if (captured != null && !stack.isEmpty()) {
          Entity self = this.neobridge$self();
-         ItemEntity item = new ItemEntity(self.level(), self.getX(), self.getY() + offsetY, self.getZ(), stack);
+         ItemEntity item = new ItemEntity(level, self.getX(), self.getY() + offsetY, self.getZ(), stack);
          item.setDefaultPickUpDelay();
          captured.add(item);
          cir.setReturnValue(item);

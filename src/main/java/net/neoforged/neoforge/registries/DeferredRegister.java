@@ -318,6 +318,24 @@ public class DeferredRegister<T> {
         this.registeredEventBus = true;
         bus.addListener(this::addEntries);
         bus.addListener(this::addRegistry);
+        NEOBRIDGE_ON_BUS.add(this);
+    }
+
+    // --- NeoBridge: o registro pode ainda nao existir quando o DeferredRegister e criado (mods criam os
+    // seus no NewRegistryEvent, que corre depois dos construtores). So no fim se sabe se faltou mesmo.
+    private static final java.util.List<DeferredRegister<?>> NEOBRIDGE_ON_BUS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Chamado pelo NeoBridge depois de todos os RegisterEvent: entradas cujo registro nao existe. */
+    public static void neobridge$reportMissingRegistries() {
+        for (DeferredRegister<?> dr : NEOBRIDGE_ON_BUS) {
+            if (!dr.seenRegisterEvent && !dr.entries.isEmpty() && !dev.neobridge.NeoModManager.isDisabled(dr.namespace)) {
+                dev.neobridge.NeoBridge.LOG.warn(
+                    "DeferredRegister de '{}' para {}: o registro nao existe (nenhum mod o criou), {} entrada(s) ficam por registrar",
+                    dr.namespace,
+                    dr.registryKey.location(),
+                    dr.entries.size());
+            }
+        }
     }
 
     /**

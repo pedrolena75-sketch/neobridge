@@ -430,7 +430,7 @@ public final class VanillaStatics {
       net.minecraft.advancements.AdvancementHolder advancement,
       net.neoforged.neoforge.common.conditions.ICondition... conditions
    ) {
-      output.accept(id, recipe, advancement);
+      output.accept(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id), recipe, advancement);
    }
 
    public static net.minecraft.data.recipes.RecipeOutput recipeWithConditions(

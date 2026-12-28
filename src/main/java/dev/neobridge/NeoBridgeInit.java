@@ -97,7 +97,7 @@ public final class NeoBridgeInit implements ModInitializer {
    private static void registerBuiltins() {
       NeoForgeConditions.register();
       CustomIngredientBridge.registerBuiltins();
-      fluidIngredient("single", FluidIngredient.SingleFluidIngredient.TYPE);
+      fluidIngredient("single", net.neoforged.neoforge.fluids.crafting.FluidIngredientCodecs.simpleType());
       fluidIngredient("tag", TagFluidIngredient.TYPE);
       fluidIngredient("empty", EmptyFluidIngredient.TYPE);
       fluidIngredient("compound", net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient.TYPE);

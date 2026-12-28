@@ -3,7 +3,7 @@ package net.neoforged.neoforge.client;
 public class ClientNeoForgeMod {
    public ClientNeoForgeMod(net.neoforged.bus.api.IEventBus p0, net.neoforged.fml.ModContainer p1) {
    }
-   static void onRegisterGeometryLoaders(net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders p0) {
+   static void onRegisterModelLoaders(net.neoforged.neoforge.client.event.ModelEvent.RegisterLoaders p0) {
    }
    static void onRegisterReloadListeners(net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent p0) {
    }

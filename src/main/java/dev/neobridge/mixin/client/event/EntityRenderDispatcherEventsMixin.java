@@ -1,15 +1,17 @@
 package dev.neobridge.mixin.client.event;
 
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -31,24 +33,34 @@ public abstract class EntityRenderDispatcherEventsMixin {
    private Map<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> playerRenderers;
    @Shadow
    @Final
-   private ItemRenderer itemRenderer;
+   private ItemModelResolver itemModelResolver;
+   @Shadow
+   @Final
+   private MapRenderer mapRenderer;
    @Shadow
    @Final
    private BlockRenderDispatcher blockRenderDispatcher;
    @Shadow
    @Final
-   private ItemInHandRenderer itemInHandRenderer;
+   private EquipmentAssetManager equipmentAssets;
    @Shadow
    @Final
    private Font font;
    @Shadow
    @Final
-   private EntityModelSet entityModels;
+   private Supplier<EntityModelSet> entityModels;
 
    @Inject(method = "onResourceManagerReload", at = @At("TAIL"))
    private void neobridge$addLayers(ResourceManager resourceManager, CallbackInfo ci) {
       EntityRendererProvider.Context context = new EntityRendererProvider.Context(
-         (EntityRenderDispatcher)(Object)this, this.itemRenderer, this.blockRenderDispatcher, this.itemInHandRenderer, resourceManager, this.entityModels, this.font
+         (EntityRenderDispatcher)(Object)this,
+         this.itemModelResolver,
+         this.mapRenderer,
+         this.blockRenderDispatcher,
+         resourceManager,
+         this.entityModels.get(),
+         this.equipmentAssets,
+         this.font
       );
       ModLoader.postEvent(new EntityRenderersEvent.AddLayers(this.renderers, this.playerRenderers, context));
    }

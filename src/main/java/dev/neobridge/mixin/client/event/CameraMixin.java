@@ -29,7 +29,7 @@ public abstract class CameraMixin {
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       if (bus.hasListeners(ViewportEvent.ComputeCameraAngles.class)) {
          ViewportEvent.ComputeCameraAngles event = bus.post(
-            new ViewportEvent.ComputeCameraAngles(Minecraft.getInstance().gameRenderer, (Camera)(Object)this, partialTick, this.getYRot(), this.getXRot(), 0.0F)
+            new ViewportEvent.ComputeCameraAngles((Camera)(Object)this, partialTick, this.getYRot(), this.getXRot(), 0.0F)
          );
          this.setRotation(event.getYaw(), event.getPitch());
       }

@@ -1,29 +1,53 @@
 package dev.neobridge.mixin.client.event;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.neobridge.event.BridgeEventBus;
 import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.FogParameters;
 import net.minecraft.client.renderer.FogRenderer;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FogRenderer.class)
 public abstract class FogMixin {
-   @Inject(method = "setupFog", at = @At("RETURN"))
-   private static void neobridge$renderFog(Camera camera, FogRenderer.FogMode mode, float renderDistance, boolean thickFog, float partialTick, CallbackInfo ci) {
+   // No 1.21.4 o setupFog deixou de mexer no RenderSystem e passou a devolver um FogParameters,
+   // por isso o evento le e reescreve o valor de retorno em vez de chamar getShaderFog*/setShaderFog*.
+   @Inject(method = "setupFog", at = @At("RETURN"), cancellable = true)
+   private static void neobridge$renderFog(
+      Camera camera,
+      FogRenderer.FogMode mode,
+      Vector4f fogColor,
+      float renderDistance,
+      boolean thickFog,
+      float partialTick,
+      CallbackInfoReturnable<FogParameters> cir
+   ) {
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       if (bus.hasListeners(ViewportEvent.RenderFog.class)) {
+         FogParameters fog = cir.getReturnValue();
+         if (fog == null) {
+            return;
+         }
+
          ViewportEvent.RenderFog event = bus.post(
-            new ViewportEvent.RenderFog(mode, camera, partialTick, RenderSystem.getShaderFogStart(), RenderSystem.getShaderFogEnd(), RenderSystem.getShaderFogShape())
+            new ViewportEvent.RenderFog(mode, camera.getFluidInCamera(), camera, partialTick, fog)
          );
          if (event.isCanceled()) {
-            RenderSystem.setShaderFogStart(event.getNearPlaneDistance());
-            RenderSystem.setShaderFogEnd(event.getFarPlaneDistance());
-            RenderSystem.setShaderFogShape(event.getFogShape());
+            cir.setReturnValue(
+               new FogParameters(
+                  event.getNearPlaneDistance(),
+                  event.getFarPlaneDistance(),
+                  event.getFogShape(),
+                  fog.red(),
+                  fog.green(),
+                  fog.blue(),
+                  fog.alpha()
+               )
+            );
          }
       }
    }

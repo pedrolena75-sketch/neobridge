@@ -9,7 +9,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class CompoundFluidIngredient extends FluidIngredient {
    public static final MapCodec<CompoundFluidIngredient> CODEC = dev.neobridge.compat.NeoIngredientJson.aliasedField(
-         Codec.lazyInitialized(() -> FluidIngredient.CODEC_NON_EMPTY.listOf()), "children", "ingredients"
+         Codec.lazyInitialized(() -> FluidIngredient.CODEC.listOf()), "children", "ingredients"
       )
       .xmap(l -> new CompoundFluidIngredient(List.copyOf(l)), c -> c.children);
    public static final FluidIngredientType<CompoundFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
@@ -31,9 +31,11 @@ public final class CompoundFluidIngredient extends FluidIngredient {
       return (FluidIngredient)dev.neobridge.runtime.LateLink.stub(FluidIngredient.class, null, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "of");
    }
 
-   public static FluidIngredient of(Stream<FluidIngredient> stream) {
-      return (FluidIngredient)dev.neobridge.runtime.LateLink.stub(FluidIngredient.class, null, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "of");
-   }
+   // No 1.21.4 o FluidIngredient ja declara of(Stream<Fluid>) publico; as duas apagam para of(Stream),
+   // por isso nenhuma esconde a outra. Fica comentado, com o corpo intacto, para nao perder o rasto.
+//    public static FluidIngredient of(Stream<FluidIngredient> stream) {
+//       return (FluidIngredient)dev.neobridge.runtime.LateLink.stub(FluidIngredient.class, null, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "of");
+//    }
 
    public List<FluidIngredient> children() {
       return this.children;

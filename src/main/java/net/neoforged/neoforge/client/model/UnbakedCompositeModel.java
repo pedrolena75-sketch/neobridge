@@ -67,10 +67,11 @@ public class UnbakedCompositeModel extends AbstractUnbakedModel {
             boolean usesBlockLight,
             ItemTransforms transforms,
             ContextMap additionalProperties) {
-        TextureAtlasSprite particle = baker.findSprite(slots, TextureSlot.PARTICLE.getId());
+        net.minecraft.client.resources.model.Material particleMat = slots.getMaterial(TextureSlot.PARTICLE.getId());
+        TextureAtlasSprite particle = particleMat != null ? baker.sprites().get(particleMat) : baker.sprites().reportMissingReference(TextureSlot.PARTICLE.getId());
 
         Transformation rootTransform = additionalProperties.getOrDefault(NeoForgeModelProperties.TRANSFORM, Transformation.identity());
-        if (!rootTransform.isIdentity())
+        if (!rootTransform.equals(com.mojang.math.Transformation.identity()))
             state = UnbakedElementsHelper.composeRootTransformIntoModelState(state, rootTransform);
 
         Map<String, Boolean> partVisibility = additionalProperties.getOrDefault(NeoForgeModelProperties.PART_VISIBILITY, Map.of());

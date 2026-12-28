@@ -16,6 +16,11 @@ import net.neoforged.fml.event.IModBusEvent;
 public class RegisterTicketControllersEvent extends Event implements IModBusEvent {
     private final Consumer<TicketController> registrar;
 
+    /** Construtor do NeoBridge: o do 1.21.4 e so de pacote e o ForcedChunkManager aqui nao guarda controladores. */
+    public RegisterTicketControllersEvent() {
+        this(controller -> {});
+    }
+
     RegisterTicketControllersEvent(Consumer<TicketController> registrar) {
         this.registrar = registrar;
     }

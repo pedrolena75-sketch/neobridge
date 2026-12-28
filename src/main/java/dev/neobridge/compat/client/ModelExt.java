@@ -173,9 +173,9 @@ public final class ModelExt {
    @org.jetbrains.annotations.Nullable
    public static ChunkRenderTypeSet declaredRenderTypes(BakedModel model, BlockState state, RandomSource rand) {
       // modelo do proprio NeoBridge (o Hook so procura em classes de mods)
-      if (model instanceof net.neoforged.neoforge.client.model.CompositeModel.Baked composite) {
+      if (model instanceof net.neoforged.neoforge.client.model.UnbakedCompositeModel.Baked composite) {
          ChunkRenderTypeSet types = composite.getRenderTypes(state, rand, ModelData.EMPTY);
-         return types.isEmpty() ? null : types;
+         return types == null || types.isEmpty() ? null : types;
       }
 
       MethodHandle h = GET_RENDER_TYPES.of(model);
@@ -197,7 +197,7 @@ public final class ModelExt {
    public static List<RenderType> getRenderTypes(Object receiver, ItemStack stack, boolean fabulous) {
       BakedModel model = (BakedModel)receiver;
       MethodHandle h = GET_ITEM_RENDER_TYPES.of(model);
-      return h != null ? (List<RenderType>)GET_ITEM_RENDER_TYPES.call(h, model, stack, fabulous) : List.of(ItemBlockRenderTypes.getRenderType(stack, fabulous));
+      return h != null ? (List<RenderType>)GET_ITEM_RENDER_TYPES.call(h, model, stack, fabulous) : List.of(ItemBlockRenderTypes.getRenderType(stack));
    }
 
    @SuppressWarnings("unchecked")
@@ -209,11 +209,7 @@ public final class ModelExt {
 
    public static BakedModel applyTransform(Object receiver, ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
       BakedModel model = (BakedModel)receiver;
-      // modelo do proprio NeoBridge (o Hook so procura em classes de mods)
-      if (model instanceof net.neoforged.neoforge.client.model.SeparateTransformsModel.Baked separate) {
-         return separate.applyTransform(context, poseStack, leftHand);
-      }
-
+      // o SeparateTransformsModel, que se tratava aqui a parte, ja nao existe no NeoForge do 1.21.4
       MethodHandle h = APPLY_TRANSFORM.of(model);
       if (h != null) {
          return (BakedModel)APPLY_TRANSFORM.call(h, model, context, poseStack, leftHand);
@@ -239,8 +235,7 @@ public final class ModelExt {
     * estes pelo applyTransform, como o NeoForge (ItemRendererTransformMixin).
     */
    public static boolean usesNeoForgeTransform(BakedModel model) {
-      return model instanceof net.neoforged.neoforge.client.model.SeparateTransformsModel.Baked
-         || LACKS_TRANSFORMS.get(model.getClass())
+      return LACKS_TRANSFORMS.get(model.getClass())
          || APPLY_TRANSFORM.of(model) != null
          || neoForgeInsideFabricWrapper(model) != null;
    }
@@ -248,7 +243,7 @@ public final class ModelExt {
    /** O modelo dentro de um wrapper da Fabric API, se esse modelo se posiciona pelo applyTransform do NeoForge. */
    @org.jetbrains.annotations.Nullable
    private static BakedModel neoForgeInsideFabricWrapper(BakedModel model) {
-      if (model instanceof net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel wrapper) {
+      if (model instanceof net.fabricmc.fabric.api.client.model.loading.v1.UnwrappableBakedModel wrapper) {
          BakedModel inner = wrapper.getWrappedModel();
          if (inner != null && inner != model && usesNeoForgeTransform(inner)) {
             return inner;
@@ -354,7 +349,7 @@ public final class ModelExt {
       // Direto ao tesselateWithAO / WithoutAO, como no NeoForge, e nao pelo tesselateBlock vanilla: e ai que o Sodium e o
       // Indigo (Fabric API) desviam os modelos FRAPI (ex.: os do Continuity), que escrevem vertice a vertice. Os emissores
       // do Create e do Flywheel so aceitam quads inteiros (putBulkData) e o jogo fechava ("only supports putBulkData").
-      net.minecraft.world.phys.Vec3 offset = state.getOffset(level, pos);
+      net.minecraft.world.phys.Vec3 offset = state.getOffset(pos);
       poseStack.translate(offset.x, offset.y, offset.z);
       try {
          if (ao) {
@@ -411,8 +406,10 @@ public final class ModelExt {
       return true;
    }
 
-   public static BakedQuad newBakedQuad(int[] vertices, int tintIndex, Direction direction, TextureAtlasSprite sprite, boolean shade, boolean hasAmbientOcclusion) {
-      return new BakedQuad(vertices, tintIndex, direction, sprite, shade);
+   public static BakedQuad newBakedQuad(
+      int[] vertices, int tintIndex, Direction direction, TextureAtlasSprite sprite, boolean shade, int lightEmission, boolean hasAmbientOcclusion
+   ) {
+      return new BakedQuad(vertices, tintIndex, direction, sprite, shade, lightEmission);
    }
 
    public static BakedModel bake(Object receiver, ResourceLocation location, ModelState state, java.util.function.Function<?, ?> sprites) {
@@ -447,7 +444,7 @@ public final class ModelExt {
    }
 
    public static void renderTooltipBackground(GuiGraphics graphics, int x, int y, int width, int height, int z, int backgroundTop, int backgroundBottom, int borderTop, int borderBottom) {
-      net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, z);
+      net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, z, null);
    }
 
    public static FormattedText ellipsize(Font font, FormattedText text, int maxWidth) {
@@ -485,30 +482,19 @@ public final class ModelExt {
    // para 1.21.4 pode referir a classe antiga, logo nao havia o que remapear.
 
    private static net.minecraft.client.resources.model.ModelBakery bakery;
-   private static java.util.Map<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.UnbakedModel> topLevelModels = java.util.Map.of();
 
    /** O NeoForge guarda o ModelBakery no ModelManager e deixa os mods ler os modelos dele depois de cozidos. */
-   public static void bakery(
-      net.minecraft.client.resources.model.ModelBakery modelBakery,
-      java.util.Map<net.minecraft.client.resources.model.ModelResourceLocation, net.minecraft.client.resources.model.UnbakedModel> topLevel
-   ) {
+   public static void bakery(net.minecraft.client.resources.model.ModelBakery modelBakery) {
       bakery = modelBakery;
-      topLevelModels = topLevel;
    }
 
    public static net.minecraft.client.resources.model.ModelBakery getModelBakery(net.minecraft.client.resources.model.ModelManager manager) {
       return bakery;
    }
 
-   public static net.minecraft.client.resources.model.UnbakedModel getTopLevelModel(
-      net.minecraft.client.resources.model.ModelBaker baker, net.minecraft.client.resources.model.ModelResourceLocation location
-   ) {
-      return topLevelModels.get(fabricVariant(location));
-   }
+   // O getTopLevelModel e a variante "standalone" sairam da API do NeoForge no 1.21.4: os modelos avulsos pedem-se por
+   // ResourceLocation ao ModelManager.getStandaloneModel (ModelManagerMixin). O original esta em api-morta-no-1.21.4/ponte.
 
-   public static net.minecraft.client.resources.model.ModelResourceLocation fabricVariant(net.minecraft.client.resources.model.ModelResourceLocation location) {
-      return "standalone".equals(location.variant()) ? new net.minecraft.client.resources.model.ModelResourceLocation(location.id(), "fabric_resource") : location;
-   }
    public static void setRenderLayer(net.minecraft.world.level.material.Fluid fluid, RenderType type) {
       BlockRenderLayerMap.INSTANCE.putFluid(fluid, type);
    }

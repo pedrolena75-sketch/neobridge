@@ -34,3 +34,11 @@ e na assinatura antiga de baking:
 OBJ, compostos) usa as interfaces NOVAS, e a ponte para essas ainda nao existe.
 Isto nao e um porte do que esta aqui — e uma ponte nova, contra outra API. Fica
 anotado como trabalho por fazer, nao como arranjo adiado.
+
+## ponte/ — ficheiros do NeoBridge reescritos para o 1.21.4
+
+Os `.antes-1.21.4` sao os originais, tal como estavam no commit `fe12a97`; a versao nova esta em `src/`. O
+`ModelEvent.java.forma-1.21.1` e o evento com a forma antiga: no `src/` esta agora a do NeoForge 1.21.4.
+
+O `SwordItemMixin` saiu mesmo: servia o construtor `SwordItem(Tier, Properties, Tool)`, que o NeoForge do 1.21.4
+trocou por `SwordItem(Item.Properties)`.

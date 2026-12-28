@@ -79,14 +79,10 @@ public final class JarPatcher {
       new JarPatcher.Target(
          "net/minecraft/client/renderer/block/model/BakedQuad",
          "<init>",
-         "([IILnet/minecraft/core/Direction;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZZ)V"
+         "([IILnet/minecraft/core/Direction;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZIZ)V"
       ),
       new JarPatcher.Target("dev/neobridge/compat/client/ModelExt", "newBakedQuad", null),
-      new JarPatcher.Target(
-         "net/minecraft/client/renderer/ShaderInstance",
-         "<init>",
-         "(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V"
-      ),
+      // o ShaderInstance deixou de existir no 1.21.4: nao ha construtor a desviar
       new JarPatcher.Target("net/minecraft/server/packs/metadata/pack/PackMetadataSection", "<init>", "(Lnet/minecraft/network/chat/Component;I)V"),
       new JarPatcher.Target("dev/neobridge/compat/VanillaStatics", "packMetadata", null)
    );
@@ -457,7 +453,7 @@ public final class JarPatcher {
    private static void clientExtensions(Map<JarPatcher.Target, JarPatcher.Target> m) {
       String me = "dev/neobridge/compat/client/ModelExt";
       put(m, "net/minecraft/client/resources/model/ModelManager", "getModelBakery", "()Lnet/minecraft/client/resources/model/ModelBakery;", me, "getModelBakery", null);
-      put(m, "net/minecraft/client/resources/model/ModelBaker", "getTopLevelModel", "(Lnet/minecraft/client/resources/model/ModelResourceLocation;)Lnet/minecraft/client/resources/model/UnbakedModel;", me, "getTopLevelModel", null);
+      // o getTopLevelModel(ModelResourceLocation) saiu da API do NeoForge no 1.21.4
       put(m, "net/minecraft/client/renderer/ItemBlockRenderTypes", "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V", me, "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V");
       String bm = "net/minecraft/client/resources/model/BakedModel";
       String md = "Lnet/neoforged/neoforge/client/model/data/ModelData;";

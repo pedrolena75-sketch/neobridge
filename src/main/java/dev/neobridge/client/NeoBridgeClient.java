@@ -49,8 +49,10 @@ public final class NeoBridgeClient implements ClientModInitializer {
       hooksDone = true;
       // junta os shaders dos mods aos do vanilla; o ShaderManagerMixin le esta lista
       net.neoforged.neoforge.client.CoreShaderManager.init();
-      NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Block(), "registrar cores de blocos");
-      NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Item(), "registrar cores de itens");
+      NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Block(Minecraft.getInstance().getBlockColors()), "registrar cores de blocos");
+      // O RegisterColorHandlersEvent.Item nao existe no 1.21.4: deu lugar ao ItemTintSources, que precisa do
+      // mapeador interno da vanilla, e o lado da Fabric tambem ja nao tem onde registrar cores de item.
+      // NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Item(), "registrar cores de itens");
       registerSpawnEggColors();
       NeoModManager.postToAll(c -> new RegisterParticleProvidersEvent(), "registrar particulas");
       registerClientExtensions();
@@ -75,7 +77,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       }
 
       net.minecraft.network.RegistryFriendlyByteBuf buf = new net.minecraft.network.RegistryFriendlyByteBuf(
-         io.netty.buffer.Unpooled.wrappedBuffer(payload.customSpawnData()), entity.registryAccess()
+         io.netty.buffer.Unpooled.wrappedBuffer(payload.customPayload()), entity.registryAccess()
       );
       try {
          complex.readSpawnData(buf);
@@ -200,9 +202,11 @@ public final class NeoBridgeClient implements ClientModInitializer {
     * entram todos com a chave nula, so o ultimo la fica. Sem isto, os ovos dos mods saiam todos por tingir.
     */
    private static void registerSpawnEggColors() {
-      for (net.neoforged.neoforge.common.DeferredSpawnEggItem egg : net.neoforged.neoforge.common.DeferredSpawnEggItem.modEggs()) {
-         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM
-            .register((stack, layer) -> net.minecraft.util.ARGB.opaque(egg.getColor(layer)), egg);
-      }
+      // O ColorProviderRegistry.ITEM saiu da Fabric API no 1.21.4 (so ficou o BLOCK): as cores dos itens
+      // passaram a ser fontes de tinta declaradas no modelo do item. Fica o corpo antigo comentado.
+//       for (net.neoforged.neoforge.common.DeferredSpawnEggItem egg : net.neoforged.neoforge.common.DeferredSpawnEggItem.modEggs()) {
+//          net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM
+//             .register((stack, layer) -> net.minecraft.util.ARGB.opaque(egg.getColor(layer)), egg);
+//       }
    }
 }

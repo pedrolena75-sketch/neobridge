@@ -24,11 +24,18 @@ public class RegisterMenuScreensEvent extends Event implements IModBusEvent {
         this.registeredScreens = registeredScreens;
     }
 
+    /** Construtor do NeoBridge: o evento e postado de fora e o mapa so serve para apanhar repetidos. */
+    public RegisterMenuScreensEvent() {
+        this(new java.util.HashMap<>());
+    }
+
     public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
             MenuType<? extends M> menuType, MenuScreens.ScreenConstructor<M, U> screenConstructor) {
         if (registeredScreens.containsKey(menuType)) {
             throw new IllegalStateException("Duplicate attempt to register screen: " + BuiltInRegistries.MENU.getKey(menuType));
         }
         registeredScreens.put(menuType, screenConstructor);
+        // no Fabric nao ha quem leia este mapa a seguir: a tela vai direto ao registo do jogo
+        MenuScreens.register(menuType, screenConstructor);
     }
 }

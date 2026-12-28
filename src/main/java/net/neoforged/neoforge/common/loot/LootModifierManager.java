@@ -6,7 +6,7 @@ public class LootModifierManager extends net.minecraft.server.packs.resources.Si
    private java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.common.loot.IGlobalLootModifier> registeredLootModifiers;
    private static final java.lang.String folder = null;
    public LootModifierManager() {
-      super((com.google.gson.Gson)null, (java.lang.String)null);
+      super((com.mojang.serialization.Codec)null, (net.minecraft.resources.FileToIdConverter)null);
    }
    protected java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement> prepare(net.minecraft.server.packs.resources.ResourceManager p0, net.minecraft.util.profiling.ProfilerFiller p1) {
       return (java.util.Map<net.minecraft.resources.ResourceLocation, com.google.gson.JsonElement>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, LootModifierManager.class, "net/neoforged/neoforge/common/loot/LootModifierManager", "prepare");

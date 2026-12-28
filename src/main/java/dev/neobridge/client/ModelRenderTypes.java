@@ -3,19 +3,25 @@ package dev.neobridge.client;
 import dev.neobridge.NeoBridge;
 import dev.neobridge.NeoModManager;
 import dev.neobridge.compat.client.ModelExt;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.io.Reader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.UnbakedBlockStateModel;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,25 +44,27 @@ public final class ModelRenderTypes {
    }
 
    /** No fim do carregamento dos modelos (num fio de trabalho): o "render_type" dos modelos de cada bloco NeoForge. */
-   public static void collect(Map<ModelResourceLocation, UnbakedModel> topLevel, Map<ResourceLocation, UnbakedModel> models) {
+   public static void collect(Map<ModelResourceLocation, UnbakedBlockStateModel> topLevel, Map<ResourceLocation, UnbakedModel> models) {
       if (!NeoModManager.hasMods()) {
          return;
       }
 
       Map<Block, Integer> found = new HashMap<>();
+      ResourceManager resources = Minecraft.getInstance().getResourceManager();
+      Map<ResourceLocation, Integer> known = new HashMap<>();
       topLevel.forEach((location, unbaked) -> {
          // so os estados de blocos ("" ou "facing=north,..."); "inventory" sao itens e os outros, modelos avulsos
          String variant = location.variant();
          if ((variant.isEmpty() || variant.contains("=")) && NeoModManager.isNeoForgeMod(location.id().getNamespace())) {
             BuiltInRegistries.BLOCK.getOptional(location.id()).ifPresent(block -> {
-               int best = 0;
-               for (ResourceLocation dependency : unbaked.getDependencies()) {
-                  best = Math.max(best, rank(models.get(dependency)));
-               }
+               unbaked.resolveDependencies(dependency -> {
+                  int rank = rank(dependency, resources, known);
+                  if (rank > 0) {
+                     found.merge(block, rank, Math::max);
+                  }
 
-               if (best > 0) {
-                  found.merge(block, best, Math::max);
-               }
+                  return models.get(dependency);
+               });
             });
          }
       });
@@ -120,14 +128,56 @@ public final class ModelRenderTypes {
       }
    }
 
-   private static int rank(@Nullable UnbakedModel unbaked) {
-      if (!(unbaked instanceof BlockModel model)) {
-         return 0;
+   /**
+    * O "render_type" de um modelo, lido do proprio JSON: o BlockModel da vanilla deita a chave fora (quem a guarda e o
+    * patch do NeoForge). Sem ela vale a do pai; num modelo composto conta a mais permissiva dos filhos.
+    */
+   private static int rank(ResourceLocation model, ResourceManager resources, Map<ResourceLocation, Integer> known) {
+      Integer cached = known.get(model);
+      if (cached != null) {
+         return cached;
       }
 
-      // a geometria propria do NeoForge esta em api-morta-no-1.21.4/modelos/: o sistema de modelos mudou no 1.21.4
-      // e as classes dela foram apagadas a montante. Sem ela nao ha render type proprio a somar aqui.
-      return 0;
+      known.put(model, 0); // um pai que aponte para si proprio nao anda em circulos
+      int best = 0;
+      ResourceLocation file = model.withPath(path -> "models/" + path + ".json");
+      if (resources.getResource(file).isPresent()) {
+         try (Reader reader = resources.openAsReader(file)) {
+            best = rank(GsonHelper.parse(reader), resources, known);
+         } catch (Exception e) {
+            NeoBridge.LOG.debug("render_type de {} ilegivel", model, e);
+         }
+      }
+
+      known.put(model, best);
+      return best;
+   }
+
+   private static int rank(JsonObject json, ResourceManager resources, Map<ResourceLocation, Integer> known) {
+      int best = 0;
+      if (json.has("render_type")) {
+         best = rank(ResourceLocation.tryParse(GsonHelper.getAsString(json, "render_type")));
+      } else if (json.has("parent")) {
+         best = rank(json.get("parent"), resources, known);
+      }
+
+      if (json.get("children") instanceof JsonObject children) {
+         for (Map.Entry<String, JsonElement> child : children.entrySet()) {
+            best = Math.max(best, rank(child.getValue(), resources, known));
+         }
+      }
+
+      return best;
+   }
+
+   /** Um filho ou um pai: o nome de outro modelo, ou o proprio modelo escrito ali. */
+   private static int rank(JsonElement model, ResourceManager resources, Map<ResourceLocation, Integer> known) {
+      if (model instanceof JsonObject inline) {
+         return rank(inline, resources, known);
+      }
+
+      ResourceLocation id = ResourceLocation.tryParse(model.getAsString());
+      return id == null ? 0 : rank(id, resources, known);
    }
 
    private static int rank(@Nullable ResourceLocation type) {

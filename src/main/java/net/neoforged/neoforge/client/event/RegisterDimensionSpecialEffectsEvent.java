@@ -29,6 +29,11 @@ public class RegisterDimensionSpecialEffectsEvent extends Event implements IModB
         this.effects = effects;
     }
 
+    /** Construtor do NeoBridge: escreve direto no mapa da vanilla, aberto pelo access widener. */
+    public RegisterDimensionSpecialEffectsEvent() {
+        this(DimensionSpecialEffects.EFFECTS);
+    }
+
     /**
      * Registers the effects for a given dimension type.
      */

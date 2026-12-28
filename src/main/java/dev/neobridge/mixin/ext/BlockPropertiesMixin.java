@@ -11,7 +11,7 @@ public abstract class BlockPropertiesMixin {
    public BlockBehaviour.Properties lootFrom(Supplier<? extends Block> blockIn) {
       BlockBehaviour.Properties self = (BlockBehaviour.Properties)(Object)this;
       try {
-         self.drops = blockIn.get().getLootTable();
+         self.overrideLootTable(blockIn.get().getLootTable());
       } catch (RuntimeException ignored) {
       }
 

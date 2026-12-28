@@ -55,7 +55,7 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
       ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new GlobalLootModifiers());
       LootTableEvents.ALL_LOADED.register((resourceManager, registry) -> {
          Map<LootTable, ResourceLocation> ids = new IdentityHashMap<>();
-         registry.holders().forEach(h -> ids.put(h.value(), h.key().location()));
+         registry.listElements().forEach(h -> ids.put(h.value(), h.key().location()));
          tableIds = ids;
       });
    }

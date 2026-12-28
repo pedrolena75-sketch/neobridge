@@ -26,7 +26,7 @@ import org.jetbrains.annotations.ApiStatus;
 public class AddClientReloadListenersEvent extends SortedReloadListenerEvent implements IModBusEvent {
     @ApiStatus.Internal
     public AddClientReloadListenersEvent(ReloadableResourceManager resourceManager) {
-        super(resourceManager.getListeners(), AddClientReloadListenersEvent::lookupName);
+        super(resourceManager.listeners, AddClientReloadListenersEvent::lookupName);
     }
 
     private static ResourceLocation lookupName(PreparableReloadListener listener) {

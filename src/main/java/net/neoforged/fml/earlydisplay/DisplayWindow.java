@@ -11,5 +11,7 @@ public class DisplayWindow {
       return 0;
    }
 
+   public void addMojangTexture(int textureId) {}
+
    public void addMojangTextureBlitter(java.util.function.IntSupplier blitter) {}
 }

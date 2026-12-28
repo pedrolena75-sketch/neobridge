@@ -79,8 +79,7 @@
     "ext.PacketFlowExtensionMixin",
     "ext.PlayerExtensionMixin",
     "ext.ServerCommonPacketListenerMixin",
-    "ext.SlotMixin",
-    "ext.SwordItemMixin"
+    "ext.SlotMixin"
   ],
   "client": [
     "client.GuiRenderMixin",

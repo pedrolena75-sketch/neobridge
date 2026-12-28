@@ -56,6 +56,11 @@ public interface IItemStackExtension {
       return 0;
    }
 
+   /** A forma do 1.21.4. O FuelValuesMixin ja junta o data map, o getBurnTime do item e o evento. */
+   default int getBurnTime(RecipeType<?> recipeType, net.minecraft.world.level.block.entity.FuelValues fuelValues) {
+      return fuelValues.burnDuration(this.self());
+   }
+
    default ItemStack getCraftingRemainingItem() {
       return this.item().getCraftingRemainingItem(this.self());
    }

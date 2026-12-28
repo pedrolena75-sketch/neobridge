@@ -33,6 +33,11 @@ public final class RegisterMapDecorationRenderersEvent extends Event implements 
         this.renderers = renderers;
     }
 
+    /** Construtor do NeoBridge. Aceito e ignorado, como no 1.21.1: a vanilla continua a desenhar as decoracoes. */
+    public RegisterMapDecorationRenderersEvent() {
+        this(new java.util.HashMap<>());
+    }
+
     /**
      * Registers a decoration renderer for the given decoration type
      *

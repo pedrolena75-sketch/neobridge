@@ -1,7 +1,9 @@
 package dev.neobridge.mixin.client;
 
 import dev.neobridge.client.ModelRenderTypes;
+import dev.neobridge.compat.client.ModelExt;
 import java.util.Map;
+import net.minecraft.client.renderer.block.model.UnbakedBlockStateModel;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.UnbakedModel;
@@ -18,14 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ModelBakeryRenderTypesMixin {
    @Shadow
    @Final
-   private Map<ModelResourceLocation, UnbakedModel> topLevelModels;
+   private Map<ModelResourceLocation, UnbakedBlockStateModel> unbakedBlockStateModels;
    @Shadow
    @Final
-   private Map<ResourceLocation, UnbakedModel> unbakedCache;
+   Map<ResourceLocation, UnbakedModel> unbakedPlainModels;
 
    @Inject(method = "<init>", at = @At("TAIL"))
    private void neobridge$collectRenderTypes(CallbackInfo ci) {
-      ModelRenderTypes.collect(this.topLevelModels, this.unbakedCache);
-      dev.neobridge.compat.client.ModelExt.bakery((ModelBakery)(Object)this, this.topLevelModels);
+      ModelRenderTypes.collect(this.unbakedBlockStateModels, this.unbakedPlainModels);
+      ModelExt.bakery((ModelBakery)(Object)this);
    }
 }

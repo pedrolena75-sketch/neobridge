@@ -82,9 +82,9 @@ public final class DataMapLoader implements SimpleSynchronousResourceReloadListe
    }
 
    private static <R> Registry<R> lookup(net.minecraft.core.RegistryAccess registries, ResourceKey<? extends Registry<R>> key) {
-      return registries.registry(key).orElseGet(() -> {
+      return registries.<R>lookup(key).orElseGet(() -> {
          @SuppressWarnings("unchecked")
-         Registry<R> builtin = (Registry<R>)BuiltInRegistries.REGISTRY.get(key.location());
+         Registry<R> builtin = (Registry<R>)BuiltInRegistries.REGISTRY.getValue(key.location());
          return builtin;
       });
    }
@@ -96,7 +96,10 @@ public final class DataMapLoader implements SimpleSynchronousResourceReloadListe
 
    @Override
    public java.util.Collection<ResourceLocation> getFabricDependencies() {
-      return java.util.List.of(net.fabricmc.fabric.api.resource.ResourceReloadListenerKeys.TAGS);
+      // A chave TAGS saiu do ResourceReloadListenerKeys da Fabric API no 1.21.4 (so ficaram SOUNDS, FONTS,
+      // MODELS, LANGUAGES, TEXTURES, RECIPES, ADVANCEMENTS e FUNCTIONS). Sem chave por onde esperar, nao
+      // declaramos dependencia nenhuma.
+      return java.util.List.of();
    }
 
    @Override
@@ -186,14 +189,14 @@ public final class DataMapLoader implements SimpleSynchronousResourceReloadListe
    @SuppressWarnings("unchecked")
    public static <R, T> T getData(Object registry, DataMapType<R, T> type, ResourceKey<R> key) {
       Registry<R> reg = (Registry<R>)registry;
-      return reg.getHolder(key).map(h -> get(type, (Holder<R>)h)).orElse(null);
+      return reg.get(key).map(h -> get(type, (Holder<R>)h)).orElse(null);
    }
 
    @SuppressWarnings("unchecked")
    public static <R, T> Map<ResourceKey<R>, T> getDataMap(Object registry, DataMapType<R, T> type) {
       Registry<R> reg = (Registry<R>)registry;
       Map<ResourceKey<R>, T> out = new HashMap<>();
-      reg.holders().forEach(h -> {
+      reg.listElements().forEach(h -> {
          T value = get(type, (Holder<R>)h);
          if (value != null) {
             out.put(h.key(), value);
@@ -226,17 +229,12 @@ public final class DataMapLoader implements SimpleSynchronousResourceReloadListe
    }
 
    private static void applyBuiltins() {
-      BuiltInRegistries.ITEM.holders().forEach(h -> {
+      BuiltInRegistries.ITEM.listElements().forEach(h -> {
          Compostable compost = get(NeoForgeDataMaps.COMPOSTABLES, h);
          if (compost != null) {
             ComposterBlock.COMPOSTABLES.put(h.value(), compost.chance());
          }
-
-         FurnaceFuel fuel = get(NeoForgeDataMaps.FURNACE_FUELS, h);
-         if (fuel != null) {
-            // a fornalha vanilla grava o tempo como short (o Create da 2^31 ao bolo de blaze criativo)
-            FuelRegistry.INSTANCE.add(h.value(), Math.min(fuel.burnTime(), Short.MAX_VALUE));
-         }
+         // o furnace_fuels le-se na hora, no FuelValuesMixin
       });
    }
 

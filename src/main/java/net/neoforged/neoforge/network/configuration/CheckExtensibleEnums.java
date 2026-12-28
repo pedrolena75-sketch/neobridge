@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.payload.ExtensibleEnumDataPayload;
  * a serio. Os corpos nao fazem nada: no Fabric nao ha nada para comparar.
  */
 public record CheckExtensibleEnums(ServerConfigurationPacketListener listener) implements ConfigurationTask {
-    public static final Type TYPE = new Type(ResourceLocation.fromNamespaceAndPath("neoforge", "check_extensible_enum"));
+    public static final Type TYPE = new Type("neoforge:check_extensible_enum");
 
     @Override
     public void start(Consumer<Packet<?>> packetSender) {}

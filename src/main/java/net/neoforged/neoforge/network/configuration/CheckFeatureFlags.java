@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.payload.FeatureFlagDataPayload;
  * Fica a forma publica para os mods a encontrarem. Os corpos nao fazem nada.
  */
 public record CheckFeatureFlags(ServerConfigurationPacketListener listener) implements ConfigurationTask {
-    public static final Type TYPE = new Type(ResourceLocation.fromNamespaceAndPath("neoforge", "check_feature_flags"));
+    public static final Type TYPE = new Type("neoforge:check_feature_flags");
 
     @Override
     public void start(Consumer<Packet<?>> packetSender) {}

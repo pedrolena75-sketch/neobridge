@@ -61,7 +61,7 @@ public final class NeoForgeRecipeProvider extends VanillaRecipeProvider {
     }
 
     @Override
-    protected void buildRecipes() {
+    public void buildRecipes() {
     }
 
     private static class InterceptingRecipeOutput implements RecipeOutput {

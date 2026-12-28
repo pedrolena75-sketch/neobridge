@@ -67,7 +67,7 @@ public class EmptyModel implements UnbakedModel, JsonDeserializer<EmptyModel> {
         }
 
         public Baked() {
-            super(List.of(), makeEmptyCulledFaces(), false, false, false, UnitTextureAtlasSprite.INSTANCE, ItemTransforms.NO_TRANSFORMS, RenderTypeGroup.EMPTY);
+            super(List.of(), makeEmptyCulledFaces(), false, false, false, UnitTextureAtlasSprite.INSTANCE, ItemTransforms.NO_TRANSFORMS);
         }
 
         @Override

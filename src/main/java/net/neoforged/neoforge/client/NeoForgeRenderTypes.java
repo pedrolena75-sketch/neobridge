@@ -60,7 +60,7 @@ public enum NeoForgeRenderTypes {
       private java.util.function.BooleanSupplier blurSupplier;
       private java.util.function.BooleanSupplier mipmapSupplier;
       private CustomizableTextureState(net.minecraft.resources.ResourceLocation p0, java.util.function.BooleanSupplier p1, java.util.function.BooleanSupplier p2) {
-         super((net.minecraft.resources.ResourceLocation)null, false, false);
+         super((net.minecraft.resources.ResourceLocation)null, net.minecraft.util.TriState.DEFAULT, false);
          this.blurSupplier = p1;
          this.mipmapSupplier = p2;
       }
