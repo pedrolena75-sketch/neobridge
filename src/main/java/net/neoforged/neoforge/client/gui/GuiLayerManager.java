@@ -34,10 +34,10 @@ public class GuiLayerManager {
          return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, GuiLayerManager.NamedLayer.class, "net/neoforged/neoforge/client/gui/GuiLayerManager$NamedLayer", "toString");
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.name, this.layer);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof NamedLayer other && java.util.Objects.equals(this.name, other.name) && java.util.Objects.equals(this.layer, other.layer);
       }
       public net.minecraft.resources.ResourceLocation name() {
          return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, GuiLayerManager.NamedLayer.class, "net/neoforged/neoforge/client/gui/GuiLayerManager$NamedLayer", "name");

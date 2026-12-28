@@ -54,7 +54,7 @@ public interface ILevelExtension {
      */
     @Nullable
     default ModelDataManager getModelDataManager() {
-        return null;
+      return ModelDataManager.of(this.self());
     }
 
     /**

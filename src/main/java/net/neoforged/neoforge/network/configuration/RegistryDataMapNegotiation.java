@@ -16,10 +16,10 @@ public final class RegistryDataMapNegotiation implements net.neoforged.neoforge.
       return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, RegistryDataMapNegotiation.class, "net/neoforged/neoforge/network/configuration/RegistryDataMapNegotiation", "toString");
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.listener);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof RegistryDataMapNegotiation other && java.util.Objects.equals(this.listener, other.listener);
    }
    public net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener listener() {
       return (net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener.class, this, RegistryDataMapNegotiation.class, "net/neoforged/neoforge/network/configuration/RegistryDataMapNegotiation", "listener");

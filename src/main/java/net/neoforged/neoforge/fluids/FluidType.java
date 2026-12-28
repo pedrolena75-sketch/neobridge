@@ -340,4 +340,11 @@ public class FluidType {
          return this;
       }
    }
+
+   /** Null: o caminho dos mobs fica o do jogo. */
+   public net.minecraft.world.level.pathfinder.PathType getBlockPathType(
+      net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Mob mob, boolean canFluidLog
+   ) {
+      return null;
+   }
 }

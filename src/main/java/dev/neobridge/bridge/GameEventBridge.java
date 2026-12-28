@@ -1,5 +1,7 @@
 package dev.neobridge.bridge;
 
+import java.util.ArrayList;
+import java.util.List;
 import dev.neobridge.event.BridgeEventBus;
 import dev.neobridge.ext.PersistentData;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -134,7 +136,16 @@ public final class GameEventBridge {
             bus.post(new ChunkEvent.Unload(chunk));
          }
       });
-      ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> bus.post(new OnDatapackSyncEvent(player.server.getPlayerList(), player)));
+      ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> {
+         OnDatapackSyncEvent event = new OnDatapackSyncEvent(player.server.getPlayerList(), player);
+         bus.post(event);
+         // o 1.21.4 ja nao manda as receitas ao cliente; quem precisa delas (JEI...) pede-as no evento. Vai sempre, mesmo vazio
+         if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, net.neoforged.neoforge.network.payload.RecipeContentPayload.TYPE)) {
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(
+               player, net.neoforged.neoforge.network.payload.RecipeContentPayload.create(event.getRecipeTypesToSend(), player.server.getRecipeManager().recipes)
+            );
+         }
+      });
       EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
          if (ticks.hasListeners(PlayerEvent.StartTracking.class)) {
             bus.post(new PlayerEvent.StartTracking(player, entity));
@@ -270,9 +281,22 @@ public final class GameEventBridge {
          .registerReloadListener(
             new CompositeReloadListener(
                ResourceLocation.fromNamespaceAndPath("neobridge", "neoforge_server_reload"),
-               () -> bus.post(new AddReloadListenerEvent(reloadResources, reloadRegistries)).getListeners()
+               () -> modListeners(bus)
             )
          );
+   }
+
+   private static List<net.minecraft.server.packs.resources.PreparableReloadListener> modListeners(IEventBus bus) {
+      List<net.minecraft.server.packs.resources.PreparableReloadListener> all = new ArrayList<>(bus.post(new AddReloadListenerEvent(reloadResources, reloadRegistries)).getListeners());
+      // shortcut: os dos mods correm todos depois dos do jogo; um que peca para correr antes de um do jogo so fica antes dos outros mods
+      List<net.minecraft.server.packs.resources.PreparableReloadListener> sorted = new ArrayList<>(
+         net.neoforged.neoforge.resource.ReloadListenerSort.sort(
+            bus.post(new net.neoforged.neoforge.event.AddServerReloadListenersEvent(reloadResources, reloadRegistries))
+         )
+      );
+      sorted.removeAll(reloadResources.listeners());
+      all.addAll(sorted);
+      return all;
    }
 
    private static InteractionResult cancelResult(InteractionResult result) {

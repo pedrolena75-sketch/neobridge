@@ -42,10 +42,10 @@ public class DataMapLoader implements net.minecraft.server.packs.resources.Prepa
          return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, DataMapLoader.LoadResult.class, "net/neoforged/neoforge/registries/DataMapLoader$LoadResult", "toString");
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.results);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof LoadResult<?> other && java.util.Objects.equals(this.results, other.results);
       }
       public java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<?, T>>> results() {
          return (java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<?, T>>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, DataMapLoader.LoadResult.class, "net/neoforged/neoforge/registries/DataMapLoader$LoadResult", "results");

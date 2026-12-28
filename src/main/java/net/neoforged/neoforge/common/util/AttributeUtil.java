@@ -41,10 +41,10 @@ public class AttributeUtil {
          return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "toString");
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.base, this.children);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof BaseModifier other && java.util.Objects.equals(this.base, other.base) && java.util.Objects.equals(this.children, other.children);
       }
       public net.minecraft.world.entity.ai.attributes.AttributeModifier base() {
          return (net.minecraft.world.entity.ai.attributes.AttributeModifier)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.ai.attributes.AttributeModifier.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "base");

@@ -1,5 +1,24 @@
 package net.neoforged.neoforge.client;
 
+import com.mojang.blaze3d.platform.Window;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.Event;
+import net.neoforged.neoforge.client.event.ClientChatEvent;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Either;
 import dev.neobridge.compat.client.ModelExt;
@@ -101,4 +120,74 @@ public final class ClientHooks {
         }
         return elements;
     }
+
+    public static boolean onScreenMouseDragPre(Screen guiScreen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+        var event = new ScreenEvent.MouseDragged.Pre(guiScreen, mouseX, mouseY, mouseButton, dragX, dragY);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static void onScreenMouseDragPost(Screen guiScreen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+        Event event = new ScreenEvent.MouseDragged.Post(guiScreen, mouseX, mouseY, mouseButton, dragX, dragY);
+        NeoForge.EVENT_BUS.post(event);
+    }
+
+    public static boolean onScreenCharTypedPre(Screen guiScreen, char codePoint, int modifiers) {
+        var event = new ScreenEvent.CharacterTyped.Pre(guiScreen, codePoint, modifiers);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static void onScreenCharTypedPost(Screen guiScreen, char codePoint, int modifiers) {
+        Event event = new ScreenEvent.CharacterTyped.Post(guiScreen, codePoint, modifiers);
+        NeoForge.EVENT_BUS.post(event);
+    }
+
+    public static String onClientSendMessage(String message) {
+        ClientChatEvent event = new ClientChatEvent(message);
+        return NeoForge.EVENT_BUS.post(event).isCanceled() ? "" : event.getMessage();
+    }
+
+    public static Component onClientChat(ChatType.Bound boundChatType, Component message, UUID sender) {
+        ClientChatReceivedEvent event = new ClientChatReceivedEvent(boundChatType, message, sender);
+        return NeoForge.EVENT_BUS.post(event).isCanceled() ? null : event.getMessage();
+    }
+
+    public static Component onClientPlayerChat(ChatType.Bound boundChatType, Component message, PlayerChatMessage playerChatMessage, UUID sender) {
+        ClientChatReceivedEvent.Player event = new ClientChatReceivedEvent.Player(boundChatType, message, playerChatMessage, sender);
+        return NeoForge.EVENT_BUS.post(event).isCanceled() ? null : event.getMessage();
+    }
+
+    public static Component onClientSystemChat(Component message, boolean overlay) {
+        ClientChatReceivedEvent.System event = new ClientChatReceivedEvent.System(message, overlay);
+        return NeoForge.EVENT_BUS.post(event).isCanceled() ? null : event.getMessage();
+    }
+
+    public static CustomizeGuiOverlayEvent.BossEventProgress onCustomizeBossEventProgress(GuiGraphics guiGraphics, Window window, LerpingBossEvent bossInfo, int x, int y, int increment) {
+        CustomizeGuiOverlayEvent.BossEventProgress evt = new CustomizeGuiOverlayEvent.BossEventProgress(window, guiGraphics,
+                Minecraft.getInstance().getDeltaTracker(), bossInfo, x, y, increment);
+        NeoForge.EVENT_BUS.post(evt);
+        return evt;
+    }
+
+    public static ScreenEvent.RenderInventoryMobEffects onScreenPotionSize(Screen screen, int availableSpace, boolean compact, int horizontalOffset) {
+        final ScreenEvent.RenderInventoryMobEffects event = new ScreenEvent.RenderInventoryMobEffects(screen, availableSpace, compact, horizontalOffset);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    public static ResourceLocation getArmorTexture(ItemStack armor, EquipmentClientInfo.LayerType type, EquipmentClientInfo.Layer layer, ResourceLocation _default) {
+        ResourceLocation result = IClientItemExtensions.of(armor).getArmorTexture(armor, type, layer, _default);
+        return result != null ? result : _default;
+    }
+
+   // ---- os que so o Forge tem ----
+
+   public static float getGuiFarPlane() {
+      return 21000.0F;
+   }
+
+   public static void registerLayerDefinition(
+      net.minecraft.client.model.geom.ModelLayerLocation layer, java.util.function.Supplier<net.minecraft.client.model.geom.builders.LayerDefinition> supplier
+   ) {
+      net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(layer, supplier::get);
+   }
 }

@@ -23,10 +23,10 @@ public final class StructureModifiers {
          return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "toString");
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.structures, this.spawners);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof AddSpawnsStructureModifier other && java.util.Objects.equals(this.structures, other.structures) && java.util.Objects.equals(this.spawners, other.spawners);
       }
       public net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures() {
          return (net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "structures");

@@ -1,0 +1,261 @@
+package dev.neobridge.mixin.event;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.ParseResults;
+import com.mojang.datafixers.util.Pair;
+import dev.neobridge.ext.ToolHooks;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ChunkMap;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.PlayerChunkSender;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.MushroomBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.portal.PortalShape;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.CommandEvent;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Eventos do mundo que a Fabric API nao tem, disparados nos mesmos sitios em que o NeoForge os dispara. */
+public final class WorldEventsMixins {
+   private WorldEventsMixins() {
+   }
+
+   // shortcut: faltam o bambu, a flor de chorus e as trepadeiras, que crescem por outro caminho
+   @Mixin({CropBlock.class, StemBlock.class, SweetBerryBushBlock.class, CocoaBlock.class, NetherWartBlock.class})
+   public abstract static class CropGrowth {
+      @WrapOperation(method = "randomTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(I)I", ordinal = 0))
+      private int neobridge$canGrow(
+         RandomSource random, int bound, Operation<Integer> original,
+         @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos
+      ) {
+         return CommonHooks.canCropGrow(level, pos, state, original.call(random, bound) == 0) ? 0 : 1;
+      }
+
+      @Inject(
+         method = "randomTick",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z", shift = At.Shift.AFTER)
+      )
+      private void neobridge$grown(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+         CommonHooks.fireCropGrowPost(level, pos, state);
+      }
+   }
+
+   @Mixin({SugarCaneBlock.class, CactusBlock.class})
+   public abstract static class ColumnGrowth {
+      @Inject(
+         method = "randomTick",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;", ordinal = 0),
+         cancellable = true
+      )
+      private void neobridge$canGrow(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+         if (!CommonHooks.canCropGrow(level, pos, state, true)) {
+            ci.cancel();
+         }
+      }
+
+      @Inject(
+         method = "randomTick",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z", shift = At.Shift.AFTER)
+      )
+      private void neobridge$grown(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+         CommonHooks.fireCropGrowPost(level, pos.above(), state);
+      }
+   }
+
+   @Mixin(TreeGrower.class)
+   public abstract static class Trees {
+      @SuppressWarnings("unchecked")
+      @ModifyExpressionValue(method = "growTree", at = @At(value = "INVOKE", target = "Ljava/util/Optional;orElse(Ljava/lang/Object;)Ljava/lang/Object;"))
+      private Object neobridge$growFeature(
+         Object feature, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) RandomSource random
+      ) {
+         BlockGrowFeatureEvent event = EventHooks.fireBlockGrowFeature(level, random, pos, (Holder<ConfiguredFeature<?, ?>>)feature);
+         return event.isCanceled() ? null : event.getFeature();
+      }
+   }
+
+   @Mixin(MushroomBlock.class)
+   public abstract static class Mushrooms {
+      @SuppressWarnings("unchecked")
+      @ModifyExpressionValue(
+         method = "growMushroom",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/core/Registry;get(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;")
+      )
+      private Optional<?> neobridge$growFeature(
+         Optional<?> feature, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) RandomSource random
+      ) {
+         BlockGrowFeatureEvent event = EventHooks.fireBlockGrowFeature(level, random, pos, (Holder<ConfiguredFeature<?, ?>>)feature.orElse(null));
+         return event.isCanceled() ? Optional.empty() : Optional.ofNullable(event.getFeature());
+      }
+   }
+
+   @Mixin(ChunkMap.class)
+   public abstract static class ChunkWatch {
+      @Inject(method = "markChunkPendingToSend(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/chunk/LevelChunk;)V", at = @At("TAIL"))
+      private static void neobridge$watch(ServerPlayer player, LevelChunk chunk, CallbackInfo ci) {
+         EventHooks.fireChunkWatch(player, chunk, player.serverLevel());
+      }
+
+      @Inject(method = "dropChunk", at = @At("HEAD"))
+      private static void neobridge$unwatch(ServerPlayer player, ChunkPos pos, CallbackInfo ci) {
+         EventHooks.fireChunkUnWatch(player, pos, player.serverLevel());
+      }
+   }
+
+   @Mixin(PlayerChunkSender.class)
+   public abstract static class ChunkSent {
+      @Inject(method = "sendChunk", at = @At("TAIL"))
+      private static void neobridge$sent(ServerGamePacketListenerImpl listener, ServerLevel level, LevelChunk chunk, CallbackInfo ci) {
+         EventHooks.fireChunkSent(listener.player, chunk, level);
+      }
+   }
+
+   @Mixin(BaseFireBlock.class)
+   public abstract static class Portals {
+      @ModifyExpressionValue(
+         method = "onPlace",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/portal/PortalShape;findEmptyPortalShape(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction$Axis;)Ljava/util/Optional;")
+      )
+      private Optional<PortalShape> neobridge$portal(Optional<PortalShape> shape, @Local(argsOnly = true) Level level, @Local(argsOnly = true) BlockPos pos) {
+         return EventHooks.onTrySpawnPortal(level, pos, shape);
+      }
+   }
+
+   @Mixin(LivingEntity.class)
+   public abstract static class Healing {
+      @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+      private float neobridge$heal(float amount) {
+         return EventHooks.onLivingHeal((LivingEntity)(Object)this, amount);
+      }
+   }
+
+   @Mixin(Commands.class)
+   public abstract static class CommandRun {
+      @WrapMethod(method = "performCommand")
+      private void neobridge$command(ParseResults<CommandSourceStack> parse, String command, Operation<Void> original) {
+         CommandEvent event = NeoForge.EVENT_BUS.post(new CommandEvent(parse));
+         if (!event.isCanceled()) {
+            original.call(event.getParseResults(), command);
+         } else if (event.getException() != null) {
+            parse.getContext().getSource().sendFailure(Component.literal(net.minecraft.Util.describeError(event.getException())));
+            dev.neobridge.NeoBridge.LOG.error("Um mod parou o comando /{} com um erro", command, event.getException());
+         }
+      }
+   }
+
+   @Mixin(PlayerList.class)
+   public abstract static class Permissions {
+      @Inject(method = "op", at = @At("HEAD"), cancellable = true)
+      private void neobridge$op(GameProfile profile, CallbackInfo ci) {
+         PlayerList self = (PlayerList)(Object)this;
+         if (EventHooks.onPermissionChanged(profile, self.getServer().getOperatorUserPermissionLevel(), self)) {
+            ci.cancel();
+         }
+      }
+
+      @Inject(method = "deop", at = @At("HEAD"), cancellable = true)
+      private void neobridge$deop(GameProfile profile, CallbackInfo ci) {
+         if (EventHooks.onPermissionChanged(profile, 0, (PlayerList)(Object)this)) {
+            ci.cancel();
+         }
+      }
+   }
+
+   @Mixin(AxeItem.class)
+   public abstract static class Axes {
+      @WrapOperation(
+         method = "useOn",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/AxeItem;evaluateNewBlockState(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Optional;")
+      )
+      private Optional<BlockState> neobridge$strip(
+         AxeItem self, Level level, BlockPos pos, Player player, BlockState state, Operation<Optional<BlockState>> original, @Local(argsOnly = true) UseOnContext context
+      ) {
+         for (ItemAbility ability : List.of(ItemAbilities.AXE_STRIP, ItemAbilities.AXE_SCRAPE, ItemAbilities.AXE_WAX_OFF)) {
+            BlockState changed = ToolHooks.modified(state, context, ability);
+            if (changed == null) {
+               return Optional.empty();
+            }
+
+            if (changed != state) {
+               boolean strip = ability == ItemAbilities.AXE_STRIP;
+               boolean scrape = ability == ItemAbilities.AXE_SCRAPE;
+               SoundEvent sound = strip ? SoundEvents.AXE_STRIP : scrape ? SoundEvents.AXE_SCRAPE : SoundEvents.AXE_WAX_OFF;
+               level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+               if (!strip) {
+                  level.levelEvent(player, scrape ? 3005 : 3004, pos, 0);
+               }
+
+               return Optional.of(changed);
+            }
+         }
+
+         return original.call(self, level, pos, player, state);
+      }
+   }
+
+   @Mixin(HoeItem.class)
+   public abstract static class Hoes {
+      @ModifyExpressionValue(method = "useOn", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+      private Object neobridge$till(Object vanilla, @Local(argsOnly = true) UseOnContext context) {
+         BlockState state = context.getLevel().getBlockState(context.getClickedPos());
+         BlockState changed = ToolHooks.modified(state, context, ItemAbilities.HOE_TILL);
+         return changed == state ? vanilla : changed == null ? null : Pair.of((java.util.function.Predicate<UseOnContext>)c -> true, HoeItem.changeIntoState(changed));
+      }
+   }
+
+   @Mixin(ShovelItem.class)
+   public abstract static class Shovels {
+      @ModifyExpressionValue(method = "useOn", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+      private Object neobridge$flatten(Object vanilla, @Local(argsOnly = true) UseOnContext context) {
+         BlockState state = context.getLevel().getBlockState(context.getClickedPos());
+         BlockState changed = ToolHooks.modified(state, context, ItemAbilities.SHOVEL_FLATTEN);
+         return changed == state ? vanilla : changed;
+      }
+   }
+}

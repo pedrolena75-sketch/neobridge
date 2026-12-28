@@ -22,4 +22,10 @@ public interface ICustomHolderSet<T> extends HolderSet<T> {
     default IHolderSetExtension.SerializationType serializationType() {
         return IHolderSetExtension.SerializationType.OBJECT;
     }
+
+   /** Novo no 1.21.4. As listas daqui resolvem-se quando sao lidas. */
+   @Override
+   default boolean isBound() {
+      return true;
+   }
 }

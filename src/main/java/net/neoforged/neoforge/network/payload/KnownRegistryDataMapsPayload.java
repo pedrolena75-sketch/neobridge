@@ -14,10 +14,10 @@ public final class KnownRegistryDataMapsPayload implements net.minecraft.network
       return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, KnownRegistryDataMapsPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload", "toString");
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.dataMaps);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof KnownRegistryDataMapsPayload other && java.util.Objects.equals(this.dataMaps, other.dataMaps);
    }
    public java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.List<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload.KnownDataMap>> dataMaps() {
       return (java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.List<net.neoforged.neoforge.network.payload.KnownRegistryDataMapsPayload.KnownDataMap>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, KnownRegistryDataMapsPayload.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload", "dataMaps");
@@ -44,7 +44,7 @@ public final class KnownRegistryDataMapsPayload implements net.minecraft.network
          return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, KnownRegistryDataMapsPayload.KnownDataMap.class, "net/neoforged/neoforge/network/payload/KnownRegistryDataMapsPayload$KnownDataMap", "id");
       }
       public boolean mandatory() {
-         return false;
+         return this.mandatory;
       }
    }
 }

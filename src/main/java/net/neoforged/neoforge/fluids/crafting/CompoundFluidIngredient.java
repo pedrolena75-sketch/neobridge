@@ -1,84 +1,103 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.fluids.crafting;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
+import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import net.neoforged.neoforge.fluids.FluidStack;
 
+/**
+ * Fluid ingredient that matches if any of the child ingredients match.
+ * This type additionally represents the array notation used in
+ * {@linkplain FluidIngredient#CODEC} internally.
+ *
+ * @see CompoundIngredient CompoundIngredient, its item equivalent
+ */
 public final class CompoundFluidIngredient extends FluidIngredient {
-   public static final MapCodec<CompoundFluidIngredient> CODEC = dev.neobridge.compat.NeoIngredientJson.aliasedField(
-         Codec.lazyInitialized(() -> FluidIngredient.CODEC.listOf()), "children", "ingredients"
-      )
-      .xmap(l -> new CompoundFluidIngredient(List.copyOf(l)), c -> c.children);
-   public static final FluidIngredientType<CompoundFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
-   private final List<FluidIngredient> children;
+    public static final MapCodec<CompoundFluidIngredient> CODEC = NeoForgeExtraCodecs.aliasedFieldOf(FluidIngredient.CODEC.listOf(1, Integer.MAX_VALUE), "children", "ingredients").xmap(CompoundFluidIngredient::new, CompoundFluidIngredient::children);
 
-   public CompoundFluidIngredient(List<? extends FluidIngredient> children) {
-      if (children.isEmpty()) {
-         throw new IllegalArgumentException("Compound fluid ingredient must have at least one child");
-      }
+    public static final FluidIngredientType<CompoundFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
 
-      this.children = List.copyOf(children);
-   }
+    private final List<FluidIngredient> children;
 
-   public static FluidIngredient of(FluidIngredient... children) {
-      return of(List.of(children));
-   }
+    public CompoundFluidIngredient(List<? extends FluidIngredient> children) {
+        if (children.isEmpty()) {
+            throw new IllegalArgumentException("Compound fluid ingredient must have at least one child");
+        }
+        this.children = List.copyOf(children);
+    }
 
-   public static FluidIngredient of(List<FluidIngredient> children) {
-      if (children.isEmpty()) {
-         return EmptyFluidIngredient.INSTANCE;
-      }
+    /**
+     * Creates a compound ingredient from the given list of ingredients.
+     */
+    public static FluidIngredient of(FluidIngredient... children) {
+        if (children.length == 1)
+            return children[0];
 
-      return children.size() == 1 ? children.get(0) : new CompoundFluidIngredient(children);
-   }
+        return new CompoundFluidIngredient(List.of(children));
+    }
 
-   // No 1.21.4 o FluidIngredient ja declara of(Stream<Fluid>) publico; as duas apagam para of(Stream),
-   // por isso nenhuma esconde a outra. Fica comentado, com o corpo intacto, para nao perder o rasto.
-//    public static FluidIngredient of(Stream<FluidIngredient> stream) {
-//       return (FluidIngredient)dev.neobridge.runtime.LateLink.stub(FluidIngredient.class, null, CompoundFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/CompoundFluidIngredient", "of");
-//    }
+    /**
+     * Creates a compound ingredient from the given list of ingredients.
+     */
+    public static FluidIngredient of(List<FluidIngredient> children) {
+        if (children.size() == 1)
+            return children.getFirst();
 
-   public List<FluidIngredient> children() {
-      return this.children;
-   }
+        return new CompoundFluidIngredient(children);
+    }
 
-   @Override
-   public boolean test(FluidStack stack) {
-      return this.children.stream().anyMatch(c -> c.test(stack));
-   }
+    @Override
+    public Stream<Holder<Fluid>> generateFluids() {
+        return children.stream().flatMap(FluidIngredient::generateFluids);
+    }
 
-   // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
-   // Fica como metodo proprio, para o nome nao sair da API.
-   protected Stream<FluidStack> generateStacks() {
-      return this.fluids().stream().map(h -> new FluidStack(h, net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME));
-   }
+    @Override
+    public boolean test(FluidStack stack) {
+        for (var child : children) {
+            if (child.test(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-   @Override
-   public boolean isSimple() {
-      return this.children.stream().allMatch(FluidIngredient::isSimple);
-   }
+    @Override
+    public boolean isSimple() {
+        for (var child : children) {
+            if (!child.isSimple()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-   @Override
-   public FluidIngredientType<?> getType() {
-      return TYPE;
-   }
+    @Override
+    public FluidIngredientType<?> getType() {
+        return TYPE;
+    }
 
-   @Override
-   public int hashCode() {
-      return this.children.hashCode();
-   }
+    @Override
+    public int hashCode() {
+        return Objects.hash(children);
+    }
 
-   @Override
-   public boolean equals(Object obj) {
-      return this == obj || obj instanceof CompoundFluidIngredient other && other.children.equals(this.children);
-   }
-   
-   // Gerado para o 1.21.4: o CompoundFluidIngredient so declarava a forma publica e este
-   // metodo abstrato do supertipo ficou por implementar.
-   protected java.util.stream.Stream<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> generateFluids() {
-      return this.children.stream().flatMap(FluidIngredient::generateFluids);
-   }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        return obj instanceof CompoundFluidIngredient other && other.children.equals(this.children);
+    }
+
+    public List<FluidIngredient> children() {
+        return children;
+    }
 }

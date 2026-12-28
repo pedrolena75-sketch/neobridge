@@ -31,13 +31,6 @@ public class AddClientReloadListenersEvent extends SortedReloadListenerEvent imp
 
     private static ResourceLocation lookupName(PreparableReloadListener listener) {
         ResourceLocation key = VanillaClientListeners.getNameForClass(listener.getClass());
-        if (key == null) {
-            if (listener.getClass().getPackageName().startsWith("net.minecraft")) {
-                throw new IllegalArgumentException("A key for the reload listener " + listener + " was not provided in VanillaClientListeners!");
-            } else {
-                throw new IllegalArgumentException("A non-vanilla reload listener " + listener + " was added via mixin before the AddClientReloadListenerEvent! Mod-added listeners must go through the event.");
-            }
-        }
-        return key;
+        return key == null ? neobridge$nameOf(listener) : key;
     }
 }

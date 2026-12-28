@@ -1,29 +1,66 @@
 package net.neoforged.neoforge.client.model.pipeline;
 
-public abstract class VertexConsumerWrapper implements com.mojang.blaze3d.vertex.VertexConsumer {
-   protected com.mojang.blaze3d.vertex.VertexConsumer parent;
-   public VertexConsumerWrapper(com.mojang.blaze3d.vertex.VertexConsumer p0) {
-      this.parent = p0;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import net.neoforged.neoforge.client.extensions.IVertexConsumerExtension;
+
+/** Passa tudo ao de baixo; os mods estendem-no para mudar so uma parte (a cor, a posicao...). */
+public abstract class VertexConsumerWrapper implements VertexConsumer {
+   protected final VertexConsumer parent;
+
+   public VertexConsumerWrapper(VertexConsumer parent) {
+      this.parent = parent;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float p0, float p1, float p2) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, VertexConsumerWrapper.class, "net/neoforged/neoforge/client/model/pipeline/VertexConsumerWrapper", "addVertex");
+
+   @Override
+   public VertexConsumer addVertex(float x, float y, float z) {
+      this.parent.addVertex(x, y, z);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setColor(int p0, int p1, int p2, int p3) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, VertexConsumerWrapper.class, "net/neoforged/neoforge/client/model/pipeline/VertexConsumerWrapper", "setColor");
+
+   @Override
+   public VertexConsumer setColor(int r, int g, int b, int a) {
+      this.parent.setColor(r, g, b, a);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setUv(float p0, float p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, VertexConsumerWrapper.class, "net/neoforged/neoforge/client/model/pipeline/VertexConsumerWrapper", "setUv");
+
+   @Override
+   public VertexConsumer setUv(float u, float v) {
+      this.parent.setUv(u, v);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int p0, int p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, VertexConsumerWrapper.class, "net/neoforged/neoforge/client/model/pipeline/VertexConsumerWrapper", "setUv1");
+
+   @Override
+   public VertexConsumer setUv1(int u, int v) {
+      this.parent.setUv1(u, v);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int p0, int p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, VertexConsumerWrapper.class, "net/neoforged/neoforge/client/model/pipeline/VertexConsumerWrapper", "setUv2");
+
+   @Override
+   public VertexConsumer setUv2(int u, int v) {
+      this.parent.setUv2(u, v);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float p0, float p1, float p2) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, VertexConsumerWrapper.class, "net/neoforged/neoforge/client/model/pipeline/VertexConsumerWrapper", "setNormal");
+
+   @Override
+   public VertexConsumer setNormal(float x, float y, float z) {
+      this.parent.setNormal(x, y, z);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer misc(com.mojang.blaze3d.vertex.VertexFormatElement p0, int... p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, VertexConsumerWrapper.class, "net/neoforged/neoforge/client/model/pipeline/VertexConsumerWrapper", "misc");
+
+   public VertexConsumer misc(VertexFormatElement element, int... rawData) {
+      neobridge$misc(this.parent, element, rawData);
+      return this;
+   }
+
+   /** Os elementos extra so chegam a quem os sabe receber: o buffer vanilla nao tem onde os por. */
+   static void neobridge$misc(VertexConsumer parent, VertexFormatElement element, int... rawData) {
+      if (parent instanceof VertexConsumerWrapper wrapper) {
+         wrapper.misc(element, rawData);
+      } else if (parent instanceof RemappingVertexPipeline pipeline) {
+         pipeline.misc(element, rawData);
+      } else if (parent instanceof IVertexConsumerExtension extension) {
+         extension.misc(element, rawData);
+      }
    }
 }

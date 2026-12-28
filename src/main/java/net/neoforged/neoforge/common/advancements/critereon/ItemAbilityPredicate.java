@@ -8,16 +8,16 @@ public final class ItemAbilityPredicate implements net.minecraft.advancements.cr
       this.action = p0;
    }
    public boolean matches(net.minecraft.world.item.ItemStack p0) {
-      return false;
+      return ((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)p0).canPerformAction(this.action);
    }
    public final java.lang.String toString() {
       return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ItemAbilityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/ItemAbilityPredicate", "toString");
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.action);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof ItemAbilityPredicate other && java.util.Objects.equals(this.action, other.action);
    }
    public net.neoforged.neoforge.common.ItemAbility action() {
       return (net.neoforged.neoforge.common.ItemAbility)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.ItemAbility.class, this, ItemAbilityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/ItemAbilityPredicate", "action");

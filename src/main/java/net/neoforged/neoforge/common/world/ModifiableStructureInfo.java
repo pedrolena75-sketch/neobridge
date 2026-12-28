@@ -27,10 +27,10 @@ public class ModifiableStructureInfo {
          return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModifiableStructureInfo.StructureInfo.class, "net/neoforged/neoforge/common/world/ModifiableStructureInfo$StructureInfo", "toString");
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.structureSettings);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof StructureInfo other && java.util.Objects.equals(this.structureSettings, other.structureSettings);
       }
       public net.minecraft.world.level.levelgen.structure.Structure.StructureSettings structureSettings() {
          return (net.minecraft.world.level.levelgen.structure.Structure.StructureSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.levelgen.structure.Structure.StructureSettings.class, this, ModifiableStructureInfo.StructureInfo.class, "net/neoforged/neoforge/common/world/ModifiableStructureInfo$StructureInfo", "structureSettings");

@@ -84,6 +84,21 @@ final class ClientEventBridge {
          .register((s, x, y, button) -> !bus.hasListeners(ScreenEvent.MouseButtonReleased.Pre.class) || !bus.post(new ScreenEvent.MouseButtonReleased.Pre(s, x, y, button)).isCanceled());
       net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseScroll(screen)
          .register((s, x, y, h, v) -> !bus.hasListeners(ScreenEvent.MouseScrolled.Pre.class) || !bus.post(new ScreenEvent.MouseScrolled.Pre(s, x, y, h, v)).isCanceled());
+      net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents.afterKeyRelease(screen).register((s, key, scancode, mods) -> {
+         if (bus.hasListeners(ScreenEvent.KeyReleased.Post.class)) {
+            bus.post(new ScreenEvent.KeyReleased.Post(s, key, scancode, mods));
+         }
+      });
+      net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.afterMouseRelease(screen).register((s, x, y, button) -> {
+         if (bus.hasListeners(ScreenEvent.MouseButtonReleased.Post.class)) {
+            bus.post(new ScreenEvent.MouseButtonReleased.Post(s, x, y, button, true));
+         }
+      });
+      net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.afterMouseScroll(screen).register((s, x, y, h, v) -> {
+         if (bus.hasListeners(ScreenEvent.MouseScrolled.Post.class)) {
+            bus.post(new ScreenEvent.MouseScrolled.Post(s, x, y, h, v));
+         }
+      });
    }
 
    private static List<GuiEventListener> children(Screen screen) {

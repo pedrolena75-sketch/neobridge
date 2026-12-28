@@ -212,6 +212,17 @@ public final class JarPatcher {
          STATICS, "conditionalOps", "(Ljava/lang/Object;)Lnet/neoforged/neoforge/common/conditions/ConditionalOps;");
       put(m, "net/minecraft/server/packs/repository/BuiltInPackSource", "fromName", "(Ljava/util/function/Function;)Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;",
          STATICS, "packFromName", null);
+      // os que o Forge acrescenta ao jogo
+      put(m, "net/minecraft/core/Holder", "getTagKeys", "()Ljava/util/stream/Stream;", STATICS, "holderTags", null);
+      put(m, "net/minecraft/server/level/ServerPlayer", "openMenu", "(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)V", STATICS, "openMenu", null);
+      put(m, "net/minecraft/world/level/block/LiquidBlock", "getFluid", "()Lnet/minecraft/world/level/material/FlowingFluid;", STATICS, "liquidFluid", null);
+      put(m, "net/minecraft/world/item/BoneMealItem", "applyBonemeal",
+         "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z",
+         STATICS, "applyBonemeal", null);
+      put(m, "net/neoforged/neoforge/common/world/ModifiableBiomeInfo$BiomeInfo$Builder", "getGenerationSettings",
+         "()Lnet/minecraft/world/level/biome/BiomeGenerationSettings$PlainBuilder;", STATICS, "biomeGenerationSettings", null);
+      put(m, "net/minecraft/server/network/ServerGamePacketListenerImpl", "hasChannel",
+         "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload$Type;)Z", STATICS, "hasChannel", null);
       // o que o Mekanism usa
       put(m, "net/minecraft/core/Registry", "getKeyOrNull", "(Ljava/lang/Object;)Lnet/minecraft/resources/ResourceLocation;", STATICS, "getKeyOrNull", "(Lnet/minecraft/core/Registry;Ljava/lang/Object;)Lnet/minecraft/resources/ResourceLocation;");
       put(m, "net/minecraft/core/component/DataComponentMap$Builder", "set", "(Ljava/util/function/Supplier;Ljava/lang/Object;)Lnet/minecraft/core/component/DataComponentMap$Builder;", STATICS, "componentSet", null);
@@ -452,6 +463,8 @@ public final class JarPatcher {
 
    private static void clientExtensions(Map<JarPatcher.Target, JarPatcher.Target> m) {
       String me = "dev/neobridge/compat/client/ModelExt";
+      put(m, "net/minecraft/client/multiplayer/ClientPacketListener", "hasChannel",
+         "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload$Type;)Z", me, "hasChannel", null);
       put(m, "net/minecraft/client/resources/model/ModelManager", "getModelBakery", "()Lnet/minecraft/client/resources/model/ModelBakery;", me, "getModelBakery", null);
       // o getTopLevelModel(ModelResourceLocation) saiu da API do NeoForge no 1.21.4
       put(m, "net/minecraft/client/renderer/ItemBlockRenderTypes", "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V", me, "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V");
@@ -652,6 +665,11 @@ public final class JarPatcher {
       m.put(new JarPatcher.Target("net/minecraft/world/item/crafting/Recipe", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "recipeConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/advancements/Advancement", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "advancementConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/world/phys/AABB", "INFINITE", "Lnet/minecraft/world/phys/AABB;"), new String[]{STATICS, "aabbInfinite", null});
+      // no Forge os tipos de fluido do proprio jogo sao RegistryObject (aqui DeferredHolder); no NeoForge sao Holder
+      for (String type : List.of("EMPTY_TYPE", "WATER_TYPE", "LAVA_TYPE")) {
+         m.put(new JarPatcher.Target("net/neoforged/neoforge/common/NeoForgeMod", type, "Lnet/neoforged/neoforge/registries/DeferredHolder;"), new String[]{STATICS, type, null});
+      }
+
       return Map.copyOf(m);
    }
    private static final String EVENT_BUS = "net/neoforged/bus/api/IEventBus";

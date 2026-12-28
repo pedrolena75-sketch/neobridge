@@ -134,6 +134,12 @@ public abstract class SortedReloadListenerEvent extends Event {
         return key;
     }
 
+    /** Nome para um ouvinte que nao e do jogo base (a Fabric API e outros mods tambem os poem na lista). */
+    protected static ResourceLocation neobridge$nameOf(PreparableReloadListener listener) {
+        String name = listener.getClass().getName().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
+        return ResourceLocation.fromNamespaceAndPath("neobridge", "listener/" + name + "_" + System.identityHashCode(listener));
+    }
+
     @FunctionalInterface
     public interface NameLookup extends Function<PreparableReloadListener, ResourceLocation> {
         /**

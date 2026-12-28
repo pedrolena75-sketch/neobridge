@@ -517,4 +517,10 @@ public final class ModelExt {
       net.minecraft.client.resources.model.Material material = slots.getMaterial(slotName);
       return material != null ? baker.sprites().get(material) : baker.sprites().reportMissingReference(slotName);
    }
+
+   public static boolean hasChannel(
+      net.minecraft.client.multiplayer.ClientPacketListener listener, net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type
+   ) {
+      return net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(type);
+   }
 }

@@ -551,4 +551,70 @@ public final class VanillaStatics {
       bus.post(event);
       return event.isCanceled();
    }
+
+   // ---- o que o Forge acrescenta ao jogo ----
+
+   public static <T> java.util.stream.Stream<net.minecraft.tags.TagKey<T>> holderTags(net.minecraft.core.Holder<T> holder) {
+      return holder.tags();
+   }
+
+   public static void openMenu(
+      net.minecraft.server.level.ServerPlayer player, net.minecraft.world.MenuProvider provider, java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> extraData
+   ) {
+      dev.neobridge.ext.MenuBridge.openMenu(player, provider, extraData);
+   }
+
+   public static net.minecraft.world.level.material.FlowingFluid liquidFluid(net.minecraft.world.level.block.LiquidBlock block) {
+      return block.fluid;
+   }
+
+   public static boolean applyBonemeal(
+      net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.player.Player player
+   ) {
+      var event = net.neoforged.neoforge.event.EventHooks.fireBonemealEvent(player, level, pos, level.getBlockState(pos), stack);
+      return event.isCanceled() ? event.isSuccessful() : net.minecraft.world.item.BoneMealItem.growCrop(stack, level, pos);
+   }
+
+   public static net.minecraft.world.level.biome.BiomeGenerationSettings.PlainBuilder biomeGenerationSettings(
+      net.neoforged.neoforge.common.world.ModifiableBiomeInfo.BiomeInfo.Builder builder
+   ) {
+      return builder.getGenerationSettings();
+   }
+
+   public static net.neoforged.neoforge.registries.DeferredHolder<net.neoforged.neoforge.fluids.FluidType, net.neoforged.neoforge.fluids.FluidType> EMPTY_TYPE() {
+      return new FluidTypeRef("empty", net.neoforged.neoforge.common.NeoForgeMod.EMPTY_TYPE);
+   }
+
+   public static net.neoforged.neoforge.registries.DeferredHolder<net.neoforged.neoforge.fluids.FluidType, net.neoforged.neoforge.fluids.FluidType> WATER_TYPE() {
+      return new FluidTypeRef("water", net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE);
+   }
+
+   public static net.neoforged.neoforge.registries.DeferredHolder<net.neoforged.neoforge.fluids.FluidType, net.neoforged.neoforge.fluids.FluidType> LAVA_TYPE() {
+      return new FluidTypeRef("lava", net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE);
+   }
+
+   private static final class FluidTypeRef extends net.neoforged.neoforge.registries.DeferredHolder<net.neoforged.neoforge.fluids.FluidType, net.neoforged.neoforge.fluids.FluidType> {
+      private final net.minecraft.core.Holder<net.neoforged.neoforge.fluids.FluidType> type;
+
+      FluidTypeRef(String name, net.minecraft.core.Holder<net.neoforged.neoforge.fluids.FluidType> type) {
+         super(net.minecraft.resources.ResourceKey.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES, net.minecraft.resources.ResourceLocation.withDefaultNamespace(name)));
+         this.type = type;
+      }
+
+      @Override
+      public net.neoforged.neoforge.fluids.FluidType value() {
+         return this.type.value();
+      }
+
+      @Override
+      public boolean isBound() {
+         return true;
+      }
+   }
+
+   public static boolean hasChannel(
+      net.minecraft.server.network.ServerGamePacketListenerImpl listener, net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type
+   ) {
+      return net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(listener, type);
+   }
 }

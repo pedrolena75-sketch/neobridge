@@ -58,6 +58,8 @@ public final class NeoBridgeClient implements ClientModInitializer {
       registerClientExtensions();
       NeoModManager.postToAll(c -> new RegisterMenuScreensEvent(), "registrar telas de menu");
       NeoModManager.postToAll(c -> new RegisterClientReloadListenersEvent(), "registrar reload listeners do cliente");
+      registerItemModelTypes();
+      registerSortedReloadListeners();
       NeoModManager.postToAll(c -> new EntityRenderersEvent.RegisterLayerDefinitions(), "registrar camadas de modelo");
       NeoModManager.postToAll(c -> new EntityRenderersEvent.RegisterRenderers(), "registrar renderers");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent(), "registrar tooltips");
@@ -88,7 +90,62 @@ public final class NeoBridgeClient implements ClientModInitializer {
       }
    }
 
+   /** Tipos dos modelos de item do 1.21.4: a vanilla le estes mapas a cada carregamento, por isso ainda se vai a tempo. */
+   private static void registerItemModelTypes() {
+      NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.ItemTintSources(net.minecraft.client.color.item.ItemTintSources.ID_MAPPER), "registrar cores de itens");
+      NeoModManager.postToAll(
+         c -> new net.neoforged.neoforge.client.event.RegisterItemModelsEvent(net.minecraft.client.renderer.item.ItemModels.ID_MAPPER), "registrar tipos de modelo de item"
+      );
+      NeoModManager.postToAll(
+         c -> new net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent(net.minecraft.client.renderer.special.SpecialModelRenderers.ID_MAPPER),
+         "registrar modelos especiais"
+      );
+      NeoModManager.postToAll(
+         c -> new net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent(
+            net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.ID_MAPPER
+         ),
+         "registrar propriedades de modelo (select)"
+      );
+      NeoModManager.postToAll(
+         c -> new net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent(
+            net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties.ID_MAPPER
+         ),
+         "registrar propriedades de modelo (condition)"
+      );
+      NeoModManager.postToAll(
+         c -> new net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent(
+            net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER
+         ),
+         "registrar propriedades de modelo (range_dispatch)"
+      );
+      var blockRenderers = new java.util.HashMap<>(net.minecraft.client.renderer.special.SpecialModelRenderers.STATIC_BLOCK_MAPPING);
+      NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterSpecialBlockModelRendererEvent(blockRenderers), "registrar modelos especiais de blocos");
+      net.minecraft.client.renderer.special.SpecialModelRenderers.STATIC_BLOCK_MAPPING = blockRenderers;
+      var states = new net.neoforged.neoforge.client.event.ModelEvent.RegisterModelStateDefinitions();
+      NeoModManager.postToAll(c -> states, "registrar estados de modelo");
+      if (!states.getStates().isEmpty()) {
+         states.getStates().putAll(net.minecraft.client.resources.model.BlockStateModelLoader.STATIC_DEFINITIONS);
+         net.minecraft.client.resources.model.BlockStateModelLoader.STATIC_DEFINITIONS = java.util.Map.copyOf(states.getStates());
+      }
+   }
+
+   private static void registerSortedReloadListeners() {
+      if (Minecraft.getInstance().getResourceManager() instanceof net.minecraft.server.packs.resources.ReloadableResourceManager manager) {
+         var event = new net.neoforged.neoforge.client.event.AddClientReloadListenersEvent(manager);
+         NeoModManager.postToAll(c -> event, "ordenar reload listeners do cliente");
+         manager.listeners = new java.util.ArrayList<>(net.neoforged.neoforge.resource.ReloadListenerSort.sort(event));
+      }
+   }
+
    public void onInitializeClient() {
+      ClientPlayNetworking.registerGlobalReceiver(
+         net.neoforged.neoforge.network.payload.RecipeContentPayload.TYPE,
+         (payload, context) -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+            new net.neoforged.neoforge.client.event.RecipesReceivedEvent(
+               payload.recipeTypes(), net.minecraft.world.item.crafting.RecipeMap.create(payload.recipes())
+            )
+         )
+      );
       ClientPlayNetworking.registerGlobalReceiver(
          net.neoforged.neoforge.network.payload.AdvancedAddEntityPayload.TYPE, (payload, context) -> receiveSpawnData(payload, context.client())
       );

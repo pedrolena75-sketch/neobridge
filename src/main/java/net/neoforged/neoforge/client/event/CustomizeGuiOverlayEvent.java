@@ -1,115 +1,198 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client.event;
 
 import com.mojang.blaze3d.platform.Window;
-import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.fml.LogicalSide;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.ApiStatus;
 
-// Classes disponiveis para os mods registrarem listeners; o NeoBridge ainda nao dispara estes eventos.
+/**
+ * Fired when an overlay is about to be rendered to the screen to allow the user to modify it.
+ *
+ * @see BossEventProgress
+ * @see DebugText
+ * @see Chat
+ */
 public abstract class CustomizeGuiOverlayEvent extends Event {
-   private final Window window;
-   private final GuiGraphics guiGraphics;
-   private final DeltaTracker partialTick;
+    private final Window window;
+    private final GuiGraphics guiGraphics;
+    private final DeltaTracker partialTick;
 
-   protected CustomizeGuiOverlayEvent(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick) {
-      this.window = window;
-      this.guiGraphics = guiGraphics;
-      this.partialTick = partialTick;
-   }
+    @ApiStatus.Internal
+    protected CustomizeGuiOverlayEvent(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick) {
+        this.window = window;
+        this.guiGraphics = guiGraphics;
+        this.partialTick = partialTick;
+    }
 
-   public Window getWindow() {
-      return this.window;
-   }
+    public Window getWindow() {
+        return window;
+    }
 
-   public GuiGraphics getGuiGraphics() {
-      return this.guiGraphics;
-   }
+    public GuiGraphics getGuiGraphics() {
+        return guiGraphics;
+    }
 
-   public DeltaTracker getPartialTick() {
-      return this.partialTick;
-   }
+    public DeltaTracker getPartialTick() {
+        return partialTick;
+    }
 
-   public static class BossEventProgress extends CustomizeGuiOverlayEvent implements ICancellableEvent {
-      private final LerpingBossEvent bossEvent;
-      private final int x;
-      private final int y;
-      private int increment;
+    /**
+     * Fired <b>before</b> a boss health bar is rendered to the screen.
+     *
+     * <p>This event is {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.
+     * Cancelling this event will prevent the given bar from rendering.</p>
+     *
+     * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+     * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     */
+    public static class BossEventProgress extends CustomizeGuiOverlayEvent implements ICancellableEvent {
+        private final LerpingBossEvent bossEvent;
+        private final int x;
+        private final int y;
+        private int increment;
 
-      public BossEventProgress(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick, LerpingBossEvent bossEvent, int x, int y, int increment) {
-         super(window, guiGraphics, partialTick);
-         this.bossEvent = bossEvent;
-         this.x = x;
-         this.y = y;
-         this.increment = increment;
-      }
+        @ApiStatus.Internal
+        public BossEventProgress(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick, LerpingBossEvent bossEvent, int x, int y, int increment) {
+            super(window, guiGraphics, partialTick);
+            this.bossEvent = bossEvent;
+            this.x = x;
+            this.y = y;
+            this.increment = increment;
+        }
 
-      public LerpingBossEvent getBossEvent() {
-         return this.bossEvent;
-      }
+        /**
+         * @return the boss health bar currently being rendered
+         */
+        public LerpingBossEvent getBossEvent() {
+            return bossEvent;
+        }
 
-      public int getX() {
-         return this.x;
-      }
+        /**
+         * {@return the X position of the boss health bar}
+         */
+        public int getX() {
+            return x;
+        }
 
-      public int getY() {
-         return this.y;
-      }
+        /**
+         * {@return the Y position of the boss health bar}
+         */
+        public int getY() {
+            return y;
+        }
 
-      public int getIncrement() {
-         return this.increment;
-      }
+        /**
+         * {@return the Y position increment before rendering the next boss health bar}
+         */
+        public int getIncrement() {
+            return increment;
+        }
 
-      public void setIncrement(int increment) {
-         this.increment = increment;
-      }
-   }
+        /**
+         * Sets the Y position increment before rendering the next boss health bar.
+         *
+         * @param increment the new Y position increment
+         */
+        public void setIncrement(int increment) {
+            this.increment = increment;
+        }
+    }
 
-   public static class DebugText extends CustomizeGuiOverlayEvent {
-      private final ArrayList<String> left;
-      private final ArrayList<String> right;
+    /**
+     * Fired <b>before</b> textual information is rendered to the debug screen.
+     * This can be used to add or remove text information.
+     *
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.</p>
+     *
+     * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+     * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     */
+    public static class DebugText extends CustomizeGuiOverlayEvent {
+        private final List<String> left;
+        private final List<String> right;
 
-      public DebugText(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick, ArrayList<String> left, ArrayList<String> right) {
-         super(window, guiGraphics, partialTick);
-         this.left = left;
-         this.right = right;
-      }
+        @ApiStatus.Internal
+        public DebugText(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick, List<String> left, List<String> right) {
+            super(window, guiGraphics, partialTick);
+            this.left = left;
+            this.right = right;
+        }
 
-      public java.util.List<String> getLeft() {
-         return this.left;
-      }
+        /**
+         * @return the modifiable list of text to render on the left side
+         */
+        public List<String> getLeft() {
+            return left;
+        }
 
-      public java.util.List<String> getRight() {
-         return this.right;
-      }
-   }
+        /**
+         * @return the modifiable list of text to render on the right side
+         */
+        public List<String> getRight() {
+            return right;
+        }
+    }
 
-   public static class Chat extends CustomizeGuiOverlayEvent {
-      private int posX;
-      private int posY;
+    /**
+     * Fired <b>before</b> the chat messages overlay is rendered to the screen.
+     *
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not {@linkplain HasResult have a result}.<p/>
+     *
+     * <p>This event is fired on the {@linkplain NeoForge#EVENT_BUS main Forge event bus},
+     * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     */
+    public static class Chat extends CustomizeGuiOverlayEvent {
+        private int posX;
+        private int posY;
 
-      public Chat(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick, int posX, int posY) {
-         super(window, guiGraphics, partialTick);
-         this.posX = posX;
-         this.posY = posY;
-      }
+        @ApiStatus.Internal
+        public Chat(Window window, GuiGraphics guiGraphics, DeltaTracker partialTick, int posX, int posY) {
+            super(window, guiGraphics, partialTick);
+            this.setPosX(posX);
+            this.setPosY(posY);
+        }
 
-      public int getPosX() {
-         return this.posX;
-      }
+        /**
+         * @return the X position of the chat messages overlay
+         */
+        public int getPosX() {
+            return posX;
+        }
 
-      public void setPosX(int posX) {
-         this.posX = posX;
-      }
+        /**
+         * Sets the new X position for rendering the chat messages overlay
+         *
+         * @param posX the new X position
+         */
+        public void setPosX(int posX) {
+            this.posX = posX;
+        }
 
-      public int getPosY() {
-         return this.posY;
-      }
+        /**
+         * @return the Y position of the chat messages overlay
+         */
+        public int getPosY() {
+            return posY;
+        }
 
-      public void setPosY(int posY) {
-         this.posY = posY;
-      }
-   }
+        /**
+         * Sets the new Y position for rendering the chat messages overlay
+         *
+         * @param posY the new y position
+         */
+        public void setPosY(int posY) {
+            this.posY = posY;
+        }
+    }
 }

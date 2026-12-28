@@ -24,10 +24,10 @@ public class MonsterRoomHooks {
          return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, MonsterRoomHooks.MobEntry.class, "net/neoforged/neoforge/common/MonsterRoomHooks$MobEntry", "toString");
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.type, this.weight);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof MobEntry other && java.util.Objects.equals(this.type, other.type) && java.util.Objects.equals(this.weight, other.weight);
       }
       public net.minecraft.world.entity.EntityType<?> type() {
          return (net.minecraft.world.entity.EntityType<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.EntityType.class, this, MonsterRoomHooks.MobEntry.class, "net/neoforged/neoforge/common/MonsterRoomHooks$MobEntry", "type");

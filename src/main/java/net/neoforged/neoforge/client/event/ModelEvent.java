@@ -183,4 +183,21 @@ public abstract class ModelEvent extends Event {
             loaders.put(key, loader);
         }
     }
+
+   /** So existe no Forge. */
+   public static class RegisterModelStateDefinitions extends ModelEvent implements net.neoforged.fml.event.IModBusEvent {
+      private final java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>> states =
+         new java.util.HashMap<>();
+
+      public java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>> getStates() {
+         return this.states;
+      }
+
+      public void register(
+         net.minecraft.resources.ResourceLocation key,
+         net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> value
+      ) {
+         this.states.put(key, value);
+      }
+   }
 }

@@ -1,53 +1,136 @@
 package net.neoforged.neoforge.attachment;
 
-public abstract class AttachmentHolder implements net.neoforged.neoforge.attachment.IAttachmentHolder {
-   public static final java.lang.String ATTACHMENTS_NBT_KEY = null;
-   private static final boolean IN_DEV = false;
-   private static final org.slf4j.Logger LOGGER = null;
-   java.util.Map<net.neoforged.neoforge.attachment.AttachmentType<?>, java.lang.Object> attachments;
+import com.mojang.serialization.DynamicOps;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/**
+ * Dados guardados num objeto do proprio mod. As entidades, blocos, chunks e mundos do jogo nao passam por aqui:
+ * usam os dados guardados do Fabric (ver AttachmentHolderMixin).
+ */
+public abstract class AttachmentHolder implements IAttachmentHolder {
+   public static final String ATTACHMENTS_NBT_KEY = "neoforge:attachments";
+   Map<AttachmentType<?>, Object> attachments;
+
    public AttachmentHolder() {
    }
-   private void validateAttachmentType(net.neoforged.neoforge.attachment.AttachmentType<?> p0) {
-   }
-   final java.util.Map<net.neoforged.neoforge.attachment.AttachmentType<?>, java.lang.Object> getAttachmentMap() {
-      return (java.util.Map<net.neoforged.neoforge.attachment.AttachmentType<?>, java.lang.Object>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getAttachmentMap");
-   }
-   net.neoforged.neoforge.attachment.IAttachmentHolder getExposedHolder() {
-      return (net.neoforged.neoforge.attachment.IAttachmentHolder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.attachment.IAttachmentHolder.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getExposedHolder");
-   }
-   public final boolean hasAttachments() {
-      return false;
-   }
-   public final boolean hasData(net.neoforged.neoforge.attachment.AttachmentType<?> p0) {
-      return false;
-   }
-   public final <T> T getData(net.neoforged.neoforge.attachment.AttachmentType<T> p0) {
-      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getData");
-   }
-   public <T> java.util.Optional<T> getExistingData(net.neoforged.neoforge.attachment.AttachmentType<T> p0) {
-      return (java.util.Optional<T>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "getExistingData");
-   }
-   public <T> T setData(net.neoforged.neoforge.attachment.AttachmentType<T> p0, T p1) {
-      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "setData");
-   }
-   public <T> T removeData(net.neoforged.neoforge.attachment.AttachmentType<T> p0) {
-      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "removeData");
-   }
-   public final net.minecraft.nbt.CompoundTag serializeAttachments(net.minecraft.core.HolderLookup.Provider p0) {
-      return (net.minecraft.nbt.CompoundTag)dev.neobridge.runtime.LateLink.stub(net.minecraft.nbt.CompoundTag.class, this, AttachmentHolder.class, "net/neoforged/neoforge/attachment/AttachmentHolder", "serializeAttachments");
-   }
-   protected final void deserializeAttachments(net.minecraft.core.HolderLookup.Provider p0, net.minecraft.nbt.CompoundTag p1) {
+
+   final Map<AttachmentType<?>, Object> getAttachmentMap() {
+      if (this.attachments == null) {
+         this.attachments = new IdentityHashMap<>(4);
+      }
+      return this.attachments;
    }
 
-   public static class AsField extends net.neoforged.neoforge.attachment.AttachmentHolder {
-      private net.neoforged.neoforge.attachment.IAttachmentHolder exposedHolder;
-      public AsField(net.neoforged.neoforge.attachment.IAttachmentHolder p0) {
-         this.exposedHolder = p0;
+   IAttachmentHolder getExposedHolder() {
+      return this;
+   }
+
+   @Override
+   public final boolean hasAttachments() {
+      return this.attachments != null && !this.attachments.isEmpty();
+   }
+
+   @Override
+   public final boolean hasData(AttachmentType<?> type) {
+      Objects.requireNonNull(type);
+      return this.attachments != null && this.attachments.containsKey(type);
+   }
+
+   @SuppressWarnings("unchecked")
+   @Override
+   public final <T> T getData(AttachmentType<T> type) {
+      Objects.requireNonNull(type);
+      T data = (T)this.getAttachmentMap().get(type);
+      if (data == null) {
+         data = type.neobridge$createDefault(this.getExposedHolder());
+         this.attachments.put(type, data);
       }
-      net.neoforged.neoforge.attachment.IAttachmentHolder getExposedHolder() {
+      return data;
+   }
+
+   @SuppressWarnings("unchecked")
+   @Override
+   public <T> Optional<T> getExistingData(AttachmentType<T> type) {
+      return this.attachments == null ? Optional.empty() : Optional.ofNullable((T)this.attachments.get(type));
+   }
+
+   @SuppressWarnings("unchecked")
+   @Override
+   public <T> T setData(AttachmentType<T> type, T data) {
+      Objects.requireNonNull(type);
+      Objects.requireNonNull(data);
+      return (T)this.getAttachmentMap().put(type, data);
+   }
+
+   @SuppressWarnings("unchecked")
+   @Override
+   public <T> T removeData(AttachmentType<T> type) {
+      Objects.requireNonNull(type);
+      return this.attachments == null ? null : (T)this.attachments.remove(type);
+   }
+
+   /** Null se nao houver nada para gravar. */
+   public final CompoundTag serializeAttachments(HolderLookup.Provider provider) {
+      if (this.attachments == null) {
+         return null;
+      }
+      DynamicOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
+      CompoundTag tag = new CompoundTag();
+      this.attachments.forEach((type, data) -> write(tag, ops, type, data));
+      return tag.isEmpty() ? null : tag;
+   }
+
+   @SuppressWarnings("unchecked")
+   private static <T> void write(CompoundTag tag, DynamicOps<Tag> ops, AttachmentType<T> type, Object data) {
+      ResourceLocation id = NeoForgeRegistries.ATTACHMENT_TYPES.getKey(type);
+      if (type.neobridge$codec() != null && id != null) {
+         type.neobridge$codec()
+            .encodeStart(ops, (T)data)
+            .resultOrPartial(error -> dev.neobridge.NeoBridge.LOG.error("Falha ao gravar o dado {}: {}", id, error))
+            .ifPresent(value -> tag.put(id.toString(), value));
+      }
+   }
+
+   protected final void deserializeAttachments(HolderLookup.Provider provider, CompoundTag tag) {
+      DynamicOps<Tag> ops = provider.createSerializationContext(NbtOps.INSTANCE);
+      for (String key : tag.getAllKeys()) {
+         ResourceLocation id = ResourceLocation.tryParse(key);
+         AttachmentType<?> type = id == null ? null : NeoForgeRegistries.ATTACHMENT_TYPES.getValue(id);
+         if (type == null || type.neobridge$codec() == null) {
+            dev.neobridge.NeoBridge.LOG.error("Dado guardado desconhecido ou sem leitor, ignorado: {}", key);
+            continue;
+         }
+         type.neobridge$codec()
+            .parse(ops, tag.get(key))
+            .resultOrPartial(error -> dev.neobridge.NeoBridge.LOG.error("Falha ao ler o dado {}: {}", key, error))
+            .ifPresent(value -> this.getAttachmentMap().put(type, value));
+      }
+   }
+
+   /** Para objetos que nao podem estender o AttachmentHolder: guardam um destes num campo. */
+   public static class AsField extends AttachmentHolder {
+      private final IAttachmentHolder exposedHolder;
+
+      public AsField(IAttachmentHolder exposedHolder) {
+         this.exposedHolder = exposedHolder;
+      }
+
+      @Override
+      IAttachmentHolder getExposedHolder() {
          return this.exposedHolder;
       }
-      public void deserializeInternal(net.minecraft.core.HolderLookup.Provider p0, net.minecraft.nbt.CompoundTag p1) {
+
+      public void deserializeInternal(HolderLookup.Provider provider, CompoundTag tag) {
+         this.deserializeAttachments(provider, tag);
       }
    }
 }

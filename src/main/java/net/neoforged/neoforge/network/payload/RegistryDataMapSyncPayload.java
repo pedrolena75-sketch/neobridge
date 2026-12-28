@@ -27,10 +27,10 @@ public final class RegistryDataMapSyncPayload<T> implements net.minecraft.networ
       return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "toString");
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.registryKey, this.dataMaps);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof RegistryDataMapSyncPayload<?> other && java.util.Objects.equals(this.registryKey, other.registryKey) && java.util.Objects.equals(this.dataMaps, other.dataMaps);
    }
    public net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registryKey() {
       return (net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceKey.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "registryKey");

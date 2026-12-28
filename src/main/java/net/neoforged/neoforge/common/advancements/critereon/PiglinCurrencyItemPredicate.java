@@ -7,6 +7,6 @@ public class PiglinCurrencyItemPredicate implements net.minecraft.advancements.c
    private PiglinCurrencyItemPredicate() {
    }
    public boolean matches(net.minecraft.world.item.ItemStack p0) {
-      return false;
+      return p0.is(net.minecraft.world.entity.monster.piglin.PiglinAi.BARTERING_ITEM);
    }
 }

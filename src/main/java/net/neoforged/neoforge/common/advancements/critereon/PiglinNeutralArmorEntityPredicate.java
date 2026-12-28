@@ -9,6 +9,6 @@ public class PiglinNeutralArmorEntityPredicate implements net.minecraft.advancem
       return (com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, PiglinNeutralArmorEntityPredicate.class, "net/neoforged/neoforge/common/advancements/critereon/PiglinNeutralArmorEntityPredicate", "codec");
    }
    public boolean matches(net.minecraft.world.entity.Entity p0, net.minecraft.server.level.ServerLevel p1, net.minecraft.world.phys.Vec3 p2) {
-      return false;
+      return p0 instanceof net.minecraft.world.entity.LivingEntity living && net.minecraft.world.entity.monster.piglin.PiglinAi.isWearingSafeArmor(living);
    }
 }

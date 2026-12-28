@@ -17,7 +17,7 @@ public class CreateFluidSourceEvent extends net.neoforged.neoforge.event.level.B
       return this.vanillaResult;
    }
    public boolean canConvert() {
-      return false;
+      return this.canConvert;
    }
    public void setCanConvert(boolean p0) {
       this.canConvert = p0;

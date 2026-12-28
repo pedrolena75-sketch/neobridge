@@ -1,16 +1,45 @@
 package net.neoforged.neoforge.common;
 
-public class BooleanAttribute extends net.minecraft.world.entity.ai.attributes.Attribute {
-   public BooleanAttribute(java.lang.String p0, boolean p1) {
-      super((java.lang.String)null, 0.0D);
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.TooltipFlag;
+
+/** Atributo ligado/desligado: liga-se com ADD_VALUE positivo e desliga-se a forca com ADD_MULTIPLIED_TOTAL de -1. */
+public class BooleanAttribute extends Attribute {
+   public BooleanAttribute(String descriptionId, boolean defaultValue) {
+      super(descriptionId, defaultValue ? 1.0 : 0.0);
    }
-   public double sanitizeValue(double p0) {
-      return 0.0D;
+
+   @Override
+   public double sanitizeValue(double value) {
+      return value > 0.0 ? 1.0 : 0.0;
    }
-   public net.minecraft.network.chat.MutableComponent toValueComponent(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation p0, double p1, net.minecraft.world.item.TooltipFlag p2) {
-      return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, this, BooleanAttribute.class, "net/neoforged/neoforge/common/BooleanAttribute", "toValueComponent");
+
+   public MutableComponent toValueComponent(AttributeModifier.Operation op, double value, TooltipFlag flag) {
+      if (op == null) {
+         return value > 0.0 ? text("enabled", "Enabled") : text("disabled", "Disabled");
+      } else if (op == AttributeModifier.Operation.ADD_VALUE && value > 0.0) {
+         return text("enable", "Enables");
+      } else if (op == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL && value == -1.0) {
+         return text("disable", "Disables");
+      } else {
+         return text("invalid", "Invalid");
+      }
    }
-   public net.minecraft.network.chat.MutableComponent toComponent(net.minecraft.world.entity.ai.attributes.AttributeModifier p0, net.minecraft.world.item.TooltipFlag p1) {
-      return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, this, BooleanAttribute.class, "net/neoforged/neoforge/common/BooleanAttribute", "toComponent");
+
+   private static MutableComponent text(String key, String fallback) {
+      return Component.translatableWithFallback("neoforge.value.boolean." + key, fallback);
+   }
+
+   public MutableComponent toComponent(AttributeModifier modifier, TooltipFlag flag) {
+      return Component.translatableWithFallback(
+            "neoforge.modifier.bool",
+            "%s %s",
+            this.toValueComponent(modifier.operation(), modifier.amount(), flag),
+            Component.translatable(this.getDescriptionId())
+         )
+         .withStyle(this.getStyle(modifier.amount() > 0.0));
    }
 }

@@ -1,71 +1,108 @@
 package net.neoforged.neoforge.fluids;
 
-public class SimpleFluidContent implements net.minecraft.core.component.DataComponentHolder {
-   public static final net.neoforged.neoforge.fluids.SimpleFluidContent EMPTY = null;
-   public static final com.mojang.serialization.Codec<net.neoforged.neoforge.fluids.SimpleFluidContent> CODEC = null;
-   public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.neoforged.neoforge.fluids.SimpleFluidContent> STREAM_CODEC = null;
-   private net.neoforged.neoforge.fluids.FluidStack fluidStack;
-   private SimpleFluidContent(net.neoforged.neoforge.fluids.FluidStack p0) {
-      this.fluidStack = p0;
+import com.mojang.serialization.Codec;
+import java.util.function.Predicate;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponentHolder;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.Fluid;
+
+/** Um FluidStack que nao se pode alterar, para servir de componente de item (os itens-tanque dos mods). */
+public class SimpleFluidContent implements DataComponentHolder {
+   public static final SimpleFluidContent EMPTY = new SimpleFluidContent(FluidStack.EMPTY);
+   public static final Codec<SimpleFluidContent> CODEC = FluidStack.OPTIONAL_CODEC.xmap(SimpleFluidContent::copyOf, c -> c.fluidStack);
+   public static final StreamCodec<RegistryFriendlyByteBuf, SimpleFluidContent> STREAM_CODEC = FluidStack.OPTIONAL_STREAM_CODEC
+      .map(SimpleFluidContent::copyOf, c -> c.fluidStack);
+   private final FluidStack fluidStack;
+
+   private SimpleFluidContent(FluidStack fluidStack) {
+      this.fluidStack = fluidStack;
    }
-   public static net.neoforged.neoforge.fluids.SimpleFluidContent copyOf(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return (net.neoforged.neoforge.fluids.SimpleFluidContent)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.SimpleFluidContent.class, null, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "copyOf");
+
+   public static SimpleFluidContent copyOf(FluidStack fluidStack) {
+      return fluidStack.isEmpty() ? EMPTY : new SimpleFluidContent(fluidStack.copy());
    }
-   public net.neoforged.neoforge.fluids.FluidStack copy() {
-      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "copy");
+
+   public FluidStack copy() {
+      return this.fluidStack.copy();
    }
+
    public boolean isEmpty() {
-      return false;
+      return this.fluidStack.isEmpty();
    }
-   public net.minecraft.world.level.material.Fluid getFluid() {
-      return (net.minecraft.world.level.material.Fluid)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.material.Fluid.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getFluid");
+
+   public Fluid getFluid() {
+      return this.fluidStack.getFluid();
    }
-   public net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid> getFluidHolder() {
-      return (net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.Holder.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getFluidHolder");
+
+   public Holder<Fluid> getFluidHolder() {
+      return this.fluidStack.getFluidHolder();
    }
-   public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> p0) {
-      return false;
+
+   public boolean is(TagKey<Fluid> tag) {
+      return this.fluidStack.is(tag);
    }
-   public boolean is(net.minecraft.world.level.material.Fluid p0) {
-      return false;
+
+   public boolean is(Fluid fluid) {
+      return this.fluidStack.is(fluid);
    }
-   public boolean is(java.util.function.Predicate<net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>> p0) {
-      return false;
+
+   public boolean is(Predicate<Holder<Fluid>> predicate) {
+      return predicate.test(this.getFluidHolder());
    }
-   public boolean is(net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid> p0) {
-      return false;
+
+   public boolean is(Holder<Fluid> holder) {
+      return this.fluidStack.is(holder);
    }
-   public boolean is(net.minecraft.core.HolderSet<net.minecraft.world.level.material.Fluid> p0) {
-      return false;
+
+   public boolean is(HolderSet<Fluid> holders) {
+      return holders.contains(this.getFluidHolder());
    }
+
    public int getAmount() {
-      return 0;
+      return this.fluidStack.getAmount();
    }
-   public net.neoforged.neoforge.fluids.FluidType getFluidType() {
-      return (net.neoforged.neoforge.fluids.FluidType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidType.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getFluidType");
+
+   public FluidType getFluidType() {
+      return this.fluidStack.getFluidType();
    }
-   public boolean is(net.neoforged.neoforge.fluids.FluidType p0) {
-      return false;
+
+   public boolean is(FluidType type) {
+      return this.getFluidType() == type;
    }
-   public boolean matches(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return false;
+
+   public boolean matches(FluidStack other) {
+      return FluidStack.matches(this.fluidStack, other);
    }
-   public boolean isSameFluid(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return false;
+
+   public boolean isSameFluid(FluidStack other) {
+      return FluidStack.isSameFluid(this.fluidStack, other);
    }
-   public boolean isSameFluidSameComponents(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return false;
+
+   public boolean isSameFluidSameComponents(FluidStack other) {
+      return FluidStack.isSameFluidSameComponents(this.fluidStack, other);
    }
-   public boolean isSameFluidSameComponents(net.neoforged.neoforge.fluids.SimpleFluidContent p0) {
-      return false;
+
+   public boolean isSameFluidSameComponents(SimpleFluidContent content) {
+      return this.isSameFluidSameComponents(content.fluidStack);
    }
-   public net.minecraft.core.component.DataComponentMap getComponents() {
-      return (net.minecraft.core.component.DataComponentMap)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.component.DataComponentMap.class, this, SimpleFluidContent.class, "net/neoforged/neoforge/fluids/SimpleFluidContent", "getComponents");
+
+   @Override
+   public DataComponentMap getComponents() {
+      return this.fluidStack.getComponents();
    }
-   public boolean equals(java.lang.Object p0) {
-      return false;
+
+   @Override
+   public boolean equals(Object obj) {
+      return this == obj || obj instanceof SimpleFluidContent other && FluidStack.matches(this.fluidStack, other.fluidStack);
    }
+
+   @Override
    public int hashCode() {
-      return 0;
+      return this.fluidStack.getAmount() * 31 + FluidStack.hashFluidAndComponents(this.fluidStack);
    }
 }

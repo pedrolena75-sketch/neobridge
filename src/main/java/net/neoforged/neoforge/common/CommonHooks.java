@@ -1,5 +1,6 @@
 package net.neoforged.neoforge.common;
 
+import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -86,4 +87,14 @@ public final class CommonHooks {
    public static boolean isLivingOnLadder(BlockState state, Level level, BlockPos pos, LivingEntity entity) {
       return ((net.neoforged.neoforge.common.extensions.IBlockStateExtension)state).isLadder(level, pos, entity);
    }
+
+    public static boolean canCropGrow(Level level, BlockPos pos, BlockState state, boolean def) {
+        var ev = new CropGrowEvent.Pre(level, pos, state);
+        NeoForge.EVENT_BUS.post(ev);
+        return (ev.getResult() == CropGrowEvent.Pre.Result.GROW || (ev.getResult() == CropGrowEvent.Pre.Result.DEFAULT && def));
+    }
+
+    public static void fireCropGrowPost(Level level, BlockPos pos, BlockState state) {
+        NeoForge.EVENT_BUS.post(new CropGrowEvent.Post(level, pos, state, level.getBlockState(pos)));
+    }
 }

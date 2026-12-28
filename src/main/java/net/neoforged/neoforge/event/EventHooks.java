@@ -1,5 +1,23 @@
 package net.neoforged.neoforge.event;
 
+import com.mojang.authlib.GameProfile;
+import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.portal.PortalShape;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.player.PermissionsChangedEvent;
+import net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent;
+import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -126,5 +144,52 @@ public final class EventHooks {
 
    public static PlayLevelSoundEvent.AtPosition onPlaySoundAtPosition(Level level, double x, double y, double z, Holder<SoundEvent> name, SoundSource category, float volume, float pitch) {
       return NeoForge.EVENT_BUS.post(new PlayLevelSoundEvent.AtPosition(level, new Vec3(x, y, z), name, category, volume, pitch));
+   }
+
+    public static void fireChunkWatch(ServerPlayer entity, LevelChunk chunk, ServerLevel level) {
+        NeoForge.EVENT_BUS.post(new ChunkWatchEvent.Watch(entity, chunk, level));
+    }
+
+    public static void fireChunkSent(ServerPlayer entity, LevelChunk chunk, ServerLevel level) {
+        NeoForge.EVENT_BUS.post(new ChunkWatchEvent.Sent(entity, chunk, level));
+    }
+
+    public static void fireChunkUnWatch(ServerPlayer entity, ChunkPos chunkpos, ServerLevel level) {
+        NeoForge.EVENT_BUS.post(new ChunkWatchEvent.UnWatch(entity, chunkpos, level));
+    }
+
+    public static float onLivingHeal(LivingEntity entity, float amount) {
+        LivingHealEvent event = new LivingHealEvent(entity, amount);
+        return (NeoForge.EVENT_BUS.post(event).isCanceled() ? 0 : event.getAmount());
+    }
+
+    public static Optional<PortalShape> onTrySpawnPortal(LevelAccessor level, BlockPos pos, Optional<PortalShape> size) {
+        if (!size.isPresent()) return size;
+        return !NeoForge.EVENT_BUS.post(new BlockEvent.PortalSpawnEvent(level, pos, level.getBlockState(pos), size.get())).isCanceled() ? size : Optional.empty();
+    }
+
+    public static BlockState onToolUse(BlockState originalState, UseOnContext context, ItemAbility itemAbility, boolean simulate) {
+        BlockToolModificationEvent event = new BlockToolModificationEvent(originalState, context, itemAbility, simulate);
+        return NeoForge.EVENT_BUS.post(event).isCanceled() ? null : event.getFinalState();
+    }
+
+    public static BlockGrowFeatureEvent fireBlockGrowFeature(LevelAccessor level, RandomSource rand, BlockPos pos, Holder<ConfiguredFeature<?, ?>> holder) {
+        return NeoForge.EVENT_BUS.post(new BlockGrowFeatureEvent(level, rand, pos, holder));
+    }
+
+    public static boolean onPermissionChanged(GameProfile gameProfile, int newLevel, PlayerList playerList) {
+        int oldLevel = playerList.getServer().getProfilePermissions(gameProfile);
+        ServerPlayer player = playerList.getPlayer(gameProfile.getId());
+        if (newLevel != oldLevel && player != null) {
+            return NeoForge.EVENT_BUS.post(new PermissionsChangedEvent(player, newLevel, oldLevel)).isCanceled();
+        }
+        return false;
+    }
+
+   /** O nome do Forge para o fireBlockGrowFeature. */
+   public static BlockGrowFeatureEvent blockGrowFeature(
+      LevelAccessor level, RandomSource rand, BlockPos pos, Holder<ConfiguredFeature<?, ?>> holder
+   ) {
+      return fireBlockGrowFeature(level, rand, pos, holder);
    }
 }

@@ -80,7 +80,7 @@ public interface ICondition {
         IContext EMPTY = new IContext() {
             @Override
             public <T> boolean isTagLoaded(TagKey<T> key) {
-                return false;
+         return false;
             }
         };
 
