@@ -28,6 +28,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import net.fabricmc.mappingio.tree.MemoryMappingTree;
+import org.spongepowered.asm.mixin.FabricUtil;
 import org.spongepowered.asm.mixin.Mixins;
 
 public final class NeoBridgeLoader {
@@ -214,6 +215,7 @@ public final class NeoBridgeLoader {
             for (String mixinConfig : jarx.mixinConfigs()) {
                try {
                   Mixins.addConfiguration(mixinConfig);
+                  decorate(mixinConfig, jarx);
                   NeoBridge.LOG.info("Mixin config registrada: {}", mixinConfig);
                } catch (Throwable var22) {
                   NeoBridge.LOG.error("Falha ao registrar mixin config {}", mixinConfig, var22);
@@ -221,6 +223,18 @@ public final class NeoBridgeLoader {
             }
 
             NeoBridge.addJar(new LoadedJar(jarx, runtimeJar, missingx));
+         }
+      }
+   }
+
+   /** O nivel do Mixin que o NeoForge do 1.21.4 traz (0.15.2). Sem isto o Fabric usa o mais recente, que para o jogo por coisas que la sao avisos. */
+   private static void decorate(String mixinConfig, ScannedJar jar) {
+      for (org.spongepowered.asm.mixin.transformer.Config config : Mixins.getConfigs()) {
+         if (config.getName().equals(mixinConfig) && !config.getConfig().hasDecoration(FabricUtil.KEY_COMPATIBILITY)) {
+            config.getConfig().decorate(FabricUtil.KEY_COMPATIBILITY, FabricUtil.COMPATIBILITY_0_14_0);
+            if (!jar.mods().isEmpty()) {
+               config.getConfig().decorate(FabricUtil.KEY_MOD_ID, jar.mods().getFirst().modId());
+            }
          }
       }
    }

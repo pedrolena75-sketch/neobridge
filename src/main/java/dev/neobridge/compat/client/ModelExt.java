@@ -548,6 +548,14 @@ public final class ModelExt {
    /** O item da dica que se esta a desenhar (so na thread de desenho); o NeoForge guarda-o no GuiGraphics. */
    public static ItemStack tooltipStack = ItemStack.EMPTY;
 
+   public static ItemStack tooltipStack(Object graphics) {
+      return tooltipStack;
+   }
+
+   public static void setTooltipStack(Object graphics, ItemStack stack) {
+      tooltipStack = stack;
+   }
+
    public static void withTooltipStack(ItemStack stack, Runnable draw) {
       ItemStack before = tooltipStack;
       tooltipStack = stack;

@@ -682,6 +682,8 @@ public final class JarPatcher {
       m.put(new JarPatcher.Target("net/minecraft/world/item/crafting/Recipe", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "recipeConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/advancements/Advancement", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "advancementConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/world/phys/AABB", "INFINITE", "Lnet/minecraft/world/phys/AABB;"), new String[]{STATICS, "aabbInfinite", null});
+      m.put(new JarPatcher.Target("net/minecraft/client/gui/GuiGraphics", "tooltipStack", "Lnet/minecraft/world/item/ItemStack;"),
+         new String[]{"dev/neobridge/compat/client/ModelExt", "tooltipStack", "setTooltipStack"});
       // no Forge os tipos de fluido do proprio jogo sao RegistryObject (aqui DeferredHolder); no NeoForge sao Holder
       for (String type : List.of("EMPTY_TYPE", "WATER_TYPE", "LAVA_TYPE")) {
          m.put(new JarPatcher.Target("net/neoforged/neoforge/common/NeoForgeMod", type, "Lnet/neoforged/neoforge/registries/DeferredHolder;"), new String[]{STATICS, type, null});

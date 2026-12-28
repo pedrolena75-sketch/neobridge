@@ -60,7 +60,7 @@ public final class ForgeJars {
 
    /** Mod Forge: so META-INF/mods.toml e sem dependencia do neoforge (essa seria um mod NeoForge antigo). */
    static boolean isForge(ZipFile zip) {
-      if (zip.getEntry(FORGE_TOML) == null || zip.getEntry(NeoModScanner.MODS_TOML) != null || zip.getEntry("fabric.mod.json") != null) {
+      if (zip.getEntry(FORGE_TOML) == null || zip.getEntry(NeoModScanner.MODS_TOML) != null) {
          return false;
       }
 
@@ -75,7 +75,7 @@ public final class ForgeJars {
    /** Cada jar na sua pasta: um mod Forge largado em neoforge-mods/ passa para forge-mods/, e ao contrario. */
    static void sortFolders(Path neoForgeDir, Path forgeDir) throws IOException {
       moveMisplaced(neoForgeDir, forgeDir, "Forge", ForgeJars::isForge);
-      moveMisplaced(forgeDir, neoForgeDir, "NeoForge", zip -> zip.getEntry(NeoModScanner.MODS_TOML) != null && zip.getEntry("fabric.mod.json") == null);
+      moveMisplaced(forgeDir, neoForgeDir, "NeoForge", zip -> zip.getEntry(NeoModScanner.MODS_TOML) != null);
    }
 
    private static void moveMisplaced(Path from, Path to, String loader, Predicate<ZipFile> belongsThere) throws IOException {

@@ -16,6 +16,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,6 +56,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -64,6 +66,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Eventos do mundo que a Fabric API nao tem, disparados nos mesmos sitios em que o NeoForge os dispara. */
 public final class WorldEventsMixins {
    private WorldEventsMixins() {
+   }
+
+   /** Ja com a lista de jogadores criada e ainda sem mundos, como no NeoForge. */
+   @Mixin(MinecraftServer.class)
+   public abstract static class ServerStart {
+      @Inject(method = "loadLevel", at = @At("HEAD"))
+      private void neobridge$aboutToStart(CallbackInfo ci) {
+         NeoForge.EVENT_BUS.post(new ServerAboutToStartEvent((MinecraftServer)(Object)this));
+      }
    }
 
    // shortcut: faltam o bambu, a flor de chorus e as trepadeiras, que crescem por outro caminho

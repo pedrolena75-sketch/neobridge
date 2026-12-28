@@ -62,6 +62,7 @@
     "event.WorldEventsMixins$Mushrooms",
     "event.WorldEventsMixins$Permissions",
     "event.WorldEventsMixins$Portals",
+    "event.WorldEventsMixins$ServerStart",
     "event.WorldEventsMixins$Shovels",
     "event.WorldEventsMixins$Trees",
     "ext.BaseRailBlockExtensionMixin",

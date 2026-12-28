@@ -105,12 +105,15 @@ public final class GameEventBridge {
       ServerLifecycleEvents.SERVER_STARTING.register((ServerStarting)server -> {
          ServerLifecycleHooks.neobridge$setServer(server);
          dev.neobridge.NeoModManager.loadServerConfigs(server);
-         bus.post(new net.neoforged.neoforge.event.server.ServerAboutToStartEvent(server));
          PermissionAPI.initializePermissionAPI();
          TradesBridge.apply(server);
-         bus.post(new ServerStartingEvent(server));
       });
-      ServerLifecycleEvents.SERVER_STARTED.register((ServerStarted)server -> bus.post(new ServerStartedEvent(server)));
+      // o ServerStartingEvent do NeoForge ja tem os mundos carregados (fim do initServer); o SERVER_STARTING do Fabric ainda nao.
+      // O ServerAboutToStartEvent sai antes do loadLevel (WorldEventsMixins.ServerStart)
+      ServerLifecycleEvents.SERVER_STARTED.register((ServerStarted)server -> {
+         bus.post(new ServerStartingEvent(server));
+         bus.post(new ServerStartedEvent(server));
+      });
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)server -> bus.post(new ServerStoppingEvent(server)));
       ServerLifecycleEvents.SERVER_STOPPED.register((ServerStopped)server -> {
          bus.post(new ServerStoppedEvent(server));
