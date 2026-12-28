@@ -39,7 +39,7 @@ public abstract class FluidIngredient implements Predicate<FluidStack> {
    private static MapCodec<FluidIngredient> simpleMapCodec() {
       // sem ler os CODEC das subclasses: a inicializacao delas inicializa esta classe primeiro (ciclo -> null)
       MapCodec<FluidIngredient> single = BuiltInRegistries.FLUID.holderByNameCodec().fieldOf("fluid")
-         .xmap(h -> (FluidIngredient)new SingleFluidIngredient(h), i -> ((SingleFluidIngredient)i).fluid);
+         .xmap(h -> (FluidIngredient)new SingleFluidIngredient(h), i -> ((SingleFluidIngredient)i).fluid());
       MapCodec<FluidIngredient> tag = TagKey.codec(Registries.FLUID).fieldOf("tag")
          .xmap(t -> (FluidIngredient)new TagFluidIngredient(t), i -> ((TagFluidIngredient)i).tag());
       return Codec.mapEither(single, tag)
@@ -117,39 +117,5 @@ public abstract class FluidIngredient implements Predicate<FluidStack> {
 
    public static FluidIngredient tag(TagKey<Fluid> tag) {
       return TagFluidIngredient.tag(tag);
-   }
-
-   public static final class SingleFluidIngredient extends FluidIngredient {
-      public static final MapCodec<SingleFluidIngredient> CODEC = BuiltInRegistries.FLUID.holderByNameCodec().fieldOf("fluid").xmap(SingleFluidIngredient::new, s -> s.fluid);
-      public static final FluidIngredientType<SingleFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
-      private final Holder<Fluid> fluid;
-
-      public SingleFluidIngredient(Holder<Fluid> fluid) {
-         this.fluid = fluid;
-      }
-
-      @Override
-      public boolean test(FluidStack stack) {
-         return stack.is(this.fluid);
-      }
-
-      @Override
-      protected Stream<FluidStack> generateStacks() {
-         return Stream.of(new FluidStack(this.fluid, net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME));
-      }
-
-      @Override
-      public boolean isSimple() {
-         return true;
-      }
-
-      @Override
-      public FluidIngredientType<?> getType() {
-         return TYPE;
-      }
-
-      public Holder<Fluid> fluid() {
-         return this.fluid;
-      }
    }
 }

@@ -12,13 +12,13 @@ public abstract class PistonEvent extends net.neoforged.neoforge.event.level.Blo
       return this.direction;
    }
    public net.minecraft.core.BlockPos getFaceOffsetPos() {
-      return (net.minecraft.core.BlockPos)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.BlockPos.class, this, PistonEvent.class, "net/neoforged/neoforge/event/level/PistonEvent", "getFaceOffsetPos");
+      return this.getPos().relative(this.direction);
    }
    public net.neoforged.neoforge.event.level.PistonEvent.PistonMoveType getPistonMoveType() {
-      return (net.neoforged.neoforge.event.level.PistonEvent.PistonMoveType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.event.level.PistonEvent.PistonMoveType.class, this, PistonEvent.class, "net/neoforged/neoforge/event/level/PistonEvent", "getPistonMoveType");
+      return this.moveType;
    }
    public net.minecraft.world.level.block.piston.PistonStructureResolver getStructureHelper() {
-      return (net.minecraft.world.level.block.piston.PistonStructureResolver)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.block.piston.PistonStructureResolver.class, this, PistonEvent.class, "net/neoforged/neoforge/event/level/PistonEvent", "getStructureHelper");
+      return this.getLevel() instanceof net.minecraft.world.level.Level level ? new net.minecraft.world.level.block.piston.PistonStructureResolver(level, this.getPos(), this.direction, this.moveType.isExtend) : null;
    }
 
    public enum PistonMoveType {

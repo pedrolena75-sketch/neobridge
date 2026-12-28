@@ -4,18 +4,19 @@ public class CanContinueSleepingEvent extends net.neoforged.neoforge.event.entit
    protected net.minecraft.world.entity.player.Player.BedSleepingProblem problem;
    protected boolean mayContinueSleeping;
    public CanContinueSleepingEvent(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.entity.player.Player.BedSleepingProblem p1) {
-      super((net.minecraft.world.entity.LivingEntity)null);
+      super(p0);
       this.problem = p1;
    }
    java.util.Optional<net.minecraft.core.BlockPos> getSleepingPos() {
-      return (java.util.Optional<net.minecraft.core.BlockPos>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, CanContinueSleepingEvent.class, "net/neoforged/neoforge/event/entity/player/CanContinueSleepingEvent", "getSleepingPos");
+      return this.getEntity().getSleepingPos();
    }
    public net.minecraft.world.entity.player.Player.BedSleepingProblem getProblem() {
       return this.problem;
    }
    public boolean mayContinueSleeping() {
-      return false;
+      return this.mayContinueSleeping;
    }
    public void setContinueSleeping(boolean p0) {
+      this.mayContinueSleeping = p0;
    }
 }

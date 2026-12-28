@@ -3,7 +3,7 @@ package net.neoforged.neoforge.event.entity.player;
 public abstract class AdvancementEvent extends net.neoforged.neoforge.event.entity.player.PlayerEvent {
    private net.minecraft.advancements.AdvancementHolder advancement;
    public AdvancementEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.advancements.AdvancementHolder p1) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.advancement = p1;
    }
    public net.minecraft.advancements.AdvancementHolder getAdvancement() {
@@ -12,7 +12,7 @@ public abstract class AdvancementEvent extends net.neoforged.neoforge.event.enti
 
    public static class AdvancementEarnEvent extends net.neoforged.neoforge.event.entity.player.AdvancementEvent {
       public AdvancementEarnEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.advancements.AdvancementHolder p1) {
-         super((net.minecraft.world.entity.player.Player)null, (net.minecraft.advancements.AdvancementHolder)null);
+         super(p0, p1);
       }
    }
 
@@ -21,7 +21,7 @@ public abstract class AdvancementEvent extends net.neoforged.neoforge.event.enti
       private java.lang.String criterionName;
       private net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementProgressEvent.ProgressType progressType;
       public AdvancementProgressEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.advancements.AdvancementHolder p1, net.minecraft.advancements.AdvancementProgress p2, java.lang.String p3, net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementProgressEvent.ProgressType p4) {
-         super((net.minecraft.world.entity.player.Player)null, (net.minecraft.advancements.AdvancementHolder)null);
+         super(p0, p1);
          this.advancementProgress = p2;
          this.criterionName = p3;
          this.progressType = p4;

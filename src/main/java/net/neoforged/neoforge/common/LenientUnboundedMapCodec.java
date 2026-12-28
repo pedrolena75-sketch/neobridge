@@ -9,10 +9,10 @@ public class LenientUnboundedMapCodec<K, V> implements com.mojang.serialization.
       this.elementCodec = p1;
    }
    public com.mojang.serialization.Codec<K> keyCodec() {
-      return (com.mojang.serialization.Codec<K>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, this, LenientUnboundedMapCodec.class, "net/neoforged/neoforge/common/LenientUnboundedMapCodec", "keyCodec");
+      return this.keyCodec;
    }
    public com.mojang.serialization.Codec<V> elementCodec() {
-      return (com.mojang.serialization.Codec<V>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, this, LenientUnboundedMapCodec.class, "net/neoforged/neoforge/common/LenientUnboundedMapCodec", "elementCodec");
+      return this.elementCodec;
    }
    public <T> com.mojang.serialization.DataResult<java.util.Map<K, V>> decode(com.mojang.serialization.DynamicOps<T> p0, com.mojang.serialization.MapLike<T> p1) {
       return (com.mojang.serialization.DataResult<java.util.Map<K, V>>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.DataResult.class, this, LenientUnboundedMapCodec.class, "net/neoforged/neoforge/common/LenientUnboundedMapCodec", "decode");

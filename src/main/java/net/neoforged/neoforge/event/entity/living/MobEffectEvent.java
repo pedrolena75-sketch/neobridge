@@ -3,7 +3,7 @@ package net.neoforged.neoforge.event.entity.living;
 public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity.living.LivingEvent {
    protected net.minecraft.world.effect.MobEffectInstance effectInstance;
    protected MobEffectEvent(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.effect.MobEffectInstance p1) {
-      super((net.minecraft.world.entity.LivingEntity)null);
+      super(p0);
       this.effectInstance = p1;
    }
    public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
@@ -14,28 +14,28 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
       private net.minecraft.world.effect.MobEffectInstance oldEffectInstance;
       private net.minecraft.world.entity.Entity source;
       public Added(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.effect.MobEffectInstance p1, net.minecraft.world.effect.MobEffectInstance p2, net.minecraft.world.entity.Entity p3) {
-         super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.effect.MobEffectInstance)null);
+         super(p0, p2);
          this.oldEffectInstance = p1;
          this.source = p3;
       }
       public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
-         return (net.minecraft.world.effect.MobEffectInstance)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.effect.MobEffectInstance.class, this, MobEffectEvent.Added.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Added", "getEffectInstance");
+         return super.getEffectInstance();
       }
       public net.minecraft.world.effect.MobEffectInstance getOldEffectInstance() {
          return this.oldEffectInstance;
       }
       public net.minecraft.world.entity.Entity getEffectSource() {
-         return (net.minecraft.world.entity.Entity)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.Entity.class, this, MobEffectEvent.Added.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Added", "getEffectSource");
+         return this.source;
       }
    }
 
    public static class Applicable extends net.neoforged.neoforge.event.entity.living.MobEffectEvent {
-      protected net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result result;
+      protected net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result result = net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DEFAULT;
       public Applicable(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.effect.MobEffectInstance p1) {
-         super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.effect.MobEffectInstance)null);
+         super(p0, p1);
       }
       public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
-         return (net.minecraft.world.effect.MobEffectInstance)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.effect.MobEffectInstance.class, this, MobEffectEvent.Applicable.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Applicable", "getEffectInstance");
+         return super.getEffectInstance();
       }
       public void setResult(net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result p0) {
          this.result = p0;
@@ -44,7 +44,7 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
          return this.result;
       }
       public boolean getApplicationResult() {
-         return false;
+         return this.result == net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.APPLY || this.result == net.neoforged.neoforge.event.entity.living.MobEffectEvent.Applicable.Result.DEFAULT && this.getEntity().canBeAffected(this.getEffectInstance());
       }
 
       public enum Result {
@@ -56,7 +56,7 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
 
    public static class Expired extends net.neoforged.neoforge.event.entity.living.MobEffectEvent implements net.neoforged.bus.api.ICancellableEvent {
       public Expired(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.effect.MobEffectInstance p1) {
-         super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.effect.MobEffectInstance)null);
+         super(p0, p1);
       }
    }
 
@@ -64,13 +64,13 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
       private net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect;
       private net.neoforged.neoforge.common.EffectCure cure;
       public Remove(net.minecraft.world.entity.LivingEntity p0, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> p1, net.neoforged.neoforge.common.EffectCure p2) {
-         super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.effect.MobEffectInstance)null);
+         super(p0, p0.getEffect(p1));
          this.effect = p1;
          this.cure = p2;
       }
       public Remove(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.effect.MobEffectInstance p1, net.neoforged.neoforge.common.EffectCure p2) {
-         super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.effect.MobEffectInstance)null);
-         this.effect = null;
+         super(p0, p1);
+         this.effect = p1.getEffect();
          this.cure = p2;
       }
       public net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> getEffect() {
@@ -80,7 +80,7 @@ public abstract class MobEffectEvent extends net.neoforged.neoforge.event.entity
          return this.cure;
       }
       public net.minecraft.world.effect.MobEffectInstance getEffectInstance() {
-         return (net.minecraft.world.effect.MobEffectInstance)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.effect.MobEffectInstance.class, this, MobEffectEvent.Remove.class, "net/neoforged/neoforge/event/entity/living/MobEffectEvent$Remove", "getEffectInstance");
+         return super.getEffectInstance();
       }
    }
 }

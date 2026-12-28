@@ -1,37 +1,46 @@
 package net.neoforged.neoforge.common;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+
+/**
+ * Os separadores do modo criativo, lidos do registo do jogo.
+ *
+ * <p>shortcut: a ordem e a do registo (o withTabsBefore/withTabsAfter nao conta), trocar se um mod depender dela.
+ */
 public final class CreativeModeTabRegistry {
-   private static final org.slf4j.Logger LOGGER = null;
-   private static final net.minecraft.resources.ResourceLocation CREATIVE_MODE_TAB_ORDERING_JSON = null;
-   private static final java.util.List<net.minecraft.world.item.CreativeModeTab> SORTED_TABS = null;
-   private static final java.util.List<net.minecraft.world.item.CreativeModeTab> SORTED_TABS_VIEW = null;
-   private static final java.util.List<net.minecraft.world.item.CreativeModeTab> DEFAULT_TABS = null;
-   private static final com.google.common.collect.Multimap<net.minecraft.resources.ResourceLocation, net.minecraft.resources.ResourceLocation> edges = null;
+   private static final List<ResourceKey<CreativeModeTab>> DEFAULT_KEYS = List.of(
+      CreativeModeTabs.HOTBAR, CreativeModeTabs.SEARCH, CreativeModeTabs.OP_BLOCKS, CreativeModeTabs.INVENTORY
+   );
+
    public CreativeModeTabRegistry() {
    }
-   public static java.util.List<net.minecraft.world.item.CreativeModeTab> getSortedCreativeModeTabs() {
-      return (java.util.List<net.minecraft.world.item.CreativeModeTab>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, null, CreativeModeTabRegistry.class, "net/neoforged/neoforge/common/CreativeModeTabRegistry", "getSortedCreativeModeTabs");
+
+   /** Todos menos os fixos: barras guardadas, procura, operador e inventario. */
+   public static List<CreativeModeTab> getSortedCreativeModeTabs() {
+      List<CreativeModeTab> defaults = getDefaultTabs();
+      return BuiltInRegistries.CREATIVE_MODE_TAB.stream().filter(tab -> !defaults.contains(tab)).toList();
    }
-   public static java.util.List<net.minecraft.world.item.CreativeModeTab> getDefaultTabs() {
-      return (java.util.List<net.minecraft.world.item.CreativeModeTab>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, null, CreativeModeTabRegistry.class, "net/neoforged/neoforge/common/CreativeModeTabRegistry", "getDefaultTabs");
+
+   public static List<CreativeModeTab> getDefaultTabs() {
+      Stream<CreativeModeTab> tabs = DEFAULT_KEYS.stream().map(BuiltInRegistries.CREATIVE_MODE_TAB::get);
+      return tabs.filter(Objects::nonNull).toList();
    }
-   public static net.minecraft.world.item.CreativeModeTab getTab(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.world.item.CreativeModeTab)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.CreativeModeTab.class, null, CreativeModeTabRegistry.class, "net/neoforged/neoforge/common/CreativeModeTabRegistry", "getTab");
+
+   public static CreativeModeTab getTab(ResourceLocation name) {
+      return BuiltInRegistries.CREATIVE_MODE_TAB.get(name);
    }
-   public static net.minecraft.resources.ResourceLocation getName(net.minecraft.world.item.CreativeModeTab p0) {
-      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, null, CreativeModeTabRegistry.class, "net/neoforged/neoforge/common/CreativeModeTabRegistry", "getName");
+
+   public static ResourceLocation getName(CreativeModeTab tab) {
+      return BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
    }
-   static net.minecraft.server.packs.resources.PreparableReloadListener getReloadListener() {
-      return (net.minecraft.server.packs.resources.PreparableReloadListener)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.packs.resources.PreparableReloadListener.class, null, CreativeModeTabRegistry.class, "net/neoforged/neoforge/common/CreativeModeTabRegistry", "getReloadListener");
-   }
-   private static void recalculateItemCreativeModeTabs() {
-   }
-   private static void setCreativeModeTabOrder(java.util.List<net.minecraft.world.item.CreativeModeTab> p0) {
-   }
-   private static void runInServerThreadIfPossible(it.unimi.dsi.fastutil.booleans.BooleanConsumer p0) {
-   }
+
    public static void sortTabs() {
-   }
-   private static void addTabOrder(net.minecraft.world.item.CreativeModeTab p0, net.minecraft.resources.ResourceLocation p1) {
    }
 }

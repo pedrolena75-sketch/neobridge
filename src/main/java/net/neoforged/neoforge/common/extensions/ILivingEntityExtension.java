@@ -33,4 +33,7 @@ public interface ILivingEntityExtension extends IEntityExtension {
    default boolean moveInFluid(net.minecraft.world.level.material.FluidState state, net.minecraft.world.phys.Vec3 movementVector, double gravity) {
       return false;
    }
+
+   default void onDamageTaken(net.neoforged.neoforge.common.damagesource.DamageContainer damageContainer) {
+   }
 }

@@ -1,29 +1,65 @@
 package net.neoforged.neoforge.fluids.capability.wrappers;
 
-public class BlockWrapper extends net.neoforged.neoforge.fluids.capability.templates.VoidFluidHandler {
-   protected net.minecraft.world.level.block.state.BlockState state;
-   protected net.minecraft.world.level.Level world;
-   protected net.minecraft.core.BlockPos blockPos;
-   public BlockWrapper(net.minecraft.world.level.block.state.BlockState p0, net.minecraft.world.level.Level p1, net.minecraft.core.BlockPos p2) {
-      this.state = p0;
-      this.world = p1;
-      this.blockPos = p2;
-   }
-   public int fill(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return 0;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.capability.templates.VoidFluidHandler;
+
+/** "Encher" isto e por o bloco no mundo, um balde de cada vez. */
+public class BlockWrapper extends VoidFluidHandler {
+   protected final BlockState state;
+   protected final Level world;
+   protected final BlockPos blockPos;
+
+   public BlockWrapper(BlockState state, Level world, BlockPos blockPos) {
+      this.state = state;
+      this.world = world;
+      this.blockPos = blockPos;
    }
 
-   public static class LiquidContainerBlockWrapper extends net.neoforged.neoforge.fluids.capability.templates.VoidFluidHandler {
-      protected net.minecraft.world.level.block.LiquidBlockContainer liquidContainer;
-      protected net.minecraft.world.level.Level world;
-      protected net.minecraft.core.BlockPos blockPos;
-      public LiquidContainerBlockWrapper(net.minecraft.world.level.block.LiquidBlockContainer p0, net.minecraft.world.level.Level p1, net.minecraft.core.BlockPos p2) {
-         this.liquidContainer = p0;
-         this.world = p1;
-         this.blockPos = p2;
-      }
-      public int fill(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
+   @Override
+   public int fill(FluidStack resource, FluidAction action) {
+      if (resource.getAmount() < FluidType.BUCKET_VOLUME) {
          return 0;
+      }
+      if (action.execute()) {
+         BlockState old = this.world.getBlockState(this.blockPos);
+         if (!this.world.isClientSide && !old.isAir() && old.canBeReplaced(resource.getFluid()) && !old.liquid()) {
+            this.world.destroyBlock(this.blockPos, true);
+         }
+         this.world.setBlock(this.blockPos, this.state, 11);
+      }
+      return FluidType.BUCKET_VOLUME;
+   }
+
+   /** Um bloco que recebe liquido la dentro, como uma escada que fica alagada. */
+   public static class LiquidContainerBlockWrapper extends VoidFluidHandler {
+      protected final LiquidBlockContainer liquidContainer;
+      protected final Level world;
+      protected final BlockPos blockPos;
+
+      public LiquidContainerBlockWrapper(LiquidBlockContainer liquidContainer, Level world, BlockPos blockPos) {
+         this.liquidContainer = liquidContainer;
+         this.world = world;
+         this.blockPos = blockPos;
+      }
+
+      @Override
+      public int fill(FluidStack resource, FluidAction action) {
+         if (resource.getAmount() < FluidType.BUCKET_VOLUME) {
+            return 0;
+         }
+         BlockState state = this.world.getBlockState(this.blockPos);
+         if (!this.liquidContainer.canPlaceLiquid(null, this.world, this.blockPos, state, resource.getFluid())) {
+            return 0;
+         }
+         if (action.execute()) {
+            this.liquidContainer.placeLiquid(this.world, this.blockPos, state, resource.getFluid().defaultFluidState());
+         }
+         return FluidType.BUCKET_VOLUME;
       }
    }
 }

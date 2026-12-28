@@ -1,22 +1,30 @@
 package net.neoforged.neoforge.event;
 
-public class BlockEntityTypeAddBlocksEvent extends net.neoforged.bus.api.Event implements net.neoforged.fml.event.IModBusEvent {
-   private java.util.function.Function<net.minecraft.world.level.block.entity.BlockEntityType<?>, ? extends java.lang.Class<?>> memoizedCommonSuperClass;
-   public BlockEntityTypeAddBlocksEvent() {
-      this.memoizedCommonSuperClass = null;
+import java.util.function.BiPredicate;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.Event;
+import net.neoforged.fml.event.IModBusEvent;
+
+/** Blocos novos que passam a poder ter um block entity ja existente (uma placa ou bau de um mod com a logica do vanilla). */
+public class BlockEntityTypeAddBlocksEvent extends Event implements IModBusEvent {
+   public void modify(BlockEntityType<?> type, Block... blocks) {
+      for (Block block : blocks) {
+         type.addSupportedBlock(block);
+      }
    }
-   public void modify(net.minecraft.world.level.block.entity.BlockEntityType<?> p0, net.minecraft.world.level.block.Block... p1) {
+
+   public void modify(ResourceKey<BlockEntityType<?>> key, Block... blocks) {
+      this.modify(BuiltInRegistries.BLOCK_ENTITY_TYPE.getOrThrow(key), blocks);
    }
-   public void modify(net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.entity.BlockEntityType<?>> p0, net.minecraft.world.level.block.Block... p1) {
-   }
-   public void modify(java.util.function.BiPredicate<net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.entity.BlockEntityType<?>>, net.minecraft.world.level.block.entity.BlockEntityType<?>> p0, net.minecraft.world.level.block.Block... p1) {
-   }
-   private void addValidBlock(net.minecraft.world.level.block.Block p0, java.lang.Class<?> p1, java.util.Set<net.minecraft.world.level.block.Block> p2) {
-   }
-   private java.lang.Class<?> getCommonSuperClassForExistingValidBlocks(java.util.Set<net.minecraft.world.level.block.Block> p0) {
-      return (java.lang.Class<?>)dev.neobridge.runtime.LateLink.stub(java.lang.Class.class, this, BlockEntityTypeAddBlocksEvent.class, "net/neoforged/neoforge/event/BlockEntityTypeAddBlocksEvent", "getCommonSuperClassForExistingValidBlocks");
-   }
-   private static java.lang.Class<?> findClosestCommonSuper(java.lang.Class<?> p0, java.lang.Class<?> p1) {
-      return (java.lang.Class<?>)dev.neobridge.runtime.LateLink.stub(java.lang.Class.class, null, BlockEntityTypeAddBlocksEvent.class, "net/neoforged/neoforge/event/BlockEntityTypeAddBlocksEvent", "findClosestCommonSuper");
+
+   public void modify(BiPredicate<ResourceKey<BlockEntityType<?>>, BlockEntityType<?>> filter, Block... blocks) {
+      BuiltInRegistries.BLOCK_ENTITY_TYPE.entrySet().forEach(e -> {
+         if (filter.test(e.getKey(), e.getValue())) {
+            this.modify(e.getValue(), blocks);
+         }
+      });
    }
 }

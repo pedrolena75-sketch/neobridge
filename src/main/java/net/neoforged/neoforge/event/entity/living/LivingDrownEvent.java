@@ -5,15 +5,19 @@ public class LivingDrownEvent extends net.neoforged.neoforge.event.entity.living
    private float damageAmount;
    private int bubbleCount;
    public LivingDrownEvent(net.minecraft.world.entity.LivingEntity p0, boolean p1, float p2, int p3) {
-      super((net.minecraft.world.entity.LivingEntity)null);
+      super(p0);
+      this.isDrowning = p1;
+      this.damageAmount = p2;
+      this.bubbleCount = p3;
    }
    public LivingDrownEvent(net.minecraft.world.entity.LivingEntity p0) {
-      super((net.minecraft.world.entity.LivingEntity)null);
+      this(p0, p0.getAirSupply() <= -20, 2.0F, 8);
    }
    public boolean isDrowning() {
-      return false;
+      return this.isDrowning;
    }
    public void setDrowning(boolean p0) {
+      this.isDrowning = p0;
    }
    public float getDamageAmount() {
       return this.damageAmount;
@@ -28,5 +32,6 @@ public class LivingDrownEvent extends net.neoforged.neoforge.event.entity.living
       this.bubbleCount = p0;
    }
    public void setCanceled(boolean p0) {
+      net.neoforged.bus.api.ICancellableEvent.super.setCanceled(p0);
    }
 }

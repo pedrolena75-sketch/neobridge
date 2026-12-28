@@ -12,10 +12,10 @@ public class CanPlayerSleepEvent extends net.neoforged.neoforge.event.entity.pla
       this.vanillaProblem = p2;
    }
    public net.minecraft.server.level.ServerPlayer getEntity() {
-      return (net.minecraft.server.level.ServerPlayer)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.level.ServerPlayer.class, this, CanPlayerSleepEvent.class, "net/neoforged/neoforge/event/entity/player/CanPlayerSleepEvent", "getEntity");
+      return (net.minecraft.server.level.ServerPlayer)super.getEntity();
    }
    public net.minecraft.world.level.Level getLevel() {
-      return (net.minecraft.world.level.Level)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.Level.class, this, CanPlayerSleepEvent.class, "net/neoforged/neoforge/event/entity/player/CanPlayerSleepEvent", "getLevel");
+      return this.getEntity().level();
    }
    public net.minecraft.core.BlockPos getPos() {
       return this.pos;

@@ -10,7 +10,7 @@ public class SmoothQuadLighter extends net.neoforged.neoforge.client.model.light
    private float[][][][] blockLight;
    private float[][][] ao;
    public SmoothQuadLighter(net.minecraft.client.color.block.BlockColors p0) {
-      super((net.minecraft.client.color.block.BlockColors)null);
+      super(p0);
       this.pos = null;
       this.t = null;
       this.s = null;

@@ -83,10 +83,10 @@ public final class SoundDefinition {
          return (net.neoforged.neoforge.common.data.SoundDefinition.Sound)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.data.SoundDefinition.Sound.class, this, SoundDefinition.Sound.class, "net/neoforged/neoforge/common/data/SoundDefinition$Sound", "preload");
       }
       net.minecraft.resources.ResourceLocation name() {
-         return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, SoundDefinition.Sound.class, "net/neoforged/neoforge/common/data/SoundDefinition$Sound", "name");
+         return this.name;
       }
       net.neoforged.neoforge.common.data.SoundDefinition.SoundType type() {
-         return (net.neoforged.neoforge.common.data.SoundDefinition.SoundType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.data.SoundDefinition.SoundType.class, this, SoundDefinition.Sound.class, "net/neoforged/neoforge/common/data/SoundDefinition$Sound", "type");
+         return this.type;
       }
       com.google.gson.JsonElement serialize() {
          return (com.google.gson.JsonElement)dev.neobridge.runtime.LateLink.stub(com.google.gson.JsonElement.class, this, SoundDefinition.Sound.class, "net/neoforged/neoforge/common/data/SoundDefinition$Sound", "serialize");

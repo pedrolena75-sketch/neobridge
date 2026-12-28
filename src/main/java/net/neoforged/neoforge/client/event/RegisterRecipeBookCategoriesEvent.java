@@ -10,9 +10,12 @@ public class RegisterRecipeBookCategoriesEvent extends net.neoforged.bus.api.Eve
       this.recipeCategoryLookups = p2;
    }
    public void registerAggregateCategory(net.minecraft.client.RecipeBookCategories p0, java.util.List<net.minecraft.client.RecipeBookCategories> p1) {
+      this.aggregateCategories.put(p0, com.google.common.collect.ImmutableList.copyOf(p1));
    }
    public void registerBookCategories(net.minecraft.world.inventory.RecipeBookType p0, java.util.List<net.minecraft.client.RecipeBookCategories> p1) {
+      this.typeCategories.put(p0, com.google.common.collect.ImmutableList.copyOf(p1));
    }
    public void registerRecipeCategoryFinder(net.minecraft.world.item.crafting.RecipeType<?> p0, java.util.function.Function<net.minecraft.world.item.crafting.RecipeHolder<?>, net.minecraft.client.RecipeBookCategories> p1) {
+      this.recipeCategoryLookups.put(p0, p1);
    }
 }

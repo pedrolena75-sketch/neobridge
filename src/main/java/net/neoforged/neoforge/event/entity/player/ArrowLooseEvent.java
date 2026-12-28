@@ -6,10 +6,11 @@ public class ArrowLooseEvent extends net.neoforged.neoforge.event.entity.player.
    private boolean hasAmmo;
    private int charge;
    public ArrowLooseEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.world.item.ItemStack p1, net.minecraft.world.level.Level p2, int p3, boolean p4) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.bow = p1;
       this.level = p2;
       this.hasAmmo = p4;
+      this.charge = p3;
    }
    public net.minecraft.world.item.ItemStack getBow() {
       return this.bow;
@@ -18,7 +19,7 @@ public class ArrowLooseEvent extends net.neoforged.neoforge.event.entity.player.
       return this.level;
    }
    public boolean hasAmmo() {
-      return false;
+      return this.hasAmmo;
    }
    public int getCharge() {
       return this.charge;

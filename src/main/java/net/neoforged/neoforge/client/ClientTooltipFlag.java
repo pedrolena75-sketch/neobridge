@@ -20,39 +20,39 @@ public final class ClientTooltipFlag implements net.minecraft.world.item.Tooltip
       return this.creative;
    }
    public boolean hasControlDown() {
-      return false;
+      return this.controlDown;
    }
    public boolean hasShiftDown() {
-      return false;
+      return this.shiftDown;
    }
    public boolean hasAltDown() {
-      return false;
+      return this.altDown;
    }
    public static net.minecraft.world.item.TooltipFlag of(net.minecraft.world.item.TooltipFlag p0) {
       return (net.minecraft.world.item.TooltipFlag)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.TooltipFlag.class, null, ClientTooltipFlag.class, "net/neoforged/neoforge/client/ClientTooltipFlag", "of");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ClientTooltipFlag.class, "net/neoforged/neoforge/client/ClientTooltipFlag", "toString");
+      return "ClientTooltipFlag[advanced=" + this.advanced + ", creative=" + this.creative + ", shiftDown=" + this.shiftDown + ", controlDown=" + this.controlDown + ", altDown=" + this.altDown + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.advanced, this.creative, this.shiftDown, this.controlDown, this.altDown);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof ClientTooltipFlag other && java.util.Objects.equals(this.advanced, other.advanced) && java.util.Objects.equals(this.creative, other.creative) && java.util.Objects.equals(this.shiftDown, other.shiftDown) && java.util.Objects.equals(this.controlDown, other.controlDown) && java.util.Objects.equals(this.altDown, other.altDown);
    }
    public boolean advanced() {
-      return false;
+      return this.advanced;
    }
    public boolean creative() {
-      return false;
+      return this.creative;
    }
    public boolean shiftDown() {
-      return false;
+      return this.shiftDown;
    }
    public boolean controlDown() {
-      return false;
+      return this.controlDown;
    }
    public boolean altDown() {
-      return false;
+      return this.altDown;
    }
 }

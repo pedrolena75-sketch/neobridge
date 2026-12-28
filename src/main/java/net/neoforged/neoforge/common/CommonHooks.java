@@ -86,4 +86,39 @@ public final class CommonHooks {
    public static boolean isLivingOnLadder(BlockState state, Level level, BlockPos pos, LivingEntity entity) {
       return ((net.neoforged.neoforge.common.extensions.IBlockStateExtension)state).isLadder(level, pos, entity);
    }
+
+   /** @return false se um mod impediu a viagem */
+   public static boolean onTravelToDimension(net.minecraft.world.entity.Entity entity, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+      return !net.neoforged.neoforge.common.NeoForge.EVENT_BUS
+         .post(new net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent(entity, dimension))
+         .isCanceled();
+   }
+
+   public static void onEntityEnterSection(net.minecraft.world.entity.Entity entity, long packedOldPos, long packedNewPos) {
+      if (packedOldPos != packedNewPos) {
+         net.neoforged.neoforge.common.NeoForge.EVENT_BUS
+            .post(new net.neoforged.neoforge.event.entity.EntityEvent.EnteringSection(entity, packedOldPos, packedNewPos));
+      }
+   }
+
+   /** Um dispensador com tesouras a colher o bloco da frente (colmeias e afins). @return true se mudou alguma coisa */
+   public static boolean tryDispenseShearsHarvestBlock(
+      net.minecraft.core.dispenser.BlockSource source, net.minecraft.world.item.ItemStack stack, net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos
+   ) {
+      net.minecraft.core.Direction face = source.state().getValue(net.minecraft.world.level.block.DispenserBlock.FACING).getOpposite();
+      var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false);
+      var context = new net.minecraft.world.item.context.UseOnContext(level, null, net.minecraft.world.InteractionHand.MAIN_HAND, stack, hit) {
+      };
+      net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+      net.minecraft.world.level.block.state.BlockState harvested = (Object)state.getBlock() instanceof net.neoforged.neoforge.common.extensions.IBlockExtension block
+         ? block.getToolModifiedState(state, context, net.neoforged.neoforge.common.ItemAbilities.SHEARS_HARVEST, false)
+         : null;
+      if (harvested == null) {
+         return false;
+      }
+
+      level.setBlock(pos, harvested, net.minecraft.world.level.block.Block.UPDATE_ALL);
+      level.gameEvent(null, net.minecraft.world.level.gameevent.GameEvent.SHEAR, pos);
+      return true;
+   }
 }

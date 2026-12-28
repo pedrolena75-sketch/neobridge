@@ -53,19 +53,19 @@ public class GenericPacketSplitter extends io.netty.handler.codec.MessageToMessa
          this.part = p1;
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, GenericPacketSplitter.SizeLimits.class, "net/neoforged/neoforge/network/filters/GenericPacketSplitter$SizeLimits", "toString");
+         return "SizeLimits[packet=" + this.packet + ", part=" + this.part + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.packet, this.part);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof SizeLimits other && java.util.Objects.equals(this.packet, other.packet) && java.util.Objects.equals(this.part, other.part);
       }
       public int packet() {
-         return 0;
+         return this.packet;
       }
       public int part() {
-         return 0;
+         return this.part;
       }
    }
 }

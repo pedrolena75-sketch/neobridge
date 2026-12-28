@@ -1,16 +1,28 @@
 package net.neoforged.neoforge.common;
 
-public class PercentageAttribute extends net.minecraft.world.entity.ai.attributes.RangedAttribute {
-   protected double scaleFactor;
-   public PercentageAttribute(java.lang.String p0, double p1, double p2, double p3, double p4) {
-      super((java.lang.String)null, 0.0D, 0.0D, 0.0D);
-      this.scaleFactor = p1;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.common.extensions.IAttributeExtension;
+
+/** Atributo cujo valor se mostra em percentagem. */
+public class PercentageAttribute extends RangedAttribute {
+   protected final double scaleFactor;
+
+   public PercentageAttribute(String descriptionId, double defaultValue, double min, double max, double scaleFactor) {
+      super(descriptionId, defaultValue, min, max);
+      this.scaleFactor = scaleFactor;
    }
-   public PercentageAttribute(java.lang.String p0, double p1, double p2, double p3) {
-      super((java.lang.String)null, 0.0D, 0.0D, 0.0D);
-      this.scaleFactor = p1;
+
+   public PercentageAttribute(String descriptionId, double defaultValue, double min, double max) {
+      this(descriptionId, defaultValue, min, max, 100.0);
    }
-   public net.minecraft.network.chat.MutableComponent toValueComponent(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation p0, double p1, net.minecraft.world.item.TooltipFlag p2) {
-      return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, this, PercentageAttribute.class, "net/neoforged/neoforge/common/PercentageAttribute", "toValueComponent");
+
+   public MutableComponent toValueComponent(AttributeModifier.Operation op, double value, TooltipFlag flag) {
+      // so somar usa a escala do atributo; as multiplicacoes sao sempre percentagens normais
+      double scale = op == null || op == AttributeModifier.Operation.ADD_VALUE ? this.scaleFactor : 100.0;
+      return Component.translatableWithFallback("neoforge.value.percent", "%s%%", IAttributeExtension.FORMAT.format(value * scale));
    }
 }

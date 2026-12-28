@@ -244,7 +244,7 @@ public final class JarPatcher {
          "net/minecraft/client/particle/ParticleEngine",
          "addBlockHitEffects",
          "(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;)V",
-         STATICS,
+         STATICS + "$Client",
          "addBlockHitEffects",
          null
       );
@@ -273,6 +273,7 @@ public final class JarPatcher {
       put(m, appender, "getInternalBuilder", "()Lnet/minecraft/tags/TagBuilder;", STATICS, "tagBuilder", null);
       put(m, appender, "add", "(Lnet/minecraft/tags/TagEntry;)L" + appender + ";", STATICS, "tagAddEntry", null);
       put(m, appender, "remove", "(Lnet/minecraft/resources/ResourceLocation;[Lnet/minecraft/resources/ResourceLocation;)L" + appender + ";", STATICS, "tagRemove", null);
+      put(m, "net/minecraft/world/level/storage/loot/LootTable", "addPool", "(Lnet/minecraft/world/level/storage/loot/LootPool;)V", STATICS, "addPool", null);
       put(m, "net/minecraft/data/loot/LootTableProvider", "getTables", "()Ljava/util/List;", STATICS, "lootTables", null);
       String modelData = "Lnet/neoforged/neoforge/client/model/data/ModelData;";
       for (String owner : List.of(
@@ -439,6 +440,35 @@ public final class JarPatcher {
          );
       }
 
+      for (String owner : List.of(
+         "net/minecraft/world/level/LevelReader",
+         "net/minecraft/world/level/LevelAccessor",
+         "net/minecraft/world/level/CommonLevelAccessor",
+         "net/minecraft/world/level/WorldGenLevel",
+         "net/minecraft/world/level/ServerLevelAccessor"
+      )) {
+         put(m, owner, "isAreaLoaded", "(Lnet/minecraft/core/BlockPos;I)Z", STATICS, "isAreaLoaded", "(Ljava/lang/Object;Lnet/minecraft/core/BlockPos;I)Z");
+      }
+
+      for (String owner : List.of(
+         "net/minecraft/world/level/BlockAndTintGetter",
+         "net/minecraft/world/level/LevelReader",
+         "net/minecraft/world/level/LevelAccessor",
+         "net/minecraft/world/level/Level",
+         "net/minecraft/client/multiplayer/ClientLevel"
+      )) {
+         put(m, owner, "getShade", "(FFFZ)F", STATICS, "shade", "(Ljava/lang/Object;FFFZ)F");
+      }
+
+      String taskType = "Lnet/minecraft/server/network/ConfigurationTask$Type;)V";
+      for (String owner : List.of(
+         "net/minecraft/network/protocol/configuration/ServerConfigurationPacketListener",
+         "net/minecraft/server/network/ServerConfigurationPacketListenerImpl"
+      )) {
+         put(m, owner, "finishCurrentTask", "(" + taskType, STATICS, "finishCurrentTask", "(Ljava/lang/Object;" + taskType);
+      }
+
+      put(m, "net/minecraft/server/MinecraftServer", "getTickTime", "(Lnet/minecraft/resources/ResourceKey;)[J", STATICS, "tickTime", null);
       put(m, "net/minecraft/world/level/block/ComposterBlock", "getValue", "(Lnet/minecraft/world/item/ItemStack;)F", STATICS, "compostValue", null);
       String arrowDesc = "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)Z";
       for (String owner : List.of("net/minecraft/world/item/ArrowItem", "net/minecraft/world/item/SpectralArrowItem", "net/minecraft/world/item/TippedArrowItem")) {
@@ -762,6 +792,12 @@ public final class JarPatcher {
          return fromJar;
       }
 
+      // as classes que o proprio NeoBridge fornece (BakedModelWrapper...) nao estao nos jars do jogo
+      String[] ours = name.startsWith("net/neoforged/") ? ApiIndex.parents(name) : null;
+      if (ours != null) {
+         return ours;
+      }
+
       return GAME_PARENTS.computeIfAbsent(name, n -> {
          try {
             for (java.util.zip.ZipFile z : gameJars) {
@@ -822,7 +858,7 @@ public final class JarPatcher {
       }
 
       Map<String, Set<String>> declared = JAR_MEMBERS.get();
-      if (declared.getOrDefault(owner, Set.of()).contains(name + desc)) {
+      if (declares(declared, owner, name + desc)) {
          return null;
       }
 
@@ -834,7 +870,7 @@ public final class JarPatcher {
             continue;
          }
 
-         if (declared.getOrDefault(c, Set.of()).contains(name + desc)) {
+         if (declares(declared, c, name + desc)) {
             return null;
          }
 
@@ -847,6 +883,16 @@ public final class JarPatcher {
       }
 
       return null;
+   }
+
+   /** A classe (do mod, ou fornecida pelo NeoBridge) tem mesmo o membro? Entao nao ha nada a redirecionar. */
+   private static boolean declares(Map<String, Set<String>> declared, String owner, String member) {
+      Set<String> members = declared.get(owner);
+      if (members == null && ApiIndex.enabled && owner.startsWith("net/neoforged/")) {
+         members = ApiIndex.members(owner);
+      }
+
+      return members != null && members.contains(member);
    }
 
    public static void patch(Path input, Path output, Set<String> mixinConfigs) throws IOException {
@@ -978,17 +1024,22 @@ public final class JarPatcher {
 
    /** invokedynamic que liga o membro na primeira execucao; null se a referencia deve ficar como esta. */
    static Object[] lateLinkMethod(int opcode, String owner, String name, String desc) {
-      if (!ApiIndex.enabled || opcode == Opcodes.INVOKESPECIAL || name.startsWith("<")
+      if (!ApiIndex.enabled || name.startsWith("<")
          || ApiIndex.lookup(owner, name + desc) != ApiIndex.Status.MISSING_API) {
          return null;
       }
 
       LATE_LINKS.get()[0]++;
       if (DEBUG_LATE_LINK) {
-         LATE_LINKED.get().add(owner + "." + name + desc);
+         LATE_LINKED.get().add((opcode == Opcodes.INVOKESPECIAL ? "(super) " : "") + owner + "." + name + desc);
       }
 
-      int kind = opcode == Opcodes.INVOKESTATIC ? 0 : (opcode == Opcodes.INVOKEINTERFACE ? 2 : 1);
+      int kind = switch (opcode) {
+         case Opcodes.INVOKESTATIC -> 0;
+         case Opcodes.INVOKEINTERFACE -> 2;
+         case Opcodes.INVOKESPECIAL -> 7;
+         default -> 1;
+      };
       String indyDesc = kind == 0 ? desc : "(L" + owner + ";" + desc.substring(1);
       return new Object[]{indyDesc, kind};
    }

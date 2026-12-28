@@ -74,4 +74,9 @@ public final class ConfigurationPayloadContext implements IPayloadContext {
    public net.minecraft.network.ConnectionProtocol protocol() {
       return net.minecraft.network.ConnectionProtocol.CONFIGURATION;
    }
+
+   @Override
+   public void finishCurrentTask(net.minecraft.server.network.ConfigurationTask.Type type) {
+      dev.neobridge.compat.VanillaStatics.finishCurrentTask(this.listener, type);
+   }
 }

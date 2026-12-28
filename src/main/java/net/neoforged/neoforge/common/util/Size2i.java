@@ -1,19 +1,26 @@
 package net.neoforged.neoforge.common.util;
 
 public final class Size2i {
-   public int width;
-   public int height;
-   public Size2i(int p0, int p1) {
-      this.width = p0;
-      this.height = p1;
+   public final int width;
+   public final int height;
+
+   public Size2i(int width, int height) {
+      this.width = width;
+      this.height = height;
    }
-   public boolean equals(java.lang.Object p0) {
-      return false;
+
+   @Override
+   public boolean equals(Object obj) {
+      return obj instanceof Size2i other && other.width == this.width && other.height == this.height;
    }
+
+   @Override
    public int hashCode() {
-      return 0;
+      return 31 * this.width + this.height;
    }
-   public java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, Size2i.class, "net/neoforged/neoforge/common/util/Size2i", "toString");
+
+   @Override
+   public String toString() {
+      return "Size2i{width=" + this.width + ", height=" + this.height + "}";
    }
 }

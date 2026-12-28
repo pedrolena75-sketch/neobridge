@@ -8,16 +8,16 @@ public class CreateFluidSourceEvent extends net.neoforged.neoforge.event.level.B
       this.vanillaResult = false;
    }
    public net.minecraft.world.level.Level getLevel() {
-      return (net.minecraft.world.level.Level)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.Level.class, this, CreateFluidSourceEvent.class, "net/neoforged/neoforge/event/level/block/CreateFluidSourceEvent", "getLevel");
+      return (net.minecraft.world.level.Level)super.getLevel();
    }
    public net.minecraft.world.level.material.FluidState getFluidState() {
-      return (net.minecraft.world.level.material.FluidState)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.material.FluidState.class, this, CreateFluidSourceEvent.class, "net/neoforged/neoforge/event/level/block/CreateFluidSourceEvent", "getFluidState");
+      return this.getState().getFluidState();
    }
    public boolean getVanillaResult() {
       return this.vanillaResult;
    }
    public boolean canConvert() {
-      return false;
+      return this.canConvert;
    }
    public void setCanConvert(boolean p0) {
       this.canConvert = p0;

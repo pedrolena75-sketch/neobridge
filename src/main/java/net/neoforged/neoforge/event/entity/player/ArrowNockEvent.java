@@ -7,7 +7,7 @@ public class ArrowNockEvent extends net.neoforged.neoforge.event.entity.player.P
    private boolean hasAmmo;
    private net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> action;
    public ArrowNockEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.world.item.ItemStack p1, net.minecraft.world.InteractionHand p2, net.minecraft.world.level.Level p3, boolean p4) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.bow = p1;
       this.hand = p2;
       this.level = p3;
@@ -23,7 +23,7 @@ public class ArrowNockEvent extends net.neoforged.neoforge.event.entity.player.P
       return this.hand;
    }
    public boolean hasAmmo() {
-      return false;
+      return this.hasAmmo;
    }
    public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> getAction() {
       return this.action;

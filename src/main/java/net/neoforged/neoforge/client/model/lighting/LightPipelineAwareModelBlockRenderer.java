@@ -5,7 +5,7 @@ public class LightPipelineAwareModelBlockRenderer extends net.minecraft.client.r
    private java.lang.ThreadLocal<net.neoforged.neoforge.client.model.lighting.QuadLighter> flatLighter;
    private java.lang.ThreadLocal<net.neoforged.neoforge.client.model.lighting.QuadLighter> smoothLighter;
    public LightPipelineAwareModelBlockRenderer(net.minecraft.client.color.block.BlockColors p0) {
-      super((net.minecraft.client.color.block.BlockColors)null);
+      super(p0);
       this.flatLighter = null;
       this.smoothLighter = null;
    }

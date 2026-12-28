@@ -1,7 +1,7 @@
 package net.neoforged.neoforge.attachment;
 
 public class LevelAttachmentsSavedData extends net.minecraft.world.level.saveddata.SavedData {
-   private static final java.lang.String NAME = null;
+   private static final java.lang.String NAME = "neoforge_data_attachments";
    private net.minecraft.server.level.ServerLevel level;
    public LevelAttachmentsSavedData(net.minecraft.server.level.ServerLevel p0) {
       this.level = p0;
@@ -15,6 +15,6 @@ public class LevelAttachmentsSavedData extends net.minecraft.world.level.savedda
       return (net.minecraft.nbt.CompoundTag)dev.neobridge.runtime.LateLink.stub(net.minecraft.nbt.CompoundTag.class, this, LevelAttachmentsSavedData.class, "net/neoforged/neoforge/attachment/LevelAttachmentsSavedData", "save");
    }
    public boolean isDirty() {
-      return false;
+      return true;
    }
 }

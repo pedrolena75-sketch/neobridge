@@ -8,21 +8,22 @@ public class RenderNameTagEvent extends net.neoforged.neoforge.event.entity.Enti
    private int packedLight;
    private float partialTick;
    private net.minecraft.network.chat.Component content;
-   private net.neoforged.neoforge.common.util.TriState canRender;
+   private net.neoforged.neoforge.common.util.TriState canRender = net.neoforged.neoforge.common.util.TriState.DEFAULT;
    public RenderNameTagEvent(net.minecraft.world.entity.Entity p0, net.minecraft.network.chat.Component p1, net.minecraft.client.renderer.entity.EntityRenderer<?> p2, com.mojang.blaze3d.vertex.PoseStack p3, net.minecraft.client.renderer.MultiBufferSource p4, int p5, float p6) {
-      super((net.minecraft.world.entity.Entity)null);
+      super(p0);
       this.originalContent = p1;
       this.entityRenderer = p2;
       this.poseStack = p3;
       this.multiBufferSource = p4;
       this.packedLight = p5;
       this.partialTick = p6;
+      this.content = p1;
    }
    public void setCanRender(net.neoforged.neoforge.common.util.TriState p0) {
       this.canRender = p0;
    }
    public net.neoforged.neoforge.common.util.TriState canRender() {
-      return (net.neoforged.neoforge.common.util.TriState)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.util.TriState.class, this, RenderNameTagEvent.class, "net/neoforged/neoforge/client/event/RenderNameTagEvent", "canRender");
+      return this.canRender;
    }
    public void setContent(net.minecraft.network.chat.Component p0) {
       this.content = p0;

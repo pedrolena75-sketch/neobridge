@@ -12,8 +12,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Receitas NeoForge escrevem ingredientes customizados com {@code "type"}; a API do Fabric le {@code "fabric:type"}.
- * Os tipos que o Fabric ja tem (compound, intersection, difference, components) passam para o formato Fabric; os
- * restantes (registados por mods) ganham {@code "fabric:type"}, que o CustomIngredientBridge serve.
+ * Cada um ganha o {@code "fabric:type"} com o mesmo id, que o CustomIngredientBridge serve.
  */
 public final class NeoIngredientJson {
    private static final String FABRIC_TYPE = "fabric:type";
@@ -60,28 +59,15 @@ public final class NeoIngredientJson {
                return false; // ingrediente de fluido: o FluidIngredient trata
             }
 
-            object.remove("type");
-            object.remove("children");
-            object.addProperty(FABRIC_TYPE, type.equals("neoforge:compound") ? "fabric:any" : "fabric:all");
-            object.add("ingredients", children);
-            return true;
-         }
-         case "neoforge:difference" -> {
-            object.remove("type");
-            object.addProperty(FABRIC_TYPE, "fabric:difference");
+            object.addProperty(FABRIC_TYPE, type);
             return true;
          }
          case "neoforge:components" -> {
-            JsonElement items = object.get("items");
-            if (items == null) {
+            if (!object.has("items")) {
                return false; // {"fluids": ...}: ingrediente de fluido
             }
 
-            object.remove("type");
-            object.remove("items");
-            object.remove("strict");
-            object.addProperty(FABRIC_TYPE, "fabric:components");
-            object.add("base", itemsToIngredient(items));
+            object.addProperty(FABRIC_TYPE, type);
             return true;
          }
          default -> {
@@ -106,24 +92,5 @@ public final class NeoIngredientJson {
       }
 
       return false;
-   }
-
-   /** "items" do NeoForge (id, "#tag" ou lista de ids) como ingrediente vanilla. */
-   private static JsonElement itemsToIngredient(JsonElement items) {
-      if (items instanceof JsonArray array) {
-         JsonArray out = new JsonArray();
-         array.forEach(e -> out.add(itemsToIngredient(e)));
-         return out;
-      }
-
-      String value = items.getAsString();
-      JsonObject out = new JsonObject();
-      if (value.startsWith("#")) {
-         out.addProperty("tag", value.substring(1));
-      } else {
-         out.addProperty("item", value);
-      }
-
-      return out;
    }
 }

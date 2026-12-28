@@ -4,7 +4,7 @@ public class AnimalTameEvent extends net.neoforged.neoforge.event.entity.living.
    private net.minecraft.world.entity.animal.Animal animal;
    private net.minecraft.world.entity.player.Player tamer;
    public AnimalTameEvent(net.minecraft.world.entity.animal.Animal p0, net.minecraft.world.entity.player.Player p1) {
-      super((net.minecraft.world.entity.LivingEntity)null);
+      super(p0);
       this.animal = p0;
       this.tamer = p1;
    }

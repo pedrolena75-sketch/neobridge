@@ -1,21 +1,47 @@
 package net.neoforged.neoforge.fluids;
 
-public class DispenseFluidContainer extends net.minecraft.core.dispenser.DefaultDispenseItemBehavior {
-   private static final net.neoforged.neoforge.fluids.DispenseFluidContainer INSTANCE = null;
-   private net.minecraft.core.dispenser.DefaultDispenseItemBehavior dispenseBehavior;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+
+/** O ejetor enche ou despeja um recipiente de fluido no bloco da frente; se nao der, atira o item. */
+public class DispenseFluidContainer extends DefaultDispenseItemBehavior {
+   private static final DispenseFluidContainer INSTANCE = new DispenseFluidContainer();
+   private final DefaultDispenseItemBehavior dispenseBehavior = new DefaultDispenseItemBehavior();
+
    private DispenseFluidContainer() {
-      this.dispenseBehavior = null;
    }
-   public static net.neoforged.neoforge.fluids.DispenseFluidContainer getInstance() {
-      return (net.neoforged.neoforge.fluids.DispenseFluidContainer)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.DispenseFluidContainer.class, null, DispenseFluidContainer.class, "net/neoforged/neoforge/fluids/DispenseFluidContainer", "getInstance");
+
+   public static DispenseFluidContainer getInstance() {
+      return INSTANCE;
    }
-   public net.minecraft.world.item.ItemStack execute(net.minecraft.core.dispenser.BlockSource p0, net.minecraft.world.item.ItemStack p1) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, DispenseFluidContainer.class, "net/neoforged/neoforge/fluids/DispenseFluidContainer", "execute");
+
+   @Override
+   public ItemStack execute(BlockSource source, ItemStack stack) {
+      return FluidUtil.getFluidContained(stack).isPresent() ? this.dumpContainer(source, stack) : this.fillContainer(source, stack);
    }
-   private net.minecraft.world.item.ItemStack fillContainer(net.minecraft.core.dispenser.BlockSource p0, net.minecraft.world.item.ItemStack p1) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, DispenseFluidContainer.class, "net/neoforged/neoforge/fluids/DispenseFluidContainer", "fillContainer");
+
+   private ItemStack fillContainer(BlockSource source, ItemStack stack) {
+      Direction facing = source.state().getValue(DispenserBlock.FACING);
+      BlockPos pos = source.pos().relative(facing);
+      FluidActionResult result = FluidUtil.tryPickUpFluid(stack, null, source.level(), pos, facing.getOpposite());
+      return result.isSuccess() ? this.consumeWithRemainder(source, stack, result.getResult()) : super.execute(source, stack);
    }
-   private net.minecraft.world.item.ItemStack dumpContainer(net.minecraft.core.dispenser.BlockSource p0, net.minecraft.world.item.ItemStack p1) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, DispenseFluidContainer.class, "net/neoforged/neoforge/fluids/DispenseFluidContainer", "dumpContainer");
+
+   private ItemStack dumpContainer(BlockSource source, ItemStack stack) {
+      ItemStack single = stack.copyWithCount(1);
+      IFluidHandlerItem handler = FluidUtil.getFluidHandler(single).orElse(null);
+      if (handler == null) {
+         return super.execute(source, stack);
+      }
+      FluidStack fluid = handler.drain(FluidType.BUCKET_VOLUME, IFluidHandler.FluidAction.EXECUTE);
+      BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+      FluidActionResult result = fluid.isEmpty() ? FluidActionResult.FAILURE : FluidUtil.tryPlaceFluid(null, source.level(), null, pos, stack, fluid);
+      return result.isSuccess() ? this.consumeWithRemainder(source, stack, result.getResult()) : this.dispenseBehavior.dispense(source, stack);
    }
 }

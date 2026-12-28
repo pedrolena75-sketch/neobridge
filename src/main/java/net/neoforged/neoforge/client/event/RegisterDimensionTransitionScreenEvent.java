@@ -10,12 +10,12 @@ public class RegisterDimensionTransitionScreenEvent extends net.neoforged.bus.ap
       this.fromEffects = p2;
    }
    public boolean registerIncomingEffect(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p0, net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory p1) {
-      return false;
+      return this.toEffects.putIfAbsent(p0, p1) == null;
    }
    public boolean registerOutgoingEffect(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p0, net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory p1) {
-      return false;
+      return this.fromEffects.putIfAbsent(p0, p1) == null;
    }
    public boolean registerConditionalEffect(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p0, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p1, net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory p2) {
-      return false;
+      return this.conditionalDimensionEffects.putIfAbsent(com.mojang.datafixers.util.Pair.of(p0, p1), p2) == null;
    }
 }

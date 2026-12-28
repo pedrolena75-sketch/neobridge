@@ -1,7 +1,7 @@
 package net.neoforged.neoforge.common.extensions;
 
 public interface IAttributeExtension {
-   public static final java.text.DecimalFormat FORMAT = null;
+   public static final java.text.DecimalFormat FORMAT = new java.text.DecimalFormat("#.##", java.text.DecimalFormatSymbols.getInstance(java.util.Locale.ROOT));
    public default net.minecraft.network.chat.MutableComponent toValueComponent(net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation p0, double p1, net.minecraft.world.item.TooltipFlag p2) {
       return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, this, IAttributeExtension.class, "net/neoforged/neoforge/common/extensions/IAttributeExtension", "toValueComponent");
    }

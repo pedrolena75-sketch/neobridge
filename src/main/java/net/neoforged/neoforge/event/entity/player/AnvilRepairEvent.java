@@ -6,10 +6,11 @@ public class AnvilRepairEvent extends net.neoforged.neoforge.event.entity.player
    private net.minecraft.world.item.ItemStack output;
    private float breakChance;
    public AnvilRepairEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.world.item.ItemStack p1, net.minecraft.world.item.ItemStack p2, net.minecraft.world.item.ItemStack p3) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.left = p1;
       this.right = p2;
       this.output = p3;
+      this.breakChance = 0.12F;
    }
    public net.minecraft.world.item.ItemStack getOutput() {
       return this.output;

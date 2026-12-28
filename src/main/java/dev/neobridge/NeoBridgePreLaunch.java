@@ -7,6 +7,7 @@ public final class NeoBridgePreLaunch implements PreLaunchEntrypoint {
    public void onPreLaunch() {
       try {
          NeoBridgeLoader.discoverAndPrepare();
+         dev.neobridge.runtime.MixinAudit.runIfAsked();
       } catch (java.io.IOException var2) {
          // a causa em linguagem clara (ex.: sem internet na primeira vez); o stack trace fica para depurar
          NeoBridge.LOG.error("Os mods NeoForge nao vao ser carregados nesta sessao: {}", var2.getMessage());

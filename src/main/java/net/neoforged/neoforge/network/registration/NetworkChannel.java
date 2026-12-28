@@ -9,18 +9,18 @@ public final class NetworkChannel {
       this.chosenVersion = p1;
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NetworkChannel.class, "net/neoforged/neoforge/network/registration/NetworkChannel", "toString");
+      return "NetworkChannel[id=" + this.id + ", chosenVersion=" + this.chosenVersion + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.id, this.chosenVersion);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof NetworkChannel other && java.util.Objects.equals(this.id, other.id) && java.util.Objects.equals(this.chosenVersion, other.chosenVersion);
    }
    public net.minecraft.resources.ResourceLocation id() {
-      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, NetworkChannel.class, "net/neoforged/neoforge/network/registration/NetworkChannel", "id");
+      return this.id;
    }
    public java.lang.String chosenVersion() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NetworkChannel.class, "net/neoforged/neoforge/network/registration/NetworkChannel", "chosenVersion");
+      return this.chosenVersion;
    }
 }

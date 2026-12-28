@@ -1,24 +1,24 @@
 package net.neoforged.neoforge.common.conditions;
 
-public final class OrCondition implements net.neoforged.neoforge.common.conditions.ICondition {
-   private java.util.List<net.neoforged.neoforge.common.conditions.ICondition> values;
-   public static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.conditions.OrCondition> CODEC = null;
-   public OrCondition(java.util.List<net.neoforged.neoforge.common.conditions.ICondition> p0) {
-      this.values = p0;
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public record OrCondition(List<ICondition> values) implements ICondition {
+   public static final MapCodec<OrCondition> CODEC = ICondition.LIST_CODEC.fieldOf("values").xmap(OrCondition::new, OrCondition::values);
+
+   @Override
+   public boolean test(ICondition.IContext context) {
+      return this.values.stream().anyMatch(c -> c.test(context));
    }
-   public boolean test(net.neoforged.neoforge.common.conditions.ICondition.IContext p0) {
-      return false;
+
+   @Override
+   public MapCodec<? extends ICondition> codec() {
+      return CODEC;
    }
-   public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition> codec() {
-      return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, OrCondition.class, "net/neoforged/neoforge/common/conditions/OrCondition", "codec");
-   }
-   public java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, OrCondition.class, "net/neoforged/neoforge/common/conditions/OrCondition", "toString");
-   }
-   public final int hashCode() {
-      return 0;
-   }
-   public final boolean equals(java.lang.Object p0) {
-      return false;
+
+   @Override
+   public String toString() {
+      return this.values.stream().map(Object::toString).collect(Collectors.joining(" || "));
    }
 }

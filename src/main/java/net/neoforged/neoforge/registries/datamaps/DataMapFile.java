@@ -13,18 +13,18 @@ public final class DataMapFile<T, R> {
       return (com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapFile<T, R>>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, null, DataMapFile.class, "net/neoforged/neoforge/registries/datamaps/DataMapFile", "codec");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, DataMapFile.class, "net/neoforged/neoforge/registries/datamaps/DataMapFile", "toString");
+      return "DataMapFile[replace=" + this.replace + ", values=" + this.values + ", removals=" + this.removals + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.replace, this.values, this.removals);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof DataMapFile<?,?> other && java.util.Objects.equals(this.replace, other.replace) && java.util.Objects.equals(this.values, other.values) && java.util.Objects.equals(this.removals, other.removals);
    }
    public boolean replace() {
-      return false;
+      return this.replace;
    }
    public java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapEntry.Removal<T, R>> removals() {
-      return (java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapEntry.Removal<T, R>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, DataMapFile.class, "net/neoforged/neoforge/registries/datamaps/DataMapFile", "removals");
+      return this.removals;
    }
 }

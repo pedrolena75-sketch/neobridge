@@ -1,26 +1,76 @@
 package net.neoforged.neoforge.common;
 
+import com.google.common.base.Preconditions;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.ticket.AABBTicket;
+import net.neoforged.neoforge.common.ticket.ChunkTicketManager;
+import net.neoforged.neoforge.common.ticket.ITicketManager;
+import net.neoforged.neoforge.common.ticket.SimpleTicket;
+
+/**
+ * Zonas que contam como agua para a terra lavrada (aspersores). Ver FarmBlockWaterMixin.
+ *
+ * <p>Quem guarda o ticket vivo e o mod: aqui so ha referencias fracas, e largar o ticket acaba com a rega.
+ */
 public class FarmlandWaterManager {
-   private static final boolean DEBUG = false;
-   private static final java.util.Map<net.minecraft.world.level.LevelReader, java.util.Map<net.minecraft.world.level.ChunkPos, net.neoforged.neoforge.common.ticket.ChunkTicketManager<net.minecraft.world.phys.Vec3>>> customWaterHandler = null;
-   private static final org.apache.logging.log4j.Logger LOGGER = null;
+   private static final Map<LevelReader, Map<ChunkPos, ChunkTicketManager<Vec3>>> customWaterHandler = new WeakHashMap<>();
+
    public FarmlandWaterManager() {
    }
-   public static <T extends net.neoforged.neoforge.common.ticket.SimpleTicket<net.minecraft.world.phys.Vec3>> T addCustomTicket(net.minecraft.world.level.Level p0, T p1, net.minecraft.world.level.ChunkPos p2, net.minecraft.world.level.ChunkPos... p3) {
-      return (T)dev.neobridge.runtime.LateLink.stub(Object.class, null, FarmlandWaterManager.class, "net/neoforged/neoforge/common/FarmlandWaterManager", "addCustomTicket");
+
+   @SuppressWarnings("unchecked")
+   public static synchronized <T extends SimpleTicket<Vec3>> T addCustomTicket(Level level, T ticket, ChunkPos masterChunk, ChunkPos... additionalChunks) {
+      Preconditions.checkArgument(!level.isClientSide, "A rega e so do lado do servidor");
+      Map<ChunkPos, ChunkTicketManager<Vec3>> chunks = customWaterHandler.computeIfAbsent(level, l -> new ConcurrentHashMap<>());
+      ITicketManager<Vec3>[] additional = new ITicketManager[additionalChunks.length];
+      for (int i = 0; i < additional.length; i++) {
+         additional[i] = chunks.computeIfAbsent(additionalChunks[i], ChunkTicketManager::new);
+      }
+      ticket.setManager(chunks.computeIfAbsent(masterChunk, ChunkTicketManager::new), additional);
+      ticket.validate();
+      return ticket;
    }
-   public static net.neoforged.neoforge.common.ticket.AABBTicket addAABBTicket(net.minecraft.world.level.Level p0, net.minecraft.world.phys.AABB p1) {
-      return (net.neoforged.neoforge.common.ticket.AABBTicket)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.ticket.AABBTicket.class, null, FarmlandWaterManager.class, "net/neoforged/neoforge/common/FarmlandWaterManager", "addAABBTicket");
+
+   public static AABBTicket addAABBTicket(Level level, AABB aabb) {
+      ChunkPos master = new ChunkPos(BlockPos.containing(aabb.getCenter()));
+      ChunkPos[] others = ChunkPos.rangeClosed(
+            new ChunkPos(SectionPos.posToSectionCoord(aabb.minX), SectionPos.posToSectionCoord(aabb.minZ)),
+            new ChunkPos(SectionPos.posToSectionCoord(aabb.maxX), SectionPos.posToSectionCoord(aabb.maxZ))
+         )
+         .filter(pos -> !pos.equals(master))
+         .toArray(ChunkPos[]::new);
+      return addCustomTicket(level, new AABBTicket(aabb), master, others);
    }
-   private static double getDistanceSq(net.minecraft.world.level.ChunkPos p0, net.minecraft.world.phys.Vec3 p1) {
-      return 0.0D;
+
+   public static synchronized boolean hasBlockWaterTicket(LevelReader level, BlockPos pos) {
+      Map<ChunkPos, ChunkTicketManager<Vec3>> chunks = customWaterHandler.get(level);
+      ChunkTicketManager<Vec3> tickets = chunks == null ? null : chunks.get(new ChunkPos(pos));
+      if (tickets == null) {
+         return false;
+      }
+      Vec3 center = Vec3.atCenterOf(pos);
+      return tickets.getTickets().stream().anyMatch(ticket -> ticket.matches(center));
    }
-   public static boolean hasBlockWaterTicket(net.minecraft.world.level.LevelReader p0, net.minecraft.core.BlockPos p1) {
-      return false;
-   }
-   static void removeTickets(net.minecraft.world.level.chunk.ChunkAccess p0) {
-   }
-   private static net.neoforged.neoforge.common.ticket.ChunkTicketManager<net.minecraft.world.phys.Vec3> getTicketManager(net.minecraft.world.level.ChunkPos p0, net.minecraft.world.level.LevelReader p1) {
-      return (net.neoforged.neoforge.common.ticket.ChunkTicketManager<net.minecraft.world.phys.Vec3>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.ticket.ChunkTicketManager.class, null, FarmlandWaterManager.class, "net/neoforged/neoforge/common/FarmlandWaterManager", "getTicketManager");
+
+   static synchronized void removeTickets(ChunkAccess chunk) {
+      Map<ChunkPos, ChunkTicketManager<Vec3>> chunks = chunk instanceof LevelChunk levelChunk ? customWaterHandler.get(levelChunk.getLevel()) : null;
+      ChunkTicketManager<Vec3> tickets = chunks == null ? null : chunks.get(chunk.getPos());
+      if (tickets != null) {
+         tickets.getTickets().removeIf(ticket -> ticket.unload(tickets));
+         if (tickets.getTickets().isEmpty()) {
+            chunks.remove(chunk.getPos());
+         }
+      }
    }
 }

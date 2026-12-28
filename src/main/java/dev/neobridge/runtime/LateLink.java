@@ -47,6 +47,8 @@ public final class LateLink {
    public static final int PUT_FIELD = 4;
    public static final int GET_STATIC = 5;
    public static final int PUT_STATIC = 6;
+   /** super.metodo(): nunca pode ser entregue ao objeto, senao chamava-se a si proprio */
+   public static final int SUPER = 7;
    private static final int MAX_WARNINGS = 200;
    private static final MethodHandles.Lookup LOOKUP = MethodHandles.lookup();
    private static final AtomicInteger REAL = new AtomicInteger();
@@ -85,6 +87,7 @@ public final class LateLink {
       try {
          target = switch (kind) {
             case STATIC, VIRTUAL, INTERFACE -> findMethod(owner, name, kind == STATIC ? type : type.dropParameterTypes(0, 1), kind == STATIC);
+            case SUPER -> findSuper(caller, owner, name, type.dropParameterTypes(0, 1));
             default -> findField(owner, name, kind == GET_FIELD || kind == GET_STATIC ? type.returnType() : type.parameterType(type.parameterCount() - 1), kind);
          };
          if (target != null) {
@@ -206,6 +209,17 @@ public final class LateLink {
       return null;
    }
 
+   private static MethodHandle findSuper(MethodHandles.Lookup caller, Class<?> owner, String name, MethodType mt) {
+      for (String n : names(owner, name, mt.parameterArray())) {
+         try {
+            return caller.findSpecial(owner, n, mt, caller.lookupClass());
+         } catch (ReflectiveOperationException ignored) {
+         }
+      }
+
+      return null;
+   }
+
    private static boolean returnFits(Class<?> actual, Class<?> wanted) {
       if (wanted == void.class) {
          return true;
@@ -267,7 +281,7 @@ public final class LateLink {
             Site site = new Site(owner, name, type, caller);
             return DISPATCH.bindTo(site).asCollector(Object[].class, type.parameterCount()).asType(type);
          }
-         case STATIC -> {
+         case STATIC, SUPER -> {
             Object value = defaultValue(type.returnType(), null, null);
             warn(member, "metodo inexistente; devolve " + describe(value, type.returnType()), caller);
             return constant(type, value);

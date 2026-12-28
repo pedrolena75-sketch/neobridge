@@ -1,3 +1,46 @@
+## 0.7.21 - Mods muito complexos: o que o NeoForge acrescenta ao jogo passou a ser mesmo chamado
+
+- Um mod do NeoForge diz ao jogo o que fazer redefinindo metodos nos itens, blocos e entidades dele
+  (onItemUseFirst, onDestroyedByPlayer, canConnectRedstone, handleUpdateTag...). Os metodos existiam no
+  NeoBridge, mas para mais de 60 deles ninguem no Minecraft os chamava, sem erro nenhum a dizer. Agora
+  sao chamados, no servidor e no cliente, e so quando o mod os redefiniu: para os mods Fabric nada muda.
+- O que isto liga: chaves inglesas e configuradores que agem antes do bloco, agachado ou nao; botoes de
+  menus que distinguem a tecla do rato (lados das maquinas do Mekanism); sincronizacao das maquinas com o
+  cliente; armaduras com modelo 3D e textura proprios; itens desenhados em varias passagens; o botao do
+  meio a dar o item certo; redstone a ligar a blocos de mods; carris que reagem ao carrinho; faces
+  escondidas entre blocos; estantes, neve fofa, piglins, dano e encantamentos por item; resto da receita
+  por item; experiencia dos blocos; entidades feitas de varias partes; ceu e nevoeiro proprios.
+- 52 eventos que nunca disparavam passaram a disparar (efeitos, cura, conversoes, explosoes, comandos,
+  drops de blocos, criacao de animais, viagens entre dimensoes, avancos, menus...).
+- As opcoes mudadas nos menus dos mods passaram a ser gravadas no ficheiro, e um ficheiro de opcoes
+  editado a mao com o jogo aberto e relido e o mod avisado.
+- As classes geradas so a partir das assinaturas no 0.7.17 foram comparadas uma a uma com as do NeoForge:
+  as que devolviam valores errados foram escritas a serio (fluidos, energia, itens, ingredientes,
+  condicoes, loot, atributos, botoes).
+- Um mod que chamasse super.metodo() num metodo que so o NeoForge tem fechava o jogo com NoSuchMethodError
+  (o Mekanism fazia-o ao desenhar itens). A traducao passa a ligar essas chamadas ao sitio certo, e se nao
+  houver sitio nenhum devolve um valor seguro em vez de fechar o jogo.
+- As armaduras de mergulho e as mochilas de netherite do Create usam o desenho proprio delas, e as asas de
+  mods que herdam da camada do elitro passam a aparecer com a textura do mod.
+- isAddedToLevel() dizia que sim ainda durante a construcao da entidade. Com o Create e o Spectrum juntos
+  isso impedia o jogador de entrar no mundo ("Dados invalidos do jogador"). Passa a ser uma marca verdadeira,
+  posta quando a entidade entra no mundo e tirada quando sai.
+- Colocar um letreiro ou uma cabeca de um mod que herda do letreiro do jogo e so redefine getType() dava
+  "Invalid block entity" e fechava o jogo. O NeoForge valida com esse metodo e o Minecraft nao; agora vale
+  qualquer um dos dois.
+- FluidStack.parse devolve um Optional, como no NeoForge: um mod que o usasse rebentava. Os caminhos das
+  opcoes dados em lista passam a ser aceites. Os comandos dos mods do MCreator voltaram a receber o mundo
+  em que correm.
+- O README e o NOTICE passam a dar credito ao NeoForge e ao Forge, cuja API publica e emulada.
+- Testado: um mod de prova compilado contra o NeoForge verdadeiro, com 79 verificacoes, da 79 em 79 num
+  servidor vazio e noutro com 28 mods ao mesmo tempo (Create, Mekanism, Applied Energistics 2, Draconic
+  Evolution, ProjectE, CodeChickenLib, Iron Chests, Pipez...).
+- No cliente, com os mesmos 28 mods e depois com um modpack de 176 mods Fabric (Sodium, Iris, Spectrum...) e
+  22 do NeoForge, entrou-se no mundo e desenharam-se armaduras, maquinas e ferramentas sem o jogo fechar.
+- Fica por ligar: som e atrito por posicao (blocos disfarcados do Create), luz dinamica auxiliar e as
+  ferramentas de geracao de dados, que nao correm no jogo.
+- O primeiro arranque volta a traduzir os mods todos, por isso demora mais uma vez.
+
 ## 0.7.20 - As trocas dos mods com os aldeoes voltaram a existir
 
 - Um relatorio trazia um servidor que caia ao arrancar com ArrayStoreException no TradesBridge, com mods

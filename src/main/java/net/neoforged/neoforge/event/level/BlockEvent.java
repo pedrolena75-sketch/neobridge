@@ -116,4 +116,18 @@ public abstract class BlockEvent extends Event {
          return this.player;
       }
    }
+
+   /** Um portal do Nether prestes a abrir-se. */
+   public static class PortalSpawnEvent extends BlockEvent implements ICancellableEvent {
+      private final net.minecraft.world.level.portal.PortalShape size;
+
+      public PortalSpawnEvent(LevelAccessor level, BlockPos pos, BlockState state, net.minecraft.world.level.portal.PortalShape size) {
+         super(level, pos, state);
+         this.size = size;
+      }
+
+      public net.minecraft.world.level.portal.PortalShape getPortalSize() {
+         return this.size;
+      }
+   }
 }

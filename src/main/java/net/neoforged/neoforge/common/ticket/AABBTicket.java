@@ -6,6 +6,6 @@ public class AABBTicket extends net.neoforged.neoforge.common.ticket.SimpleTicke
       this.axisAlignedBB = p0;
    }
    public boolean matches(net.minecraft.world.phys.Vec3 p0) {
-      return false;
+      return this.axisAlignedBB.contains(p0);
    }
 }

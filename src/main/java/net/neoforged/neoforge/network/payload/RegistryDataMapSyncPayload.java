@@ -24,18 +24,18 @@ public final class RegistryDataMapSyncPayload<T> implements net.minecraft.networ
    private static <T> void writeJsonWithRegistryCodec(net.minecraft.network.RegistryFriendlyByteBuf p0, com.mojang.serialization.Codec<T> p1, T p2) {
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "toString");
+      return "RegistryDataMapSyncPayload[registryKey=" + this.registryKey + ", dataMaps=" + this.dataMaps + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.registryKey, this.dataMaps);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof RegistryDataMapSyncPayload<?> other && java.util.Objects.equals(this.registryKey, other.registryKey) && java.util.Objects.equals(this.dataMaps, other.dataMaps);
    }
    public net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registryKey() {
-      return (net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceKey.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "registryKey");
+      return this.registryKey;
    }
    public java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>> dataMaps() {
-      return (java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceKey<T>, ?>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, RegistryDataMapSyncPayload.class, "net/neoforged/neoforge/network/payload/RegistryDataMapSyncPayload", "dataMaps");
+      return this.dataMaps;
    }
 }

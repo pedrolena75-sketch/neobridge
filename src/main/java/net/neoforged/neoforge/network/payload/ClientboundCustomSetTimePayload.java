@@ -19,27 +19,27 @@ public final class ClientboundCustomSetTimePayload implements net.minecraft.netw
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ClientboundCustomSetTimePayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, ClientboundCustomSetTimePayload.class, "net/neoforged/neoforge/network/payload/ClientboundCustomSetTimePayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ClientboundCustomSetTimePayload.class, "net/neoforged/neoforge/network/payload/ClientboundCustomSetTimePayload", "toString");
+      return "ClientboundCustomSetTimePayload[gameTime=" + this.gameTime + ", dayTime=" + this.dayTime + ", gameRule=" + this.gameRule + ", dayTimeFraction=" + this.dayTimeFraction + ", dayTimePerTick=" + this.dayTimePerTick + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.gameTime, this.dayTime, this.gameRule, this.dayTimeFraction, this.dayTimePerTick);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof ClientboundCustomSetTimePayload other && java.util.Objects.equals(this.gameTime, other.gameTime) && java.util.Objects.equals(this.dayTime, other.dayTime) && java.util.Objects.equals(this.gameRule, other.gameRule) && java.util.Objects.equals(this.dayTimeFraction, other.dayTimeFraction) && java.util.Objects.equals(this.dayTimePerTick, other.dayTimePerTick);
    }
    public long gameTime() {
-      return 0L;
+      return this.gameTime;
    }
    public long dayTime() {
-      return 0L;
+      return this.dayTime;
    }
    public boolean gameRule() {
-      return false;
+      return this.gameRule;
    }
    public float dayTimeFraction() {
-      return 0.0F;
+      return this.dayTimeFraction;
    }
    public float dayTimePerTick() {
-      return 0.0F;
+      return this.dayTimePerTick;
    }
 }

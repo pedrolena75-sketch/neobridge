@@ -1,15 +1,28 @@
 package net.neoforged.neoforge.client.textures;
 
-public class UnitTextureAtlasSprite extends net.minecraft.client.renderer.texture.TextureAtlasSprite {
-   public static final net.minecraft.resources.ResourceLocation LOCATION = null;
-   public static final net.neoforged.neoforge.client.textures.UnitTextureAtlasSprite INSTANCE = null;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.metadata.animation.FrameSize;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceMetadata;
+
+/** Imagem de 1x1 que nao mexe nas coordenadas: para modelos que trazem a textura inteira em vez de um atlas. */
+public class UnitTextureAtlasSprite extends TextureAtlasSprite {
+   public static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath("neoforge", "unit");
+   public static final UnitTextureAtlasSprite INSTANCE = new UnitTextureAtlasSprite();
+
    private UnitTextureAtlasSprite() {
-      super((net.minecraft.resources.ResourceLocation)null, (net.minecraft.client.renderer.texture.SpriteContents)null, 0, 0, 0, 0);
+      super(LOCATION, new SpriteContents(LOCATION, new FrameSize(1, 1), new NativeImage(1, 1, false), ResourceMetadata.EMPTY), 1, 1, 0, 0);
    }
-   public float getU(float p0) {
-      return 0.0F;
+
+   @Override
+   public float getU(float u) {
+      return u;
    }
-   public float getV(float p0) {
-      return 0.0F;
+
+   @Override
+   public float getV(float v) {
+      return v;
    }
 }

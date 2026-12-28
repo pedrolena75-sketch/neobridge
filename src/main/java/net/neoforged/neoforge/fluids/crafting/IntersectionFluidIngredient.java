@@ -1,33 +1,73 @@
 package net.neoforged.neoforge.fluids.crafting;
 
-public final class IntersectionFluidIngredient extends net.neoforged.neoforge.fluids.crafting.FluidIngredient {
-   public static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient> CODEC = null;
-   private java.util.List<net.neoforged.neoforge.fluids.crafting.FluidIngredient> children;
-   public IntersectionFluidIngredient(java.util.List<net.neoforged.neoforge.fluids.crafting.FluidIngredient> p0) {
-      this.children = p0;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+/** Aceita so o que todos os filhos aceitam. */
+public final class IntersectionFluidIngredient extends FluidIngredient {
+   public static final MapCodec<IntersectionFluidIngredient> CODEC = Codec.lazyInitialized(() -> FluidIngredient.CODEC_NON_EMPTY.listOf(1, Integer.MAX_VALUE))
+      .fieldOf("children")
+      .xmap(IntersectionFluidIngredient::new, IntersectionFluidIngredient::children);
+   public static final FluidIngredientType<IntersectionFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
+   private final List<FluidIngredient> children;
+
+   public IntersectionFluidIngredient(List<FluidIngredient> children) {
+      if (children.isEmpty()) {
+         throw new IllegalArgumentException("Uma intersecao precisa de pelo menos um filho");
+      }
+      this.children = children;
    }
-   public static net.neoforged.neoforge.fluids.crafting.FluidIngredient of(net.neoforged.neoforge.fluids.crafting.FluidIngredient... p0) {
-      return (net.neoforged.neoforge.fluids.crafting.FluidIngredient)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.crafting.FluidIngredient.class, null, IntersectionFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/IntersectionFluidIngredient", "of");
+
+   public static FluidIngredient of(FluidIngredient... children) {
+      if (children.length == 0) {
+         throw new IllegalArgumentException("Uma intersecao precisa de pelo menos um filho");
+      }
+      return children.length == 1 ? children[0] : new IntersectionFluidIngredient(List.of(children));
    }
-   public boolean test(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return false;
+
+   @Override
+   public boolean test(FluidStack stack) {
+      return this.children.stream().allMatch(child -> child.test(stack));
    }
-   public java.util.stream.Stream<net.neoforged.neoforge.fluids.FluidStack> generateStacks() {
-      return (java.util.stream.Stream<net.neoforged.neoforge.fluids.FluidStack>)dev.neobridge.runtime.LateLink.stub(java.util.stream.Stream.class, this, IntersectionFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/IntersectionFluidIngredient", "generateStacks");
+
+   @Override
+   public Stream<FluidStack> generateStacks() {
+      List<FluidStack> stacks = new java.util.ArrayList<>();
+      for (FluidIngredient child : this.children) {
+         for (FluidStack stack : child.getStacks()) {
+            if (this.test(stack) && stacks.stream().noneMatch(other -> FluidStack.isSameFluidSameComponents(stack, other))) {
+               stacks.add(stack);
+            }
+         }
+      }
+      return stacks.stream();
    }
+
+   @Override
    public boolean isSimple() {
-      return false;
+      return this.children.stream().allMatch(FluidIngredient::isSimple);
    }
-   public net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?> getType() {
-      return (net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.crafting.FluidIngredientType.class, this, IntersectionFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/IntersectionFluidIngredient", "getType");
+
+   @Override
+   public FluidIngredientType<?> getType() {
+      return TYPE;
    }
-   public java.util.List<net.neoforged.neoforge.fluids.crafting.FluidIngredient> children() {
-      return (java.util.List<net.neoforged.neoforge.fluids.crafting.FluidIngredient>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, IntersectionFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/IntersectionFluidIngredient", "children");
+
+   public List<FluidIngredient> children() {
+      return this.children;
    }
+
+   @Override
    public int hashCode() {
-      return 0;
+      return this.children.hashCode();
    }
-   public boolean equals(java.lang.Object p0) {
-      return false;
+
+   @Override
+   public boolean equals(Object obj) {
+      return this == obj || obj instanceof IntersectionFluidIngredient other && other.children.equals(this.children);
    }
 }

@@ -1,17 +1,47 @@
 package net.neoforged.neoforge.registries.datamaps;
 
+import com.mojang.datafixers.util.Either;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+
+/** Decide o que fica quando dois datapacks dao valores ao mesmo elemento. */
+@FunctionalInterface
 public interface DataMapValueMerger<R, T> {
-   public abstract T merge(net.minecraft.core.Registry<R> p0, com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<R>, net.minecraft.resources.ResourceKey<R>> p1, T p2, com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<R>, net.minecraft.resources.ResourceKey<R>> p3, T p4);
-   public static <T, R> net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T> defaultMerger() {
-      return (net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.DataMapValueMerger.class, null, DataMapValueMerger.class, "net/neoforged/neoforge/registries/datamaps/DataMapValueMerger", "defaultMerger");
+   T merge(Registry<R> registry, Either<TagKey<R>, ResourceKey<R>> first, T firstValue, Either<TagKey<R>, ResourceKey<R>> second, T secondValue);
+
+   /** Ganha o ultimo. */
+   static <T, R> DataMapValueMerger<R, T> defaultMerger() {
+      return (registry, first, firstValue, second, secondValue) -> secondValue;
    }
-   public static <T, R> net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, java.util.List<T>> listMerger() {
-      return (net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, java.util.List<T>>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.DataMapValueMerger.class, null, DataMapValueMerger.class, "net/neoforged/neoforge/registries/datamaps/DataMapValueMerger", "listMerger");
+
+   static <T, R> DataMapValueMerger<R, List<T>> listMerger() {
+      return (registry, first, firstValue, second, secondValue) -> {
+         List<T> merged = new ArrayList<>(firstValue);
+         merged.addAll(secondValue);
+         return merged;
+      };
    }
-   public static <T, R> net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, java.util.Set<T>> setMerger() {
-      return (net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, java.util.Set<T>>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.DataMapValueMerger.class, null, DataMapValueMerger.class, "net/neoforged/neoforge/registries/datamaps/DataMapValueMerger", "setMerger");
+
+   static <T, R> DataMapValueMerger<R, Set<T>> setMerger() {
+      return (registry, first, firstValue, second, secondValue) -> {
+         Set<T> merged = new HashSet<>(firstValue);
+         merged.addAll(secondValue);
+         return merged;
+      };
    }
-   public static <K, V, R> net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, java.util.Map<K, V>> mapMerger() {
-      return (net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, java.util.Map<K, V>>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.DataMapValueMerger.class, null, DataMapValueMerger.class, "net/neoforged/neoforge/registries/datamaps/DataMapValueMerger", "mapMerger");
+
+   static <K, V, R> DataMapValueMerger<R, Map<K, V>> mapMerger() {
+      return (registry, first, firstValue, second, secondValue) -> {
+         Map<K, V> merged = new HashMap<>(firstValue);
+         merged.putAll(secondValue);
+         return merged;
+      };
    }
 }

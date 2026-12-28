@@ -1,10 +1,15 @@
 package dev.neobridge.mixin.event;
 
+import dev.neobridge.compat.ItemHooks;
 import dev.neobridge.event.BridgeEventBus;
 import java.util.stream.Stream;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.IItemExtension;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +34,17 @@ public abstract class EntityJoinMixin {
 
    /** True se algum listener recusou a entrada desta entidade. */
    private static boolean neobridge$refused(Entity entity, ServerLevel level, boolean fromDisk) {
+      if (entity.getClass() == ItemEntity.class) {
+         ItemStack stack = ((ItemEntity)entity).getItem();
+         IItemExtension item = ItemHooks.overriding(stack, "hasCustomEntity");
+         Entity custom = item != null && item.hasCustomEntity(stack) ? item.createEntity(level, entity, stack) : null;
+         if (custom != null) {
+            entity.discard();
+            level.getServer().tell(new TickTask(0, () -> level.addFreshEntity(custom)));
+            return true;
+         }
+      }
+
       BridgeEventBus bus = neobridge$bus();
       return bus.hasListeners(EntityJoinLevelEvent.class) && bus.post(new EntityJoinLevelEvent(entity, level, fromDisk)).isCanceled();
    }

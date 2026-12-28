@@ -22,7 +22,7 @@ public abstract class ChunkWatchEvent extends net.neoforged.bus.api.Event {
    public static class Sent extends net.neoforged.neoforge.event.level.ChunkWatchEvent {
       private net.minecraft.world.level.chunk.LevelChunk chunk;
       public Sent(net.minecraft.server.level.ServerPlayer p0, net.minecraft.world.level.chunk.LevelChunk p1, net.minecraft.server.level.ServerLevel p2) {
-         super((net.minecraft.server.level.ServerPlayer)null, (net.minecraft.world.level.ChunkPos)null, (net.minecraft.server.level.ServerLevel)null);
+         super(p0, p1.getPos(), p2);
          this.chunk = p1;
       }
       public net.minecraft.world.level.chunk.LevelChunk getChunk() {
@@ -32,14 +32,14 @@ public abstract class ChunkWatchEvent extends net.neoforged.bus.api.Event {
 
    public static class UnWatch extends net.neoforged.neoforge.event.level.ChunkWatchEvent {
       public UnWatch(net.minecraft.server.level.ServerPlayer p0, net.minecraft.world.level.ChunkPos p1, net.minecraft.server.level.ServerLevel p2) {
-         super((net.minecraft.server.level.ServerPlayer)null, (net.minecraft.world.level.ChunkPos)null, (net.minecraft.server.level.ServerLevel)null);
+         super(p0, p1, p2);
       }
    }
 
    public static class Watch extends net.neoforged.neoforge.event.level.ChunkWatchEvent {
       private net.minecraft.world.level.chunk.LevelChunk chunk;
       public Watch(net.minecraft.server.level.ServerPlayer p0, net.minecraft.world.level.chunk.LevelChunk p1, net.minecraft.server.level.ServerLevel p2) {
-         super((net.minecraft.server.level.ServerPlayer)null, (net.minecraft.world.level.ChunkPos)null, (net.minecraft.server.level.ServerLevel)null);
+         super(p0, p1.getPos(), p2);
          this.chunk = p1;
       }
       public net.minecraft.world.level.chunk.LevelChunk getChunk() {

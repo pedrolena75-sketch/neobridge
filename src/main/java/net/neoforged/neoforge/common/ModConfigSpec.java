@@ -24,6 +24,7 @@ public class ModConfigSpec implements IConfigSpec {
 
    private ModConfigSpec(List<ModConfigSpec.ConfigValue<?>> values) {
       this.values = values;
+      values.forEach(v -> v.owner = this);
    }
 
    public List<ModConfigSpec.ConfigValue<?>> neobridge$values() {
@@ -38,7 +39,9 @@ public class ModConfigSpec implements IConfigSpec {
       return this.values.isEmpty();
    }
 
+   /** Grava os valores no ficheiro e dispara o ModConfigEvent.Reloading. */
    public void save() {
+      dev.neobridge.config.ConfigWatcher.save(this);
    }
 
    /** Le os valores de uma config NightConfig e repoe os que faltam ou sao invalidos. */
@@ -328,6 +331,228 @@ public class ModConfigSpec implements IConfigSpec {
          return this.add(new ModConfigSpec.ConfigValue<>(this.fullPath(path), defaultValue, this.comment(), converter));
       }
 
+      public <T> ModConfigSpec.ConfigValue<T> define(List<String> path, T defaultValue) {
+         return this.add(new ModConfigSpec.ConfigValue<>(this.fullPath(path), defaultValue, this.comment(), raw -> convertLike(raw, defaultValue)));
+      }
+
+      public <T> ModConfigSpec.ConfigValue<T> define(List<String> path, T defaultValue, Predicate<Object> validator) {
+         return this.add(
+            new ModConfigSpec.ConfigValue<>(
+               this.fullPath(path), defaultValue, this.comment(), raw -> validator.test(raw) ? convertLike(raw, defaultValue) : null
+            )
+         );
+      }
+
+      public <T> ModConfigSpec.ConfigValue<T> define(List<String> path, Supplier<T> defaultSupplier, Predicate<Object> validator) {
+         return this.define(path, defaultSupplier.get(), validator);
+      }
+
+      public ModConfigSpec.BooleanValue define(List<String> path, boolean defaultValue) {
+         return this.add(new ModConfigSpec.BooleanValue(this.fullPath(path), defaultValue, this.comment()));
+      }
+
+      public ModConfigSpec.IntValue defineInRange(List<String> path, int defaultValue, int min, int max) {
+         return this.add(new ModConfigSpec.IntValue(this.fullPath(path), defaultValue, min, max, this.comment()));
+      }
+
+      public ModConfigSpec.LongValue defineInRange(List<String> path, long defaultValue, long min, long max) {
+         return this.add(new ModConfigSpec.LongValue(this.fullPath(path), defaultValue, min, max, this.comment()));
+      }
+
+      public ModConfigSpec.DoubleValue defineInRange(List<String> path, double defaultValue, double min, double max) {
+         return this.add(new ModConfigSpec.DoubleValue(this.fullPath(path), defaultValue, min, max, this.comment()));
+      }
+
+      public ModConfigSpec.BooleanValue define(List<String> path, Supplier<Boolean> defaultSupplier) {
+         return this.define(path, defaultSupplier.get().booleanValue());
+      }
+
+      public ModConfigSpec.IntValue defineInRange(List<String> path, Supplier<Integer> defaultSupplier, int min, int max) {
+         return this.defineInRange(path, defaultSupplier.get(), min, max);
+      }
+
+      public ModConfigSpec.LongValue defineInRange(List<String> path, Supplier<Long> defaultSupplier, long min, long max) {
+         return this.defineInRange(path, defaultSupplier.get(), min, max);
+      }
+
+      public ModConfigSpec.DoubleValue defineInRange(List<String> path, Supplier<Double> defaultSupplier, double min, double max) {
+         return this.defineInRange(path, defaultSupplier.get(), min, max);
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), null));
+      }
+
+      @SafeVarargs
+      public final <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue, V... acceptableValues) {
+         return this.defineEnum(path, defaultValue, Arrays.asList(acceptableValues));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue, Collection<V> acceptableValues) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), acceptableValues::contains));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue, Predicate<Object> validator) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), validator));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, Supplier<V> defaultSupplier, Predicate<Object> validator, Class<V> clazz) {
+         return this.defineEnum(path, defaultSupplier.get(), validator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<T> defineInList(List<String> path, T defaultValue, Collection<? extends T> acceptableValues) {
+         return this.define(path, defaultValue, acceptableValues::contains);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<T> defineInList(List<String> path, Supplier<T> defaultSupplier, Collection<? extends T> acceptableValues) {
+         return this.defineInList(path, defaultSupplier.get(), acceptableValues);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
+         List<String> path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator
+      ) {
+         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
+         List<String> path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
+      ) {
+         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
+         List<String> path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator
+      ) {
+         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
+         List<String> path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
+      ) {
+         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(List<String> path, List<? extends T> defaultValue, Predicate<Object> elementValidator) {
+         return this.defineListAllowEmpty(path, defaultValue, elementValidator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
+         List<String> path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
+      ) {
+         return this.defineListAllowEmpty(path, defaultValue, elementValidator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
+         List<String> path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
+      ) {
+         return this.defineListAllowEmpty(path, defaultValue, elementValidator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
+         List<String> path, List<? extends T> defaultValue, Predicate<Object> elementValidator
+      ) {
+         Function<Object, List<? extends T>> converter = raw -> {
+            if (raw instanceof List<?> list) {
+               for (Object o : list) {
+                  if (!elementValidator.test(o)) {
+                     return null;
+                  }
+               }
+
+               return List.copyOf((Collection<? extends T>)list);
+            } else {
+               return null;
+            }
+         };
+         return this.add(new ModConfigSpec.ConfigValue<>(this.fullPath(path), defaultValue, this.comment(), converter));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), null));
+      }
+
+      @SafeVarargs
+      public final <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod, V... acceptableValues) {
+         return this.defineEnum(path, defaultValue, Arrays.asList(acceptableValues));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod, Collection<V> acceptableValues) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), acceptableValues::contains));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod, Predicate<Object> validator) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), validator));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, Supplier<V> defaultSupplier, com.electronwill.nightconfig.core.EnumGetMethod getMethod, Predicate<Object> validator, Class<V> clazz) {
+         return this.defineEnum(path, defaultSupplier.get(), validator);
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), null));
+      }
+
+      @SafeVarargs
+      public final <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod, V... acceptableValues) {
+         return this.defineEnum(path, defaultValue, Arrays.asList(acceptableValues));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod, Collection<V> acceptableValues) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), acceptableValues::contains));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod getMethod, Predicate<Object> validator) {
+         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), validator));
+      }
+
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(List<String> path, Supplier<V> defaultSupplier, com.electronwill.nightconfig.core.EnumGetMethod getMethod, Predicate<Object> validator, Class<V> clazz) {
+         return this.defineEnum(path, defaultSupplier.get(), validator);
+      }
+
+      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(String path, V defaultValue, V min, V max, Class<V> clazz) {
+         ModConfigSpec.Range<V> range = new ModConfigSpec.Range<>(clazz, min, max);
+         return this.define(path, defaultValue, raw -> range.test(convertLike(raw, defaultValue)));
+      }
+
+      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(
+         String path, Supplier<V> defaultSupplier, V min, V max, Class<V> clazz
+      ) {
+         return this.defineInRange(path, defaultSupplier.get(), min, max, clazz);
+      }
+
+      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(List<String> path, V defaultValue, V min, V max, Class<V> clazz) {
+         ModConfigSpec.Range<V> range = new ModConfigSpec.Range<>(clazz, min, max);
+         return this.define(path, defaultValue, raw -> range.test(convertLike(raw, defaultValue)));
+      }
+
+      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(
+         List<String> path, Supplier<V> defaultSupplier, V min, V max, Class<V> clazz
+      ) {
+         return this.defineInRange(path, defaultSupplier.get(), min, max, clazz);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<T> define(List<String> path, Supplier<T> defaultSupplier, Predicate<Object> validator, Class<?> clazz) {
+         return this.define(path, defaultSupplier.get(), validator);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<T> define(List<String> path, ModConfigSpec.ValueSpec value, Supplier<T> defaultSupplier) {
+         return this.define(path, defaultSupplier.get(), value::test);
+      }
+
+      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
+         List<String> path,
+         Supplier<List<? extends T>> defaultSupplier,
+         Supplier<T> newElementSupplier,
+         Predicate<Object> elementValidator,
+         ModConfigSpec.Range<Integer> sizeRange
+      ) {
+         return this.define(
+            path,
+            defaultSupplier.get(),
+            raw -> raw instanceof List<?> list && (sizeRange == null || sizeRange.test(list.size())) && list.stream().allMatch(elementValidator)
+         );
+      }
+
       public ModConfigSpec build() {
          return new ModConfigSpec(List.copyOf(this.values));
       }
@@ -343,8 +568,12 @@ public class ModConfigSpec implements IConfigSpec {
       }
 
       private List<String> fullPath(String path) {
+         return this.fullPath(split(path));
+      }
+
+      private List<String> fullPath(List<String> path) {
          List<String> out = new ArrayList<>(this.currentPath);
-         out.addAll(split(path));
+         out.addAll(path);
          return List.copyOf(out);
       }
 
@@ -397,6 +626,7 @@ public class ModConfigSpec implements IConfigSpec {
       private final String comment;
       private final Function<Object, T> converter;
       private T value;
+      private ModConfigSpec owner;
       ModConfigSpec.Range<?> range;
 
       ConfigValue(List<String> path, T defaultValue, String comment, Function<Object, T> converter) {
@@ -428,6 +658,9 @@ public class ModConfigSpec implements IConfigSpec {
       }
 
       public void save() {
+         if (this.owner != null) {
+            this.owner.save();
+         }
       }
 
       public void clearCache() {

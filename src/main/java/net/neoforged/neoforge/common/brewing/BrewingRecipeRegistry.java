@@ -18,15 +18,15 @@ public final class BrewingRecipeRegistry {
       return false;
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, BrewingRecipeRegistry.class, "net/neoforged/neoforge/common/brewing/BrewingRecipeRegistry", "toString");
+      return "BrewingRecipeRegistry[recipes=" + this.recipes + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.recipes);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof BrewingRecipeRegistry other && java.util.Objects.equals(this.recipes, other.recipes);
    }
    public java.util.List<net.neoforged.neoforge.common.brewing.IBrewingRecipe> recipes() {
-      return (java.util.List<net.neoforged.neoforge.common.brewing.IBrewingRecipe>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, BrewingRecipeRegistry.class, "net/neoforged/neoforge/common/brewing/BrewingRecipeRegistry", "recipes");
+      return this.recipes;
    }
 }

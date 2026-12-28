@@ -4,11 +4,13 @@ public class CommandEvent extends net.neoforged.bus.api.Event implements net.neo
    private com.mojang.brigadier.ParseResults<net.minecraft.commands.CommandSourceStack> parse;
    private java.lang.Throwable exception;
    public CommandEvent(com.mojang.brigadier.ParseResults<net.minecraft.commands.CommandSourceStack> p0) {
+      this.parse = p0;
    }
    public com.mojang.brigadier.ParseResults<net.minecraft.commands.CommandSourceStack> getParseResults() {
-      return (com.mojang.brigadier.ParseResults<net.minecraft.commands.CommandSourceStack>)dev.neobridge.runtime.LateLink.stub(com.mojang.brigadier.ParseResults.class, this, CommandEvent.class, "net/neoforged/neoforge/event/CommandEvent", "getParseResults");
+      return this.parse;
    }
    public void setParseResults(com.mojang.brigadier.ParseResults<net.minecraft.commands.CommandSourceStack> p0) {
+      this.parse = p0;
    }
    public java.lang.Throwable getException() {
       return this.exception;

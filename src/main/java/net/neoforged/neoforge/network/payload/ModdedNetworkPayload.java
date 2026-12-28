@@ -12,15 +12,15 @@ public final class ModdedNetworkPayload implements net.minecraft.network.protoco
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ModdedNetworkPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, ModdedNetworkPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkPayload", "toString");
+      return "ModdedNetworkPayload[setup=" + this.setup + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.setup);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof ModdedNetworkPayload other && java.util.Objects.equals(this.setup, other.setup);
    }
    public net.neoforged.neoforge.network.registration.NetworkPayloadSetup setup() {
-      return (net.neoforged.neoforge.network.registration.NetworkPayloadSetup)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.registration.NetworkPayloadSetup.class, this, ModdedNetworkPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkPayload", "setup");
+      return this.setup;
    }
 }

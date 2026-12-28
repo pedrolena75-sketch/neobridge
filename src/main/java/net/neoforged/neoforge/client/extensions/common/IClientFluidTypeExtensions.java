@@ -127,4 +127,63 @@ public interface IClientFluidTypeExtensions {
    default ResourceLocation getRenderOverlayTexture(net.minecraft.client.Minecraft mc) {
       return null;
    }
+
+   default ResourceLocation getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+      return this.getStillTexture();
+   }
+
+   default ResourceLocation getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+      return this.getFlowingTexture();
+   }
+
+   default ResourceLocation getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+      return this.getOverlayTexture();
+   }
+
+   default ResourceLocation getOverlayTexture(FluidStack stack) {
+      return this.getOverlayTexture();
+   }
+
+   default org.joml.Vector3f modifyFogColor(
+      net.minecraft.client.Camera camera,
+      float partialTick,
+      net.minecraft.client.multiplayer.ClientLevel level,
+      int renderDistance,
+      float darkenWorldAmount,
+      org.joml.Vector3f fluidFogColor
+   ) {
+      return fluidFogColor;
+   }
+
+   default void modifyFogRender(
+      net.minecraft.client.Camera camera,
+      net.minecraft.client.renderer.FogRenderer.FogMode mode,
+      float renderDistance,
+      float partialTick,
+      float nearDistance,
+      float farDistance,
+      com.mojang.blaze3d.shaders.FogShape shape
+   ) {
+   }
+
+   default void renderOverlay(net.minecraft.client.Minecraft mc, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+   }
+
+   default boolean renderFluid(
+      FluidState fluidState,
+      BlockAndTintGetter getter,
+      BlockPos pos,
+      com.mojang.blaze3d.vertex.VertexConsumer vertexConsumer,
+      net.minecraft.world.level.block.state.BlockState blockState
+   ) {
+      return false;
+   }
+
+   /** As extensoes do fluido em que a camara esta metida, ou null fora de fluidos. */
+   static IClientFluidTypeExtensions neobridge$atCamera(net.minecraft.client.Camera camera) {
+      net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+      BlockPos pos = camera.getBlockPosition();
+      FluidState state = level == null ? null : level.getFluidState(pos);
+      return state != null && !state.isEmpty() && camera.getPosition().y < pos.getY() + state.getHeight(level, pos) ? of(state) : null;
+   }
 }

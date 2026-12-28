@@ -1,129 +1,94 @@
 package net.neoforged.neoforge.client;
 
+import java.util.function.Supplier;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * Tipos de desenho extra do NeoForge.
+ *
+ * <p>shortcut: cada um usa o tipo vanilla mais parecido em vez de um proprio (os "unlit" ficam com o emissivo, e o
+ * filtro linear do texto e ignorado); fazer os proprios se um mod se vir mal desenhado.
+ */
 public enum NeoForgeRenderTypes {
-   ITEM_LAYERED_SOLID((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null), ITEM_LAYERED_CUTOUT((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null), ITEM_LAYERED_CUTOUT_MIPPED((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null), ITEM_LAYERED_TRANSLUCENT((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null), ITEM_UNSORTED_TRANSLUCENT((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null), ITEM_UNLIT_TRANSLUCENT((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null), ITEM_UNSORTED_UNLIT_TRANSLUCENT((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null), TRANSLUCENT_ON_PARTICLES_TARGET((java.util.function.Supplier<net.minecraft.client.renderer.RenderType>)null);
-   public static boolean enableTextTextureLinearFiltering;
-   private java.util.function.Supplier<net.minecraft.client.renderer.RenderType> renderTypeSupplier;
-   private NeoForgeRenderTypes(java.util.function.Supplier<net.minecraft.client.renderer.RenderType> p0) {
-      this.renderTypeSupplier = p0;
-   }
-   public static net.minecraft.client.renderer.RenderType getItemLayeredSolid(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getItemLayeredSolid");
-   }
-   public static net.minecraft.client.renderer.RenderType getItemLayeredCutout(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getItemLayeredCutout");
-   }
-   public static net.minecraft.client.renderer.RenderType getItemLayeredCutoutMipped(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getItemLayeredCutoutMipped");
-   }
-   public static net.minecraft.client.renderer.RenderType getItemLayeredTranslucent(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getItemLayeredTranslucent");
-   }
-   public static net.minecraft.client.renderer.RenderType getUnsortedTranslucent(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getUnsortedTranslucent");
-   }
-   public static net.minecraft.client.renderer.RenderType getUnlitTranslucent(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getUnlitTranslucent");
-   }
-   public static net.minecraft.client.renderer.RenderType getUnlitTranslucent(net.minecraft.resources.ResourceLocation p0, boolean p1) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getUnlitTranslucent");
-   }
-   public static net.minecraft.client.renderer.RenderType getEntityCutoutMipped(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getEntityCutoutMipped");
-   }
-   public static net.minecraft.client.renderer.RenderType getText(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getText");
-   }
-   public static net.minecraft.client.renderer.RenderType getTextIntensity(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getTextIntensity");
-   }
-   public static net.minecraft.client.renderer.RenderType getTextPolygonOffset(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getTextPolygonOffset");
-   }
-   public static net.minecraft.client.renderer.RenderType getTextIntensityPolygonOffset(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getTextIntensityPolygonOffset");
-   }
-   public static net.minecraft.client.renderer.RenderType getTextSeeThrough(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getTextSeeThrough");
-   }
-   public static net.minecraft.client.renderer.RenderType getTextIntensitySeeThrough(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getTextIntensitySeeThrough");
-   }
-   public static net.minecraft.client.renderer.RenderType getTranslucentParticlesTarget(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "getTranslucentParticlesTarget");
-   }
-   public net.minecraft.client.renderer.RenderType get() {
-      return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, this, NeoForgeRenderTypes.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes", "get");
+   ITEM_LAYERED_SOLID(() -> getItemLayeredSolid(TextureAtlas.LOCATION_BLOCKS)),
+   ITEM_LAYERED_CUTOUT(() -> getItemLayeredCutout(TextureAtlas.LOCATION_BLOCKS)),
+   ITEM_LAYERED_CUTOUT_MIPPED(() -> getItemLayeredCutoutMipped(TextureAtlas.LOCATION_BLOCKS)),
+   ITEM_LAYERED_TRANSLUCENT(() -> getItemLayeredTranslucent(TextureAtlas.LOCATION_BLOCKS)),
+   ITEM_UNSORTED_TRANSLUCENT(() -> getUnsortedTranslucent(TextureAtlas.LOCATION_BLOCKS)),
+   ITEM_UNLIT_TRANSLUCENT(() -> getUnlitTranslucent(TextureAtlas.LOCATION_BLOCKS)),
+   ITEM_UNSORTED_UNLIT_TRANSLUCENT(() -> getUnlitTranslucent(TextureAtlas.LOCATION_BLOCKS, false)),
+   TRANSLUCENT_ON_PARTICLES_TARGET(() -> getTranslucentParticlesTarget(TextureAtlas.LOCATION_BLOCKS));
+
+   public static boolean enableTextTextureLinearFiltering = false;
+   private final Supplier<RenderType> renderTypeSupplier;
+
+   NeoForgeRenderTypes(Supplier<RenderType> renderTypeSupplier) {
+      this.renderTypeSupplier = renderTypeSupplier;
    }
 
-   static class CustomizableTextureState extends net.minecraft.client.renderer.RenderStateShard.TextureStateShard {
-      private java.util.function.BooleanSupplier blurSupplier;
-      private java.util.function.BooleanSupplier mipmapSupplier;
-      private CustomizableTextureState(net.minecraft.resources.ResourceLocation p0, java.util.function.BooleanSupplier p1, java.util.function.BooleanSupplier p2) {
-         super((net.minecraft.resources.ResourceLocation)null, false, false);
-         this.blurSupplier = p1;
-         this.mipmapSupplier = p2;
-      }
-      public void setupRenderState() {
-      }
+   public static RenderType getItemLayeredSolid(ResourceLocation texture) {
+      return RenderType.entitySolid(texture);
    }
 
-   static class Internal {
-      private static final net.minecraft.client.renderer.RenderStateShard.ShaderStateShard RENDERTYPE_ENTITY_TRANSLUCENT_UNLIT_SHADER = null;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> UNSORTED_TRANSLUCENT;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> UNLIT_TRANSLUCENT_SORTED;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> UNLIT_TRANSLUCENT_UNSORTED;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> LAYERED_ITEM_SOLID;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> LAYERED_ITEM_CUTOUT;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> LAYERED_ITEM_CUTOUT_MIPPED;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> LAYERED_ITEM_TRANSLUCENT;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> TEXT;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> TEXT_INTENSITY;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> TEXT_POLYGON_OFFSET;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> TEXT_INTENSITY_POLYGON_OFFSET;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> TEXT_SEETHROUGH;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> TEXT_INTENSITY_SEETHROUGH;
-      public static java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> TRANSLUCENT_PARTICLES_TARGET;
-      private Internal() {
-      }
-      private static net.minecraft.client.renderer.RenderType unsortedTranslucent(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "unsortedTranslucent");
-      }
-      private static net.minecraft.client.renderer.RenderType unlitTranslucent(net.minecraft.resources.ResourceLocation p0, boolean p1) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "unlitTranslucent");
-      }
-      private static net.minecraft.client.renderer.RenderType layeredItemSolid(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "layeredItemSolid");
-      }
-      private static net.minecraft.client.renderer.RenderType layeredItemCutout(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "layeredItemCutout");
-      }
-      private static net.minecraft.client.renderer.RenderType layeredItemCutoutMipped(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "layeredItemCutoutMipped");
-      }
-      private static net.minecraft.client.renderer.RenderType layeredItemTranslucent(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "layeredItemTranslucent");
-      }
-      private static net.minecraft.client.renderer.RenderType getText(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "getText");
-      }
-      private static net.minecraft.client.renderer.RenderType getTextIntensity(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "getTextIntensity");
-      }
-      private static net.minecraft.client.renderer.RenderType getTextPolygonOffset(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "getTextPolygonOffset");
-      }
-      private static net.minecraft.client.renderer.RenderType getTextIntensityPolygonOffset(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "getTextIntensityPolygonOffset");
-      }
-      private static net.minecraft.client.renderer.RenderType getTextSeeThrough(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "getTextSeeThrough");
-      }
-      private static net.minecraft.client.renderer.RenderType getTextIntensitySeeThrough(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "getTextIntensitySeeThrough");
-      }
-      private static net.minecraft.client.renderer.RenderType getTranslucentParticlesTarget(net.minecraft.resources.ResourceLocation p0) {
-         return (net.minecraft.client.renderer.RenderType)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.RenderType.class, null, NeoForgeRenderTypes.Internal.class, "net/neoforged/neoforge/client/NeoForgeRenderTypes$Internal", "getTranslucentParticlesTarget");
-      }
+   public static RenderType getItemLayeredCutout(ResourceLocation texture) {
+      return RenderType.entityCutout(texture);
+   }
+
+   public static RenderType getItemLayeredCutoutMipped(ResourceLocation texture) {
+      return RenderType.entitySmoothCutout(texture);
+   }
+
+   public static RenderType getItemLayeredTranslucent(ResourceLocation texture) {
+      return RenderType.entityTranslucentCull(texture);
+   }
+
+   public static RenderType getUnsortedTranslucent(ResourceLocation texture) {
+      return RenderType.entityTranslucent(texture);
+   }
+
+   public static RenderType getUnlitTranslucent(ResourceLocation texture) {
+      return getUnlitTranslucent(texture, true);
+   }
+
+   public static RenderType getUnlitTranslucent(ResourceLocation texture, boolean sorted) {
+      return RenderType.entityTranslucentEmissive(texture);
+   }
+
+   public static RenderType getEntityCutoutMipped(ResourceLocation texture) {
+      return RenderType.entitySmoothCutout(texture);
+   }
+
+   public static RenderType getText(ResourceLocation texture) {
+      return RenderType.text(texture);
+   }
+
+   public static RenderType getTextIntensity(ResourceLocation texture) {
+      return RenderType.textIntensity(texture);
+   }
+
+   public static RenderType getTextPolygonOffset(ResourceLocation texture) {
+      return RenderType.textPolygonOffset(texture);
+   }
+
+   public static RenderType getTextIntensityPolygonOffset(ResourceLocation texture) {
+      return RenderType.textIntensityPolygonOffset(texture);
+   }
+
+   public static RenderType getTextSeeThrough(ResourceLocation texture) {
+      return RenderType.textSeeThrough(texture);
+   }
+
+   public static RenderType getTextIntensitySeeThrough(ResourceLocation texture) {
+      return RenderType.textIntensitySeeThrough(texture);
+   }
+
+   public static RenderType getTranslucentParticlesTarget(ResourceLocation texture) {
+      return RenderType.itemEntityTranslucentCull(texture);
+   }
+
+   public RenderType get() {
+      return this.renderTypeSupplier.get();
    }
 }

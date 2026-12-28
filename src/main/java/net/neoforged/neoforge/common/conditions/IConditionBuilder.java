@@ -7,15 +7,15 @@ import net.minecraft.world.item.Item;
 
 public interface IConditionBuilder {
    default ICondition and(ICondition... values) {
-      return new NeoForgeConditions.AndCondition(List.of(values));
+      return new AndCondition(List.of(values));
    }
 
    default ICondition FALSE() {
-      return NeoForgeConditions.FalseCondition.INSTANCE;
+      return FalseCondition.INSTANCE;
    }
 
    default ICondition TRUE() {
-      return NeoForgeConditions.TrueCondition.INSTANCE;
+      return TrueCondition.INSTANCE;
    }
 
    default ICondition not(ICondition value) {
@@ -23,11 +23,11 @@ public interface IConditionBuilder {
    }
 
    default ICondition or(ICondition... values) {
-      return new NeoForgeConditions.OrCondition(List.of(values));
+      return new OrCondition(List.of(values));
    }
 
    default ICondition itemExists(String namespace, String path) {
-      return new NeoForgeConditions.ItemExistsCondition(namespace, path);
+      return new ItemExistsCondition(namespace, path);
    }
 
    default ICondition modLoaded(String modid) {

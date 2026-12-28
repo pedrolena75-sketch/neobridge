@@ -1,120 +1,178 @@
 package net.neoforged.neoforge.client.gui.widget;
 
-public abstract class ScrollPanel extends net.minecraft.client.gui.components.events.AbstractContainerEventHandler implements net.minecraft.client.gui.components.Renderable,net.minecraft.client.gui.narration.NarratableEntry {
-   private net.minecraft.client.Minecraft client;
-   protected int width;
-   protected int height;
-   protected int top;
-   protected int bottom;
-   protected int right;
-   protected int left;
+import com.mojang.blaze3d.vertex.Tesselator;
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.util.Mth;
+
+/** Painel com barra de deslocamento; o mod so diz a altura do conteudo e desenha-o. */
+public abstract class ScrollPanel extends AbstractContainerEventHandler implements Renderable, NarratableEntry {
+   private static final int BAR_BACKGROUND = 0xFF000000;
+   private static final int BAR_COLOR = 0xFF808080;
+   private static final int BAR_BORDER = 0xFFC0C0C0;
+   private final Minecraft client;
+   protected final int width;
+   protected final int height;
+   protected final int top;
+   protected final int bottom;
+   protected final int right;
+   protected final int left;
    private boolean scrolling;
    protected float scrollDistance;
-   protected boolean captureMouse;
-   protected int border;
-   private int barWidth;
-   private int barLeft;
-   private int barBgColor;
-   private int barColor;
-   private int barBorderColor;
-   public ScrollPanel(net.minecraft.client.Minecraft p0, int p1, int p2, int p3, int p4) {
-      this.client = p0;
-      this.width = p1;
-      this.height = p2;
-      this.top = p3;
-      this.bottom = p4;
-      this.right = 0;
-      this.left = 0;
-      this.border = 0;
-      this.barWidth = 0;
-      this.barLeft = 0;
-      this.barBgColor = 0;
-      this.barColor = 0;
-      this.barBorderColor = 0;
+   protected boolean captureMouse = true;
+   protected final int border;
+   private final int barWidth;
+   private final int barLeft;
+   private final int barBgColor;
+   private final int barColor;
+   private final int barBorderColor;
+
+   public ScrollPanel(Minecraft client, int width, int height, int top, int left) {
+      this(client, width, height, top, left, 4);
    }
-   public ScrollPanel(net.minecraft.client.Minecraft p0, int p1, int p2, int p3, int p4, int p5) {
-      this.client = p0;
-      this.width = p1;
-      this.height = p2;
-      this.top = p3;
-      this.bottom = p4;
-      this.right = p5;
-      this.left = 0;
-      this.border = 0;
-      this.barWidth = 0;
-      this.barLeft = 0;
-      this.barBgColor = 0;
-      this.barColor = 0;
-      this.barBorderColor = 0;
+
+   public ScrollPanel(Minecraft client, int width, int height, int top, int left, int border) {
+      this(client, width, height, top, left, border, 6);
    }
-   public ScrollPanel(net.minecraft.client.Minecraft p0, int p1, int p2, int p3, int p4, int p5, int p6) {
-      this.client = p0;
-      this.width = p1;
-      this.height = p2;
-      this.top = p3;
-      this.bottom = p4;
-      this.right = p5;
-      this.left = p6;
-      this.border = 0;
-      this.barWidth = 0;
-      this.barLeft = 0;
-      this.barBgColor = 0;
-      this.barColor = 0;
-      this.barBorderColor = 0;
+
+   public ScrollPanel(Minecraft client, int width, int height, int top, int left, int border, int barWidth) {
+      this(client, width, height, top, left, border, barWidth, BAR_BACKGROUND, BAR_COLOR, BAR_BORDER);
    }
-   public ScrollPanel(net.minecraft.client.Minecraft p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9) {
-      this.client = p0;
-      this.width = p1;
-      this.height = p2;
-      this.top = p3;
-      this.bottom = p4;
-      this.right = p5;
-      this.left = p6;
-      this.border = p7;
-      this.barWidth = p8;
-      this.barLeft = p9;
-      this.barBgColor = 0;
-      this.barColor = 0;
-      this.barBorderColor = 0;
+
+   public ScrollPanel(
+      Minecraft client, int width, int height, int top, int left, int border, int barWidth, int barBgColor, int barColor, int barBorderColor
+   ) {
+      this.client = client;
+      this.width = width;
+      this.height = height;
+      this.top = top;
+      this.left = left;
+      this.bottom = top + height;
+      this.right = left + width;
+      this.border = border;
+      this.barWidth = barWidth;
+      this.barLeft = this.right - barWidth;
+      this.barBgColor = barBgColor;
+      this.barColor = barColor;
+      this.barBorderColor = barBorderColor;
    }
+
    protected abstract int getContentHeight();
-   protected void drawBackground(net.minecraft.client.gui.GuiGraphics p0, com.mojang.blaze3d.vertex.Tesselator p1, float p2) {
+
+   protected void drawBackground(GuiGraphics graphics, Tesselator tess, float partialTick) {
+      if (this.client.level != null) {
+         this.drawGradientRect(graphics, this.left, this.top, this.right, this.bottom, 0xC0101010, 0xD0101010);
+      } else {
+         graphics.fill(this.left, this.top, this.right, this.bottom, 0xFF202020);
+      }
    }
-   protected abstract void drawPanel(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, com.mojang.blaze3d.vertex.Tesselator p3, int p4, int p5);
-   protected boolean clickPanel(double p0, double p1, int p2) {
+
+   /** @param relativeY onde comeca o conteudo, ja com o deslocamento */
+   protected abstract void drawPanel(GuiGraphics graphics, int entryRight, int relativeY, Tesselator tess, int mouseX, int mouseY);
+
+   protected boolean clickPanel(double mouseX, double mouseY, int button) {
       return false;
    }
+
    private int getMaxScroll() {
-      return 0;
+      return this.getContentHeight() - (this.height - this.border);
    }
+
    private void applyScrollLimits() {
+      this.scrollDistance = Mth.clamp(this.scrollDistance, 0.0F, Math.max(0, this.getMaxScroll()));
    }
-   public boolean mouseScrolled(double p0, double p1, double p2, double p3) {
-      return false;
+
+   @Override
+   public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+      if (scrollY == 0.0) {
+         return false;
+      }
+      this.scrollDistance = (float)(this.scrollDistance - scrollY * this.getScrollAmount());
+      this.applyScrollLimits();
+      return true;
    }
+
    protected int getScrollAmount() {
-      return 0;
+      return 20;
    }
-   public boolean isMouseOver(double p0, double p1) {
-      return false;
+
+   @Override
+   public boolean isMouseOver(double mouseX, double mouseY) {
+      return mouseX >= this.left && mouseX <= this.right && mouseY >= this.top && mouseY <= this.bottom;
    }
-   public boolean mouseClicked(double p0, double p1, int p2) {
-      return false;
+
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      if (super.mouseClicked(mouseX, mouseY, button)) {
+         return true;
+      }
+      boolean inside = this.isMouseOver(mouseX, mouseY);
+      this.scrolling = button == 0 && inside && mouseX >= this.barLeft && mouseX < this.right;
+      if (this.scrolling) {
+         return true;
+      }
+      double contentY = mouseY - this.top + (int)this.scrollDistance - this.border;
+      return inside && contentY >= 0.0 && this.clickPanel(mouseX - this.left, contentY, button);
    }
-   public boolean mouseReleased(double p0, double p1, int p2) {
-      return false;
+
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      if (super.mouseReleased(mouseX, mouseY, button)) {
+         return true;
+      }
+      boolean wasScrolling = this.scrolling;
+      this.scrolling = false;
+      return wasScrolling;
    }
+
    private int getBarHeight() {
-      return 0;
+      int proportional = this.height * this.height / Math.max(1, this.getContentHeight());
+      return Mth.clamp(proportional, Math.min(32, this.height), Math.max(Math.min(32, this.height), this.height - this.border * 2));
    }
-   public boolean mouseDragged(double p0, double p1, int p2, double p3, double p4) {
-      return false;
+
+   @Override
+   public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+      if (!this.scrolling) {
+         return false;
+      }
+      int track = Math.max(1, this.height - this.getBarHeight());
+      this.scrollDistance = (float)(this.scrollDistance + this.getMaxScroll() * dragY / track);
+      this.applyScrollLimits();
+      return true;
    }
-   public void render(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, float p3) {
+
+   @Override
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+      // o conteudo pode ter encolhido desde o ultimo deslocamento
+      this.applyScrollLimits();
+      Tesselator tess = Tesselator.getInstance();
+      graphics.enableScissor(this.left, this.top, this.right, this.bottom);
+      this.drawBackground(graphics, tess, partialTick);
+      this.drawPanel(graphics, this.right, this.top + this.border - (int)this.scrollDistance, tess, mouseX, mouseY);
+
+      int maxScroll = this.getMaxScroll();
+      if (maxScroll > 0) {
+         int barHeight = this.getBarHeight();
+         int barTop = this.top + (int)(this.scrollDistance * (this.height - barHeight) / maxScroll);
+         graphics.fill(this.barLeft, this.top, this.right, this.bottom, this.barBgColor);
+         graphics.fill(this.barLeft, barTop, this.right, barTop + barHeight, this.barColor);
+         graphics.fill(this.barLeft, barTop, this.right - 1, barTop + barHeight - 1, this.barBorderColor);
+      }
+      graphics.disableScissor();
    }
-   protected void drawGradientRect(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, int p3, int p4, int p5, int p6) {
+
+   protected void drawGradientRect(GuiGraphics graphics, int left, int top, int right, int bottom, int color1, int color2) {
+      graphics.fillGradient(left, top, right, bottom, color1, color2);
    }
-   public java.util.List<? extends net.minecraft.client.gui.components.events.GuiEventListener> children() {
-      return (java.util.List<? extends net.minecraft.client.gui.components.events.GuiEventListener>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ScrollPanel.class, "net/neoforged/neoforge/client/gui/widget/ScrollPanel", "children");
+
+   @Override
+   public List<? extends GuiEventListener> children() {
+      return Collections.emptyList();
    }
 }

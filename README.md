@@ -166,3 +166,12 @@ The jar lands in `build/libs/`. Needs a JDK 21.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Credits
+
+The API that NeoBridge emulates was designed by [NeoForge](https://github.com/neoforged/NeoForge) and
+[Minecraft Forge](https://github.com/MinecraftForge/MinecraftForge) (both LGPL 2.1). NeoBridge is not
+affiliated with either project. See [NOTICE](NOTICE).
+
+A API que o NeoBridge emula foi criada pelo NeoForge e pelo Minecraft Forge (ambos LGPL 2.1). O NeoBridge
+não está ligado a nenhum dos dois projetos.

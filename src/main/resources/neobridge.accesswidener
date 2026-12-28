@@ -475,3 +475,15 @@ accessible	field	net/minecraft/data/tags/TagsProvider$TagAppender	builder	Lnet/m
 accessible	field	net/minecraft/data/loot/LootTableProvider	subProviders	Ljava/util/List;
 accessible	field	net/minecraft/world/item/crafting/Ingredient	values	[Lnet/minecraft/world/item/crafting/Ingredient$Value;
 accessible	class	net/minecraft/world/level/block/entity/BlockEntity$DataComponentInput
+accessible	field	net/minecraft/client/gui/components/Button$Builder	message	Lnet/minecraft/network/chat/Component;
+accessible	field	net/minecraft/client/gui/components/Button$Builder	onPress	Lnet/minecraft/client/gui/components/Button$OnPress;
+accessible	field	net/minecraft/client/gui/components/Button$Builder	tooltip	Lnet/minecraft/client/gui/components/Tooltip;
+accessible	field	net/minecraft/client/gui/components/Button$Builder	x	I
+accessible	field	net/minecraft/client/gui/components/Button$Builder	y	I
+accessible	field	net/minecraft/client/gui/components/Button$Builder	width	I
+accessible	field	net/minecraft/client/gui/components/Button$Builder	height	I
+accessible	field	net/minecraft/client/gui/components/Button$Builder	createNarration	Lnet/minecraft/client/gui/components/Button$CreateNarration;
+accessible	field	net/minecraft/world/entity/ai/attributes/AttributeSupplier	instances	Ljava/util/Map;
+accessible	method	net/minecraft/world/entity/ai/attributes/AttributeSupplier	<init>	(Ljava/util/Map;)V
+accessible	field	net/minecraft/world/level/storage/loot/LootTable	pools	Ljava/util/List;
+mutable	field	net/minecraft/world/level/storage/loot/LootTable	pools	Ljava/util/List;

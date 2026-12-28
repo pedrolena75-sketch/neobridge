@@ -1,7 +1,10 @@
 package net.neoforged.neoforge.items.wrapper;
 
-public class EntityHandsInvWrapper extends net.neoforged.neoforge.items.wrapper.EntityEquipmentInvWrapper {
-   public EntityHandsInvWrapper(net.minecraft.world.entity.LivingEntity p0) {
-      super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.entity.EquipmentSlot.Type)null);
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+
+public class EntityHandsInvWrapper extends EntityEquipmentInvWrapper {
+   public EntityHandsInvWrapper(LivingEntity entity) {
+      super(entity, EquipmentSlot.Type.HAND);
    }
 }

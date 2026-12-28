@@ -11,8 +11,10 @@ import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.world.BiomeModifier;
+import net.neoforged.neoforge.common.world.StructureModifier;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredientType;
+import net.neoforged.neoforge.registries.holdersets.HolderSetType;
 
 public final class NeoForgeRegistries {
    public static final Registry<AttachmentType<?>> ATTACHMENT_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES);
@@ -27,6 +29,11 @@ public final class NeoForgeRegistries {
    );
    public static final Registry<FluidType> FLUID_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.FLUID_TYPES);
    public static final Registry<EntityDataSerializer<?>> ENTITY_DATA_SERIALIZERS = ExtraRegistries.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS);
+
+   public static final Registry<HolderSetType> HOLDER_SET_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.HOLDER_SET_TYPES);
+   public static final Registry<MapCodec<? extends StructureModifier>> STRUCTURE_MODIFIER_SERIALIZERS = ExtraRegistries.create(
+      NeoForgeRegistries.Keys.STRUCTURE_MODIFIER_SERIALIZERS
+   );
 
    private NeoForgeRegistries() {
    }
@@ -59,6 +66,10 @@ public final class NeoForgeRegistries {
       public static final ResourceKey<Registry<BiomeModifier>> BIOME_MODIFIERS = key("biome_modifier");
       public static final ResourceKey<Registry<FluidType>> FLUID_TYPES = key("fluid_type");
       public static final ResourceKey<Registry<EntityDataSerializer<?>>> ENTITY_DATA_SERIALIZERS = key("entity_data_serializers");
+
+      public static final ResourceKey<Registry<HolderSetType>> HOLDER_SET_TYPES = key("holder_set_type");
+      public static final ResourceKey<Registry<MapCodec<? extends StructureModifier>>> STRUCTURE_MODIFIER_SERIALIZERS = key("structure_modifier_serializers");
+      public static final ResourceKey<Registry<StructureModifier>> STRUCTURE_MODIFIERS = key("structure_modifier");
 
       private Keys() {
       }

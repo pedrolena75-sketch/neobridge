@@ -27,7 +27,7 @@ public class UseItemOnBlockEvent extends net.neoforged.bus.api.Event implements 
       return this.hand;
    }
    public net.minecraft.world.item.ItemStack getItemStack() {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, UseItemOnBlockEvent.class, "net/neoforged/neoforge/event/entity/player/UseItemOnBlockEvent", "getItemStack");
+      return this.heldItem;
    }
    public net.minecraft.core.BlockPos getPos() {
       return this.pos;
@@ -39,15 +39,17 @@ public class UseItemOnBlockEvent extends net.neoforged.bus.api.Event implements 
       return this.level;
    }
    public net.minecraft.world.item.context.UseOnContext getUseOnContext() {
-      return (net.minecraft.world.item.context.UseOnContext)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.context.UseOnContext.class, this, UseItemOnBlockEvent.class, "net/neoforged/neoforge/event/entity/player/UseItemOnBlockEvent", "getUseOnContext");
+      return this.context;
    }
    public net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent.UsePhase getUsePhase() {
       return this.usePhase;
    }
    public net.neoforged.fml.LogicalSide getSide() {
-      return (net.neoforged.fml.LogicalSide)dev.neobridge.runtime.LateLink.stub(net.neoforged.fml.LogicalSide.class, this, UseItemOnBlockEvent.class, "net/neoforged/neoforge/event/entity/player/UseItemOnBlockEvent", "getSide");
+      return this.level.isClientSide ? net.neoforged.fml.LogicalSide.CLIENT : net.neoforged.fml.LogicalSide.SERVER;
    }
    public void cancelWithResult(net.minecraft.world.ItemInteractionResult p0) {
+      this.cancellationResult = p0;
+      this.setCanceled(true);
    }
    public net.minecraft.world.ItemInteractionResult getCancellationResult() {
       return this.cancellationResult;

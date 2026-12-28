@@ -197,6 +197,38 @@ final class ApiIndex {
          || name.startsWith("com/google/") || name.startsWith("org/joml/") || name.startsWith("io/netty/") || name.startsWith("org/apache/commons/");
    }
 
+   /**
+    * O nome com que um mixin do NeoBridge junta este metodo a alguma destas classes do jogo, ou null. Quando o jogo ja
+    * tem outro metodo com esse nome (o renderArmorPiece com menos argumentos), o do NeoBridge chama-se neobridge$nome.
+    */
+   static String injected(List<String> owners, String name, String desc) {
+      for (String owner : owners) {
+         Set<String> members = injectedMembers.getOrDefault(owner, Set.of());
+         for (String candidate : List.of("neobridge$" + name, name)) {
+            if (members.contains(candidate + desc)) {
+               return candidate;
+            }
+         }
+      }
+
+      return null;
+   }
+
+   /** Superclasse e interfaces de uma classe da API que o NeoBridge fornece, ou null se nao se sabe. */
+   static String[] parents(String name) {
+      Info info = enabled ? info(name) : null;
+      if (info == null || info == EMPTY_NEOFORGE) {
+         return null;
+      }
+
+      List<String> out = new ArrayList<>(List.of(info.interfaces()));
+      if (info.superName() != null) {
+         out.add(0, info.superName());
+      }
+
+      return out.toArray(String[]::new);
+   }
+
    /** Membros declarados (nome+descritor; campos com ":") de uma classe conhecida, ou null se nao se sabe. */
    static Set<String> members(String owner) {
       Info info = info(owner);

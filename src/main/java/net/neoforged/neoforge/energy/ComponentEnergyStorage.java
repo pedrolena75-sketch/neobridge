@@ -1,50 +1,80 @@
 package net.neoforged.neoforge.energy;
 
-public class ComponentEnergyStorage implements net.neoforged.neoforge.energy.IEnergyStorage {
-   protected net.neoforged.neoforge.common.MutableDataComponentHolder parent;
-   protected net.minecraft.core.component.DataComponentType<java.lang.Integer> energyComponent;
-   protected int capacity;
-   protected int maxReceive;
-   protected int maxExtract;
-   public ComponentEnergyStorage(net.neoforged.neoforge.common.MutableDataComponentHolder p0, net.minecraft.core.component.DataComponentType<java.lang.Integer> p1, int p2, int p3, int p4) {
-      this.parent = p0;
-      this.energyComponent = p1;
-      this.capacity = p2;
-      this.maxReceive = p3;
-      this.maxExtract = p4;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.util.Mth;
+import net.neoforged.neoforge.common.MutableDataComponentHolder;
+
+/** Energia guardada num componente de item (baterias, ferramentas eletricas). */
+public class ComponentEnergyStorage implements IEnergyStorage {
+   protected final MutableDataComponentHolder parent;
+   protected final DataComponentType<Integer> energyComponent;
+   protected final int capacity;
+   protected final int maxReceive;
+   protected final int maxExtract;
+
+   public ComponentEnergyStorage(MutableDataComponentHolder parent, DataComponentType<Integer> energyComponent, int capacity, int maxReceive, int maxExtract) {
+      this.parent = parent;
+      this.energyComponent = energyComponent;
+      this.capacity = capacity;
+      this.maxReceive = maxReceive;
+      this.maxExtract = maxExtract;
    }
-   public ComponentEnergyStorage(net.neoforged.neoforge.common.MutableDataComponentHolder p0, net.minecraft.core.component.DataComponentType<java.lang.Integer> p1, int p2, int p3) {
-      this.parent = p0;
-      this.energyComponent = p1;
-      this.capacity = p2;
-      this.maxReceive = p3;
-      this.maxExtract = 0;
+
+   public ComponentEnergyStorage(MutableDataComponentHolder parent, DataComponentType<Integer> energyComponent, int capacity, int maxTransfer) {
+      this(parent, energyComponent, capacity, maxTransfer, maxTransfer);
    }
-   public ComponentEnergyStorage(net.neoforged.neoforge.common.MutableDataComponentHolder p0, net.minecraft.core.component.DataComponentType<java.lang.Integer> p1, int p2) {
-      this.parent = p0;
-      this.energyComponent = p1;
-      this.capacity = p2;
-      this.maxReceive = 0;
-      this.maxExtract = 0;
+
+   public ComponentEnergyStorage(MutableDataComponentHolder parent, DataComponentType<Integer> energyComponent, int capacity) {
+      this(parent, energyComponent, capacity, capacity);
    }
-   public int receiveEnergy(int p0, boolean p1) {
-      return 0;
+
+   @Override
+   public int receiveEnergy(int toReceive, boolean simulate) {
+      if (!this.canReceive() || toReceive <= 0) {
+         return 0;
+      }
+      int energy = this.getEnergyStored();
+      int received = Mth.clamp(this.capacity - energy, 0, Math.min(this.maxReceive, toReceive));
+      if (!simulate && received > 0) {
+         this.setEnergy(energy + received);
+      }
+      return received;
    }
-   public int extractEnergy(int p0, boolean p1) {
-      return 0;
+
+   @Override
+   public int extractEnergy(int toExtract, boolean simulate) {
+      if (!this.canExtract() || toExtract <= 0) {
+         return 0;
+      }
+      int energy = this.getEnergyStored();
+      int extracted = Math.min(energy, Math.min(this.maxExtract, toExtract));
+      if (!simulate && extracted > 0) {
+         this.setEnergy(energy - extracted);
+      }
+      return extracted;
    }
+
+   @Override
    public int getEnergyStored() {
-      return 0;
+      return Mth.clamp(this.parent.getOrDefault(this.energyComponent, 0), 0, this.capacity);
    }
+
+   @Override
    public int getMaxEnergyStored() {
-      return 0;
+      return this.capacity;
    }
+
+   @Override
    public boolean canExtract() {
-      return false;
+      return this.maxExtract > 0;
    }
+
+   @Override
    public boolean canReceive() {
-      return false;
+      return this.maxReceive > 0;
    }
-   protected void setEnergy(int p0) {
+
+   protected void setEnergy(int energy) {
+      this.parent.set(this.energyComponent, Mth.clamp(energy, 0, this.capacity));
    }
 }

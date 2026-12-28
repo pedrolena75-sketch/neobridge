@@ -22,4 +22,8 @@ public final class ResourcePackLoader {
    public static Optional<Pack.ResourcesSupplier> getPackFor(String modId) {
       return Optional.ofNullable(net.neoforged.fml.ModList.get().getModFileById(modId)).map(ResourcePackLoader::createPackForMod);
    }
+
+   /** Nada a fazer: o PackRepositoryMixin ja poe os packs dos mods em todos os PackRepository que se criem. */
+   public static void populatePackRepository(net.minecraft.server.packs.repository.PackRepository resourcePacks, net.minecraft.server.packs.PackType packType, boolean trusted) {
+   }
 }

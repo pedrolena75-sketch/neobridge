@@ -1,23 +1,39 @@
 package net.neoforged.neoforge.event.entity.player;
 
-public class ItemFishedEvent extends net.neoforged.neoforge.event.entity.player.PlayerEvent implements net.neoforged.bus.api.ICancellableEvent {
-   private net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> stacks;
-   private net.minecraft.world.entity.projectile.FishingHook hook;
+import com.google.common.base.Preconditions;
+import java.util.List;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.ICancellableEvent;
+
+/** Um jogador pescou alguma coisa. Cancelado, nao cai nada. */
+public class ItemFishedEvent extends PlayerEvent implements ICancellableEvent {
+   private final NonNullList<ItemStack> stacks = NonNullList.create();
+   private final FishingHook hook;
    private int rodDamage;
-   public ItemFishedEvent(java.util.List<net.minecraft.world.item.ItemStack> p0, int p1, net.minecraft.world.entity.projectile.FishingHook p2) {
-      super((net.minecraft.world.entity.player.Player)null);
-      this.stacks = null;
-      this.hook = p2;
+
+   public ItemFishedEvent(List<ItemStack> stacks, int rodDamage, FishingHook hook) {
+      super(hook.getPlayerOwner());
+      this.stacks.addAll(stacks);
+      this.rodDamage = rodDamage;
+      this.hook = hook;
    }
+
    public int getRodDamage() {
       return this.rodDamage;
    }
-   public void damageRodBy(int p0) {
+
+   public void damageRodBy(int rodDamage) {
+      Preconditions.checkArgument(rodDamage >= 0);
+      this.rodDamage = rodDamage;
    }
-   public net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> getDrops() {
-      return (net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.NonNullList.class, this, ItemFishedEvent.class, "net/neoforged/neoforge/event/entity/player/ItemFishedEvent", "getDrops");
+
+   public NonNullList<ItemStack> getDrops() {
+      return this.stacks;
    }
-   public net.minecraft.world.entity.projectile.FishingHook getHookEntity() {
-      return (net.minecraft.world.entity.projectile.FishingHook)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.projectile.FishingHook.class, this, ItemFishedEvent.class, "net/neoforged/neoforge/event/entity/player/ItemFishedEvent", "getHookEntity");
+
+   public FishingHook getHookEntity() {
+      return this.hook;
    }
 }

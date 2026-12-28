@@ -10,8 +10,10 @@ public class PlayerNegotiationEvent extends net.neoforged.bus.api.Event {
       this.futures = p2;
    }
    public void enqueueWork(java.lang.Runnable p0) {
+      this.enqueueWork(java.util.concurrent.CompletableFuture.runAsync(p0));
    }
    public void enqueueWork(java.util.concurrent.Future<java.lang.Void> p0) {
+      this.futures.add(p0);
    }
    public net.minecraft.network.Connection getConnection() {
       return this.connection;

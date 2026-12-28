@@ -21,19 +21,19 @@ public class NetworkComponentNegotiator {
          this.failureReason = p1;
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NetworkComponentNegotiator.ComponentNegotiationResult.class, "net/neoforged/neoforge/network/negotiation/NetworkComponentNegotiator$ComponentNegotiationResult", "toString");
+         return "ComponentNegotiationResult[success=" + this.success + ", failureReason=" + this.failureReason + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.success, this.failureReason);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof ComponentNegotiationResult other && java.util.Objects.equals(this.success, other.success) && java.util.Objects.equals(this.failureReason, other.failureReason);
       }
       public boolean success() {
-         return false;
+         return this.success;
       }
       public net.minecraft.network.chat.Component failureReason() {
-         return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, NetworkComponentNegotiator.ComponentNegotiationResult.class, "net/neoforged/neoforge/network/negotiation/NetworkComponentNegotiator$ComponentNegotiationResult", "failureReason");
+         return this.failureReason;
       }
    }
 }

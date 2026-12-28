@@ -15,15 +15,15 @@ public final class ModdedNetworkQueryPayload implements net.minecraft.network.pr
       return (net.neoforged.neoforge.network.payload.ModdedNetworkQueryPayload)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.payload.ModdedNetworkQueryPayload.class, null, ModdedNetworkQueryPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryPayload", "fromRegistry");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkQueryPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryPayload", "toString");
+      return "ModdedNetworkQueryPayload[queries=" + this.queries + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.queries);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof ModdedNetworkQueryPayload other && java.util.Objects.equals(this.queries, other.queries);
    }
    public java.util.Map<net.minecraft.network.ConnectionProtocol, java.util.Set<net.neoforged.neoforge.network.payload.ModdedNetworkQueryComponent>> queries() {
-      return (java.util.Map<net.minecraft.network.ConnectionProtocol, java.util.Set<net.neoforged.neoforge.network.payload.ModdedNetworkQueryComponent>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, ModdedNetworkQueryPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryPayload", "queries");
+      return this.queries;
    }
 }

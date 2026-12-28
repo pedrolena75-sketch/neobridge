@@ -19,15 +19,15 @@ public final class NetworkPayloadSetup {
       return (net.neoforged.neoforge.network.registration.NetworkPayloadSetup)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.registration.NetworkPayloadSetup.class, null, NetworkPayloadSetup.class, "net/neoforged/neoforge/network/registration/NetworkPayloadSetup", "from");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NetworkPayloadSetup.class, "net/neoforged/neoforge/network/registration/NetworkPayloadSetup", "toString");
+      return "NetworkPayloadSetup[channels=" + this.channels + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.channels);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof NetworkPayloadSetup other && java.util.Objects.equals(this.channels, other.channels);
    }
    public java.util.Map<net.minecraft.network.ConnectionProtocol, java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.network.registration.NetworkChannel>> channels() {
-      return (java.util.Map<net.minecraft.network.ConnectionProtocol, java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.network.registration.NetworkChannel>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, NetworkPayloadSetup.class, "net/neoforged/neoforge/network/registration/NetworkPayloadSetup", "channels");
+      return this.channels;
    }
 }

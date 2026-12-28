@@ -1,19 +1,44 @@
 package net.neoforged.neoforge.common.loot;
 
-public class AddTableLootModifier extends net.neoforged.neoforge.common.loot.LootModifier {
-   public static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.loot.AddTableLootModifier> CODEC = null;
-   private net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table;
-   public AddTableLootModifier(net.minecraft.world.level.storage.loot.predicates.LootItemCondition[] p0, net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> p1) {
-      super((net.minecraft.world.level.storage.loot.predicates.LootItemCondition[])null);
-      this.table = p1;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+/** Junta ao loot o resultado de outra tabela ("neoforge:add_table" nos datapacks). */
+public class AddTableLootModifier extends LootModifier {
+   public static final MapCodec<AddTableLootModifier> CODEC = RecordCodecBuilder.mapCodec(
+      i -> LootModifier.codecStart(i)
+         .and(ResourceKey.codec(Registries.LOOT_TABLE).fieldOf("table").forGetter(AddTableLootModifier::table))
+         .apply(i, AddTableLootModifier::new)
+   );
+   private final ResourceKey<LootTable> table;
+
+   public AddTableLootModifier(LootItemCondition[] conditions, ResourceKey<LootTable> table) {
+      super(conditions);
+      this.table = table;
    }
-   public net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table() {
-      return (net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceKey.class, this, AddTableLootModifier.class, "net/neoforged/neoforge/common/loot/AddTableLootModifier", "table");
+
+   public ResourceKey<LootTable> table() {
+      return this.table;
    }
-   protected it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> doApply(it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack> p0, net.minecraft.world.level.storage.loot.LootContext p1) {
-      return (it.unimi.dsi.fastutil.objects.ObjectArrayList<net.minecraft.world.item.ItemStack>)dev.neobridge.runtime.LateLink.stub(it.unimi.dsi.fastutil.objects.ObjectArrayList.class, this, AddTableLootModifier.class, "net/neoforged/neoforge/common/loot/AddTableLootModifier", "doApply");
+
+   @Override
+   protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
+      // a versao Raw nao volta a passar pelos modificadores, senao isto chamava-se a si mesmo
+      context.getResolver()
+         .get(Registries.LOOT_TABLE, this.table)
+         .ifPresent(extra -> extra.value().getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), generatedLoot::add)));
+      return generatedLoot;
    }
-   public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier> codec() {
-      return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, AddTableLootModifier.class, "net/neoforged/neoforge/common/loot/AddTableLootModifier", "codec");
+
+   @Override
+   public MapCodec<? extends IGlobalLootModifier> codec() {
+      return CODEC;
    }
 }

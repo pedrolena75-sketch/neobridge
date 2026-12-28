@@ -3,6 +3,8 @@ package dev.neobridge.registry;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import dev.neobridge.NeoBridge;
 import java.io.Reader;
@@ -26,7 +28,9 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.ComposterBlock;
+import net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
+import net.neoforged.neoforge.registries.datamaps.DataMapValueRemover;
 import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
 import net.neoforged.neoforge.registries.datamaps.builtin.FurnaceFuel;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
@@ -134,32 +138,72 @@ public final class DataMapLoader implements SimpleSynchronousResourceReloadListe
          if (json.has("values")) {
             for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("values").entrySet()) {
                JsonElement raw = e.getValue();
+               boolean replace = false;
                if (raw.isJsonObject() && raw.getAsJsonObject().has("value")) {
+                  replace = raw.getAsJsonObject().has("replace") && raw.getAsJsonObject().get("replace").getAsBoolean();
                   raw = raw.getAsJsonObject().get("value");
                }
 
                Object value = type.codec().parse(JsonOps.INSTANCE, raw).getOrThrow();
-               if (e.getKey().startsWith("#")) {
-                  values.tags.put(ResourceLocation.parse(e.getKey().substring(1)), value);
-               } else {
-                  values.direct.put(ResourceLocation.parse(e.getKey()), value);
-               }
+               boolean tag = e.getKey().startsWith("#");
+               ResourceLocation key = ResourceLocation.parse(tag ? e.getKey().substring(1) : e.getKey());
+               Map<ResourceLocation, Object> target = tag ? values.tags : values.direct;
+               Object old = replace ? null : target.get(key);
+               target.put(key, old == null ? value : merge(type, source(type, tag, key), old, source(type, tag, key), value));
             }
          }
 
          if (json.has("remove")) {
-            for (JsonElement r : json.getAsJsonArray("remove")) {
-               String key = r.isJsonObject() ? r.getAsJsonObject().get("key").getAsString() : r.getAsString();
-               if (key.startsWith("#")) {
-                  values.tags.remove(ResourceLocation.parse(key.substring(1)));
-               } else {
-                  values.direct.remove(ResourceLocation.parse(key));
+            // lista de chaves, lista de {"key", "remover"}, ou objeto chave -> remover
+            JsonElement remove = json.get("remove");
+            if (remove.isJsonObject()) {
+               for (Map.Entry<String, JsonElement> e : remove.getAsJsonObject().entrySet()) {
+                  remove(type, values, e.getKey(), e.getValue());
+               }
+            } else {
+               for (JsonElement r : remove.getAsJsonArray()) {
+                  if (r.isJsonObject()) {
+                     remove(type, values, r.getAsJsonObject().get("key").getAsString(), r.getAsJsonObject().get("remover"));
+                  } else {
+                     remove(type, values, r.getAsString(), null);
+                  }
                }
             }
          }
       }
 
       return values;
+   }
+
+   private static Either<TagKey<?>, ResourceKey<?>> source(DataMapType<?, ?> type, boolean tag, ResourceLocation key) {
+      return tag ? Either.left(TagKey.create(type.registryKey(), key)) : Either.right(ResourceKey.create(type.registryKey(), key));
+   }
+
+   @SuppressWarnings({"unchecked", "rawtypes"})
+   private static Object merge(DataMapType<?, ?> type, Either first, Object firstValue, Either second, Object secondValue) {
+      return type instanceof AdvancedDataMapType advanced
+         ? advanced.merger().merge(BuiltInRegistries.REGISTRY.get(type.registryKey().location()), first, firstValue, second, secondValue)
+         : secondValue;
+   }
+
+   // shortcut: o remover so atua sobre a mesma chave ou etiqueta que deu o valor, nao sobre um elemento que o recebeu por etiqueta;
+   // passar a resolver elemento a elemento se algum datapack precisar disso.
+   @SuppressWarnings({"unchecked", "rawtypes"})
+   private static void remove(DataMapType<?, ?> type, DataMapLoader.Values values, String rawKey, JsonElement rawRemover) {
+      boolean tag = rawKey.startsWith("#");
+      ResourceLocation key = ResourceLocation.parse(tag ? rawKey.substring(1) : rawKey);
+      Map<ResourceLocation, Object> target = tag ? values.tags : values.direct;
+      Object old = target.get(key);
+      if (old != null && rawRemover != null && type instanceof AdvancedDataMapType advanced) {
+         DataMapValueRemover remover = (DataMapValueRemover)((Codec<?>)advanced.remover()).parse(JsonOps.INSTANCE, rawRemover).getOrThrow();
+         Registry registry = BuiltInRegistries.REGISTRY.get(type.registryKey().location());
+         Object left = remover.remove(old, registry, source(type, tag, key), tag || registry == null ? null : registry.get(key)).orElse(null);
+         if (left != null) {
+            target.put(key, left);
+            return;
+         }
+      }
+      target.remove(key);
    }
 
    @SuppressWarnings("unchecked")
@@ -171,17 +215,24 @@ public final class DataMapLoader implements SimpleSynchronousResourceReloadListe
 
       ResourceLocation id = holder.unwrapKey().map(ResourceKey::location).orElse(null);
       Object direct = id == null ? null : values.direct.get(id);
-      if (direct != null) {
+      if (direct != null && !(type instanceof AdvancedDataMapType)) {
          return (T)direct;
       }
 
+      Object found = null;
+      Either<TagKey<?>, ResourceKey<?>> foundIn = null;
       for (Map.Entry<ResourceLocation, Object> tag : values.tags.entrySet()) {
          if (holder.is(TagKey.create(type.registryKey(), tag.getKey()))) {
-            return (T)tag.getValue();
+            if (!(type instanceof AdvancedDataMapType)) {
+               return (T)tag.getValue();
+            }
+            Either<TagKey<?>, ResourceKey<?>> source = source(type, true, tag.getKey());
+            found = found == null ? tag.getValue() : merge(type, foundIn, found, source, tag.getValue());
+            foundIn = source;
          }
       }
 
-      return null;
+      return (T)(direct == null || found == null ? direct == null ? found : direct : merge(type, foundIn, found, source(type, false, id), direct));
    }
 
    @SuppressWarnings("unchecked")

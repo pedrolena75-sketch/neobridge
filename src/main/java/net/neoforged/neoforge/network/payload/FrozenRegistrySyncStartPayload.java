@@ -11,15 +11,15 @@ public final class FrozenRegistrySyncStartPayload implements net.minecraft.netwo
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.FrozenRegistrySyncStartPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, FrozenRegistrySyncStartPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistrySyncStartPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, FrozenRegistrySyncStartPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistrySyncStartPayload", "toString");
+      return "FrozenRegistrySyncStartPayload[toAccess=" + this.toAccess + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.toAccess);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof FrozenRegistrySyncStartPayload other && java.util.Objects.equals(this.toAccess, other.toAccess);
    }
    public java.util.List<net.minecraft.resources.ResourceLocation> toAccess() {
-      return (java.util.List<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, FrozenRegistrySyncStartPayload.class, "net/neoforged/neoforge/network/payload/FrozenRegistrySyncStartPayload", "toAccess");
+      return this.toAccess;
    }
 }

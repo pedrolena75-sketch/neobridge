@@ -6,8 +6,8 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
    private java.util.HashMap<java.lang.String, net.neoforged.fml.ModContainer> resolved;
    public ModMismatchEvent(net.minecraft.world.level.storage.LevelStorageSource.LevelDirectory p0, java.util.Map<java.lang.String, org.apache.maven.artifact.versioning.ArtifactVersion> p1, java.util.Map<java.lang.String, org.apache.maven.artifact.versioning.ArtifactVersion> p2) {
       this.levelDirectory = p0;
-      this.versionDifferences = null;
-      this.resolved = null;
+      this.versionDifferences = new java.util.HashMap<>();
+      this.resolved = new java.util.HashMap<>();
    }
    public net.minecraft.world.level.storage.LevelStorageSource.LevelDirectory getLevelDirectory() {
       return this.levelDirectory;
@@ -55,22 +55,22 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
          return false;
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "toString");
+         return "MismatchResolutionResult[modid=" + this.modid + ", versionDifference=" + this.versionDifference + ", resolver=" + this.resolver + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.modid, this.versionDifference, this.resolver);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof MismatchResolutionResult other && java.util.Objects.equals(this.modid, other.modid) && java.util.Objects.equals(this.versionDifference, other.versionDifference) && java.util.Objects.equals(this.resolver, other.resolver);
       }
       public java.lang.String modid() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "modid");
+         return this.modid;
       }
       public net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo versionDifference() {
-         return (net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.event.ModMismatchEvent.MismatchedVersionInfo.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "versionDifference");
+         return this.versionDifference;
       }
       public net.neoforged.fml.ModContainer resolver() {
-         return (net.neoforged.fml.ModContainer)dev.neobridge.runtime.LateLink.stub(net.neoforged.fml.ModContainer.class, this, ModMismatchEvent.MismatchResolutionResult.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchResolutionResult", "resolver");
+         return this.resolver;
       }
    }
 
@@ -88,19 +88,19 @@ public class ModMismatchEvent extends net.neoforged.bus.api.Event implements net
          return false;
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModMismatchEvent.MismatchedVersionInfo.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchedVersionInfo", "toString");
+         return "MismatchedVersionInfo[oldVersion=" + this.oldVersion + ", newVersion=" + this.newVersion + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.oldVersion, this.newVersion);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof MismatchedVersionInfo other && java.util.Objects.equals(this.oldVersion, other.oldVersion) && java.util.Objects.equals(this.newVersion, other.newVersion);
       }
       public org.apache.maven.artifact.versioning.ArtifactVersion oldVersion() {
-         return (org.apache.maven.artifact.versioning.ArtifactVersion)dev.neobridge.runtime.LateLink.stub(org.apache.maven.artifact.versioning.ArtifactVersion.class, this, ModMismatchEvent.MismatchedVersionInfo.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchedVersionInfo", "oldVersion");
+         return this.oldVersion;
       }
       public org.apache.maven.artifact.versioning.ArtifactVersion newVersion() {
-         return (org.apache.maven.artifact.versioning.ArtifactVersion)dev.neobridge.runtime.LateLink.stub(org.apache.maven.artifact.versioning.ArtifactVersion.class, this, ModMismatchEvent.MismatchedVersionInfo.class, "net/neoforged/neoforge/event/ModMismatchEvent$MismatchedVersionInfo", "newVersion");
+         return this.newVersion;
       }
    }
 }

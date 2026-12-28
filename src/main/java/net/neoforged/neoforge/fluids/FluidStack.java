@@ -104,12 +104,13 @@ public final class FluidStack implements net.neoforged.neoforge.common.MutableDa
       this.components = components;
    }
 
-   public static FluidStack parse(HolderLookup.Provider lookupProvider, Tag tag) {
-      return CODEC.parse(lookupProvider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag).result().orElse(EMPTY);
+   public static Optional<FluidStack> parse(HolderLookup.Provider lookupProvider, Tag tag) {
+      return CODEC.parse(lookupProvider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag)
+         .resultOrPartial(error -> dev.neobridge.NeoBridge.LOG.error("Fluido guardado que nao se consegue ler: {}", error));
    }
 
    public static FluidStack parseOptional(HolderLookup.Provider lookupProvider, CompoundTag tag) {
-      return tag.isEmpty() ? EMPTY : parse(lookupProvider, tag);
+      return tag.isEmpty() ? EMPTY : parse(lookupProvider, tag).orElse(EMPTY);
    }
 
    public Tag save(HolderLookup.Provider lookupProvider) {
@@ -156,6 +157,18 @@ public final class FluidStack implements net.neoforged.neoforge.common.MutableDa
 
    public boolean is(TagKey<Fluid> tag) {
       return this.getFluidHolder().is(tag);
+   }
+
+   public boolean is(java.util.function.Predicate<Holder<Fluid>> predicate) {
+      return predicate.test(this.getFluidHolder());
+   }
+
+   public boolean is(net.minecraft.core.HolderSet<Fluid> holders) {
+      return holders.contains(this.getFluidHolder());
+   }
+
+   public boolean is(FluidType type) {
+      return this.getFluidType() == type;
    }
 
    public boolean is(Holder<Fluid> holder) {
@@ -256,6 +269,10 @@ public final class FluidStack implements net.neoforged.neoforge.common.MutableDa
 
    public FluidVariant neobridge$variant() {
       return this.isEmpty() ? FluidVariant.blank() : FluidVariant.of(this.fluid, this.getComponentsPatch());
+   }
+
+   public Component getDisplayName() {
+      return this.getHoverName();
    }
 
    public Component getHoverName() {

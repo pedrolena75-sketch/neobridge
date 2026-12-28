@@ -8,34 +8,39 @@ public class CriticalHitEvent extends net.neoforged.neoforge.event.entity.player
    private boolean isCriticalHit;
    private boolean disableSweep;
    public CriticalHitEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.world.entity.Entity p1, float p2, boolean p3) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.target = p1;
       this.vanillaDmgMultiplier = p2;
       this.isVanillaCritical = p3;
+      this.dmgMultiplier = p2;
+      this.isCriticalHit = p3;
+      this.disableSweep = p3;
    }
    public net.minecraft.world.entity.Entity getTarget() {
       return this.target;
    }
    public float getDamageMultiplier() {
-      return 0.0F;
+      return this.dmgMultiplier;
    }
    public void setDamageMultiplier(float p0) {
+      this.dmgMultiplier = p0;
    }
    public boolean isCriticalHit() {
-      return false;
+      return this.isCriticalHit;
    }
    public void setCriticalHit(boolean p0) {
+      this.isCriticalHit = p0;
    }
    public float getVanillaMultiplier() {
-      return 0.0F;
+      return this.vanillaDmgMultiplier;
    }
    public boolean isVanillaCritical() {
-      return false;
+      return this.isVanillaCritical;
    }
    public void setDisableSweep(boolean p0) {
       this.disableSweep = p0;
    }
    public boolean disableSweep() {
-      return false;
+      return this.disableSweep;
    }
 }

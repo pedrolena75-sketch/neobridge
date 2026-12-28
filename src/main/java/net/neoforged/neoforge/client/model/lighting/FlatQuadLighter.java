@@ -7,7 +7,7 @@ public class FlatQuadLighter extends net.neoforged.neoforge.client.model.lightin
    private boolean isFullCube;
    private int[] packedLight;
    public FlatQuadLighter(net.minecraft.client.color.block.BlockColors p0) {
-      super((net.minecraft.client.color.block.BlockColors)null);
+      super(p0);
       this.packedLight = null;
    }
    protected void computeLightingAt(net.minecraft.world.level.BlockAndTintGetter p0, net.minecraft.core.BlockPos p1, net.minecraft.world.level.block.state.BlockState p2) {

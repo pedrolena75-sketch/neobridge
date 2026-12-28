@@ -256,9 +256,14 @@ public final class GameEventBridge {
          }
       });
       ServerLivingEntityEvents.AFTER_DAMAGE.register((AfterDamage)(entity, source, baseDamage, damageTaken, blocked) -> {
-         if (ticks.hasListeners(LivingDamageEvent.Post.class)) {
+         boolean asks = dev.neobridge.compat.Overrides.has(entity, "onDamageTaken");
+         if (asks || ticks.hasListeners(LivingDamageEvent.Post.class)) {
             DamageContainer container = new DamageContainer(source, baseDamage);
             container.setNewDamage(damageTaken);
+            if (asks) {
+               ((net.neoforged.neoforge.common.extensions.ILivingEntityExtension)entity).onDamageTaken(container);
+            }
+
             bus.post(new LivingDamageEvent.Post(entity, container));
          }
       });

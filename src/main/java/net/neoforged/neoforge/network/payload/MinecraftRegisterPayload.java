@@ -12,15 +12,15 @@ public final class MinecraftRegisterPayload implements net.minecraft.network.pro
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.MinecraftRegisterPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, MinecraftRegisterPayload.class, "net/neoforged/neoforge/network/payload/MinecraftRegisterPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, MinecraftRegisterPayload.class, "net/neoforged/neoforge/network/payload/MinecraftRegisterPayload", "toString");
+      return "MinecraftRegisterPayload[newChannels=" + this.newChannels + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.newChannels);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof MinecraftRegisterPayload other && java.util.Objects.equals(this.newChannels, other.newChannels);
    }
    public java.util.Set<net.minecraft.resources.ResourceLocation> newChannels() {
-      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, MinecraftRegisterPayload.class, "net/neoforged/neoforge/network/payload/MinecraftRegisterPayload", "newChannels");
+      return this.newChannels;
    }
 }

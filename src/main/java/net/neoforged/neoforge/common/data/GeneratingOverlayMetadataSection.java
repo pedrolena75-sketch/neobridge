@@ -9,15 +9,15 @@ public final class GeneratingOverlayMetadataSection {
       this.overlays = p0;
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, GeneratingOverlayMetadataSection.class, "net/neoforged/neoforge/common/data/GeneratingOverlayMetadataSection", "toString");
+      return "GeneratingOverlayMetadataSection[overlays=" + this.overlays + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.overlays);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof GeneratingOverlayMetadataSection other && java.util.Objects.equals(this.overlays, other.overlays);
    }
    public java.util.List<net.neoforged.neoforge.common.conditions.WithConditions<net.minecraft.server.packs.OverlayMetadataSection.OverlayEntry>> overlays() {
-      return (java.util.List<net.neoforged.neoforge.common.conditions.WithConditions<net.minecraft.server.packs.OverlayMetadataSection.OverlayEntry>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, GeneratingOverlayMetadataSection.class, "net/neoforged/neoforge/common/data/GeneratingOverlayMetadataSection", "overlays");
+      return this.overlays;
    }
 }

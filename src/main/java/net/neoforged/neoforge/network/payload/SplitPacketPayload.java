@@ -11,15 +11,15 @@ public final class SplitPacketPayload implements net.minecraft.network.protocol.
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.SplitPacketPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, SplitPacketPayload.class, "net/neoforged/neoforge/network/payload/SplitPacketPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, SplitPacketPayload.class, "net/neoforged/neoforge/network/payload/SplitPacketPayload", "toString");
+      return "SplitPacketPayload[payload=" + this.payload + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.payload);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof SplitPacketPayload other && java.util.Objects.equals(this.payload, other.payload);
    }
    public byte[] payload() {
-      return (byte[])dev.neobridge.runtime.LateLink.stub(byte[].class, this, SplitPacketPayload.class, "net/neoforged/neoforge/network/payload/SplitPacketPayload", "payload");
+      return this.payload;
    }
 }

@@ -200,6 +200,10 @@ public final class ModelExt {
       return h != null ? (List<RenderType>)GET_ITEM_RENDER_TYPES.call(h, model, stack, fabulous) : List.of(ItemBlockRenderTypes.getRenderType(stack, fabulous));
    }
 
+   public static boolean hasRenderPasses(BakedModel model) {
+      return GET_RENDER_PASSES.of(model) != null || GET_ITEM_RENDER_TYPES.of(model) != null;
+   }
+
    @SuppressWarnings("unchecked")
    public static List<BakedModel> getRenderPasses(Object receiver, ItemStack stack, boolean fabulous) {
       BakedModel model = (BakedModel)receiver;
@@ -443,11 +447,13 @@ public final class ModelExt {
    public static void renderTooltip(
       GuiGraphics graphics, Font font, List<Component> lines, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image, ItemStack stack, int x, int y
    ) {
-      graphics.renderTooltip(font, lines, image, x, y);
+      dev.neobridge.client.TooltipContext.with(stack, () -> graphics.renderTooltip(font, lines, image, x, y));
    }
 
    public static void renderTooltipBackground(GuiGraphics graphics, int x, int y, int width, int height, int z, int backgroundTop, int backgroundBottom, int borderTop, int borderBottom) {
-      net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, z);
+      dev.neobridge.client.TooltipContext.drawBackground(
+         graphics, x, y, width, height, z, backgroundTop, backgroundBottom, borderTop, borderBottom
+      );
    }
 
    public static FormattedText ellipsize(Font font, FormattedText text, int maxWidth) {

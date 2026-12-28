@@ -381,9 +381,11 @@ public final class NeoModManager {
 
                      if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
                         dev.neobridge.config.ConfigIO.loadOrCreate(spec, file);
+                        dev.neobridge.config.ConfigWatcher.watch(spec, file, () -> configReloaded(e.container, config));
                      }
 
                      post(e, new ModConfigEvent.Loading(config), "carregar config do mundo");
+                    config.neobridge$announced = true;
                   } catch (Exception var9) {
                      NeoBridge.LOG.error("Falha ao ler o config de servidor {} de {}", new Object[]{config.getFileName(), e.container.getModId(), var9});
                   }
@@ -398,9 +400,24 @@ public final class NeoModManager {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER) {
+                  if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
+                     dev.neobridge.config.ConfigWatcher.forget(spec);
+                  }
+
                   post(e, new ModConfigEvent.Unloading(config), "fechar config do mundo");
                }
             }
+         }
+      }
+   }
+
+   /** O config mudou com o jogo aberto. Um erro do mod aqui fica no log: nao e razao para o desligar. */
+   public static void configReloaded(ModContainer container, ModConfig config) {
+      if (config.neobridge$announced) {
+         try {
+            container.getEventBus().post(new ModConfigEvent.Reloading(config));
+         } catch (Throwable t) {
+            NeoBridge.LOG.error("O mod {} falhou ao reler o config {}", new Object[]{container.getModId(), config.getFileName(), t});
          }
       }
    }
@@ -410,6 +427,7 @@ public final class NeoModManager {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                post(e, new ModConfigEvent.Loading(config), "carregar config");
+               config.neobridge$announced = true;
             }
          }
       }

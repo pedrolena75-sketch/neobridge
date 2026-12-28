@@ -10,13 +10,25 @@ import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.fluids.capability.wrappers.BlockWrapper;
+import net.neoforged.neoforge.fluids.capability.wrappers.BucketPickupHandlerWrapper;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
@@ -199,6 +211,84 @@ public final class FluidUtil {
       }
 
       return FluidActionResult.FAILURE;
+   }
+
+   public static boolean interactWithFluidHandler(Player player, InteractionHand hand, Level level, BlockPos pos, Direction side) {
+      return getFluidHandler(level, pos, side).map(handler -> interactWithFluidHandler(player, hand, handler)).orElse(false);
+   }
+
+   /** Enche o recipiente com o fluido que esta no mundo, ou num bloco com tanque. */
+   public static FluidActionResult tryPickUpFluid(ItemStack emptyContainer, Player player, Level level, BlockPos pos, Direction side) {
+      if (emptyContainer.isEmpty() || level == null || pos == null) {
+         return FluidActionResult.FAILURE;
+      }
+
+      BlockState state = level.getBlockState(pos);
+      IFluidHandler source = state.getBlock() instanceof BucketPickup pickup
+         ? new BucketPickupHandlerWrapper(player, pickup, level, pos)
+         : getFluidHandler(level, pos, side).orElse(null);
+      return source == null ? FluidActionResult.FAILURE : tryFillContainer(emptyContainer, source, Integer.MAX_VALUE, player, true);
+   }
+
+   /** Despeja o fluido do recipiente no mundo. */
+   public static FluidActionResult tryPlaceFluid(Player player, Level level, InteractionHand hand, BlockPos pos, ItemStack container, FluidStack resource) {
+      return getFluidHandler(container.copyWithCount(1))
+         .filter(handler -> tryPlaceFluid(player, level, hand, pos, handler, resource))
+         .map(handler -> new FluidActionResult(handler.getContainer()))
+         .orElse(FluidActionResult.FAILURE);
+   }
+
+   public static boolean tryPlaceFluid(Player player, Level level, InteractionHand hand, BlockPos pos, IFluidHandler fluidSource, FluidStack resource) {
+      if (level == null || pos == null || resource.isEmpty() || fluidSource.drain(resource, IFluidHandler.FluidAction.SIMULATE).isEmpty()) {
+         return false;
+      }
+
+      Fluid fluid = resource.getFluid();
+      FluidType type = FluidType.of(fluid);
+      BlockState destination = level.getBlockState(pos);
+      if (level.dimensionType().ultraWarm() && fluid.is(net.minecraft.tags.FluidTags.WATER)) {
+         FluidStack evaporated = fluidSource.drain(resource, IFluidHandler.FluidAction.EXECUTE);
+         if (!evaporated.isEmpty()) {
+            type.onVaporize(player, level, pos, evaporated);
+         }
+         return !evaporated.isEmpty();
+      }
+
+      BlockPlaceContext context = new BlockPlaceContext(
+         level, player, player == null ? InteractionHand.MAIN_HAND : hand, player == null ? ItemStack.EMPTY : player.getItemInHand(hand),
+         new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)
+      );
+      boolean container = destination.getBlock() instanceof LiquidBlockContainer liquid && liquid.canPlaceLiquid(player, level, pos, destination, fluid);
+      if (!container && !level.isEmptyBlock(pos) && !destination.canBeReplaced(context) && !destination.canBeReplaced(fluid)) {
+         return false;
+      }
+
+      BlockState block = fluid.defaultFluidState().createLegacyBlock();
+      if (!container && block.isAir()) {
+         return false;
+      }
+      IFluidHandler target = container
+         ? new BlockWrapper.LiquidContainerBlockWrapper((LiquidBlockContainer)destination.getBlock(), level, pos)
+         : new BlockWrapper(block, level, pos);
+      if (tryFluidTransfer(target, fluidSource, resource, true).isEmpty()) {
+         return false;
+      }
+
+      SoundEvent sound = type.getSound(resource, SoundActions.BUCKET_EMPTY);
+      if (sound != null) {
+         level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+      }
+      return true;
+   }
+
+   /** Parte com queda de itens o que o fluido vai ocupar (ervas, neve), se nao for ele proprio um liquido. */
+   public static void destroyBlockOnFluidPlacement(Level level, BlockPos pos) {
+      if (!level.isClientSide) {
+         BlockState state = level.getBlockState(pos);
+         if (!state.isAir() && !state.liquid() && (!state.isSolid() || state.canBeReplaced())) {
+            level.destroyBlock(pos, true);
+         }
+      }
    }
 
    public static ItemStack getFilledBucket(FluidStack fluidStack) {

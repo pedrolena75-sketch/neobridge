@@ -17,7 +17,7 @@ public class ClimateSettingsBuilder {
       return (net.minecraft.world.level.biome.Biome.ClimateSettings)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.biome.Biome.ClimateSettings.class, this, ClimateSettingsBuilder.class, "net/neoforged/neoforge/common/world/ClimateSettingsBuilder", "build");
    }
    public boolean hasPrecipitation() {
-      return false;
+      return this.hasPrecipitation;
    }
    public void setHasPrecipitation(boolean p0) {
       this.hasPrecipitation = p0;

@@ -1,36 +1,94 @@
 package net.neoforged.neoforge.items.wrapper;
 
-public abstract class EntityEquipmentInvWrapper implements net.neoforged.neoforge.items.IItemHandlerModifiable {
-   protected net.minecraft.world.entity.LivingEntity entity;
-   protected java.util.List<net.minecraft.world.entity.EquipmentSlot> slots;
-   public EntityEquipmentInvWrapper(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.entity.EquipmentSlot.Type p1) {
-      this.entity = p0;
-      this.slots = null;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/** O equipamento de uma entidade visto como inventario. */
+public abstract class EntityEquipmentInvWrapper implements IItemHandlerModifiable {
+   protected final LivingEntity entity;
+   protected final List<EquipmentSlot> slots;
+
+   public EntityEquipmentInvWrapper(LivingEntity entity, EquipmentSlot.Type slotType) {
+      this.entity = entity;
+      this.slots = Arrays.stream(EquipmentSlot.values()).filter(slot -> slot.getType() == slotType).toList();
    }
+
+   @Override
    public int getSlots() {
-      return 0;
+      return this.slots.size();
    }
-   public net.minecraft.world.item.ItemStack getStackInSlot(int p0) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "getStackInSlot");
+
+   @Override
+   public ItemStack getStackInSlot(int slot) {
+      return this.entity.getItemBySlot(this.validateSlotIndex(slot));
    }
-   public net.minecraft.world.item.ItemStack insertItem(int p0, net.minecraft.world.item.ItemStack p1, boolean p2) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "insertItem");
+
+   @Override
+   public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+      EquipmentSlot equipmentSlot = this.validateSlotIndex(slot);
+      if (stack.isEmpty()) {
+         return ItemStack.EMPTY;
+      }
+      ItemStack existing = this.entity.getItemBySlot(equipmentSlot);
+      if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(stack, existing)) {
+         return stack;
+      }
+      int inserted = Math.min(stack.getCount(), this.getStackLimit(slot, stack) - existing.getCount());
+      if (inserted <= 0) {
+         return stack;
+      }
+      if (!simulate) {
+         this.entity.setItemSlot(equipmentSlot, stack.copyWithCount(existing.getCount() + inserted));
+      }
+      return ItemHandlerHelper.copyStackWithSize(stack, stack.getCount() - inserted);
    }
-   public net.minecraft.world.item.ItemStack extractItem(int p0, int p1, boolean p2) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "extractItem");
+
+   @Override
+   public ItemStack extractItem(int slot, int amount, boolean simulate) {
+      EquipmentSlot equipmentSlot = this.validateSlotIndex(slot);
+      ItemStack existing = this.entity.getItemBySlot(equipmentSlot);
+      if (amount <= 0 || existing.isEmpty()) {
+         return ItemStack.EMPTY;
+      }
+      ItemStack taken = existing.copyWithCount(Math.min(amount, existing.getCount()));
+      if (!simulate) {
+         int left = existing.getCount() - taken.getCount();
+         this.entity.setItemSlot(equipmentSlot, left == 0 ? ItemStack.EMPTY : existing.copyWithCount(left));
+      }
+      return taken;
    }
-   public int getSlotLimit(int p0) {
-      return 0;
+
+   @Override
+   public int getSlotLimit(int slot) {
+      return this.validateSlotIndex(slot).isArmor() ? 1 : 64;
    }
-   protected int getStackLimit(int p0, net.minecraft.world.item.ItemStack p1) {
-      return 0;
+
+   protected int getStackLimit(int slot, ItemStack stack) {
+      return Math.min(this.getSlotLimit(slot), stack.getMaxStackSize());
    }
-   public void setStackInSlot(int p0, net.minecraft.world.item.ItemStack p1) {
+
+   @Override
+   public void setStackInSlot(int slot, ItemStack stack) {
+      EquipmentSlot equipmentSlot = this.validateSlotIndex(slot);
+      if (!ItemStack.matches(this.entity.getItemBySlot(equipmentSlot), stack)) {
+         this.entity.setItemSlot(equipmentSlot, stack);
+      }
    }
-   public boolean isItemValid(int p0, net.minecraft.world.item.ItemStack p1) {
-      return false;
+
+   @Override
+   public boolean isItemValid(int slot, ItemStack stack) {
+      return true;
    }
-   protected net.minecraft.world.entity.EquipmentSlot validateSlotIndex(int p0) {
-      return (net.minecraft.world.entity.EquipmentSlot)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.EquipmentSlot.class, this, EntityEquipmentInvWrapper.class, "net/neoforged/neoforge/items/wrapper/EntityEquipmentInvWrapper", "validateSlotIndex");
+
+   protected EquipmentSlot validateSlotIndex(int slot) {
+      if (slot < 0 || slot >= this.slots.size()) {
+         throw new IllegalArgumentException("Slot invalido: " + slot + " (ha " + this.slots.size() + ")");
+      }
+      return this.slots.get(slot);
    }
 }

@@ -5,7 +5,7 @@ public class PlayerSetSpawnEvent extends net.neoforged.neoforge.event.entity.pla
    private boolean forced;
    private net.minecraft.core.BlockPos newSpawn;
    public PlayerSetSpawnEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p1, net.minecraft.core.BlockPos p2, boolean p3) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.spawnLevel = p1;
       this.forced = p3;
       this.newSpawn = p2;

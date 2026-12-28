@@ -7,6 +7,7 @@ public class ClientChatReceivedEvent extends net.neoforged.bus.api.Event impleme
    public ClientChatReceivedEvent(net.minecraft.network.chat.ChatType.Bound p0, net.minecraft.network.chat.Component p1, java.util.UUID p2) {
       this.boundChatType = p0;
       this.sender = p2;
+      this.message = p1;
    }
    public net.minecraft.network.chat.Component getMessage() {
       return this.message;
@@ -21,13 +22,13 @@ public class ClientChatReceivedEvent extends net.neoforged.bus.api.Event impleme
       return this.sender;
    }
    public boolean isSystem() {
-      return false;
+      return net.minecraft.Util.NIL_UUID.equals(this.sender);
    }
 
    public static class Player extends net.neoforged.neoforge.client.event.ClientChatReceivedEvent {
       private net.minecraft.network.chat.PlayerChatMessage playerChatMessage;
       public Player(net.minecraft.network.chat.ChatType.Bound p0, net.minecraft.network.chat.Component p1, net.minecraft.network.chat.PlayerChatMessage p2, java.util.UUID p3) {
-         super((net.minecraft.network.chat.ChatType.Bound)null, (net.minecraft.network.chat.Component)null, (java.util.UUID)null);
+         super(p0, p1, p3);
          this.playerChatMessage = p2;
       }
       public net.minecraft.network.chat.PlayerChatMessage getPlayerChatMessage() {
@@ -38,7 +39,7 @@ public class ClientChatReceivedEvent extends net.neoforged.bus.api.Event impleme
    public static class System extends net.neoforged.neoforge.client.event.ClientChatReceivedEvent {
       private boolean overlay;
       public System(net.minecraft.network.chat.Component p0, boolean p1) {
-         super((net.minecraft.network.chat.ChatType.Bound)null, (net.minecraft.network.chat.Component)null, (java.util.UUID)null);
+         super(null, p0, net.minecraft.Util.NIL_UUID);
          this.overlay = p1;
       }
       public boolean isOverlay() {

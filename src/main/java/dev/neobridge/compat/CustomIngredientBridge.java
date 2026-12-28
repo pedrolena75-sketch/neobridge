@@ -28,9 +28,17 @@ public final class CustomIngredientBridge {
    }
 
    public static void registerBuiltins() {
-      ResourceLocation id = ResourceLocation.fromNamespaceAndPath("neoforge", "block_tag");
+      register("block_tag", BlockTagIngredient.TYPE);
+      register("compound", net.neoforged.neoforge.common.crafting.CompoundIngredient.TYPE);
+      register("intersection", net.neoforged.neoforge.common.crafting.IntersectionIngredient.TYPE);
+      register("difference", net.neoforged.neoforge.common.crafting.DifferenceIngredient.TYPE);
+      register("components", net.neoforged.neoforge.common.crafting.DataComponentIngredient.TYPE);
+   }
+
+   private static void register(String name, IngredientType<?> type) {
+      ResourceLocation id = ResourceLocation.fromNamespaceAndPath("neoforge", name);
       if (!NeoForgeRegistries.INGREDIENT_TYPES.containsKey(id)) {
-         Registry.register(NeoForgeRegistries.INGREDIENT_TYPES, id, BlockTagIngredient.TYPE);
+         Registry.register(NeoForgeRegistries.INGREDIENT_TYPES, id, type);
       }
    }
 
@@ -54,7 +62,8 @@ public final class CustomIngredientBridge {
    }
 
    public static boolean isSimple(Ingredient ingredient) {
-      return ingredient.getCustomIngredient() == null;
+      CustomIngredient custom = ingredient.getCustomIngredient();
+      return custom == null || !custom.requiresTesting();
    }
 
    public static boolean isCustom(Ingredient ingredient) {

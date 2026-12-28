@@ -67,4 +67,27 @@ public final class ClientHooks {
          .map(e -> e.map(text -> ClientTooltipComponent.create(net.minecraft.locale.Language.getInstance().getVisualOrder(text)), ClientTooltipComponent::create))
          .toList();
    }
+
+   public static net.minecraft.client.resources.model.Material getBlockMaterial(net.minecraft.resources.ResourceLocation texture) {
+      return new net.minecraft.client.resources.model.Material(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS, texture);
+   }
+
+   /** @return true se um mod cancelou o contorno do bloco apontado */
+   public static boolean onDrawHighlight(
+      net.minecraft.client.renderer.LevelRenderer renderer, net.minecraft.client.Camera camera, net.minecraft.world.phys.HitResult target,
+      net.minecraft.client.DeltaTracker deltaTracker, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers
+   ) {
+      return target instanceof net.minecraft.world.phys.BlockHitResult hit
+         && net.neoforged.neoforge.common.NeoForge.EVENT_BUS
+            .post(new net.neoforged.neoforge.client.event.RenderHighlightEvent.Block(renderer, camera, hit, deltaTracker, poseStack, buffers))
+            .isCanceled();
+   }
+
+   public static net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre onRenderTooltipPre(
+      ItemStack stack, net.minecraft.client.gui.GuiGraphics graphics, int x, int y, int screenWidth, int screenHeight,
+      List<ClientTooltipComponent> components, Font font, net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner positioner
+   ) {
+      return net.neoforged.neoforge.common.NeoForge.EVENT_BUS
+         .post(new net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre(stack, graphics, x, y, screenWidth, screenHeight, font, components, positioner));
+   }
 }

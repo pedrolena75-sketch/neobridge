@@ -53,7 +53,12 @@ public final class NeoBridgeInit implements ModInitializer {
          net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(
             context -> NeoModManager.postToAll(c -> new net.neoforged.neoforge.event.ModifyDefaultComponentsEvent(context), "modificar componentes dos itens")
          );
+         NeoModManager.postToAll(c -> new net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent(), "juntar blocos a block entities");
          NeoModManager.postToAll(c -> new EntityAttributeCreationEvent(), "registrar atributos");
+         var addedAttributes = new java.util.HashMap<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>, net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder>();
+         var attributeModification = new net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent(addedAttributes);
+         NeoModManager.postToAll(c -> attributeModification, "juntar atributos");
+         net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent.apply(addedAttributes);
          NeoModManager.postToAll(c -> new RegisterSpawnPlacementsEvent(), "registrar spawn placements");
          NeoModManager.loadConfigs();
          NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
@@ -100,17 +105,27 @@ public final class NeoBridgeInit implements ModInitializer {
    private static void registerBuiltins() {
       NeoForgeConditions.register();
       CustomIngredientBridge.registerBuiltins();
-      fluidIngredient("single", FluidIngredient.SingleFluidIngredient.TYPE);
+      fluidIngredient("single", net.neoforged.neoforge.fluids.crafting.SingleFluidIngredient.TYPE);
       fluidIngredient("tag", TagFluidIngredient.TYPE);
       fluidIngredient("empty", EmptyFluidIngredient.TYPE);
       fluidIngredient("compound", net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient.TYPE);
       fluidIngredient("components", DataComponentFluidIngredient.TYPE);
+      fluidIngredient("difference", net.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient.TYPE);
+      fluidIngredient("intersection", net.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient.TYPE);
+      register(NeoForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS, "add_table", net.neoforged.neoforge.common.loot.AddTableLootModifier.CODEC);
+      register(NeoForgeRegistries.HOLDER_SET_TYPES, "and", net.neoforged.neoforge.registries.holdersets.AndHolderSet.TYPE);
+      register(NeoForgeRegistries.HOLDER_SET_TYPES, "or", net.neoforged.neoforge.registries.holdersets.OrHolderSet.TYPE);
+      register(NeoForgeRegistries.HOLDER_SET_TYPES, "not", net.neoforged.neoforge.registries.holdersets.NotHolderSet.TYPE);
    }
 
    private static void fluidIngredient(String name, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?> type) {
+      register(NeoForgeRegistries.FLUID_INGREDIENT_TYPES, name, type);
+   }
+
+   private static <T> void register(Registry<T> registry, String name, T value) {
       ResourceLocation id = ResourceLocation.fromNamespaceAndPath("neoforge", name);
-      if (!NeoForgeRegistries.FLUID_INGREDIENT_TYPES.containsKey(id)) {
-         Registry.register(NeoForgeRegistries.FLUID_INGREDIENT_TYPES, id, type);
+      if (!registry.containsKey(id)) {
+         Registry.register(registry, id, value);
       }
    }
 }

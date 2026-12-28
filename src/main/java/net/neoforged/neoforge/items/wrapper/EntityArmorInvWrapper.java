@@ -1,7 +1,10 @@
 package net.neoforged.neoforge.items.wrapper;
 
-public class EntityArmorInvWrapper extends net.neoforged.neoforge.items.wrapper.EntityEquipmentInvWrapper {
-   public EntityArmorInvWrapper(net.minecraft.world.entity.LivingEntity p0) {
-      super((net.minecraft.world.entity.LivingEntity)null, (net.minecraft.world.entity.EquipmentSlot.Type)null);
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+
+public class EntityArmorInvWrapper extends EntityEquipmentInvWrapper {
+   public EntityArmorInvWrapper(LivingEntity entity) {
+      super(entity, EquipmentSlot.Type.HUMANOID_ARMOR);
    }
 }

@@ -17,24 +17,24 @@ public final class AdvancedOpenScreenPayload implements net.minecraft.network.pr
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.AdvancedOpenScreenPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, AdvancedOpenScreenPayload.class, "net/neoforged/neoforge/network/payload/AdvancedOpenScreenPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AdvancedOpenScreenPayload.class, "net/neoforged/neoforge/network/payload/AdvancedOpenScreenPayload", "toString");
+      return "AdvancedOpenScreenPayload[windowId=" + this.windowId + ", menuType=" + this.menuType + ", name=" + this.name + ", additionalData=" + this.additionalData + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.windowId, this.menuType, this.name, this.additionalData);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof AdvancedOpenScreenPayload other && java.util.Objects.equals(this.windowId, other.windowId) && java.util.Objects.equals(this.menuType, other.menuType) && java.util.Objects.equals(this.name, other.name) && java.util.Objects.equals(this.additionalData, other.additionalData);
    }
    public int windowId() {
-      return 0;
+      return this.windowId;
    }
    public net.minecraft.world.inventory.MenuType<?> menuType() {
-      return (net.minecraft.world.inventory.MenuType<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.inventory.MenuType.class, this, AdvancedOpenScreenPayload.class, "net/neoforged/neoforge/network/payload/AdvancedOpenScreenPayload", "menuType");
+      return this.menuType;
    }
    public net.minecraft.network.chat.Component name() {
-      return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, AdvancedOpenScreenPayload.class, "net/neoforged/neoforge/network/payload/AdvancedOpenScreenPayload", "name");
+      return this.name;
    }
    public byte[] additionalData() {
-      return (byte[])dev.neobridge.runtime.LateLink.stub(byte[].class, this, AdvancedOpenScreenPayload.class, "net/neoforged/neoforge/network/payload/AdvancedOpenScreenPayload", "additionalData");
+      return this.additionalData;
    }
 }

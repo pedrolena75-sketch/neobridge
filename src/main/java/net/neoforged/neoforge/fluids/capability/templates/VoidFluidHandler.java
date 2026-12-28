@@ -1,28 +1,44 @@
 package net.neoforged.neoforge.fluids.capability.templates;
 
-public class VoidFluidHandler implements net.neoforged.neoforge.fluids.capability.IFluidHandler {
-   public static final net.neoforged.neoforge.fluids.capability.templates.VoidFluidHandler INSTANCE = null;
-   public VoidFluidHandler() {
-   }
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
+/** Aceita qualquer fluido e deita-o fora. */
+public class VoidFluidHandler implements IFluidHandler {
+   public static final VoidFluidHandler INSTANCE = new VoidFluidHandler();
+
+   @Override
    public int getTanks() {
-      return 0;
+      return 1;
    }
-   public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int p0) {
-      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, VoidFluidHandler.class, "net/neoforged/neoforge/fluids/capability/templates/VoidFluidHandler", "getFluidInTank");
+
+   @Override
+   public FluidStack getFluidInTank(int tank) {
+      return FluidStack.EMPTY;
    }
-   public int getTankCapacity(int p0) {
-      return 0;
+
+   @Override
+   public int getTankCapacity(int tank) {
+      return Integer.MAX_VALUE;
    }
-   public boolean isFluidValid(int p0, net.neoforged.neoforge.fluids.FluidStack p1) {
-      return false;
+
+   @Override
+   public boolean isFluidValid(int tank, FluidStack stack) {
+      return true;
    }
-   public int fill(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return 0;
+
+   @Override
+   public int fill(FluidStack resource, FluidAction action) {
+      return resource.getAmount();
    }
-   public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, VoidFluidHandler.class, "net/neoforged/neoforge/fluids/capability/templates/VoidFluidHandler", "drain");
+
+   @Override
+   public FluidStack drain(FluidStack resource, FluidAction action) {
+      return FluidStack.EMPTY;
    }
-   public net.neoforged.neoforge.fluids.FluidStack drain(int p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, VoidFluidHandler.class, "net/neoforged/neoforge/fluids/capability/templates/VoidFluidHandler", "drain");
+
+   @Override
+   public FluidStack drain(int maxDrain, FluidAction action) {
+      return FluidStack.EMPTY;
    }
 }

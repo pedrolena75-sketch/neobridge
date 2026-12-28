@@ -1,27 +1,41 @@
 package net.neoforged.neoforge.common.conditions;
 
-public class ItemExistsCondition implements net.neoforged.neoforge.common.conditions.ICondition {
-   public static com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.conditions.ItemExistsCondition> CODEC;
-   private net.minecraft.resources.ResourceLocation item;
-   public ItemExistsCondition(java.lang.String p0) {
-      this.item = null;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+
+public class ItemExistsCondition implements ICondition {
+   public static MapCodec<ItemExistsCondition> CODEC = ResourceLocation.CODEC.fieldOf("item").xmap(ItemExistsCondition::new, ItemExistsCondition::getItem);
+   private final ResourceLocation item;
+
+   public ItemExistsCondition(String location) {
+      this(ResourceLocation.parse(location));
    }
-   public ItemExistsCondition(java.lang.String p0, java.lang.String p1) {
-      this.item = null;
+
+   public ItemExistsCondition(String namespace, String path) {
+      this(ResourceLocation.fromNamespaceAndPath(namespace, path));
    }
-   public ItemExistsCondition(net.minecraft.resources.ResourceLocation p0) {
-      this.item = p0;
+
+   public ItemExistsCondition(ResourceLocation item) {
+      this.item = item;
    }
-   public boolean test(net.neoforged.neoforge.common.conditions.ICondition.IContext p0) {
-      return false;
+
+   @Override
+   public boolean test(ICondition.IContext context) {
+      return BuiltInRegistries.ITEM.containsKey(this.item);
    }
-   public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition> codec() {
-      return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, ItemExistsCondition.class, "net/neoforged/neoforge/common/conditions/ItemExistsCondition", "codec");
+
+   @Override
+   public MapCodec<? extends ICondition> codec() {
+      return CODEC;
    }
-   public net.minecraft.resources.ResourceLocation getItem() {
+
+   public ResourceLocation getItem() {
       return this.item;
    }
-   public java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ItemExistsCondition.class, "net/neoforged/neoforge/common/conditions/ItemExistsCondition", "toString");
+
+   @Override
+   public String toString() {
+      return "item_exists(\"" + this.item + "\")";
    }
 }

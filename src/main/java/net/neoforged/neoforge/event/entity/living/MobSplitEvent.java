@@ -14,5 +14,6 @@ public class MobSplitEvent extends net.neoforged.bus.api.Event implements net.ne
       return this.children;
    }
    public void setCanceled(boolean p0) {
+      net.neoforged.bus.api.ICancellableEvent.super.setCanceled(p0);
    }
 }

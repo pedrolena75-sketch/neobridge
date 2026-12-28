@@ -5,7 +5,7 @@ public class LivingUseTotemEvent extends net.neoforged.neoforge.event.entity.liv
    private net.minecraft.world.item.ItemStack totem;
    private net.minecraft.world.InteractionHand hand;
    public LivingUseTotemEvent(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.damagesource.DamageSource p1, net.minecraft.world.item.ItemStack p2, net.minecraft.world.InteractionHand p3) {
-      super((net.minecraft.world.entity.LivingEntity)null);
+      super(p0);
       this.source = p1;
       this.totem = p2;
       this.hand = p3;
@@ -17,6 +17,6 @@ public class LivingUseTotemEvent extends net.neoforged.neoforge.event.entity.liv
       return this.totem;
    }
    public net.minecraft.world.InteractionHand getHandHolding() {
-      return (net.minecraft.world.InteractionHand)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.InteractionHand.class, this, LivingUseTotemEvent.class, "net/neoforged/neoforge/event/entity/living/LivingUseTotemEvent", "getHandHolding");
+      return this.hand;
    }
 }

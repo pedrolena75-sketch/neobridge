@@ -1,51 +1,96 @@
 package net.neoforged.neoforge.client.model.pipeline;
 
-public class RemappingVertexPipeline implements com.mojang.blaze3d.vertex.VertexConsumer {
-   private static final java.util.Set<com.mojang.blaze3d.vertex.VertexFormatElement> KNOWN_ELEMENTS = null;
-   private static final int[] EMPTY_INT_ARRAY = null;
-   private com.mojang.blaze3d.vertex.VertexConsumer parent;
-   private com.mojang.blaze3d.vertex.VertexFormat targetFormat;
-   private org.joml.Vector3f position;
-   private org.joml.Vector3f normal;
-   private int[] color;
-   private float[] uv0;
-   private int[] uv1;
-   private int[] uv2;
-   private java.util.Map<com.mojang.blaze3d.vertex.VertexFormatElement, java.lang.Integer> miscElementIds;
-   private int[][] misc;
-   public RemappingVertexPipeline(com.mojang.blaze3d.vertex.VertexConsumer p0, com.mojang.blaze3d.vertex.VertexFormat p1) {
-      this.parent = p0;
-      this.targetFormat = p1;
-      this.position = null;
-      this.normal = null;
-      this.color = null;
-      this.uv0 = null;
-      this.uv1 = null;
-      this.uv2 = null;
-      this.miscElementIds = null;
-      this.misc = null;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import java.util.HashMap;
+import java.util.Map;
+import org.joml.Vector3f;
+
+/** Guarda um vertice e, no endVertex, entrega-o pela ordem do formato de destino, so com o que esse formato tem. */
+public class RemappingVertexPipeline implements VertexConsumer {
+   private static final int[] EMPTY_INT_ARRAY = new int[0];
+   private final VertexConsumer parent;
+   private final VertexFormat targetFormat;
+   private final Vector3f position = new Vector3f();
+   private final Vector3f normal = new Vector3f();
+   private final int[] color = {255, 255, 255, 255};
+   private final float[] uv0 = {0.0F, 0.0F};
+   private final int[] uv1 = {0, 10};
+   private final int[] uv2 = {0, 0};
+   private final Map<VertexFormatElement, int[]> misc = new HashMap<>();
+
+   public RemappingVertexPipeline(VertexConsumer parent, VertexFormat targetFormat) {
+      this.parent = parent;
+      this.targetFormat = targetFormat;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float p0, float p1, float p2) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "addVertex");
+
+   @Override
+   public VertexConsumer addVertex(float x, float y, float z) {
+      this.position.set(x, y, z);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float p0, float p1, float p2) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setNormal");
+
+   @Override
+   public VertexConsumer setNormal(float x, float y, float z) {
+      this.normal.set(x, y, z);
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setColor(int p0, int p1, int p2, int p3) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setColor");
+
+   @Override
+   public VertexConsumer setColor(int r, int g, int b, int a) {
+      this.color[0] = r;
+      this.color[1] = g;
+      this.color[2] = b;
+      this.color[3] = a;
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setUv(float p0, float p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setUv");
+
+   @Override
+   public VertexConsumer setUv(float u, float v) {
+      this.uv0[0] = u;
+      this.uv0[1] = v;
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int p0, int p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setUv1");
+
+   @Override
+   public VertexConsumer setUv1(int u, int v) {
+      this.uv1[0] = u;
+      this.uv1[1] = v;
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int p0, int p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "setUv2");
+
+   @Override
+   public VertexConsumer setUv2(int u, int v) {
+      this.uv2[0] = u;
+      this.uv2[1] = v;
+      return this;
    }
-   public com.mojang.blaze3d.vertex.VertexConsumer misc(com.mojang.blaze3d.vertex.VertexFormatElement p0, int... p1) {
-      return (com.mojang.blaze3d.vertex.VertexConsumer)dev.neobridge.runtime.LateLink.stub(com.mojang.blaze3d.vertex.VertexConsumer.class, this, RemappingVertexPipeline.class, "net/neoforged/neoforge/client/model/pipeline/RemappingVertexPipeline", "misc");
+
+   public VertexConsumer misc(VertexFormatElement element, int... rawData) {
+      if (this.targetFormat.contains(element)) {
+         this.misc.put(element, rawData.clone());
+      }
+      return this;
    }
+
    public void endVertex() {
+      for (VertexFormatElement element : this.targetFormat.getElements()) {
+         if (element == VertexFormatElement.POSITION) {
+            this.parent.addVertex(this.position.x, this.position.y, this.position.z);
+         } else if (element == VertexFormatElement.NORMAL) {
+            this.parent.setNormal(this.normal.x, this.normal.y, this.normal.z);
+         } else if (element == VertexFormatElement.COLOR) {
+            this.parent.setColor(this.color[0], this.color[1], this.color[2], this.color[3]);
+         } else if (element == VertexFormatElement.UV0) {
+            this.parent.setUv(this.uv0[0], this.uv0[1]);
+         } else if (element == VertexFormatElement.UV1) {
+            this.parent.setUv1(this.uv1[0], this.uv1[1]);
+         } else if (element == VertexFormatElement.UV2) {
+            this.parent.setUv2(this.uv2[0], this.uv2[1]);
+         } else {
+            VertexConsumerWrapper.neobridge$misc(this.parent, element, this.misc.getOrDefault(element, EMPTY_INT_ARRAY));
+         }
+      }
    }
 }

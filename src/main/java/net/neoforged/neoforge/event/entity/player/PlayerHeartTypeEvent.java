@@ -4,8 +4,9 @@ public class PlayerHeartTypeEvent extends net.neoforged.neoforge.event.entity.pl
    private net.minecraft.client.gui.Gui.HeartType originalType;
    private net.minecraft.client.gui.Gui.HeartType type;
    public PlayerHeartTypeEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.client.gui.Gui.HeartType p1) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.originalType = p1;
+      this.type = p1;
    }
    public net.minecraft.client.gui.Gui.HeartType getOriginalType() {
       return this.originalType;

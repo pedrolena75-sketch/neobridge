@@ -4,7 +4,7 @@ public class PermissionsChangedEvent extends net.neoforged.neoforge.event.entity
    private int newLevel;
    private int oldLevel;
    public PermissionsChangedEvent(net.minecraft.server.level.ServerPlayer p0, int p1, int p2) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.newLevel = p1;
       this.oldLevel = p2;
    }

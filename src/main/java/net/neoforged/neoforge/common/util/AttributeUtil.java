@@ -1,11 +1,13 @@
 package net.neoforged.neoforge.common.util;
 
 public class AttributeUtil {
-   public static final net.minecraft.resources.ResourceLocation BASE_ATTACK_DAMAGE_ID = null;
-   public static final net.minecraft.resources.ResourceLocation BASE_ATTACK_SPEED_ID = null;
-   public static final net.minecraft.resources.ResourceLocation BASE_ENTITY_REACH_ID = null;
-   public static final net.minecraft.resources.ResourceLocation FAKE_MERGED_ID = null;
-   public static final java.util.Comparator<net.minecraft.world.entity.ai.attributes.AttributeModifier> ATTRIBUTE_MODIFIER_COMPARATOR = null;
+   public static final net.minecraft.resources.ResourceLocation BASE_ATTACK_DAMAGE_ID = net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID;
+   public static final net.minecraft.resources.ResourceLocation BASE_ATTACK_SPEED_ID = net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID;
+   public static final net.minecraft.resources.ResourceLocation BASE_ENTITY_REACH_ID = net.minecraft.resources.ResourceLocation.withDefaultNamespace("base_entity_reach");
+   public static final net.minecraft.resources.ResourceLocation FAKE_MERGED_ID = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neoforge", "fake_merged_modifier");
+   public static final java.util.Comparator<net.minecraft.world.entity.ai.attributes.AttributeModifier> ATTRIBUTE_MODIFIER_COMPARATOR = java.util.Comparator.comparing(net.minecraft.world.entity.ai.attributes.AttributeModifier::operation)
+      .thenComparingDouble(modifier -> -Math.abs(modifier.amount()))
+      .thenComparing(net.minecraft.world.entity.ai.attributes.AttributeModifier::id);
    private static final org.apache.logging.log4j.Logger LOGGER = null;
    public AttributeUtil() {
    }
@@ -18,10 +20,12 @@ public class AttributeUtil {
    public static void addPotionTooltip(java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier>> p0, java.util.function.Consumer<net.minecraft.network.chat.Component> p1) {
    }
    public static com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> sortedMap() {
-      return (com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.Multimap.class, null, AttributeUtil.class, "net/neoforged/neoforge/common/util/AttributeUtil", "sortedMap");
+      return com.google.common.collect.TreeMultimap.create(java.util.Comparator.comparing(attribute -> attribute.getRegisteredName()), ATTRIBUTE_MODIFIER_COMPARATOR);
    }
    public static com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> getSortedModifiers(net.minecraft.world.item.ItemStack p0, net.minecraft.world.entity.EquipmentSlotGroup p1) {
-      return (com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.Multimap.class, null, AttributeUtil.class, "net/neoforged/neoforge/common/util/AttributeUtil", "getSortedModifiers");
+      com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> sorted = sortedMap();
+      p0.forEachModifier(p1, sorted::put);
+      return sorted;
    }
    private static net.minecraft.network.chat.MutableComponent listHeader() {
       return (net.minecraft.network.chat.MutableComponent)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.MutableComponent.class, null, AttributeUtil.class, "net/neoforged/neoforge/common/util/AttributeUtil", "listHeader");
@@ -38,19 +42,19 @@ public class AttributeUtil {
          this.children = p1;
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "toString");
+         return "BaseModifier[base=" + this.base + ", children=" + this.children + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.base, this.children);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof BaseModifier other && java.util.Objects.equals(this.base, other.base) && java.util.Objects.equals(this.children, other.children);
       }
       public net.minecraft.world.entity.ai.attributes.AttributeModifier base() {
-         return (net.minecraft.world.entity.ai.attributes.AttributeModifier)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.entity.ai.attributes.AttributeModifier.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "base");
+         return this.base;
       }
       public java.util.List<net.minecraft.world.entity.ai.attributes.AttributeModifier> children() {
-         return (java.util.List<net.minecraft.world.entity.ai.attributes.AttributeModifier>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, AttributeUtil.BaseModifier.class, "net/neoforged/neoforge/common/util/AttributeUtil$BaseModifier", "children");
+         return this.children;
       }
    }
 

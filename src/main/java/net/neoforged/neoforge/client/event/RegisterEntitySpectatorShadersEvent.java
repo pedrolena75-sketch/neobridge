@@ -6,5 +6,8 @@ public class RegisterEntitySpectatorShadersEvent extends net.neoforged.bus.api.E
       this.shaders = p0;
    }
    public void register(net.minecraft.world.entity.EntityType<?> p0, net.minecraft.resources.ResourceLocation p1) {
+      if (this.shaders.putIfAbsent(p0, p1) != null) {
+         throw new IllegalArgumentException("Ja ha um shader de espectador para " + p0);
+      }
    }
 }

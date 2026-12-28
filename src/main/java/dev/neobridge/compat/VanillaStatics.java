@@ -486,8 +486,25 @@ public final class VanillaStatics {
       return provider.subProviders;
    }
 
+   /** LootTable.addPool do NeoForge: a lista do vanilla e imutavel depois de lida. */
+   public static void addPool(net.minecraft.world.level.storage.loot.LootTable table, net.minecraft.world.level.storage.loot.LootPool pool) {
+      var pools = new java.util.ArrayList<>(table.pools);
+      pools.add(pool);
+      table.pools = pools;
+   }
+
    /** Cliente: overload do NeoForge que aceita ItemPropertyFunction sem clamp. */
    public static final class Client {
+      public static void addBlockHitEffects(
+         net.minecraft.client.particle.ParticleEngine engine, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.BlockHitResult hit
+      ) {
+         var level = net.minecraft.client.Minecraft.getInstance().level;
+         var state = level.getBlockState(pos);
+         if (!net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions.of(state).addHitEffects(state, level, hit, engine)) {
+            engine.crack(pos, hit.getDirection());
+         }
+      }
+
       private Client() {
       }
 
@@ -544,10 +561,23 @@ public final class VanillaStatics {
       return type.builtInRegistryHolder().tags();
    }
 
-   public static void addBlockHitEffects(
-      net.minecraft.client.particle.ParticleEngine engine, net.minecraft.core.BlockPos pos, net.minecraft.world.phys.BlockHitResult hit
-   ) {
-      engine.crack(pos, hit.getDirection());
+   /** Uma tarefa de configuracao de um mod acabou: passa-se a seguinte e o jogador acaba de entrar. */
+   public static void finishCurrentTask(Object listener, net.minecraft.server.network.ConfigurationTask.Type type) {
+      ((net.fabricmc.fabric.api.networking.v1.FabricServerConfigurationNetworkHandler)listener).completeTask(type);
+   }
+
+   /** Tempos dos ultimos ticks; o vanilla mede o servidor todo e nao cada dimensao. */
+   public static long[] tickTime(net.minecraft.server.MinecraftServer server, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+      return server.getTickTimesNanos();
+   }
+
+   public static boolean isAreaLoaded(Object level, net.minecraft.core.BlockPos center, int range) {
+      return ((net.minecraft.world.level.LevelReader)level).hasChunksAt(center.offset(-range, -range, -range), center.offset(range, range, range));
+   }
+
+   /** Sombra de uma face com normal qualquer, com os pesos das seis faces do vanilla. */
+   public static float shade(Object level, float x, float y, float z, boolean shade) {
+      return shade ? Math.min(x * x * 0.6F + y * y * ((3.0F + y) / 4.0F) + z * z * 0.8F, 1.0F) : 1.0F;
    }
 
    public static boolean transformationIsIdentity(com.mojang.math.Transformation transformation) {

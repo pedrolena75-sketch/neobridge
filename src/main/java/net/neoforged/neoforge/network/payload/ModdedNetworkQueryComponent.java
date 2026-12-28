@@ -19,24 +19,24 @@ public final class ModdedNetworkQueryComponent {
       this.optional = p3;
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "toString");
+      return "ModdedNetworkQueryComponent[id=" + this.id + ", version=" + this.version + ", flow=" + this.flow + ", optional=" + this.optional + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.id, this.version, this.flow, this.optional);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof ModdedNetworkQueryComponent other && java.util.Objects.equals(this.id, other.id) && java.util.Objects.equals(this.version, other.version) && java.util.Objects.equals(this.flow, other.flow) && java.util.Objects.equals(this.optional, other.optional);
    }
    public net.minecraft.resources.ResourceLocation id() {
-      return (net.minecraft.resources.ResourceLocation)dev.neobridge.runtime.LateLink.stub(net.minecraft.resources.ResourceLocation.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "id");
+      return this.id;
    }
    public java.lang.String version() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "version");
+      return this.version;
    }
    public java.util.Optional<net.minecraft.network.protocol.PacketFlow> flow() {
-      return (java.util.Optional<net.minecraft.network.protocol.PacketFlow>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, ModdedNetworkQueryComponent.class, "net/neoforged/neoforge/network/payload/ModdedNetworkQueryComponent", "flow");
+      return this.flow;
    }
    public boolean optional() {
-      return false;
+      return this.optional;
    }
 }

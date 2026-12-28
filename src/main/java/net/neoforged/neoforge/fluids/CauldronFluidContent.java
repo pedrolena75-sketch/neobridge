@@ -1,33 +1,81 @@
 package net.neoforged.neoforge.fluids;
 
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.capability.wrappers.CauldronWrapper;
+
+/** Que fluido, e quanto, representa cada bloco de caldeirao. */
 public final class CauldronFluidContent {
-   public net.minecraft.world.level.block.Block block;
-   public net.minecraft.world.level.material.Fluid fluid;
-   public int totalAmount;
-   public int maxLevel;
-   public net.minecraft.world.level.block.state.properties.IntegerProperty levelProperty;
-   private static final java.util.Map<net.minecraft.world.level.block.Block, net.neoforged.neoforge.fluids.CauldronFluidContent> BLOCK_TO_CAULDRON = null;
-   private static final java.util.Map<net.minecraft.world.level.material.Fluid, net.neoforged.neoforge.fluids.CauldronFluidContent> FLUID_TO_CAULDRON = null;
-   private CauldronFluidContent(net.minecraft.world.level.block.Block p0, net.minecraft.world.level.material.Fluid p1, int p2, int p3, net.minecraft.world.level.block.state.properties.IntegerProperty p4) {
-      this.block = p0;
-      this.fluid = p1;
-      this.totalAmount = p2;
-      this.maxLevel = p3;
-      this.levelProperty = p4;
+   private static final Map<Block, CauldronFluidContent> BLOCK_TO_CAULDRON = new HashMap<>();
+   private static final Map<Fluid, CauldronFluidContent> FLUID_TO_CAULDRON = new HashMap<>();
+   public final Block block;
+   public final Fluid fluid;
+   /** Quantidade com o caldeirao cheio. */
+   public final int totalAmount;
+   public final int maxLevel;
+   /** Null quando o caldeirao so existe cheio. */
+   public final IntegerProperty levelProperty;
+
+   static {
+      register(Blocks.CAULDRON, Fluids.EMPTY, FluidType.BUCKET_VOLUME, null);
+      register(Blocks.WATER_CAULDRON, Fluids.WATER, FluidType.BUCKET_VOLUME, LayeredCauldronBlock.LEVEL);
+      register(Blocks.LAVA_CAULDRON, Fluids.LAVA, FluidType.BUCKET_VOLUME, null);
    }
-   public int currentLevel(net.minecraft.world.level.block.state.BlockState p0) {
-      return 0;
+
+   private CauldronFluidContent(Block block, Fluid fluid, int totalAmount, int maxLevel, IntegerProperty levelProperty) {
+      this.block = block;
+      this.fluid = fluid;
+      this.totalAmount = totalAmount;
+      this.maxLevel = maxLevel;
+      this.levelProperty = levelProperty;
    }
-   public static net.neoforged.neoforge.fluids.CauldronFluidContent getForBlock(net.minecraft.world.level.block.Block p0) {
-      return (net.neoforged.neoforge.fluids.CauldronFluidContent)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.CauldronFluidContent.class, null, CauldronFluidContent.class, "net/neoforged/neoforge/fluids/CauldronFluidContent", "getForBlock");
+
+   public int currentLevel(BlockState state) {
+      if (this.fluid == Fluids.EMPTY) {
+         return 0;
+      }
+      return this.levelProperty == null ? 1 : state.getValue(this.levelProperty);
    }
-   public static net.neoforged.neoforge.fluids.CauldronFluidContent getForFluid(net.minecraft.world.level.material.Fluid p0) {
-      return (net.neoforged.neoforge.fluids.CauldronFluidContent)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.CauldronFluidContent.class, null, CauldronFluidContent.class, "net/neoforged/neoforge/fluids/CauldronFluidContent", "getForFluid");
+
+   public static CauldronFluidContent getForBlock(Block block) {
+      return BLOCK_TO_CAULDRON.get(block);
    }
+
+   public static CauldronFluidContent getForFluid(Fluid fluid) {
+      return FLUID_TO_CAULDRON.get(fluid);
+   }
+
    public static void init() {
+      dev.neobridge.NeoModManager.postToAll(c -> new RegisterCauldronFluidContentEvent(), "registrar caldeiroes");
    }
-   static void register(net.minecraft.world.level.block.Block p0, net.minecraft.world.level.material.Fluid p1, int p2, net.minecraft.world.level.block.state.properties.IntegerProperty p3) {
+
+   static void register(Block block, Fluid fluid, int totalAmount, IntegerProperty levelProperty) {
+      if (totalAmount <= 0) {
+         throw new IllegalArgumentException("Quantidade invalida para o caldeirao " + block + ": " + totalAmount);
+      }
+      int maxLevel = levelProperty == null ? 1 : levelProperty.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
+      if (maxLevel <= 0) {
+         throw new IllegalArgumentException("O caldeirao " + block + " nao tem niveis");
+      }
+      CauldronFluidContent content = new CauldronFluidContent(block, fluid, totalAmount, maxLevel, levelProperty);
+      if (BLOCK_TO_CAULDRON.putIfAbsent(block, content) != null) {
+         throw new IllegalArgumentException("O caldeirao " + block + " ja tem um fluido");
+      }
+      FLUID_TO_CAULDRON.putIfAbsent(fluid, content);
    }
-   public static void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent p0) {
+
+   public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+      for (Block block : BLOCK_TO_CAULDRON.keySet()) {
+         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, blockEntity, side) -> new CauldronWrapper(level, pos), block);
+      }
    }
 }

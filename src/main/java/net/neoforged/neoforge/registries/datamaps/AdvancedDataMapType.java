@@ -1,40 +1,64 @@
 package net.neoforged.neoforge.registries.datamaps;
 
-public final class AdvancedDataMapType<R, T, VR extends net.neoforged.neoforge.registries.datamaps.DataMapValueRemover<R, T>> extends net.neoforged.neoforge.registries.datamaps.DataMapType<R, T> {
-   private com.mojang.serialization.Codec<VR> remover;
-   private net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T> merger;
-   private AdvancedDataMapType(net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<R>> p0, net.minecraft.resources.ResourceLocation p1, com.mojang.serialization.Codec<T> p2, com.mojang.serialization.Codec<T> p3, boolean p4, com.mojang.serialization.Codec<VR> p5, net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T> p6) {
-      super((net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<R>>)null, (net.minecraft.resources.ResourceLocation)null, (com.mojang.serialization.Codec<T>)null, (com.mojang.serialization.Codec<T>)null, false);
-      this.remover = p5;
-      this.merger = p6;
-   }
-   public com.mojang.serialization.Codec<VR> remover() {
-      return (com.mojang.serialization.Codec<VR>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, this, AdvancedDataMapType.class, "net/neoforged/neoforge/registries/datamaps/AdvancedDataMapType", "remover");
-   }
-   public net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T> merger() {
-      return (net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.DataMapValueMerger.class, this, AdvancedDataMapType.class, "net/neoforged/neoforge/registries/datamaps/AdvancedDataMapType", "merger");
-   }
-   public static <T, R> net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default<T, R>> builder(net.minecraft.resources.ResourceLocation p0, net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<R>> p1, com.mojang.serialization.Codec<T> p2) {
-      return (net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default<T, R>>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder.class, null, AdvancedDataMapType.class, "net/neoforged/neoforge/registries/datamaps/AdvancedDataMapType", "builder");
+import com.mojang.serialization.Codec;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+
+/** Data map em que o mod escolhe como juntar valores de varios datapacks e como tirar so parte de um valor. */
+public final class AdvancedDataMapType<R, T, VR extends DataMapValueRemover<R, T>> extends DataMapType<R, T> {
+   private final Codec<VR> remover;
+   private final DataMapValueMerger<R, T> merger;
+
+   private AdvancedDataMapType(
+      ResourceKey<Registry<R>> registryKey, ResourceLocation id, Codec<T> codec, Codec<T> networkCodec, boolean mandatorySync, Codec<VR> remover, DataMapValueMerger<R, T> merger
+   ) {
+      super(registryKey, id, codec, networkCodec, mandatorySync);
+      this.remover = remover;
+      this.merger = merger;
    }
 
-   public final static class Builder<T, R, VR extends net.neoforged.neoforge.registries.datamaps.DataMapValueRemover<R, T>> extends net.neoforged.neoforge.registries.datamaps.DataMapType.Builder<T, R> {
-      private com.mojang.serialization.Codec<VR> remover;
-      private net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T> merger;
-      Builder(net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<R>> p0, net.minecraft.resources.ResourceLocation p1, com.mojang.serialization.Codec<T> p2) {
-         super((net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<R>>)null, (net.minecraft.resources.ResourceLocation)null, (com.mojang.serialization.Codec<T>)null);
+   public Codec<VR> remover() {
+      return this.remover;
+   }
+
+   public DataMapValueMerger<R, T> merger() {
+      return this.merger;
+   }
+
+   public static <T, R> AdvancedDataMapType.Builder<T, R, DataMapValueRemover.Default<T, R>> builder(ResourceLocation id, ResourceKey<Registry<R>> registry, Codec<T> codec) {
+      return new AdvancedDataMapType.Builder<T, R, DataMapValueRemover.Default<T, R>>(registry, id, codec).remover(DataMapValueRemover.Default.codec());
+   }
+
+   public static final class Builder<T, R, VR extends DataMapValueRemover<R, T>> extends DataMapType.Builder<T, R> {
+      private Codec<VR> remover;
+      private DataMapValueMerger<R, T> merger = DataMapValueMerger.defaultMerger();
+
+      Builder(ResourceKey<Registry<R>> registryKey, ResourceLocation id, Codec<T> codec) {
+         super(registryKey, id, codec);
       }
-      public <VR1 extends net.neoforged.neoforge.registries.datamaps.DataMapValueRemover<R, T>> net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, VR1> remover(com.mojang.serialization.Codec<VR1> p0) {
-         return (net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, VR1>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder.class, this, AdvancedDataMapType.Builder.class, "net/neoforged/neoforge/registries/datamaps/AdvancedDataMapType$Builder", "remover");
+
+      @SuppressWarnings("unchecked")
+      public <VR1 extends DataMapValueRemover<R, T>> AdvancedDataMapType.Builder<T, R, VR1> remover(Codec<VR1> remover) {
+         AdvancedDataMapType.Builder<T, R, VR1> self = (AdvancedDataMapType.Builder<T, R, VR1>)this;
+         self.remover = remover;
+         return self;
       }
-      public net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, VR> merger(net.neoforged.neoforge.registries.datamaps.DataMapValueMerger<R, T> p0) {
-         return (net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, VR>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder.class, this, AdvancedDataMapType.Builder.class, "net/neoforged/neoforge/registries/datamaps/AdvancedDataMapType$Builder", "merger");
+
+      public AdvancedDataMapType.Builder<T, R, VR> merger(DataMapValueMerger<R, T> merger) {
+         this.merger = merger;
+         return this;
       }
-      public net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, VR> synced(com.mojang.serialization.Codec<T> p0, boolean p1) {
-         return (net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder<T, R, VR>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.Builder.class, this, AdvancedDataMapType.Builder.class, "net/neoforged/neoforge/registries/datamaps/AdvancedDataMapType$Builder", "synced");
+
+      @Override
+      public AdvancedDataMapType.Builder<T, R, VR> synced(Codec<T> networkCodec, boolean mandatory) {
+         super.synced(networkCodec, mandatory);
+         return this;
       }
-      public net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType<R, T, VR> build() {
-         return (net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType<R, T, VR>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.AdvancedDataMapType.class, this, AdvancedDataMapType.Builder.class, "net/neoforged/neoforge/registries/datamaps/AdvancedDataMapType$Builder", "build");
+
+      @Override
+      public AdvancedDataMapType<R, T, VR> build() {
+         return new AdvancedDataMapType<>(this.registryKey, this.id, this.codec, this.networkCodec, this.mandatory, this.remover, this.merger);
       }
    }
 }

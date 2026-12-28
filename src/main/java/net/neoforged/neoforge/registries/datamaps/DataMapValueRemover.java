@@ -1,20 +1,37 @@
 package net.neoforged.neoforge.registries.datamaps;
 
-public interface DataMapValueRemover<R, T> {
-   public abstract java.util.Optional<T> remove(T p0, net.minecraft.core.Registry<R> p1, com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<R>, net.minecraft.resources.ResourceKey<R>> p2, R p3);
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import java.util.Optional;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 
-   public static class Default<T, R> implements net.neoforged.neoforge.registries.datamaps.DataMapValueRemover<R, T> {
-      public static final net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default<?, ?> INSTANCE = null;
+/** Tira um valor, ou so parte dele, quando um datapack o pede em "remove". */
+@FunctionalInterface
+public interface DataMapValueRemover<R, T> {
+   /** @return o que sobra do valor; vazio apaga-o */
+   Optional<T> remove(T value, Registry<R> registry, Either<TagKey<R>, ResourceKey<R>> source, R object);
+
+   /** Apaga o valor inteiro. */
+   class Default<T, R> implements DataMapValueRemover<R, T> {
+      public static final DataMapValueRemover.Default<?, ?> INSTANCE = new DataMapValueRemover.Default<>();
+
       private Default() {
       }
-      public static <T, R> net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default<T, R> defaultRemover() {
-         return (net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default<T, R>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default.class, null, DataMapValueRemover.Default.class, "net/neoforged/neoforge/registries/datamaps/DataMapValueRemover$Default", "defaultRemover");
+
+      @SuppressWarnings("unchecked")
+      public static <T, R> DataMapValueRemover.Default<T, R> defaultRemover() {
+         return (DataMapValueRemover.Default<T, R>)INSTANCE;
       }
-      public static <T, R> com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default<T, R>> codec() {
-         return (com.mojang.serialization.Codec<net.neoforged.neoforge.registries.datamaps.DataMapValueRemover.Default<T, R>>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.Codec.class, null, DataMapValueRemover.Default.class, "net/neoforged/neoforge/registries/datamaps/DataMapValueRemover$Default", "codec");
+
+      public static <T, R> Codec<DataMapValueRemover.Default<T, R>> codec() {
+         return Codec.unit(defaultRemover());
       }
-      public java.util.Optional<T> remove(T p0, net.minecraft.core.Registry<R> p1, com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<R>, net.minecraft.resources.ResourceKey<R>> p2, R p3) {
-         return (java.util.Optional<T>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, DataMapValueRemover.Default.class, "net/neoforged/neoforge/registries/datamaps/DataMapValueRemover$Default", "remove");
+
+      @Override
+      public Optional<T> remove(T value, Registry<R> registry, Either<TagKey<R>, ResourceKey<R>> source, R object) {
+         return Optional.empty();
       }
    }
 }

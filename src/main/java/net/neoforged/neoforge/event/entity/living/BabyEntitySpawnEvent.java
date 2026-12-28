@@ -9,6 +9,7 @@ public class BabyEntitySpawnEvent extends net.neoforged.bus.api.Event implements
       this.parentA = p0;
       this.parentB = p1;
       this.causedByPlayer = null;
+      this.child = p2;
    }
    public net.minecraft.world.entity.Mob getParentA() {
       return this.parentA;

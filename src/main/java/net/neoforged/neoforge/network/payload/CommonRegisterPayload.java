@@ -19,21 +19,21 @@ public final class CommonRegisterPayload implements net.minecraft.network.protoc
       return (net.minecraft.network.ConnectionProtocol)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.ConnectionProtocol.class, null, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "protocolById");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "toString");
+      return "CommonRegisterPayload[version=" + this.version + ", protocol=" + this.protocol + ", channels=" + this.channels + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.version, this.protocol, this.channels);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof CommonRegisterPayload other && java.util.Objects.equals(this.version, other.version) && java.util.Objects.equals(this.protocol, other.protocol) && java.util.Objects.equals(this.channels, other.channels);
    }
    public int version() {
-      return 0;
+      return this.version;
    }
    public net.minecraft.network.ConnectionProtocol protocol() {
-      return (net.minecraft.network.ConnectionProtocol)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.ConnectionProtocol.class, this, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "protocol");
+      return this.protocol;
    }
    public java.util.Set<net.minecraft.resources.ResourceLocation> channels() {
-      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, CommonRegisterPayload.class, "net/neoforged/neoforge/network/payload/CommonRegisterPayload", "channels");
+      return this.channels;
    }
 }

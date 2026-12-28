@@ -50,11 +50,11 @@ public class DataMapType<R, T> {
    }
 
    public static class Builder<T, R> {
-      private final ResourceKey<Registry<R>> registryKey;
-      private final ResourceLocation id;
-      private final Codec<T> codec;
-      private Codec<T> networkCodec;
-      private boolean mandatory;
+      protected final ResourceKey<Registry<R>> registryKey;
+      protected final ResourceLocation id;
+      protected final Codec<T> codec;
+      protected Codec<T> networkCodec;
+      protected boolean mandatory;
 
       Builder(ResourceKey<Registry<R>> registryKey, ResourceLocation id, Codec<T> codec) {
          this.registryKey = registryKey;

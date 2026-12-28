@@ -1,36 +1,76 @@
 package net.neoforged.neoforge.fluids.capability.wrappers;
 
-public class BucketPickupHandlerWrapper implements net.neoforged.neoforge.fluids.capability.IFluidHandler {
-   private static final org.apache.logging.log4j.Logger LOGGER = null;
-   protected net.minecraft.world.entity.player.Player player;
-   protected net.minecraft.world.level.block.BucketPickup bucketPickupHandler;
-   protected net.minecraft.world.level.Level world;
-   protected net.minecraft.core.BlockPos blockPos;
-   public BucketPickupHandlerWrapper(net.minecraft.world.entity.player.Player p0, net.minecraft.world.level.block.BucketPickup p1, net.minecraft.world.level.Level p2, net.minecraft.core.BlockPos p3) {
-      this.player = p0;
-      this.bucketPickupHandler = p1;
-      this.world = p2;
-      this.blockPos = p3;
+import dev.neobridge.NeoBridge;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.level.material.FluidState;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
+/** Tira do mundo o fluido que um balde apanharia, um balde de cada vez. */
+public class BucketPickupHandlerWrapper implements IFluidHandler {
+   protected final Player player;
+   protected final BucketPickup bucketPickupHandler;
+   protected final Level world;
+   protected final BlockPos blockPos;
+
+   public BucketPickupHandlerWrapper(Player player, BucketPickup bucketPickupHandler, Level world, BlockPos blockPos) {
+      this.player = player;
+      this.bucketPickupHandler = bucketPickupHandler;
+      this.world = world;
+      this.blockPos = blockPos;
    }
+
+   @Override
    public int getTanks() {
+      return 1;
+   }
+
+   @Override
+   public FluidStack getFluidInTank(int tank) {
+      FluidState state = this.world.getFluidState(this.blockPos);
+      return state.isSource() ? new FluidStack(state.getType(), FluidType.BUCKET_VOLUME) : FluidStack.EMPTY;
+   }
+
+   @Override
+   public int getTankCapacity(int tank) {
+      return FluidType.BUCKET_VOLUME;
+   }
+
+   @Override
+   public boolean isFluidValid(int tank, FluidStack stack) {
+      return true;
+   }
+
+   @Override
+   public int fill(FluidStack resource, FluidAction action) {
       return 0;
    }
-   public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int p0) {
-      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, BucketPickupHandlerWrapper.class, "net/neoforged/neoforge/fluids/capability/wrappers/BucketPickupHandlerWrapper", "getFluidInTank");
+
+   @Override
+   public FluidStack drain(FluidStack resource, FluidAction action) {
+      return !resource.isEmpty() && FluidStack.isSameFluidSameComponents(resource, this.getFluidInTank(0)) ? this.drain(resource.getAmount(), action) : FluidStack.EMPTY;
    }
-   public int getTankCapacity(int p0) {
-      return 0;
-   }
-   public boolean isFluidValid(int p0, net.neoforged.neoforge.fluids.FluidStack p1) {
-      return false;
-   }
-   public int fill(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return 0;
-   }
-   public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, BucketPickupHandlerWrapper.class, "net/neoforged/neoforge/fluids/capability/wrappers/BucketPickupHandlerWrapper", "drain");
-   }
-   public net.neoforged.neoforge.fluids.FluidStack drain(int p0, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction p1) {
-      return (net.neoforged.neoforge.fluids.FluidStack)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.FluidStack.class, this, BucketPickupHandlerWrapper.class, "net/neoforged/neoforge/fluids/capability/wrappers/BucketPickupHandlerWrapper", "drain");
+
+   @Override
+   public FluidStack drain(int maxDrain, FluidAction action) {
+      FluidStack fluid = this.getFluidInTank(0);
+      if (maxDrain < FluidType.BUCKET_VOLUME || fluid.isEmpty() || action.simulate()) {
+         return maxDrain < FluidType.BUCKET_VOLUME ? FluidStack.EMPTY : fluid;
+      }
+      ItemStack picked = this.bucketPickupHandler.pickupBlock(this.player, this.world, this.blockPos, this.world.getBlockState(this.blockPos));
+      if (picked.isEmpty()) {
+         return FluidStack.EMPTY;
+      }
+      if (picked.getItem() instanceof BucketItem bucket) {
+         return new FluidStack(bucket.content, FluidType.BUCKET_VOLUME);
+      }
+      NeoBridge.LOG.warn("O bloco em {} devolveu {} em vez de um balde; o fluido perdeu-se", this.blockPos, picked);
+      return FluidStack.EMPTY;
    }
 }

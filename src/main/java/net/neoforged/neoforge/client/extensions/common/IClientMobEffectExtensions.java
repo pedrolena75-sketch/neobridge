@@ -1,7 +1,8 @@
 package net.neoforged.neoforge.client.extensions.common;
 
 public interface IClientMobEffectExtensions {
-   public static final net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions DEFAULT = null;
+   public static final net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions DEFAULT = new net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions() {
+   };
    public static net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions of(net.minecraft.world.effect.MobEffectInstance p0) {
       return (net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions.class, null, IClientMobEffectExtensions.class, "net/neoforged/neoforge/client/extensions/common/IClientMobEffectExtensions", "of");
    }

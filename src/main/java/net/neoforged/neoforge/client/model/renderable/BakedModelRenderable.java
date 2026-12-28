@@ -1,76 +1,68 @@
 package net.neoforged.neoforge.client.model.renderable;
 
-public class BakedModelRenderable implements net.neoforged.neoforge.client.model.renderable.IRenderable<net.neoforged.neoforge.client.model.renderable.BakedModelRenderable.Context> {
-   private net.minecraft.client.resources.model.BakedModel model;
-   private BakedModelRenderable(net.minecraft.client.resources.model.BakedModel p0) {
-      this.model = p0;
-   }
-   public static net.neoforged.neoforge.client.model.renderable.BakedModelRenderable of(net.minecraft.client.resources.model.ModelResourceLocation p0) {
-      return (net.neoforged.neoforge.client.model.renderable.BakedModelRenderable)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.BakedModelRenderable.class, null, BakedModelRenderable.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable", "of");
-   }
-   public static net.neoforged.neoforge.client.model.renderable.BakedModelRenderable of(net.minecraft.client.resources.model.BakedModel p0) {
-      return (net.neoforged.neoforge.client.model.renderable.BakedModelRenderable)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.BakedModelRenderable.class, null, BakedModelRenderable.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable", "of");
-   }
-   public void render(com.mojang.blaze3d.vertex.PoseStack p0, net.minecraft.client.renderer.MultiBufferSource p1, net.neoforged.neoforge.client.model.renderable.ITextureRenderTypeLookup p2, int p3, int p4, float p5, net.neoforged.neoforge.client.model.renderable.BakedModelRenderable.Context p6) {
-   }
-   public net.neoforged.neoforge.client.model.renderable.IRenderable<net.minecraft.util.Unit> withContext(net.neoforged.neoforge.client.model.data.ModelData p0) {
-      return (net.neoforged.neoforge.client.model.renderable.IRenderable<net.minecraft.util.Unit>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.IRenderable.class, this, BakedModelRenderable.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable", "withContext");
-   }
-   public net.neoforged.neoforge.client.model.renderable.IRenderable<net.neoforged.neoforge.client.model.data.ModelData> withModelDataContext() {
-      return (net.neoforged.neoforge.client.model.renderable.IRenderable<net.neoforged.neoforge.client.model.data.ModelData>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.IRenderable.class, this, BakedModelRenderable.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable", "withModelDataContext");
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Arrays;
+import java.util.stream.Stream;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.Unit;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.joml.Vector4f;
+
+/** Desenha um modelo ja cozido fora do mundo, por exemplo no desenho de um bloco com entidade. */
+public class BakedModelRenderable implements IRenderable<BakedModelRenderable.Context> {
+   private final BakedModel model;
+
+   private BakedModelRenderable(BakedModel model) {
+      this.model = model;
    }
 
-   public final static class Context {
-      private net.minecraft.world.level.block.state.BlockState state;
-      private net.minecraft.core.Direction[] faces;
-      private net.minecraft.util.RandomSource randomSource;
-      private long seed;
-      private net.neoforged.neoforge.client.model.data.ModelData data;
-      private org.joml.Vector4f tint;
-      private static final net.minecraft.core.Direction[] ALL_FACES_AND_NULL = null;
-      private static final org.joml.Vector4f WHITE = null;
-      public Context(net.neoforged.neoforge.client.model.data.ModelData p0) {
-         this.state = null;
-         this.faces = null;
-         this.randomSource = null;
-         this.seed = 0L;
-         this.data = p0;
-         this.tint = null;
+   public static BakedModelRenderable of(ModelResourceLocation model) {
+      return of(Minecraft.getInstance().getModelManager().getModel(model));
+   }
+
+   public static BakedModelRenderable of(BakedModel model) {
+      return new BakedModelRenderable(model);
+   }
+
+   @Override
+   public void render(
+      PoseStack poseStack, MultiBufferSource bufferSource, ITextureRenderTypeLookup lookup, int light, int overlay, float partialTick, BakedModelRenderable.Context context
+   ) {
+      VertexConsumer buffer = bufferSource.getBuffer(lookup.get(InventoryMenu.BLOCK_ATLAS));
+      Vector4f tint = context.tint();
+      for (Direction direction : context.faces()) {
+         context.randomSource().setSeed(context.seed());
+         for (BakedQuad quad : this.model.getQuads(context.state(), direction, context.randomSource())) {
+            buffer.putBulkData(poseStack.last(), quad, tint.x(), tint.y(), tint.z(), tint.w(), light, overlay);
+         }
       }
-      public Context(net.minecraft.world.level.block.state.BlockState p0, net.minecraft.core.Direction[] p1, net.minecraft.util.RandomSource p2, long p3, net.neoforged.neoforge.client.model.data.ModelData p4, org.joml.Vector4f p5) {
-         this.state = p0;
-         this.faces = p1;
-         this.randomSource = p2;
-         this.seed = p3;
-         this.data = p4;
-         this.tint = p5;
-      }
-      public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, BakedModelRenderable.Context.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable$Context", "toString");
-      }
-      public final int hashCode() {
-         return 0;
-      }
-      public final boolean equals(java.lang.Object p0) {
-         return false;
-      }
-      public net.minecraft.world.level.block.state.BlockState state() {
-         return (net.minecraft.world.level.block.state.BlockState)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.block.state.BlockState.class, this, BakedModelRenderable.Context.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable$Context", "state");
-      }
-      public net.minecraft.core.Direction[] faces() {
-         return (net.minecraft.core.Direction[])dev.neobridge.runtime.LateLink.stub(net.minecraft.core.Direction[].class, this, BakedModelRenderable.Context.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable$Context", "faces");
-      }
-      public net.minecraft.util.RandomSource randomSource() {
-         return (net.minecraft.util.RandomSource)dev.neobridge.runtime.LateLink.stub(net.minecraft.util.RandomSource.class, this, BakedModelRenderable.Context.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable$Context", "randomSource");
-      }
-      public long seed() {
-         return 0L;
-      }
-      public net.neoforged.neoforge.client.model.data.ModelData data() {
-         return (net.neoforged.neoforge.client.model.data.ModelData)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.data.ModelData.class, this, BakedModelRenderable.Context.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable$Context", "data");
-      }
-      public org.joml.Vector4f tint() {
-         return (org.joml.Vector4f)dev.neobridge.runtime.LateLink.stub(org.joml.Vector4f.class, this, BakedModelRenderable.Context.class, "net/neoforged/neoforge/client/model/renderable/BakedModelRenderable$Context", "tint");
+   }
+
+   public IRenderable<Unit> withContext(ModelData modelData) {
+      return this.withContext(new BakedModelRenderable.Context(modelData));
+   }
+
+   public IRenderable<ModelData> withModelDataContext() {
+      return (poseStack, bufferSource, lookup, light, overlay, partialTick, data) -> this.render(
+         poseStack, bufferSource, lookup, light, overlay, partialTick, new BakedModelRenderable.Context(data)
+      );
+   }
+
+   public record Context(BlockState state, Direction[] faces, RandomSource randomSource, long seed, ModelData data, Vector4f tint) {
+      private static final Direction[] ALL_FACES_AND_NULL = Stream.concat(Arrays.stream(Direction.values()), Stream.of((Direction)null)).toArray(Direction[]::new);
+      private static final Vector4f WHITE = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
+
+      public Context(ModelData data) {
+         this(null, ALL_FACES_AND_NULL, RandomSource.create(), 42L, data, WHITE);
       }
    }
 }

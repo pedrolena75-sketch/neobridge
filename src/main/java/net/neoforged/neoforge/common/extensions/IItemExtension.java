@@ -38,7 +38,7 @@ public interface IItemExtension {
    }
 
    default boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
-      return false;
+      return this.onEntitySwing(stack, entity);
    }
 
    default boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
@@ -100,7 +100,7 @@ public interface IItemExtension {
    }
 
    default boolean isNotReplaceableByPickAction(ItemStack stack, Player player, int inventorySlot) {
-      return false;
+      return stack.isEnchanted();
    }
 
    default boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
@@ -116,7 +116,7 @@ public interface IItemExtension {
    }
 
    default boolean canBeHurtBy(ItemStack stack, DamageSource source) {
-      return stack.canBeHurtBy(source);
+      return !stack.has(net.minecraft.core.component.DataComponents.FIRE_RESISTANT) || !source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE);
    }
 
    default FoodProperties getFoodProperties(ItemStack stack, LivingEntity entity) {
@@ -140,7 +140,7 @@ public interface IItemExtension {
    }
 
    default int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
-      return EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack);
+      return stack.getEnchantments().getLevel(enchantment);
    }
 
    default boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
@@ -172,5 +172,110 @@ public interface IItemExtension {
 
    /** Padrao antigo de registo de renderizadores; o NeoBridge chama-o no arranque do cliente. */
    default void initializeClient(Consumer<?> consumer) {
+   }
+
+   default boolean onDroppedByPlayer(ItemStack stack, Player player) {
+      return true;
+   }
+
+   default net.minecraft.network.chat.Component getHighlightTip(ItemStack stack, net.minecraft.network.chat.Component displayName) {
+      return displayName;
+   }
+
+   default float getXpRepairRatio(ItemStack stack) {
+      return 1.0F;
+   }
+
+   default boolean hasCustomEntity(ItemStack stack) {
+      return false;
+   }
+
+   default net.minecraft.world.entity.Entity createEntity(net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity location, ItemStack stack) {
+      return null;
+   }
+
+   default boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+      return true;
+   }
+
+   default net.minecraft.resources.ResourceLocation getArmorTexture(
+      ItemStack stack,
+      net.minecraft.world.entity.Entity entity,
+      net.minecraft.world.entity.EquipmentSlot slot,
+      net.minecraft.world.item.ArmorMaterial.Layer layer,
+      boolean innerModel
+   ) {
+      return null;
+   }
+
+   default boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
+      return false;
+   }
+
+   default int getDamage(ItemStack stack) {
+      return net.minecraft.util.Mth.clamp(stack.getOrDefault(net.minecraft.core.component.DataComponents.DAMAGE, 0), 0, stack.getMaxDamage());
+   }
+
+   default int getMaxDamage(ItemStack stack) {
+      return stack.getOrDefault(net.minecraft.core.component.DataComponents.MAX_DAMAGE, 0);
+   }
+
+   default boolean isDamaged(ItemStack stack) {
+      return stack.getDamageValue() > 0;
+   }
+
+   default void setDamage(ItemStack stack, int damage) {
+      stack.set(net.minecraft.core.component.DataComponents.DAMAGE, net.minecraft.util.Mth.clamp(damage, 0, stack.getMaxDamage()));
+   }
+
+   default boolean isDamageable(ItemStack stack) {
+      return stack.has(net.minecraft.core.component.DataComponents.MAX_DAMAGE)
+         && stack.has(net.minecraft.core.component.DataComponents.DAMAGE)
+         && !stack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE);
+   }
+
+   default int getEnchantmentValue(ItemStack stack) {
+      return this.self().getEnchantmentValue();
+   }
+
+   default boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
+      return oldStack == newStack || !oldStack.isEmpty() && !newStack.isEmpty() && ItemStack.isSameItem(oldStack, newStack);
+   }
+
+   default boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+      return this instanceof net.minecraft.world.item.AxeItem;
+   }
+
+   default void onAnimalArmorTick(ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.Mob animal) {
+   }
+
+   default <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<net.minecraft.world.item.Item> onBroken) {
+      return amount;
+   }
+
+   default void onDestroyed(net.minecraft.world.entity.item.ItemEntity itemEntity, net.minecraft.world.damagesource.DamageSource source) {
+      this.self().onDestroyed(itemEntity);
+   }
+
+   default boolean isEnderMask(ItemStack stack, Player player, net.minecraft.world.entity.monster.EnderMan enderMan) {
+      return stack.is(net.minecraft.world.item.Items.CARVED_PUMPKIN);
+   }
+
+   default boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
+      return stack.is(net.minecraft.world.item.Items.LEATHER_BOOTS);
+   }
+
+   default net.minecraft.world.phys.AABB getSweepHitBox(ItemStack stack, Player player, net.minecraft.world.entity.Entity target) {
+      return target.getBoundingBox().inflate(1.0, 0.25, 1.0);
+   }
+
+   default boolean canGrindstoneRepair(ItemStack stack) {
+      return false;
+   }
+
+   default ItemStack applyEnchantments(ItemStack stack, java.util.List<net.minecraft.world.item.enchantment.EnchantmentInstance> enchantments) {
+      ItemStack result = stack.is(net.minecraft.world.item.Items.BOOK) ? stack.transmuteCopy(net.minecraft.world.item.Items.ENCHANTED_BOOK) : stack;
+      enchantments.forEach(e -> result.enchant(e.enchantment, e.level));
+      return result;
    }
 }

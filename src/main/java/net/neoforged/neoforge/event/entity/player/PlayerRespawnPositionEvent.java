@@ -6,9 +6,11 @@ public class PlayerRespawnPositionEvent extends net.neoforged.neoforge.event.ent
    private boolean fromEndFight;
    private boolean copyOriginalSpawnPosition;
    public PlayerRespawnPositionEvent(net.minecraft.server.level.ServerPlayer p0, net.minecraft.world.level.portal.DimensionTransition p1, boolean p2) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.originalDimensionTransition = p1;
       this.fromEndFight = p2;
+      this.dimensionTransition = p1;
+      this.copyOriginalSpawnPosition = p2;
    }
    public net.minecraft.world.level.portal.DimensionTransition getDimensionTransition() {
       return this.dimensionTransition;
@@ -22,7 +24,7 @@ public class PlayerRespawnPositionEvent extends net.neoforged.neoforge.event.ent
       return this.originalDimensionTransition;
    }
    public boolean copyOriginalSpawnPosition() {
-      return false;
+      return this.copyOriginalSpawnPosition;
    }
    public void setCopyOriginalSpawnPosition(boolean p0) {
       this.copyOriginalSpawnPosition = p0;

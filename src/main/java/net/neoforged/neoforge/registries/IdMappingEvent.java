@@ -5,18 +5,21 @@ public class IdMappingEvent extends net.neoforged.bus.api.Event {
    private com.google.common.collect.ImmutableSet<net.minecraft.resources.ResourceLocation> keys;
    private boolean isFrozen;
    public IdMappingEvent(java.util.Map<net.minecraft.resources.ResourceLocation, java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.registries.IdMappingEvent.IdRemapping>> p0, boolean p1) {
-      this.remaps = null;
-      this.keys = null;
+      this.remaps = new java.util.HashMap<>();
+      p0.forEach((registry, ids) -> this.remaps.put(registry, ids.entrySet().stream()
+         .map(e -> new net.neoforged.neoforge.registries.IdMappingEvent.ModRemapping(registry, e.getKey(), e.getValue().currId(), e.getValue().newId()))
+         .collect(com.google.common.collect.ImmutableList.toImmutableList())));
+      this.keys = com.google.common.collect.ImmutableSet.copyOf(p0.keySet());
       this.isFrozen = p1;
    }
    public com.google.common.collect.ImmutableSet<net.minecraft.resources.ResourceLocation> getRegistries() {
-      return (com.google.common.collect.ImmutableSet<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.ImmutableSet.class, this, IdMappingEvent.class, "net/neoforged/neoforge/registries/IdMappingEvent", "getRegistries");
+      return this.keys;
    }
    public com.google.common.collect.ImmutableList<net.neoforged.neoforge.registries.IdMappingEvent.ModRemapping> getRemaps(net.minecraft.resources.ResourceLocation p0) {
-      return (com.google.common.collect.ImmutableList<net.neoforged.neoforge.registries.IdMappingEvent.ModRemapping>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.ImmutableList.class, this, IdMappingEvent.class, "net/neoforged/neoforge/registries/IdMappingEvent", "getRemaps");
+      return this.remaps.getOrDefault(p0, com.google.common.collect.ImmutableList.of());
    }
    public boolean isFrozen() {
-      return false;
+      return this.isFrozen;
    }
 
    public final static class IdRemapping {
@@ -27,19 +30,19 @@ public class IdMappingEvent extends net.neoforged.bus.api.Event {
          this.newId = p1;
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, IdMappingEvent.IdRemapping.class, "net/neoforged/neoforge/registries/IdMappingEvent$IdRemapping", "toString");
+         return "IdRemapping[currId=" + this.currId + ", newId=" + this.newId + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.currId, this.newId);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof IdRemapping other && java.util.Objects.equals(this.currId, other.currId) && java.util.Objects.equals(this.newId, other.newId);
       }
       public int currId() {
-         return 0;
+         return this.currId;
       }
       public int newId() {
-         return 0;
+         return this.newId;
       }
    }
 

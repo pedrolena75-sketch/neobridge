@@ -1,0 +1,13 @@
+NeoBridge
+Copyright (c) 2026 NeoBridge contributors
+
+NeoBridge lets mods written for NeoForge and Minecraft Forge run on Fabric. To do that it provides
+classes with the same names and method signatures as the public API of those projects:
+
+- NeoForge, by the NeoForged project and its contributors
+  https://github.com/neoforged/NeoForge - GNU LGPL 2.1
+- Minecraft Forge, by Forge Development LLC and its contributors
+  https://github.com/MinecraftForge/MinecraftForge - GNU LGPL 2.1
+
+The names, the shape of the API and the behaviour being emulated are the work of those projects.
+NeoBridge is not affiliated with, nor endorsed by, NeoForged, Forge, FabricMC or Mojang.

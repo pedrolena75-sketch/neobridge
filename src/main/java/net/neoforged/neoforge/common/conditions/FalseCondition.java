@@ -1,17 +1,26 @@
 package net.neoforged.neoforge.common.conditions;
 
-public final class FalseCondition implements net.neoforged.neoforge.common.conditions.ICondition {
-   public static final net.neoforged.neoforge.common.conditions.FalseCondition INSTANCE = null;
-   public static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.common.conditions.FalseCondition> CODEC = null;
+import com.mojang.serialization.MapCodec;
+
+public final class FalseCondition implements ICondition {
+   public static final FalseCondition INSTANCE = new FalseCondition();
+   public static final MapCodec<FalseCondition> CODEC = MapCodec.unit(INSTANCE).stable();
+
    private FalseCondition() {
    }
-   public boolean test(net.neoforged.neoforge.common.conditions.ICondition.IContext p0) {
+
+   @Override
+   public boolean test(ICondition.IContext context) {
       return false;
    }
-   public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition> codec() {
-      return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, FalseCondition.class, "net/neoforged/neoforge/common/conditions/FalseCondition", "codec");
+
+   @Override
+   public MapCodec<? extends ICondition> codec() {
+      return CODEC;
    }
-   public java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, FalseCondition.class, "net/neoforged/neoforge/common/conditions/FalseCondition", "toString");
+
+   @Override
+   public String toString() {
+      return "false";
    }
 }

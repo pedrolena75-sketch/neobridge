@@ -81,7 +81,7 @@ public interface IEntityExtension {
    }
 
    default boolean isAddedToLevel() {
-      return this.self().isAlive() && this.self().level() != null;
+      return false; // a resposta verdadeira esta no EntityExtensionMixin
    }
 
    default void onAddedToLevel() {

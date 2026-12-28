@@ -1,13 +1,20 @@
 package net.neoforged.neoforge.common.util.strategy;
 
-public class BasicStrategy implements it.unimi.dsi.fastutil.Hash.Strategy<java.lang.Object> {
-   public static final it.unimi.dsi.fastutil.Hash.Strategy<? super java.lang.Object> BASIC = null;
+import it.unimi.dsi.fastutil.Hash;
+
+public class BasicStrategy implements Hash.Strategy<Object> {
+   public static final Hash.Strategy<? super Object> BASIC = new BasicStrategy();
+
    private BasicStrategy() {
    }
-   public int hashCode(java.lang.Object p0) {
-      return 0;
+
+   @Override
+   public int hashCode(Object o) {
+      return java.util.Objects.hashCode(o);
    }
-   public boolean equals(java.lang.Object p0, java.lang.Object p1) {
-      return false;
+
+   @Override
+   public boolean equals(Object a, Object b) {
+      return java.util.Objects.equals(a, b);
    }
 }

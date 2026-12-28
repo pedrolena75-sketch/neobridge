@@ -133,4 +133,120 @@ public interface IBlockStateExtension {
    default boolean isConduitFrame(LevelReader level, BlockPos pos, BlockPos conduit) {
       return this.block().isConduitFrame(this.self(), level, pos, conduit);
    }
+
+   default boolean hasDynamicLightEmission() {
+      return this.block().hasDynamicLightEmission(this.self());
+   }
+
+   default void onDestroyedByPushReaction(Level level, BlockPos pos, Direction pushDirection, FluidState fluid) {
+      this.block().onDestroyedByPushReaction(this.self(), level, pos, pushDirection, fluid);
+   }
+
+   default boolean isBed(BlockGetter level, BlockPos pos, LivingEntity sleeper) {
+      return this.block().isBed(this.self(), level, pos, sleeper);
+   }
+
+   default java.util.Optional<net.minecraft.server.level.ServerPlayer.RespawnPosAngle> getRespawnPosition(net.minecraft.world.entity.EntityType<?> type, LevelReader level, BlockPos pos, float orientation) {
+      return this.block().getRespawnPosition(this.self(), type, level, pos, orientation);
+   }
+
+   default void setBedOccupied(Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
+      this.block().setBedOccupied(this.self(), level, pos, sleeper, occupied);
+   }
+
+   default Direction getBedDirection(LevelReader level, BlockPos pos) {
+      return this.block().getBedDirection(this.self(), level, pos);
+   }
+
+   default net.neoforged.neoforge.common.util.TriState canSustainPlant(BlockGetter level, BlockPos soilPosition, Direction facing, BlockState plant) {
+      return this.block().canSustainPlant(this.self(), level, soilPosition, facing, plant);
+   }
+
+   default boolean onTreeGrow(LevelReader level, java.util.function.BiConsumer<BlockPos, BlockState> placeFunction, net.minecraft.util.RandomSource randomSource, BlockPos pos, net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration config) {
+      return this.block().onTreeGrow(this.self(), level, placeFunction, randomSource, pos, config);
+   }
+
+   default boolean isFertile(BlockGetter level, BlockPos pos) {
+      return this.block().isFertile(this.self(), level, pos);
+   }
+
+   default boolean isPortalFrame(BlockGetter level, BlockPos pos) {
+      return this.block().isPortalFrame(this.self(), level, pos);
+   }
+
+   default int getExpDrop(LevelAccessor level, BlockPos pos, net.minecraft.world.level.block.entity.BlockEntity blockEntity, Entity breaker, ItemStack tool) {
+      return this.block().getExpDrop(this.self(), level, pos, blockEntity, breaker, tool);
+   }
+
+   default boolean shouldCheckWeakPower(net.minecraft.world.level.SignalGetter level, BlockPos pos, Direction side) {
+      return this.block().shouldCheckWeakPower(this.self(), level, pos, side);
+   }
+
+   default Integer getBeaconColorMultiplier(LevelReader level, BlockPos pos, BlockPos beacon) {
+      return this.block().getBeaconColorMultiplier(this.self(), level, pos, beacon);
+   }
+
+   default BlockState getStateAtViewpoint(BlockGetter level, BlockPos pos, net.minecraft.world.phys.Vec3 viewpoint) {
+      return this.block().getStateAtViewpoint(this.self(), level, pos, viewpoint);
+   }
+
+   default boolean isSlimeBlock() {
+      return this.block().isSlimeBlock(this.self());
+   }
+
+   default boolean isStickyBlock() {
+      return this.block().isStickyBlock(this.self());
+   }
+
+   default boolean isFireSource(LevelReader level, BlockPos pos, Direction direction) {
+      return this.block().isFireSource(this.self(), level, pos, direction);
+   }
+
+   default boolean isBurning(BlockGetter level, BlockPos pos) {
+      return this.block().isBurning(this.self(), level, pos);
+   }
+
+   default net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockGetter level, BlockPos pos, net.minecraft.world.entity.Mob mob) {
+      return this.block().getBlockPathType(this.self(), level, pos, mob);
+   }
+
+   default net.minecraft.world.level.pathfinder.PathType getAdjacentBlockPathType(BlockGetter level, BlockPos pos, net.minecraft.world.entity.Mob mob, net.minecraft.world.level.pathfinder.PathType originalType) {
+      return this.block().getAdjacentBlockPathType(this.self(), level, pos, mob, originalType);
+   }
+
+   default boolean collisionExtendsVertically(BlockGetter level, BlockPos pos, Entity collidingEntity) {
+      return this.block().collisionExtendsVertically(this.self(), level, pos, collidingEntity);
+   }
+
+   default boolean shouldDisplayFluidOverlay(net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
+      return this.block().shouldDisplayFluidOverlay(this.self(), level, pos, fluidState);
+   }
+
+   default boolean canBeHydrated(BlockGetter getter, BlockPos pos, FluidState fluid, BlockPos fluidPos) {
+      return this.block().canBeHydrated(this.self(), getter, pos, fluid, fluidPos);
+   }
+
+   default BlockState getAppearance(net.minecraft.world.level.BlockAndTintGetter level, BlockPos pos, Direction side, BlockState queryState, BlockPos queryPos) {
+      return this.block().getAppearance(this.self(), level, pos, side, queryState, queryPos);
+   }
+
+   default boolean isEmpty() {
+      return this.block().isEmpty(this.self());
+   }
+
+   default net.neoforged.neoforge.common.enums.BubbleColumnDirection getBubbleColumnDirection() {
+      return this.block().getBubbleColumnDirection(this.self());
+   }
+
+   default boolean isScaffolding(LivingEntity entity) {
+      return this.block().isScaffolding(this.self(), entity.level(), entity.blockPosition(), entity);
+   }
+
+   default boolean canRedstoneConnectTo(BlockGetter level, BlockPos pos, Direction direction) {
+      return this.block().canConnectRedstone(this.self(), level, pos, direction);
+   }
+
+   default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState) {
+      this.block().onBlockStateChange(level, pos, oldState, this.self());
+   }
 }

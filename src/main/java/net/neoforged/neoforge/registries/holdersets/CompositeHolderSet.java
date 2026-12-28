@@ -1,59 +1,109 @@
 package net.neoforged.neoforge.registries.holdersets;
 
-public abstract class CompositeHolderSet<T> implements net.neoforged.neoforge.registries.holdersets.ICustomHolderSet<T> {
-   private java.util.List<java.lang.Runnable> owners;
-   private java.util.List<net.minecraft.core.HolderSet<T>> components;
-   private java.util.Set<net.minecraft.core.Holder<T>> set;
-   private java.util.List<net.minecraft.core.Holder<T>> list;
-   public CompositeHolderSet(java.util.List<net.minecraft.core.HolderSet<T>> p0) {
-      this.owners = null;
-      this.components = p0;
+import com.mojang.datafixers.util.Either;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+import net.minecraft.Util;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.core.HolderSet;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
+import net.neoforged.neoforge.common.extensions.IHolderSetExtension;
+
+/**
+ * Conjunto feito de outros. Nada fica em cache: no Fabric as etiquetas nao avisam quando mudam num /reload,
+ * e uma lista guardada ficava com os elementos antigos.
+ */
+public abstract class CompositeHolderSet<T> implements ICustomHolderSet<T> {
+   private final List<HolderSet<T>> components;
+
+   public CompositeHolderSet(List<HolderSet<T>> components) {
+      this.components = components;
    }
-   protected abstract java.util.Set<net.minecraft.core.Holder<T>> createSet();
-   public java.util.List<net.minecraft.core.HolderSet<T>> getComponents() {
+
+   protected abstract Set<Holder<T>> createSet();
+
+   public List<HolderSet<T>> getComponents() {
       return this.components;
    }
-   public java.util.Set<net.minecraft.core.Holder<T>> getSet() {
-      return this.set;
+
+   public Set<Holder<T>> getSet() {
+      return this.createSet();
    }
-   public java.util.List<net.minecraft.core.Holder<T>> getList() {
-      return this.list;
+
+   public List<Holder<T>> getList() {
+      return List.copyOf(this.createSet());
    }
-   public void addInvalidationListener(java.lang.Runnable p0) {
+
+   /** Nunca ha nada guardado para invalidar. */
+   public void addInvalidationListener(Runnable runnable) {
    }
-   private void invalidate() {
+
+   @Override
+   public Stream<Holder<T>> stream() {
+      return this.getList().stream();
    }
-   public java.util.stream.Stream<net.minecraft.core.Holder<T>> stream() {
-      return (java.util.stream.Stream<net.minecraft.core.Holder<T>>)dev.neobridge.runtime.LateLink.stub(java.util.stream.Stream.class, this, CompositeHolderSet.class, "net/neoforged/neoforge/registries/holdersets/CompositeHolderSet", "stream");
+
+   @Override
+   public Iterator<Holder<T>> iterator() {
+      return this.getList().iterator();
    }
+
+   @Override
    public int size() {
-      return 0;
+      return this.getList().size();
    }
-   public com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<T>, java.util.List<net.minecraft.core.Holder<T>>> unwrap() {
-      return (com.mojang.datafixers.util.Either<net.minecraft.tags.TagKey<T>, java.util.List<net.minecraft.core.Holder<T>>>)dev.neobridge.runtime.LateLink.stub(com.mojang.datafixers.util.Either.class, this, CompositeHolderSet.class, "net/neoforged/neoforge/registries/holdersets/CompositeHolderSet", "unwrap");
+
+   @Override
+   public Either<TagKey<T>, List<Holder<T>>> unwrap() {
+      return Either.right(this.getList());
    }
-   public java.util.Optional<net.minecraft.core.Holder<T>> getRandomElement(net.minecraft.util.RandomSource p0) {
-      return (java.util.Optional<net.minecraft.core.Holder<T>>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, CompositeHolderSet.class, "net/neoforged/neoforge/registries/holdersets/CompositeHolderSet", "getRandomElement");
+
+   @Override
+   public Optional<Holder<T>> getRandomElement(RandomSource random) {
+      return Util.getRandomSafe(this.getList(), random);
    }
-   public net.minecraft.core.Holder<T> get(int p0) {
-      return (net.minecraft.core.Holder<T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.Holder.class, this, CompositeHolderSet.class, "net/neoforged/neoforge/registries/holdersets/CompositeHolderSet", "get");
+
+   @Override
+   public Holder<T> get(int index) {
+      return this.getList().get(index);
    }
-   public boolean contains(net.minecraft.core.Holder<T> p0) {
-      return false;
+
+   @Override
+   public Optional<TagKey<T>> unwrapKey() {
+      return Optional.empty();
    }
-   public boolean canSerializeIn(net.minecraft.core.HolderOwner<T> p0) {
-      return false;
+
+   @Override
+   public boolean contains(Holder<T> holder) {
+      return this.getSet().contains(holder);
    }
-   public java.util.Optional<net.minecraft.tags.TagKey<T>> unwrapKey() {
-      return (java.util.Optional<net.minecraft.tags.TagKey<T>>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, CompositeHolderSet.class, "net/neoforged/neoforge/registries/holdersets/CompositeHolderSet", "unwrapKey");
+
+   @Override
+   public boolean canSerializeIn(HolderOwner<T> owner) {
+      return this.components.stream().allMatch(set -> set.canSerializeIn(owner));
    }
-   public java.util.Iterator<net.minecraft.core.Holder<T>> iterator() {
-      return (java.util.Iterator<net.minecraft.core.Holder<T>>)dev.neobridge.runtime.LateLink.stub(java.util.Iterator.class, this, CompositeHolderSet.class, "net/neoforged/neoforge/registries/holdersets/CompositeHolderSet", "iterator");
+
+   /** Uma lista JSON nao pode misturar formas: se misturasse, embrulha-se cada conjunto num objeto. */
+   public List<HolderSet<T>> homogenize() {
+      if (this.isHomogenous()) {
+         return this.components;
+      }
+      return this.components.stream().<HolderSet<T>>map(set -> set instanceof ICustomHolderSet ? set : new OrHolderSet<>(List.of(set))).toList();
    }
-   public java.util.List<net.minecraft.core.HolderSet<T>> homogenize() {
-      return (java.util.List<net.minecraft.core.HolderSet<T>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, CompositeHolderSet.class, "net/neoforged/neoforge/registries/holdersets/CompositeHolderSet", "homogenize");
-   }
+
    public boolean isHomogenous() {
-      return false;
+      return this.components.stream().map(CompositeHolderSet::form).distinct().count() <= 1L;
+   }
+
+   private static IHolderSetExtension.SerializationType form(HolderSet<?> set) {
+      if (set instanceof ICustomHolderSet<?> custom) {
+         return custom.serializationType();
+      }
+      return set.unwrapKey().isPresent() || set.size() == 1 ? IHolderSetExtension.SerializationType.STRING : IHolderSetExtension.SerializationType.LIST;
    }
 }

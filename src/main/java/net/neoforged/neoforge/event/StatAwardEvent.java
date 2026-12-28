@@ -4,7 +4,9 @@ public class StatAwardEvent extends net.neoforged.neoforge.event.entity.player.P
    private net.minecraft.stats.Stat<?> stat;
    private int value;
    public StatAwardEvent(net.minecraft.world.entity.player.Player p0, net.minecraft.stats.Stat<?> p1, int p2) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
+      this.stat = p1;
+      this.value = p2;
    }
    public net.minecraft.stats.Stat<?> getStat() {
       return this.stat;

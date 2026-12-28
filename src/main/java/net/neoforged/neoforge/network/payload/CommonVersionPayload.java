@@ -15,15 +15,15 @@ public final class CommonVersionPayload implements net.minecraft.network.protoco
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.CommonVersionPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, CommonVersionPayload.class, "net/neoforged/neoforge/network/payload/CommonVersionPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, CommonVersionPayload.class, "net/neoforged/neoforge/network/payload/CommonVersionPayload", "toString");
+      return "CommonVersionPayload[versions=" + this.versions + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.versions);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof CommonVersionPayload other && java.util.Objects.equals(this.versions, other.versions);
    }
    public java.util.List<java.lang.Integer> versions() {
-      return (java.util.List<java.lang.Integer>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, CommonVersionPayload.class, "net/neoforged/neoforge/network/payload/CommonVersionPayload", "versions");
+      return this.versions;
    }
 }

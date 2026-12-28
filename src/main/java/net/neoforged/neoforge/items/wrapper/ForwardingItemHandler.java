@@ -1,29 +1,48 @@
 package net.neoforged.neoforge.items.wrapper;
 
-public class ForwardingItemHandler implements net.neoforged.neoforge.items.IItemHandler {
-   protected java.util.function.Supplier<net.neoforged.neoforge.items.IItemHandler> delegate;
-   public ForwardingItemHandler(net.neoforged.neoforge.items.IItemHandler p0) {
-      this.delegate = null;
+import java.util.function.Supplier;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/** Passa tudo a outro inventario, que pode mudar entre chamadas. */
+public class ForwardingItemHandler implements IItemHandler {
+   protected final Supplier<IItemHandler> delegate;
+
+   public ForwardingItemHandler(IItemHandler delegate) {
+      this(() -> delegate);
    }
-   public ForwardingItemHandler(java.util.function.Supplier<net.neoforged.neoforge.items.IItemHandler> p0) {
-      this.delegate = p0;
+
+   public ForwardingItemHandler(Supplier<IItemHandler> delegate) {
+      this.delegate = delegate;
    }
+
+   @Override
    public int getSlots() {
-      return 0;
+      return this.delegate.get().getSlots();
    }
-   public net.minecraft.world.item.ItemStack getStackInSlot(int p0) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, ForwardingItemHandler.class, "net/neoforged/neoforge/items/wrapper/ForwardingItemHandler", "getStackInSlot");
+
+   @Override
+   public ItemStack getStackInSlot(int slot) {
+      return this.delegate.get().getStackInSlot(slot);
    }
-   public net.minecraft.world.item.ItemStack insertItem(int p0, net.minecraft.world.item.ItemStack p1, boolean p2) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, ForwardingItemHandler.class, "net/neoforged/neoforge/items/wrapper/ForwardingItemHandler", "insertItem");
+
+   @Override
+   public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+      return this.delegate.get().insertItem(slot, stack, simulate);
    }
-   public net.minecraft.world.item.ItemStack extractItem(int p0, int p1, boolean p2) {
-      return (net.minecraft.world.item.ItemStack)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.ItemStack.class, this, ForwardingItemHandler.class, "net/neoforged/neoforge/items/wrapper/ForwardingItemHandler", "extractItem");
+
+   @Override
+   public ItemStack extractItem(int slot, int amount, boolean simulate) {
+      return this.delegate.get().extractItem(slot, amount, simulate);
    }
-   public int getSlotLimit(int p0) {
-      return 0;
+
+   @Override
+   public int getSlotLimit(int slot) {
+      return this.delegate.get().getSlotLimit(slot);
    }
-   public boolean isItemValid(int p0, net.minecraft.world.item.ItemStack p1) {
-      return false;
+
+   @Override
+   public boolean isItemValid(int slot, ItemStack stack) {
+      return this.delegate.get().isItemValid(slot, stack);
    }
 }

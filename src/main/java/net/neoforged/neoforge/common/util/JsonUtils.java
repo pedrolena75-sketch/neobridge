@@ -1,39 +1,75 @@
 package net.neoforged.neoforge.common.util;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.internal.$Gson$Types;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.util.GsonHelper;
+
+/** Adaptadores do Gson para as listas e mapas imutaveis do Guava, e NBT dentro de JSON. */
 public class JsonUtils {
    public JsonUtils() {
    }
-   private static <E> com.google.common.reflect.TypeToken<java.util.List<E>> listOf(java.lang.reflect.Type p0) {
-      return (com.google.common.reflect.TypeToken<java.util.List<E>>)dev.neobridge.runtime.LateLink.stub(com.google.common.reflect.TypeToken.class, null, JsonUtils.class, "net/neoforged/neoforge/common/util/JsonUtils", "listOf");
-   }
-   public static net.minecraft.nbt.CompoundTag readNBT(com.google.gson.JsonObject p0, java.lang.String p1) {
-      return (net.minecraft.nbt.CompoundTag)dev.neobridge.runtime.LateLink.stub(net.minecraft.nbt.CompoundTag.class, null, JsonUtils.class, "net/neoforged/neoforge/common/util/JsonUtils", "readNBT");
-   }
-   private static <E> com.google.common.reflect.TypeToken<java.util.Map<java.lang.String, E>> mapOf(java.lang.reflect.Type p0) {
-      return (com.google.common.reflect.TypeToken<java.util.Map<java.lang.String, E>>)dev.neobridge.runtime.LateLink.stub(com.google.common.reflect.TypeToken.class, null, JsonUtils.class, "net/neoforged/neoforge/common/util/JsonUtils", "mapOf");
+
+   private static Type element(Type type, int index, Class<?> container, Type... before) {
+      Type[] arguments = java.util.Arrays.copyOf(before, before.length + 1);
+      arguments[before.length] = ((ParameterizedType)type).getActualTypeArguments()[index];
+      return $Gson$Types.newParameterizedTypeWithOwner(null, container, arguments);
    }
 
-   public enum ImmutableListTypeAdapter implements com.google.gson.JsonDeserializer<com.google.common.collect.ImmutableList<?>>, com.google.gson.JsonSerializer<com.google.common.collect.ImmutableList<?>> {
-      INSTANCE;
-      private ImmutableListTypeAdapter() {
+   /** Texto em formato SNBT, ou um objeto JSON que se le como SNBT; null se a chave nao existir. */
+   public static CompoundTag readNBT(JsonObject json, String key) {
+      if (!json.has(key)) {
+         return null;
       }
-      public com.google.common.collect.ImmutableList<?> deserialize(com.google.gson.JsonElement p0, java.lang.reflect.Type p1, com.google.gson.JsonDeserializationContext p2) {
-         return (com.google.common.collect.ImmutableList<?>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.ImmutableList.class, this, JsonUtils.ImmutableListTypeAdapter.class, "net/neoforged/neoforge/common/util/JsonUtils$ImmutableListTypeAdapter", "deserialize");
-      }
-      public com.google.gson.JsonElement serialize(com.google.common.collect.ImmutableList<?> p0, java.lang.reflect.Type p1, com.google.gson.JsonSerializationContext p2) {
-         return (com.google.gson.JsonElement)dev.neobridge.runtime.LateLink.stub(com.google.gson.JsonElement.class, this, JsonUtils.ImmutableListTypeAdapter.class, "net/neoforged/neoforge/common/util/JsonUtils$ImmutableListTypeAdapter", "serialize");
+      JsonElement value = json.get(key);
+      try {
+         return TagParser.parseTag(value.isJsonObject() ? value.toString() : GsonHelper.convertToString(value, key));
+      } catch (CommandSyntaxException e) {
+         throw new JsonSyntaxException("NBT invalido em '" + key + "': " + e.getMessage(), e);
       }
    }
 
-   public enum ImmutableMapTypeAdapter implements com.google.gson.JsonDeserializer<com.google.common.collect.ImmutableMap<java.lang.String, ?>>, com.google.gson.JsonSerializer<com.google.common.collect.ImmutableMap<java.lang.String, ?>> {
+   public enum ImmutableListTypeAdapter implements JsonDeserializer<ImmutableList<?>>, JsonSerializer<ImmutableList<?>> {
       INSTANCE;
-      private ImmutableMapTypeAdapter() {
+
+      @Override
+      public ImmutableList<?> deserialize(JsonElement json, Type type, JsonDeserializationContext context) {
+         List<?> list = context.deserialize(json, element(type, 0, List.class));
+         return ImmutableList.copyOf(list);
       }
-      public com.google.common.collect.ImmutableMap<java.lang.String, ?> deserialize(com.google.gson.JsonElement p0, java.lang.reflect.Type p1, com.google.gson.JsonDeserializationContext p2) {
-         return (com.google.common.collect.ImmutableMap<java.lang.String, ?>)dev.neobridge.runtime.LateLink.stub(com.google.common.collect.ImmutableMap.class, this, JsonUtils.ImmutableMapTypeAdapter.class, "net/neoforged/neoforge/common/util/JsonUtils$ImmutableMapTypeAdapter", "deserialize");
+
+      @Override
+      public JsonElement serialize(ImmutableList<?> list, Type type, JsonSerializationContext context) {
+         return context.serialize(list, element(type, 0, List.class));
       }
-      public com.google.gson.JsonElement serialize(com.google.common.collect.ImmutableMap<java.lang.String, ?> p0, java.lang.reflect.Type p1, com.google.gson.JsonSerializationContext p2) {
-         return (com.google.gson.JsonElement)dev.neobridge.runtime.LateLink.stub(com.google.gson.JsonElement.class, this, JsonUtils.ImmutableMapTypeAdapter.class, "net/neoforged/neoforge/common/util/JsonUtils$ImmutableMapTypeAdapter", "serialize");
+   }
+
+   public enum ImmutableMapTypeAdapter implements JsonDeserializer<ImmutableMap<String, ?>>, JsonSerializer<ImmutableMap<String, ?>> {
+      INSTANCE;
+
+      @Override
+      public ImmutableMap<String, ?> deserialize(JsonElement json, Type type, JsonDeserializationContext context) {
+         Map<String, ?> map = context.deserialize(json, element(type, 1, Map.class, String.class));
+         return ImmutableMap.copyOf(map);
+      }
+
+      @Override
+      public JsonElement serialize(ImmutableMap<String, ?> map, Type type, JsonSerializationContext context) {
+         return context.serialize(map, element(type, 1, Map.class, String.class));
       }
    }
 }

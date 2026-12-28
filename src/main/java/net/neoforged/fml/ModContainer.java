@@ -64,6 +64,7 @@ public class ModContainer {
       if (configSpec instanceof ModConfigSpec spec) {
          try {
             ConfigIO.loadOrCreate(spec, config.getFullPath());
+            dev.neobridge.config.ConfigWatcher.watch(spec, config.getFullPath(), () -> dev.neobridge.NeoModManager.configReloaded(this, config));
          } catch (Exception var7) {
             NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{fileName, this.modId, var7});
          }

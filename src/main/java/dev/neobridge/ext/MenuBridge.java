@@ -93,7 +93,9 @@ public final class MenuBridge {
 
          @Override
          public boolean shouldCloseCurrentScreen() {
-            return provider.shouldCloseCurrentScreen();
+            return dev.neobridge.compat.Overrides.has(provider, "shouldTriggerClientSideContainerClosingOnOpen")
+               ? ((net.neoforged.neoforge.client.extensions.IMenuProviderExtension)provider).shouldTriggerClientSideContainerClosingOnOpen()
+               : provider.shouldCloseCurrentScreen();
          }
       });
    }

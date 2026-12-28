@@ -45,19 +45,19 @@ public class NeoForgeAdvancementProvider extends net.neoforged.neoforge.common.d
          return (net.minecraft.advancements.Advancement.Builder)dev.neobridge.runtime.LateLink.stub(net.minecraft.advancements.Advancement.Builder.class, this, NeoForgeAdvancementProvider.NeoForgeAdvancementGenerator.class, "net/neoforged/neoforge/common/data/internal/NeoForgeAdvancementProvider$NeoForgeAdvancementGenerator", "findAndReplaceInHolder");
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, NeoForgeAdvancementProvider.NeoForgeAdvancementGenerator.class, "net/neoforged/neoforge/common/data/internal/NeoForgeAdvancementProvider$NeoForgeAdvancementGenerator", "toString");
+         return "NeoForgeAdvancementGenerator[vanillaProvider=" + this.vanillaProvider + ", criteriaReplacers=" + this.criteriaReplacers + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.vanillaProvider, this.criteriaReplacers);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof NeoForgeAdvancementGenerator other && java.util.Objects.equals(this.vanillaProvider, other.vanillaProvider) && java.util.Objects.equals(this.criteriaReplacers, other.criteriaReplacers);
       }
       public net.minecraft.data.advancements.AdvancementSubProvider vanillaProvider() {
-         return (net.minecraft.data.advancements.AdvancementSubProvider)dev.neobridge.runtime.LateLink.stub(net.minecraft.data.advancements.AdvancementSubProvider.class, this, NeoForgeAdvancementProvider.NeoForgeAdvancementGenerator.class, "net/neoforged/neoforge/common/data/internal/NeoForgeAdvancementProvider$NeoForgeAdvancementGenerator", "vanillaProvider");
+         return this.vanillaProvider;
       }
       public java.util.List<java.util.function.BiFunction<net.minecraft.advancements.Criterion<?>, net.minecraft.core.HolderLookup.Provider, net.minecraft.advancements.Criterion<?>>> criteriaReplacers() {
-         return (java.util.List<java.util.function.BiFunction<net.minecraft.advancements.Criterion<?>, net.minecraft.core.HolderLookup.Provider, net.minecraft.advancements.Criterion<?>>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, NeoForgeAdvancementProvider.NeoForgeAdvancementGenerator.class, "net/neoforged/neoforge/common/data/internal/NeoForgeAdvancementProvider$NeoForgeAdvancementGenerator", "criteriaReplacers");
+         return this.criteriaReplacers;
       }
    }
 }

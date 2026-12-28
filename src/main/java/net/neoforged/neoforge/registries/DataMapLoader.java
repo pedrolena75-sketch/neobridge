@@ -2,7 +2,7 @@ package net.neoforged.neoforge.registries;
 
 public class DataMapLoader implements net.minecraft.server.packs.resources.PreparableReloadListener {
    private static final org.slf4j.Logger LOGGER = null;
-   public static final java.lang.String PATH = null;
+   public static final java.lang.String PATH = "data_maps";
    private java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.neoforged.neoforge.registries.DataMapLoader.LoadResult<?>> results;
    private net.neoforged.neoforge.common.conditions.ICondition.IContext conditionContext;
    private net.minecraft.core.RegistryAccess registryAccess;
@@ -39,16 +39,16 @@ public class DataMapLoader implements net.minecraft.server.packs.resources.Prepa
          this.results = p0;
       }
       public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, DataMapLoader.LoadResult.class, "net/neoforged/neoforge/registries/DataMapLoader$LoadResult", "toString");
+         return "LoadResult[results=" + this.results + "]";
       }
       public final int hashCode() {
-         return 0;
+         return java.util.Objects.hash(this.results);
       }
       public final boolean equals(java.lang.Object p0) {
-         return false;
+         return p0 instanceof LoadResult<?> other && java.util.Objects.equals(this.results, other.results);
       }
       public java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<?, T>>> results() {
-         return (java.util.Map<net.neoforged.neoforge.registries.datamaps.DataMapType<T, ?>, java.util.List<net.neoforged.neoforge.registries.datamaps.DataMapFile<?, T>>>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, DataMapLoader.LoadResult.class, "net/neoforged/neoforge/registries/DataMapLoader$LoadResult", "results");
+         return this.results;
       }
    }
 }

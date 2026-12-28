@@ -99,10 +99,11 @@ public final class EventHooks {
    }
 
    public static void onExplosionDetonate(Level level, Explosion explosion, List<Entity> list, double diameter) {
+      NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.ExplosionEvent.Detonate(level, explosion, list));
    }
 
    public static boolean onExplosionStart(Level level, Explosion explosion) {
-      return false;
+      return NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.ExplosionEvent.Start(level, explosion)).isCanceled();
    }
 
    public static void onPlayerDestroyItem(Player player, ItemStack stack, InteractionHand hand) {
@@ -120,5 +121,28 @@ public final class EventHooks {
 
    public static PlayLevelSoundEvent.AtPosition onPlaySoundAtPosition(Level level, double x, double y, double z, Holder<SoundEvent> name, SoundSource category, float volume, float pitch) {
       return NeoForge.EVENT_BUS.post(new PlayLevelSoundEvent.AtPosition(level, new Vec3(x, y, z), name, category, volume, pitch));
+   }
+
+   /** @return true se um mod impediu o raio de atingir a entidade */
+   public static boolean onEntityStruckByLightning(Entity entity, net.minecraft.world.entity.LightningBolt bolt) {
+      return NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent(entity, bolt)).isCanceled();
+   }
+
+   public static void onLivingConvert(LivingEntity entity, LivingEntity outcome) {
+      NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingConversionEvent.Post(entity, outcome));
+   }
+
+   /** @return false se um mod nao deixa a criatura transformar-se agora (e pode ter mudado o tempo que falta) */
+   public static boolean canLivingConvert(LivingEntity entity, net.minecraft.world.entity.EntityType<? extends LivingEntity> outcome, java.util.function.Consumer<Integer> timer) {
+      return !NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingConversionEvent.Pre(entity, outcome, timer)).isCanceled();
+   }
+
+   /** O portal que o fogo ia abrir, ou vazio se um mod o recusou. */
+   public static java.util.Optional<net.minecraft.world.level.portal.PortalShape> onTrySpawnPortal(
+      net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, java.util.Optional<net.minecraft.world.level.portal.PortalShape> size
+   ) {
+      return size.filter(
+         shape -> !NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.PortalSpawnEvent(level, pos, level.getBlockState(pos), shape)).isCanceled()
+      );
    }
 }

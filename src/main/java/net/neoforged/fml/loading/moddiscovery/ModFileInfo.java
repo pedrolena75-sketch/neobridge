@@ -34,8 +34,8 @@ public class ModFileInfo implements IModFileInfo, IModFile {
    }
 
    @Override
-   public IModFile getFile() {
-      return this;
+   public ModFile getFile() {
+      return new ModFile(this);
    }
 
    @Override

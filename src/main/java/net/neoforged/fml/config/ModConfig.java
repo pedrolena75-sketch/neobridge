@@ -10,6 +10,8 @@ public class ModConfig {
    private final IConfigSpec spec;
    private final ModContainer container;
    private final String fileName;
+   /** O mod ja recebeu o ModConfigEvent.Loading: antes disso nao se lhe diz que o config mudou. */
+   public volatile boolean neobridge$announced;
 
    public ModConfig(ModConfig.Type type, IConfigSpec spec, ModContainer container, String fileName) {
       this.type = type;

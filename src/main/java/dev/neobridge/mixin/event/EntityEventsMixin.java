@@ -1,10 +1,13 @@
 package dev.neobridge.mixin.event;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.neobridge.event.BridgeEventBus;
 import java.util.Collection;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -24,6 +27,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EntityEventsMixin {
    @Shadow
    private Entity vehicle;
+   @Shadow
+   private EntityDimensions dimensions;
+   @Shadow
+   private float eyeHeight;
 
    private static BridgeEventBus neobridge$bus() {
       return (BridgeEventBus)NeoForge.EVENT_BUS;
@@ -35,9 +42,26 @@ public abstract class EntityEventsMixin {
 
    @Inject(method = "<init>", at = @At("TAIL"))
    private void neobridge$constructing(EntityType<?> type, Level level, CallbackInfo ci) {
+      if (neobridge$bus().hasListeners(EntityEvent.Size.class)) {
+         this.dimensions = neobridge$bus().post(new EntityEvent.Size(this.neobridge$self(), Pose.STANDING, this.dimensions)).getNewSize();
+         this.eyeHeight = this.dimensions.eyeHeight();
+      }
+
       if (neobridge$bus().hasListeners(EntityEvent.EntityConstructing.class)) {
          neobridge$bus().post(new EntityEvent.EntityConstructing(this.neobridge$self()));
       }
+   }
+
+   @ModifyExpressionValue(
+      method = "refreshDimensions",
+      at = @At(
+         value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getDimensions(Lnet/minecraft/world/entity/Pose;)Lnet/minecraft/world/entity/EntityDimensions;"
+      )
+   )
+   private EntityDimensions neobridge$resize(EntityDimensions size) {
+      return neobridge$bus().hasListeners(EntityEvent.Size.class)
+         ? neobridge$bus().post(new EntityEvent.Size(this.neobridge$self(), this.neobridge$self().getPose(), this.dimensions, size)).getNewSize()
+         : size;
    }
 
    /** Drops capturados (LivingDropsEvent): o item entra na colecao em vez de ir para o mundo. */

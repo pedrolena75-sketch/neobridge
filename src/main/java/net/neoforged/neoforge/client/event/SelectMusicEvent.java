@@ -7,6 +7,7 @@ public class SelectMusicEvent extends net.neoforged.bus.api.Event implements net
    public SelectMusicEvent(net.minecraft.sounds.Music p0, net.minecraft.client.resources.sounds.SoundInstance p1) {
       this.originalMusic = p0;
       this.playingMusic = p1;
+      this.music = p0;
    }
    public net.minecraft.sounds.Music getOriginalMusic() {
       return this.originalMusic;
@@ -21,5 +22,7 @@ public class SelectMusicEvent extends net.neoforged.bus.api.Event implements net
       this.music = p0;
    }
    public void overrideMusic(net.minecraft.sounds.Music p0) {
+      this.music = p0;
+      this.setCanceled(true);
    }
 }

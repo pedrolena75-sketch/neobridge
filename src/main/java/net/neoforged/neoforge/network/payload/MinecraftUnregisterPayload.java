@@ -12,15 +12,15 @@ public final class MinecraftUnregisterPayload implements net.minecraft.network.p
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.MinecraftUnregisterPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, MinecraftUnregisterPayload.class, "net/neoforged/neoforge/network/payload/MinecraftUnregisterPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, MinecraftUnregisterPayload.class, "net/neoforged/neoforge/network/payload/MinecraftUnregisterPayload", "toString");
+      return "MinecraftUnregisterPayload[forgottenChannels=" + this.forgottenChannels + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.forgottenChannels);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof MinecraftUnregisterPayload other && java.util.Objects.equals(this.forgottenChannels, other.forgottenChannels);
    }
    public java.util.Set<net.minecraft.resources.ResourceLocation> forgottenChannels() {
-      return (java.util.Set<net.minecraft.resources.ResourceLocation>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, MinecraftUnregisterPayload.class, "net/neoforged/neoforge/network/payload/MinecraftUnregisterPayload", "forgottenChannels");
+      return this.forgottenChannels;
    }
 }

@@ -1,30 +1,57 @@
 package net.neoforged.neoforge.fluids.crafting;
 
-public class SingleFluidIngredient extends net.neoforged.neoforge.fluids.crafting.FluidIngredient {
-   public static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.fluids.crafting.SingleFluidIngredient> CODEC = null;
-   private net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid> fluid;
-   public SingleFluidIngredient(net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid> p0) {
-      this.fluid = p0;
+import com.mojang.serialization.MapCodec;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+
+public class SingleFluidIngredient extends FluidIngredient {
+   public static final MapCodec<SingleFluidIngredient> CODEC = BuiltInRegistries.FLUID.holderByNameCodec().fieldOf("fluid")
+      .xmap(SingleFluidIngredient::new, SingleFluidIngredient::fluid);
+   public static final FluidIngredientType<SingleFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
+   private final Holder<Fluid> fluid;
+
+   public SingleFluidIngredient(Holder<Fluid> fluid) {
+      if (fluid.is(BuiltInRegistries.FLUID.getDefaultKey())) {
+         throw new IllegalStateException("SingleFluidIngredient nao aceita minecraft:empty");
+      }
+      this.fluid = fluid;
    }
-   public boolean test(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return false;
+
+   @Override
+   public boolean test(FluidStack stack) {
+      return stack.is(this.fluid);
    }
-   protected java.util.stream.Stream<net.neoforged.neoforge.fluids.FluidStack> generateStacks() {
-      return (java.util.stream.Stream<net.neoforged.neoforge.fluids.FluidStack>)dev.neobridge.runtime.LateLink.stub(java.util.stream.Stream.class, this, SingleFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/SingleFluidIngredient", "generateStacks");
+
+   @Override
+   protected Stream<FluidStack> generateStacks() {
+      return Stream.of(new FluidStack(this.fluid, FluidType.BUCKET_VOLUME));
    }
+
+   @Override
    public boolean isSimple() {
-      return false;
+      return true;
    }
-   public net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?> getType() {
-      return (net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.crafting.FluidIngredientType.class, this, SingleFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/SingleFluidIngredient", "getType");
+
+   @Override
+   public FluidIngredientType<?> getType() {
+      return TYPE;
    }
+
+   public Holder<Fluid> fluid() {
+      return this.fluid;
+   }
+
+   @Override
    public int hashCode() {
-      return 0;
+      return this.fluid.value().hashCode();
    }
-   public boolean equals(java.lang.Object p0) {
-      return false;
-   }
-   public net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid> fluid() {
-      return (net.minecraft.core.Holder<net.minecraft.world.level.material.Fluid>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.Holder.class, this, SingleFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/SingleFluidIngredient", "fluid");
+
+   @Override
+   public boolean equals(Object obj) {
+      return this == obj || obj instanceof SingleFluidIngredient other && other.fluid.value() == this.fluid.value();
    }
 }

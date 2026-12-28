@@ -1,38 +1,70 @@
 package net.neoforged.neoforge.fluids.crafting;
 
-public final class DifferenceFluidIngredient extends net.neoforged.neoforge.fluids.crafting.FluidIngredient {
-   public static final com.mojang.serialization.MapCodec<net.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient> CODEC = null;
-   private net.neoforged.neoforge.fluids.crafting.FluidIngredient base;
-   private net.neoforged.neoforge.fluids.crafting.FluidIngredient subtracted;
-   public DifferenceFluidIngredient(net.neoforged.neoforge.fluids.crafting.FluidIngredient p0, net.neoforged.neoforge.fluids.crafting.FluidIngredient p1) {
-      this.base = p0;
-      this.subtracted = p1;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.stream.Stream;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+/** Aceita o que a base aceita, menos o que foi subtraido. */
+public final class DifferenceFluidIngredient extends FluidIngredient {
+   public static final MapCodec<DifferenceFluidIngredient> CODEC = RecordCodecBuilder.mapCodec(
+      i -> i.group(
+            Codec.lazyInitialized(() -> FluidIngredient.CODEC_NON_EMPTY).fieldOf("base").forGetter(DifferenceFluidIngredient::base),
+            Codec.lazyInitialized(() -> FluidIngredient.CODEC_NON_EMPTY).fieldOf("subtracted").forGetter(DifferenceFluidIngredient::subtracted)
+         )
+         .apply(i, DifferenceFluidIngredient::new)
+   );
+   public static final FluidIngredientType<DifferenceFluidIngredient> TYPE = new FluidIngredientType<>(CODEC);
+   private final FluidIngredient base;
+   private final FluidIngredient subtracted;
+
+   public DifferenceFluidIngredient(FluidIngredient base, FluidIngredient subtracted) {
+      this.base = base;
+      this.subtracted = subtracted;
    }
-   public java.util.stream.Stream<net.neoforged.neoforge.fluids.FluidStack> generateStacks() {
-      return (java.util.stream.Stream<net.neoforged.neoforge.fluids.FluidStack>)dev.neobridge.runtime.LateLink.stub(java.util.stream.Stream.class, this, DifferenceFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/DifferenceFluidIngredient", "generateStacks");
+
+   public static FluidIngredient of(FluidIngredient base, FluidIngredient subtracted) {
+      return new DifferenceFluidIngredient(base, subtracted);
    }
-   public boolean test(net.neoforged.neoforge.fluids.FluidStack p0) {
-      return false;
+
+   @Override
+   public Stream<FluidStack> generateStacks() {
+      return Arrays.stream(this.base.getStacks()).filter(stack -> !this.subtracted.test(stack));
    }
+
+   @Override
+   public boolean test(FluidStack stack) {
+      return this.base.test(stack) && !this.subtracted.test(stack);
+   }
+
+   @Override
    public boolean isSimple() {
-      return false;
+      return this.base.isSimple() && this.subtracted.isSimple();
    }
-   public net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?> getType() {
-      return (net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.crafting.FluidIngredientType.class, this, DifferenceFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/DifferenceFluidIngredient", "getType");
+
+   @Override
+   public FluidIngredientType<?> getType() {
+      return TYPE;
    }
-   public static net.neoforged.neoforge.fluids.crafting.FluidIngredient of(net.neoforged.neoforge.fluids.crafting.FluidIngredient p0, net.neoforged.neoforge.fluids.crafting.FluidIngredient p1) {
-      return (net.neoforged.neoforge.fluids.crafting.FluidIngredient)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.crafting.FluidIngredient.class, null, DifferenceFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/DifferenceFluidIngredient", "of");
+
+   public FluidIngredient base() {
+      return this.base;
    }
-   public net.neoforged.neoforge.fluids.crafting.FluidIngredient base() {
-      return (net.neoforged.neoforge.fluids.crafting.FluidIngredient)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.crafting.FluidIngredient.class, this, DifferenceFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/DifferenceFluidIngredient", "base");
+
+   public FluidIngredient subtracted() {
+      return this.subtracted;
    }
-   public net.neoforged.neoforge.fluids.crafting.FluidIngredient subtracted() {
-      return (net.neoforged.neoforge.fluids.crafting.FluidIngredient)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.fluids.crafting.FluidIngredient.class, this, DifferenceFluidIngredient.class, "net/neoforged/neoforge/fluids/crafting/DifferenceFluidIngredient", "subtracted");
-   }
+
+   @Override
    public int hashCode() {
-      return 0;
+      return Objects.hash(this.base, this.subtracted);
    }
-   public boolean equals(java.lang.Object p0) {
-      return false;
+
+   @Override
+   public boolean equals(Object obj) {
+      return this == obj || obj instanceof DifferenceFluidIngredient other && other.base.equals(this.base) && other.subtracted.equals(this.subtracted);
    }
 }

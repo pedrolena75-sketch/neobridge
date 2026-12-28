@@ -6,5 +6,8 @@ public class RegisterMaterialAtlasesEvent extends net.neoforged.bus.api.Event im
       this.atlases = p0;
    }
    public void register(net.minecraft.resources.ResourceLocation p0, net.minecraft.resources.ResourceLocation p1) {
+      if (this.atlases.putIfAbsent(p0, p1) != null) {
+         throw new IllegalStateException("Atlas registado duas vezes: " + p0);
+      }
    }
 }

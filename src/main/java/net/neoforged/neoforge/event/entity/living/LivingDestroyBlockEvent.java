@@ -4,7 +4,7 @@ public class LivingDestroyBlockEvent extends net.neoforged.neoforge.event.entity
    private net.minecraft.core.BlockPos pos;
    private net.minecraft.world.level.block.state.BlockState state;
    public LivingDestroyBlockEvent(net.minecraft.world.entity.LivingEntity p0, net.minecraft.core.BlockPos p1, net.minecraft.world.level.block.state.BlockState p2) {
-      super((net.minecraft.world.entity.LivingEntity)null);
+      super(p0);
       this.pos = p1;
       this.state = p2;
    }

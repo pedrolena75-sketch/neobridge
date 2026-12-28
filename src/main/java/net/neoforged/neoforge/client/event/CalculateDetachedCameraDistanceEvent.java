@@ -9,6 +9,7 @@ public class CalculateDetachedCameraDistanceEvent extends net.neoforged.bus.api.
       this.camera = p0;
       this.cameraFlipped = p1;
       this.entityScale = p2;
+      this.distance = p3;
    }
    public net.minecraft.client.Camera getCamera() {
       return this.camera;
@@ -17,7 +18,7 @@ public class CalculateDetachedCameraDistanceEvent extends net.neoforged.bus.api.
       return this.cameraFlipped;
    }
    public float getEntityScalingFactor() {
-      return 0.0F;
+      return this.entityScale;
    }
    public float getDistance() {
       return this.distance;

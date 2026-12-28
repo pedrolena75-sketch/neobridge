@@ -5,6 +5,7 @@ public class ClientChatEvent extends net.neoforged.bus.api.Event implements net.
    private java.lang.String originalMessage;
    public ClientChatEvent(java.lang.String p0) {
       this.originalMessage = p0;
+      this.message = p0;
    }
    public java.lang.String getMessage() {
       return this.message;

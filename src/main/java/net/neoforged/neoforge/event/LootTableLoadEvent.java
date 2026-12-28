@@ -5,6 +5,7 @@ public class LootTableLoadEvent extends net.neoforged.bus.api.Event implements n
    private net.minecraft.world.level.storage.loot.LootTable table;
    public LootTableLoadEvent(net.minecraft.resources.ResourceLocation p0, net.minecraft.world.level.storage.loot.LootTable p1) {
       this.name = p0;
+      this.table = p1;
    }
    public net.minecraft.resources.ResourceLocation getName() {
       return this.name;

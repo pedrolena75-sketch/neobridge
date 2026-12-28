@@ -53,6 +53,7 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
       }
 
       ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new GlobalLootModifiers());
+      LootTableEvents.REPLACE.register((key, original, source, registries) -> announce(key.location(), original));
       LootTableEvents.ALL_LOADED.register((resourceManager, registry) -> {
          Map<LootTable, ResourceLocation> ids = new IdentityHashMap<>();
          registry.holders().forEach(h -> ids.put(h.value(), h.key().location()));
@@ -176,5 +177,16 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
       }
 
       return loot;
+   }
+
+   /** O LootTableLoadEvent, tabela a tabela, enquanto os datapacks sao lidos. Cancelar deixa a tabela vazia. */
+   private static LootTable announce(ResourceLocation id, LootTable table) {
+      if (!((dev.neobridge.event.BridgeEventBus)net.neoforged.neoforge.common.NeoForge.EVENT_BUS).hasListeners(net.neoforged.neoforge.event.LootTableLoadEvent.class)) {
+         return null;
+      }
+
+      var event = net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.LootTableLoadEvent(id, table));
+      LootTable result = event.isCanceled() ? LootTable.EMPTY : event.getTable();
+      return result == table ? null : result;
    }
 }

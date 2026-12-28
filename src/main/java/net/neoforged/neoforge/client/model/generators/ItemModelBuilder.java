@@ -25,4 +25,8 @@ public class ItemModelBuilder extends ModelBuilder<ItemModelBuilder> {
          return ItemModelBuilder.this;
       }
    }
+
+   public com.google.gson.JsonObject toJson() {
+      throw net.neoforged.neoforge.common.data.ExistingFileHelper.unsupported();
+   }
 }

@@ -7,5 +7,6 @@ public class RegisterPresetEditorsEvent extends net.neoforged.bus.api.Event impl
       this.editors = p0;
    }
    public void register(net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.presets.WorldPreset> p0, net.minecraft.client.gui.screens.worldselection.PresetEditor p1) {
+      this.editors.put(p0, p1);
    }
 }

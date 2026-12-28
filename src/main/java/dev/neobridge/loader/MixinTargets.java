@@ -291,6 +291,7 @@ final class MixinTargets {
 
       boolean changed = false;
       boolean resolved = false;
+      boolean ours = false;
       List<String> missing = new ArrayList<>();
       List<MethodNode> found = new ArrayList<>();
       List<Object> selectors = new ArrayList<>();
@@ -327,6 +328,14 @@ final class MixinTargets {
          Boolean exists = exists(targets, sel, found);
          if (exists == null || exists) {
             resolved = true;
+         } else if (sel.desc() != null && ApiIndex.injected(sel.owner() != null ? List.of(sel.owner()) : targets, sel.name(), sel.desc()) instanceof String name
+            && Boolean.FALSE.equals(exists(targets, new Selector(sel.owner(), name, null), new ArrayList<>()))) {
+            // metodo do NeoForge que um mixin do NeoBridge junta ao jogo: nao esta nos mapeamentos e o remapeador deixava
+            // o descritor em nomes Mojang, que nao casa com nada. So com o nome, que o jogo nao tem, passa intacto.
+            selectors.set(selectors.size() - 1, name);
+            changed = true;
+            resolved = true;
+            ours = true;
          } else {
             missing.add(text);
          }
@@ -359,6 +368,11 @@ final class MixinTargets {
          }
       }
 
+      // o corpo do NeoBridge nao e o do NeoForge: entrar no inicio ou no fim serve, a meio pode nao haver onde
+      if (ours && reason == null && !atEdges(a)) {
+         reason = "o alvo existe com outro corpo e a injecao e a meio dele";
+      }
+
       if (reason != null && !(value(a, "require") instanceof Integer r && r == 0)) {
          set(a, "require", 0);
          RELAXED.get().add(mixin.name.replace('/', '.') + "." + handler.name + ": " + reason);
@@ -366,6 +380,17 @@ final class MixinTargets {
       }
 
       return changed;
+   }
+
+   private static boolean atEdges(AnnotationNode injector) {
+      Object at = value(injector, "at");
+      for (Object o : at instanceof List<?> list ? list : java.util.Arrays.asList(at)) {
+         if (o instanceof AnnotationNode node && !(value(node, "value") instanceof String where && List.of("HEAD", "TAIL", "RETURN").contains(where))) {
+            return false;
+         }
+      }
+
+      return true;
    }
 
    /**

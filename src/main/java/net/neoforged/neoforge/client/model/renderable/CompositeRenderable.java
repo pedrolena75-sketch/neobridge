@@ -1,82 +1,138 @@
 package net.neoforged.neoforge.client.model.renderable;
 
-public class CompositeRenderable implements net.neoforged.neoforge.client.model.renderable.IRenderable<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Transforms> {
-   private java.util.List<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Component> components;
+import com.google.common.collect.ImmutableMap;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix4f;
+
+/** Modelo feito de pecas com nome ("braco", "braco/mao"), que se podem mexer uma a uma ao desenhar. */
+public class CompositeRenderable implements IRenderable<CompositeRenderable.Transforms> {
+   private final List<CompositeRenderable.Component> components = new ArrayList<>();
+
    private CompositeRenderable() {
-      this.components = null;
    }
-   public void render(com.mojang.blaze3d.vertex.PoseStack p0, net.minecraft.client.renderer.MultiBufferSource p1, net.neoforged.neoforge.client.model.renderable.ITextureRenderTypeLookup p2, int p3, int p4, float p5, net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Transforms p6) {
+
+   @Override
+   public void render(
+      PoseStack poseStack, MultiBufferSource bufferSource, ITextureRenderTypeLookup lookup, int light, int overlay, float partialTick, CompositeRenderable.Transforms context
+   ) {
+      for (CompositeRenderable.Component component : this.components) {
+         component.render(poseStack, bufferSource, lookup, light, overlay, context);
+      }
    }
-   public static net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Builder builder() {
-      return (net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Builder)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Builder.class, null, CompositeRenderable.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable", "builder");
+
+   public static CompositeRenderable.Builder builder() {
+      return new CompositeRenderable.Builder();
    }
 
    public static class Builder {
-      private net.neoforged.neoforge.client.model.renderable.CompositeRenderable renderable;
+      private final CompositeRenderable renderable = new CompositeRenderable();
+
       private Builder() {
-         this.renderable = null;
       }
-      public net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Builder> child(java.lang.String p0) {
-         return (net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Builder>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder.class, this, CompositeRenderable.Builder.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable$Builder", "child");
+
+      public CompositeRenderable.PartBuilder<CompositeRenderable.Builder> child(String name) {
+         CompositeRenderable.Component child = new CompositeRenderable.Component(name);
+         this.renderable.components.add(child);
+         return new CompositeRenderable.PartBuilder<>(this, child);
       }
-      public net.neoforged.neoforge.client.model.renderable.CompositeRenderable get() {
-         return (net.neoforged.neoforge.client.model.renderable.CompositeRenderable)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.CompositeRenderable.class, this, CompositeRenderable.Builder.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable$Builder", "get");
+
+      public CompositeRenderable get() {
+         return this.renderable;
       }
    }
 
    static class Component {
-      private java.lang.String name;
-      private java.util.List<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Component> children;
-      private java.util.List<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Mesh> meshes;
-      public Component(java.lang.String p0) {
-         this.name = p0;
-         this.children = null;
-         this.meshes = null;
+      private final String name;
+      private final List<CompositeRenderable.Component> children = new ArrayList<>();
+      private final List<CompositeRenderable.Mesh> meshes = new ArrayList<>();
+
+      public Component(String name) {
+         this.name = name;
       }
-      public void render(com.mojang.blaze3d.vertex.PoseStack p0, net.minecraft.client.renderer.MultiBufferSource p1, net.neoforged.neoforge.client.model.renderable.ITextureRenderTypeLookup p2, int p3, int p4, net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Transforms p5) {
+
+      public void render(
+         PoseStack poseStack, MultiBufferSource bufferSource, ITextureRenderTypeLookup lookup, int light, int overlay, CompositeRenderable.Transforms context
+      ) {
+         Matrix4f transform = context.getTransform(this.name);
+         if (transform != null) {
+            poseStack.pushPose();
+            poseStack.mulPose(transform);
+         }
+         for (CompositeRenderable.Component child : this.children) {
+            child.render(poseStack, bufferSource, lookup, light, overlay, context);
+         }
+         for (CompositeRenderable.Mesh mesh : this.meshes) {
+            mesh.render(poseStack, bufferSource, lookup, light, overlay);
+         }
+         if (transform != null) {
+            poseStack.popPose();
+         }
       }
    }
 
    static class Mesh {
-      private net.minecraft.resources.ResourceLocation texture;
-      private java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> quads;
-      public Mesh(net.minecraft.resources.ResourceLocation p0) {
-         this.texture = p0;
-         this.quads = null;
+      private final ResourceLocation texture;
+      private final List<BakedQuad> quads = new ArrayList<>();
+
+      public Mesh(ResourceLocation texture) {
+         this.texture = texture;
       }
-      public void render(com.mojang.blaze3d.vertex.PoseStack p0, net.minecraft.client.renderer.MultiBufferSource p1, net.neoforged.neoforge.client.model.renderable.ITextureRenderTypeLookup p2, int p3, int p4) {
+
+      public void render(PoseStack poseStack, MultiBufferSource bufferSource, ITextureRenderTypeLookup lookup, int light, int overlay) {
+         VertexConsumer buffer = bufferSource.getBuffer(lookup.get(this.texture));
+         for (BakedQuad quad : this.quads) {
+            buffer.putBulkData(poseStack.last(), quad, 1.0F, 1.0F, 1.0F, 1.0F, light, overlay);
+         }
       }
    }
 
    public static class PartBuilder<T> {
-      private T parent;
-      private net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Component component;
-      private PartBuilder(T p0, net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Component p1) {
-         this.parent = p0;
-         this.component = p1;
+      private final T parent;
+      private final CompositeRenderable.Component component;
+
+      private PartBuilder(T parent, CompositeRenderable.Component component) {
+         this.parent = parent;
+         this.component = component;
       }
-      public net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<T>> child(java.lang.String p0) {
-         return (net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<T>>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder.class, this, CompositeRenderable.PartBuilder.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable$PartBuilder", "child");
+
+      public CompositeRenderable.PartBuilder<CompositeRenderable.PartBuilder<T>> child(String name) {
+         CompositeRenderable.Component child = new CompositeRenderable.Component(this.component.name + "/" + name);
+         this.component.children.add(child);
+         return new CompositeRenderable.PartBuilder<>(this, child);
       }
-      public net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<T> addMesh(net.minecraft.resources.ResourceLocation p0, java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> p1) {
-         return (net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.CompositeRenderable.PartBuilder.class, this, CompositeRenderable.PartBuilder.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable$PartBuilder", "addMesh");
+
+      public CompositeRenderable.PartBuilder<T> addMesh(ResourceLocation texture, List<BakedQuad> quads) {
+         CompositeRenderable.Mesh mesh = new CompositeRenderable.Mesh(texture);
+         mesh.quads.addAll(quads);
+         this.component.meshes.add(mesh);
+         return this;
       }
+
       public T end() {
-         return (T)dev.neobridge.runtime.LateLink.stub(Object.class, this, CompositeRenderable.PartBuilder.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable$PartBuilder", "end");
+         return this.parent;
       }
    }
 
    public static class Transforms {
-      public static final net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Transforms EMPTY = null;
-      private com.google.common.collect.ImmutableMap<java.lang.String, org.joml.Matrix4f> parts;
-      private Transforms(com.google.common.collect.ImmutableMap<java.lang.String, org.joml.Matrix4f> p0) {
-         this.parts = p0;
+      public static final CompositeRenderable.Transforms EMPTY = new CompositeRenderable.Transforms(ImmutableMap.of());
+      private final ImmutableMap<String, Matrix4f> parts;
+
+      private Transforms(ImmutableMap<String, Matrix4f> parts) {
+         this.parts = parts;
       }
-      public static net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Transforms of(com.google.common.collect.ImmutableMap<java.lang.String, org.joml.Matrix4f> p0) {
-         return (net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Transforms)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.model.renderable.CompositeRenderable.Transforms.class, null, CompositeRenderable.Transforms.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable$Transforms", "of");
+
+      public static CompositeRenderable.Transforms of(ImmutableMap<String, Matrix4f> parts) {
+         return new CompositeRenderable.Transforms(parts);
       }
-      public org.joml.Matrix4f getTransform(java.lang.String p0) {
-         return (org.joml.Matrix4f)dev.neobridge.runtime.LateLink.stub(org.joml.Matrix4f.class, this, CompositeRenderable.Transforms.class, "net/neoforged/neoforge/client/model/renderable/CompositeRenderable$Transforms", "getTransform");
+
+      public Matrix4f getTransform(String part) {
+         return this.parts.get(part);
       }
    }
 }

@@ -1,16 +1,30 @@
 package net.neoforged.neoforge.common.extensions;
 
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.scores.Scoreboard;
+
 public interface ICommandSourceStackExtension {
-   public default net.minecraft.world.scores.Scoreboard getScoreboard() {
-      return (net.minecraft.world.scores.Scoreboard)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.scores.Scoreboard.class, this, ICommandSourceStackExtension.class, "net/neoforged/neoforge/common/extensions/ICommandSourceStackExtension", "getScoreboard");
+   private CommandSourceStack self() {
+      return (CommandSourceStack)this;
    }
-   public default net.minecraft.advancements.AdvancementHolder getAdvancement(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.advancements.AdvancementHolder)dev.neobridge.runtime.LateLink.stub(net.minecraft.advancements.AdvancementHolder.class, this, ICommandSourceStackExtension.class, "net/neoforged/neoforge/common/extensions/ICommandSourceStackExtension", "getAdvancement");
+
+   default Scoreboard getScoreboard() {
+      return this.self().getServer().getScoreboard();
    }
-   public default net.minecraft.world.item.crafting.RecipeManager getRecipeManager() {
-      return (net.minecraft.world.item.crafting.RecipeManager)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.crafting.RecipeManager.class, this, ICommandSourceStackExtension.class, "net/neoforged/neoforge/common/extensions/ICommandSourceStackExtension", "getRecipeManager");
+
+   default AdvancementHolder getAdvancement(ResourceLocation id) {
+      return this.self().getServer().getAdvancements().get(id);
    }
-   public default net.minecraft.world.level.Level getUnsidedLevel() {
-      return (net.minecraft.world.level.Level)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.level.Level.class, this, ICommandSourceStackExtension.class, "net/neoforged/neoforge/common/extensions/ICommandSourceStackExtension", "getUnsidedLevel");
+
+   default RecipeManager getRecipeManager() {
+      return this.self().getServer().getRecipeManager();
+   }
+
+   default Level getUnsidedLevel() {
+      return this.self().getLevel();
    }
 }

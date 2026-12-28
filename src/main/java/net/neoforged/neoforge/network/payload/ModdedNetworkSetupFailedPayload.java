@@ -12,15 +12,15 @@ public final class ModdedNetworkSetupFailedPayload implements net.minecraft.netw
       return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<net.neoforged.neoforge.network.payload.ModdedNetworkSetupFailedPayload>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, ModdedNetworkSetupFailedPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkSetupFailedPayload", "type");
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModdedNetworkSetupFailedPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkSetupFailedPayload", "toString");
+      return "ModdedNetworkSetupFailedPayload[failureReasons=" + this.failureReasons + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.failureReasons);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof ModdedNetworkSetupFailedPayload other && java.util.Objects.equals(this.failureReasons, other.failureReasons);
    }
    public java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.network.chat.Component> failureReasons() {
-      return (java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.network.chat.Component>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, ModdedNetworkSetupFailedPayload.class, "net/neoforged/neoforge/network/payload/ModdedNetworkSetupFailedPayload", "failureReasons");
+      return this.failureReasons;
    }
 }

@@ -24,33 +24,33 @@ public final class PayloadRegistration<T extends net.minecraft.network.protocol.
       return false;
    }
    public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, PayloadRegistration.class, "net/neoforged/neoforge/network/registration/PayloadRegistration", "toString");
+      return "PayloadRegistration[type=" + this.type + ", codec=" + this.codec + ", handler=" + this.handler + ", protocols=" + this.protocols + ", flow=" + this.flow + ", version=" + this.version + ", optional=" + this.optional + "]";
    }
    public final int hashCode() {
-      return 0;
+      return java.util.Objects.hash(this.type, this.codec, this.handler, this.protocols, this.flow, this.version, this.optional);
    }
    public final boolean equals(java.lang.Object p0) {
-      return false;
+      return p0 instanceof PayloadRegistration<?> other && java.util.Objects.equals(this.type, other.type) && java.util.Objects.equals(this.codec, other.codec) && java.util.Objects.equals(this.handler, other.handler) && java.util.Objects.equals(this.protocols, other.protocols) && java.util.Objects.equals(this.flow, other.flow) && java.util.Objects.equals(this.version, other.version) && java.util.Objects.equals(this.optional, other.optional);
    }
    public net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T> type() {
-      return (net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type.class, this, PayloadRegistration.class, "net/neoforged/neoforge/network/registration/PayloadRegistration", "type");
+      return this.type;
    }
    public net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T> codec() {
-      return (net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.codec.StreamCodec.class, this, PayloadRegistration.class, "net/neoforged/neoforge/network/registration/PayloadRegistration", "codec");
+      return this.codec;
    }
    public net.neoforged.neoforge.network.handling.IPayloadHandler<T> handler() {
-      return (net.neoforged.neoforge.network.handling.IPayloadHandler<T>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.handling.IPayloadHandler.class, this, PayloadRegistration.class, "net/neoforged/neoforge/network/registration/PayloadRegistration", "handler");
+      return this.handler;
    }
    public java.util.List<net.minecraft.network.ConnectionProtocol> protocols() {
-      return (java.util.List<net.minecraft.network.ConnectionProtocol>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, PayloadRegistration.class, "net/neoforged/neoforge/network/registration/PayloadRegistration", "protocols");
+      return this.protocols;
    }
    public java.util.Optional<net.minecraft.network.protocol.PacketFlow> flow() {
-      return (java.util.Optional<net.minecraft.network.protocol.PacketFlow>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, PayloadRegistration.class, "net/neoforged/neoforge/network/registration/PayloadRegistration", "flow");
+      return this.flow;
    }
    public java.lang.String version() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, PayloadRegistration.class, "net/neoforged/neoforge/network/registration/PayloadRegistration", "version");
+      return this.version;
    }
    public boolean optional() {
-      return false;
+      return this.optional;
    }
 }

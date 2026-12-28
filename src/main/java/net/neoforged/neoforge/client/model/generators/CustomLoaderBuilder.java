@@ -17,4 +17,8 @@ public abstract class CustomLoaderBuilder<T extends ModelBuilder<T>> {
    public T end() {
       return this.parent;
    }
+
+   public com.google.gson.JsonObject toJson(com.google.gson.JsonObject json) {
+      throw ExistingFileHelper.unsupported();
+   }
 }

@@ -40,6 +40,18 @@ public abstract class BakedModelWrapper<T extends BakedModel> implements BakedMo
       return ModelExt.getRenderTypes(this.originalModel, state, rand, data);
    }
 
+   public List<RenderType> getRenderTypes(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+      return ModelExt.getRenderTypes(this.originalModel, stack, fabulous);
+   }
+
+   public List<BakedModel> getRenderPasses(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+      return ModelExt.getRenderPasses(this.originalModel, stack, fabulous);
+   }
+
+   public net.neoforged.neoforge.common.util.TriState useAmbientOcclusion(BlockState state, ModelData data, RenderType renderType) {
+      return ModelExt.useAmbientOcclusion(this.originalModel, state, data, renderType);
+   }
+
    @Override
    public boolean useAmbientOcclusion() {
       return this.originalModel.useAmbientOcclusion();

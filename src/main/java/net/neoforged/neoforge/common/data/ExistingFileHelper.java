@@ -33,4 +33,8 @@ public class ExistingFileHelper {
    public static RuntimeException unsupported() {
       return new UnsupportedOperationException("A geracao de dados (datagen) do NeoForge nao e executada pelo NeoBridge");
    }
+
+   public net.minecraft.server.packs.resources.Resource getResource(ResourceLocation loc, PackType packType) {
+      throw unsupported();
+   }
 }
