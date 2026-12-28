@@ -431,6 +431,12 @@ public final class LateLink {
    }
 
    private static Object minecraftDefault(Class<?> t) {
+      // os ".class" abaixo carregam classes do jogo. Um plugin de mixin chega aqui antes de os mixins estarem prontos, e o que se
+      // carregasse nessa altura ficava sem eles: so se compara quando o tipo pedido ja e do jogo ou do NeoForge que depende dele
+      if (!t.getName().startsWith("net.minecraft.") && !t.getSimpleName().equals("FluidStack") && !t.getSimpleName().equals("TriState")) {
+         return null;
+      }
+
       try {
          if (t == net.minecraft.world.item.ItemStack.class) {
             return net.minecraft.world.item.ItemStack.EMPTY;

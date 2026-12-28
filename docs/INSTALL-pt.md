@@ -8,7 +8,7 @@ correr mods dos tres loaders ao mesmo tempo.
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | 1.21.4 |
 | Loader | Fabric Loader 0.16.0 ou mais recente |
 | Obrigatorio | Fabric API |
 | Java | 21 ou mais recente |
@@ -17,7 +17,7 @@ Funciona no cliente e no servidor.
 
 ## 1. Instalar o NeoBridge
 
-1. Instala o **Fabric Loader** para 1.21.1 (fabricmc.net/use).
+1. Instala o **Fabric Loader** para 1.21.4 (fabricmc.net/use).
 2. Poe a **Fabric API** na pasta `mods/`.
 3. Poe o **jar do NeoBridge** (`neobridge-0.7.7.jar` ou mais recente) na pasta `mods/`.
 4. Abre o jogo uma vez. O NeoBridge cria as pastas de que precisa e, se faltar alguma coisa,
@@ -49,8 +49,9 @@ Um jar NeoForge ou Forge posto em `mods/`, ao lado dos mods Fabric, tambem e apa
 Loader ignora-o (so avisa no log que o jar nao e dele) e o NeoBridge trata dele a partir dai. E
 o caminho mais simples se o teu launcher so gere uma pasta.
 
-Uma excecao: um jar que tenha `fabric.mod.json` la dentro e **multiloader**. Esse e do Fabric
-Loader e o NeoBridge nao lhe toca.
+Uma excecao: um jar na `mods/` que tenha `fabric.mod.json` la dentro e do Fabric Loader e o
+NeoBridge nao lhe toca. Para usar o lado NeoForge ou Forge de um jar **multiloader**, poe-no em
+`neoforge-mods/` ou `forge-mods/`, e nao tambem na `mods/`.
 
 ### Se o mesmo mod estiver em mais do que uma pasta
 

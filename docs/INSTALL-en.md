@@ -8,7 +8,7 @@ from all three loaders side by side.
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | 1.21.4 |
 | Loader | Fabric Loader 0.16.0 or newer |
 | Required | Fabric API |
 | Java | 21 or newer |
@@ -17,7 +17,7 @@ Works on client and server.
 
 ## 1. Install NeoBridge
 
-1. Install **Fabric Loader** for 1.21.1 (fabricmc.net/use).
+1. Install **Fabric Loader** for 1.21.4 (fabricmc.net/use).
 2. Drop **Fabric API** into `mods/`.
 3. Drop the **NeoBridge jar** (`neobridge-0.7.7.jar` or newer) into `mods/`.
 4. Launch the game once. NeoBridge creates the folders it needs and then closes down
@@ -49,8 +49,9 @@ A NeoForge or Forge jar placed in `mods/` next to your Fabric mods is picked up 
 Loader ignores it (it only logs that the jar is not a Fabric mod) and NeoBridge takes it from
 there. This is the easiest route if your launcher only manages one folder.
 
-One exception: a jar that contains a `fabric.mod.json` is a **multiloader** jar. Fabric Loader
-owns it, and NeoBridge leaves it alone.
+One exception: a jar in `mods/` that contains a `fabric.mod.json` belongs to Fabric Loader, and
+NeoBridge leaves it alone. To run the NeoForge or Forge side of a **multiloader** jar, put it in
+`neoforge-mods/` or `forge-mods/`, and not in `mods/` as well.
 
 ### If the same mod is in more than one folder
 

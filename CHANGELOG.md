@@ -1,3 +1,14 @@
+## 0.7.21+1.21.4 — O NeoBridge passa para o Minecraft 1.21.4
+
+- Este ramo e so para o Minecraft 1.21.4. O 1.21.1 continua no ramo main.
+- Experimentado num servidor dedicado com 20 mods Forge e NeoForge verdadeiros ligados ao mesmo tempo (Biomes O' Plenty, Waystones, Jade, JEI, Iron Chest, JourneyMap, Xaero's Minimap, GeckoLib, TerraBlender, Collective e outros), sem erros no log.
+- A API que o NeoForge 21.4 mudou foi refeita: modelos de item, ouvintes de recarga, receitas enviadas ao cliente, dicas dos itens, armaduras.
+- Um jar para varios carregadores posto em neoforge-mods/ ou forge-mods/ carrega como mod dessa pasta. Antes era mandado para a mods/ so por trazer um fabric.mod.json, e ha mods (JourneyMap) que so o trazem para avisar que se enganaram no carregador.
+- Os mixins dos mods declaram o nivel do Mixin que o NeoForge traz. Sem isso o Fabric tratava-os como se fossem de hoje, e um aviso no NeoForge parava aqui o jogo.
+- Um mixin que conte com um campo ou metodo que so existe no Minecraft do NeoForge ja nao fecha o jogo.
+- O ServerStartingEvent dispara com os mundos ja carregados, como no NeoForge. Saia antes, e um mod que olhasse para o mundo nessa altura deitava o servidor abaixo.
+- Os mods Forge que dizem ser so de cliente ficam de fora num servidor dedicado, como no Forge.
+
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 
 - As afinacoes que um modpack traz para os mods nao chegavam a valer nada. Os configs de servidor do NeoForge nao vivem na pasta config/ do jogo: vivem dentro do mundo, em serverconfig/, e o NeoForge copia-os de defaultconfigs/ quando o mundo nasce. E assim que um modpack afina os mods, e e por isso que cada mundo pode ter afinacoes suas. O NeoBridge lia-os todos da pasta config/, e portanto quem mexesse no serverconfig do mundo, ou quem instalasse um modpack com afinacoes, nao via diferenca nenhuma. Agora sao lidos de dentro do mundo quando ele abre, vindos de defaultconfigs/ a primeira vez, e os mods sao avisados (ModConfigEvent.Loading e Unloading). Testado com um mod feito para isso: ao arrancar le 7, que e o valor do proprio mod, e mal o mundo abre passa a ler 42, que e o do modpack.

@@ -1,7 +1,7 @@
 # NeoBridge
 
 **Run NeoForge and Forge mods on Fabric.** NeoBridge loads them and translates their APIs, so
-they work next to your Fabric mods in the same game. Minecraft **1.21.1** only, client and
+they work next to your Fabric mods in the same game. Minecraft **1.21.4** only, client and
 dedicated server.
 
 **Português:** [salta para o guia em português](#português) · Guias completos:
@@ -15,14 +15,14 @@ dedicated server.
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | 1.21.4 |
 | Loader | Fabric Loader 0.16.0 or newer |
 | Required | Fabric API |
 | Java | 21 or newer |
 
 ### How to install a NeoForge or Forge mod
 
-1. Install **Fabric Loader** for 1.21.1 and drop **Fabric API** into `mods/`.
+1. Install **Fabric Loader** for 1.21.4 and drop **Fabric API** into `mods/`.
 2. Drop the **NeoBridge jar** into `mods/`, next to Fabric API.
 3. Start the game once and close it. NeoBridge creates the folders it needs.
 4. Put your mods in the folders below and start the game again.
@@ -42,8 +42,9 @@ so a Forge jar put in `neoforge-mods/` still works — the two folders are only 
 **Dropping everything in `mods/` works too:** Fabric Loader ignores a jar that is not its own
 and NeoBridge picks it up from there.
 
-One exception: a jar that contains a `fabric.mod.json` is a **multiloader** jar. Fabric Loader
-owns it and NeoBridge leaves it alone.
+One exception: in `mods/`, a jar that contains a `fabric.mod.json` belongs to Fabric Loader and
+NeoBridge leaves it alone. To run the NeoForge or Forge side of a **multiloader** jar, put it in
+`neoforge-mods/` or `forge-mods/`, and not in `mods/` as well.
 
 ### Good to know
 
@@ -62,8 +63,12 @@ models, item transforms, creative tabs, key bindings, screens and resource packs
 
 ### Known limits
 
-- `SimpleChannel`, the networking of older Forge mods, is not implemented.
-- `CompositeModel`, `ModelDataManager` and `DeferredSpawnEggItem` are not emulated.
+- Forge networking (`SimpleChannel`, `EventNetworkChannel`) works, but `isRemotePresent` always
+  says yes.
+- These load but have no effect yet: food effects added through NeoForge's food builder, colours of
+  modded spawn eggs, forced-chunk controllers, map decorations, recipe priorities, custom feature
+  flags, structure modifiers, and OBJ or other custom model geometry.
+- `MissingMappingsEvent`, `ModConfigEvent.Reloading` and data generation never run.
 - Capabilities attached to item stacks are not saved (entities and block entities are).
 - A mod made for another Minecraft version will not run. NeoBridge translates loaders, not
   versions.
@@ -87,14 +92,14 @@ Longer version with every step spelled out: **[docs/INSTALL-en.md](docs/INSTALL-
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | 1.21.4 |
 | Loader | Fabric Loader 0.16.0 ou mais recente |
 | Obrigatório | Fabric API |
 | Java | 21 ou mais recente |
 
 ### Como instalar um mod NeoForge ou Forge
 
-1. Instala o **Fabric Loader** para 1.21.1 e põe a **Fabric API** na pasta `mods/`.
+1. Instala o **Fabric Loader** para 1.21.4 e põe a **Fabric API** na pasta `mods/`.
 2. Põe o **jar do NeoBridge** na `mods/`, ao lado da Fabric API.
 3. Abre o jogo uma vez e fecha. O NeoBridge cria sozinho as pastas de que precisa.
 4. Põe os teus mods nas pastas abaixo e abre o jogo outra vez.
@@ -114,8 +119,9 @@ isso um jar Forge posto em `neoforge-mods/` funciona na mesma — as duas pastas
 **Pôr tudo na `mods/` também resulta:** o Fabric Loader ignora um jar que não seja dele e o
 NeoBridge trata dele a partir daí.
 
-Uma exceção: um jar que tenha `fabric.mod.json` lá dentro é **multiloader**. Esse é do Fabric
-Loader e o NeoBridge não lhe toca.
+Uma exceção: na `mods/`, um jar que tenha `fabric.mod.json` lá dentro é do Fabric Loader e o
+NeoBridge não lhe toca. Para usar o lado NeoForge ou Forge de um jar **multiloader**, põe-no em
+`neoforge-mods/` ou `forge-mods/`, e não também na `mods/`.
 
 ### A saber
 
@@ -135,8 +141,13 @@ ecrãs e resource packs.
 
 ### Limites conhecidos
 
-- O `SimpleChannel`, a rede dos mods Forge mais antigos, não está feito.
-- `CompositeModel`, `ModelDataManager` e `DeferredSpawnEggItem` não estão emulados.
+- A rede do Forge (`SimpleChannel`, `EventNetworkChannel`) funciona, mas o `isRemotePresent` responde
+  sempre que sim.
+- Estas coisas carregam mas ainda não têm efeito: efeitos de comida postos pelo construtor de comida
+  do NeoForge, cores dos ovos de mods, controladores de chunks forçados, decorações de mapa,
+  prioridades de receitas, flags de funcionalidades próprias, modificadores de estruturas e modelos
+  OBJ ou com outra geometria própria.
+- O `MissingMappingsEvent`, o `ModConfigEvent.Reloading` e a geração de dados nunca correm.
 - As capabilities penduradas em ItemStack não se guardam (as das entidades e dos block entity
   guardam-se).
 - Um mod feito para outra versão do Minecraft não funciona. O NeoBridge traduz loaders, não

@@ -34,6 +34,7 @@ import org.spongepowered.asm.mixin.Mixins;
 public final class NeoBridgeLoader {
    private static final String PIPELINE_VERSION = "2";
    private static final Set<Path> LIBRARIES = new HashSet<>();
+   private static final Map<Path, Path> PARENTS = new HashMap<>();
 
    private NeoBridgeLoader() {
    }
@@ -88,6 +89,10 @@ public final class NeoBridgeLoader {
          Path forge = ForgeJars.convert(file, cacheDir);
          if (forge != file) {
             forgeConverted.add(forge);
+            if (PARENTS.containsKey(file)) {
+               PARENTS.put(forge, PARENTS.get(file));
+            }
+
             file = forge;
          }
 
@@ -278,10 +283,16 @@ public final class NeoBridgeLoader {
       return LIBRARIES.contains(file);
    }
 
+   /** O jar que traz este dentro, ou null se estava solto numa pasta. */
+   public static Path parentOf(Path file) {
+      return PARENTS.get(file);
+   }
+
    private static void queueNested(Path parent, Path outDir, Deque<Path> queue, Set<String> seen) throws IOException {
       for (Path nested : JarInJar.extract(parent, outDir)) {
          String name = nested.getFileName().toString();
          if (seen.add(name)) {
+            PARENTS.put(nested, parent);
             switch (JarInJar.kind(nested)) {
                case FABRIC_MOD:
                   NeoBridge.LOG.info("  [{}] jar embutido {} e um mod Fabric; ignorado", parent.getFileName(), name);

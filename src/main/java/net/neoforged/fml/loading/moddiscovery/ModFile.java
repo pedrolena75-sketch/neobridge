@@ -4,11 +4,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
+import dev.neobridge.loader.NeoBridgeLoader;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.IModInfo;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 import net.neoforged.neoforgespi.locating.IModFile;
+import net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes;
 
 /** O ficheiro de um mod: os mods leem daqui recursos do proprio jar. */
 public class ModFile implements IModFile {
@@ -16,6 +18,15 @@ public class ModFile implements IModFile {
 
    ModFile(ModFileInfo info) {
       this.info = info;
+   }
+
+   public ModFileDiscoveryAttributes getDiscoveryAttributes() {
+      Path parent = NeoBridgeLoader.parentOf(this.getFilePath());
+      return parent == null
+         ? ModFileDiscoveryAttributes.DEFAULT
+         : new ModFileDiscoveryAttributes(
+            ModList.get().getModFiles().stream().map(IModFileInfo::getFile).filter(f -> f.getFilePath().equals(parent)).findFirst().orElse(null)
+         );
    }
 
    @Override
