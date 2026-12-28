@@ -1,5 +1,6 @@
 package net.neoforged.neoforge.common.extensions;
 
+import net.neoforged.neoforge.common.CommonHooks;
 import java.util.function.Consumer;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.core.BlockPos;
@@ -162,4 +163,16 @@ public interface IItemExtension {
    /** Padrao antigo de registo de renderizadores; o NeoBridge chama-o no arranque do cliente. */
    default void initializeClient(Consumer<?> consumer) {
    }
+
+    default String getCreatorModId(HolderLookup.Provider registries, ItemStack itemStack) {
+        return CommonHooks.getDefaultCreatorModId(registries, itemStack);
+    }
+
+    default boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return true;
+    }
+
+    default float getXpRepairRatio(ItemStack stack) {
+        return 1f;
+    }
 }

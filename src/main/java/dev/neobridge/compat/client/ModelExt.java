@@ -218,7 +218,7 @@ public final class ModelExt {
       // um mod Fabric embrulhou o modelo NeoForge (ex.: o EmissiveBakedModel do Continuity): quem posiciona e o de dentro
       BakedModel inner = neoForgeInsideFabricWrapper(model);
       if (inner != null) {
-         BakedModel result = applyTransform(inner, context, poseStack, leftHand);
+         BakedModel result = applyTransform((Object)inner, context, poseStack, leftHand);
          return result == inner ? model : result;
       }
 
@@ -440,7 +440,7 @@ public final class ModelExt {
    public static void renderTooltip(
       GuiGraphics graphics, Font font, List<Component> lines, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image, ItemStack stack, int x, int y
    ) {
-      graphics.renderTooltip(font, lines, image, x, y);
+      withTooltipStack(stack, () -> graphics.renderTooltip(font, lines, image, x, y));
    }
 
    public static void renderTooltipBackground(GuiGraphics graphics, int x, int y, int width, int height, int z, int backgroundTop, int backgroundBottom, int borderTop, int borderBottom) {
@@ -522,5 +522,39 @@ public final class ModelExt {
       net.minecraft.client.multiplayer.ClientPacketListener listener, net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type
    ) {
       return net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(type);
+   }
+
+   public static void applyTransform(BakedModel model, ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
+      model.getTransforms().getTransform(context).apply(leftHand, poseStack);
+   }
+
+   public static List<BakedModel> getRenderPasses(BakedModel model, ItemStack stack) {
+      return List.of(model);
+   }
+
+   public static void renderComponentTooltipFromElements(
+      GuiGraphics graphics, Font font, List<com.mojang.datafixers.util.Either<FormattedText, net.minecraft.world.inventory.tooltip.TooltipComponent>> elements, int mouseX, int mouseY, ItemStack stack
+   ) {
+      withTooltipStack(stack, () -> graphics.renderTooltipInternal(
+            font,
+            net.neoforged.neoforge.client.ClientHooks.gatherTooltipComponentsFromElements(stack, elements, mouseX, graphics.guiWidth(), graphics.guiHeight(), font),
+            mouseX,
+            mouseY,
+            net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE,
+            null
+         ));
+   }
+
+   /** O item da dica que se esta a desenhar (so na thread de desenho); o NeoForge guarda-o no GuiGraphics. */
+   public static ItemStack tooltipStack = ItemStack.EMPTY;
+
+   public static void withTooltipStack(ItemStack stack, Runnable draw) {
+      ItemStack before = tooltipStack;
+      tooltipStack = stack;
+      try {
+         draw.run();
+      } finally {
+         tooltipStack = before;
+      }
    }
 }

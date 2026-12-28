@@ -147,4 +147,12 @@ public interface IItemStackExtension {
    default boolean has(Supplier<? extends DataComponentType<?>> type) {
       return this.self().has(type.get());
    }
+
+    default boolean isBookEnchantable(ItemStack book) {
+        return ((IItemExtension)self().getItem()).isBookEnchantable(self(), book);
+    }
+
+    default float getXpRepairRatio() {
+        return ((IItemExtension)self().getItem()).getXpRepairRatio(self());
+    }
 }

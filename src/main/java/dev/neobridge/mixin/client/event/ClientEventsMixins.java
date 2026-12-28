@@ -8,7 +8,9 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import dev.neobridge.compat.client.ModelExt;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.GuiMessageTag;
@@ -24,6 +26,8 @@ import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.chat.ChatListener;
@@ -36,6 +40,7 @@ import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
@@ -49,11 +54,14 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Eventos do cliente que a Fabric API nao tem, disparados nos mesmos sitios em que o NeoForge os dispara. */
 public final class ClientEventsMixins {
+   private static final String DRAW_TOOLTIP =
+      "renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/ResourceLocation;)V";
    private static final String RENDER_ARMOR =
       "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/resources/ResourceLocation;)V";
 
@@ -234,6 +242,74 @@ public final class ClientEventsMixins {
             wide.set(!event.isCompact());
             x.set(event.getHorizontalOffset());
          }
+      }
+   }
+
+   @Mixin(GuiGraphics.class)
+   public abstract static class Tooltips {
+      @WrapMethod(method = "renderTooltip(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V")
+      private void neobridge$itemTooltip(Font font, ItemStack stack, int x, int y, Operation<Void> original) {
+         ModelExt.withTooltipStack(stack, () -> original.call(font, stack, x, y));
+      }
+
+      @ModifyArg(
+         method = DRAW_TOOLTIP,
+         at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/ResourceLocation;)V"
+         ),
+         index = 1
+      )
+      private List<ClientTooltipComponent> neobridge$components(
+         List<ClientTooltipComponent> vanilla,
+         @Local(argsOnly = true) Font font, @Local(argsOnly = true) List<Component> lines, @Local(argsOnly = true) Optional<TooltipComponent> image, @Local(argsOnly = true, ordinal = 0) int x
+      ) {
+         GuiGraphics self = (GuiGraphics)(Object)this;
+         return ClientHooks.gatherTooltipComponents(ModelExt.tooltipStack, lines, image, x, self.guiWidth(), self.guiHeight(), font);
+      }
+
+      @WrapMethod(method = "renderTooltipInternal")
+      private void neobridge$pre(
+         Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, ResourceLocation texture, Operation<Void> original
+      ) {
+         if (!components.isEmpty()) {
+            GuiGraphics self = (GuiGraphics)(Object)this;
+            var event = ClientHooks.onRenderTooltipPre(ModelExt.tooltipStack, self, x, y, self.guiWidth(), self.guiHeight(), components, font, positioner);
+            if (!event.isCanceled()) {
+               original.call(event.getFont(), components, event.getX(), event.getY(), positioner, texture);
+            }
+         }
+      }
+
+      @WrapOperation(
+         method = "renderTooltipInternal",
+         at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil;renderTooltipBackground(Lnet/minecraft/client/gui/GuiGraphics;IIIIILnet/minecraft/resources/ResourceLocation;)V"
+         )
+      )
+      private void neobridge$background(
+         GuiGraphics graphics, int x, int y, int width, int height, int z, ResourceLocation texture, Operation<Void> original,
+         @Local(argsOnly = true) Font font, @Local(argsOnly = true) List<ClientTooltipComponent> components
+      ) {
+         var event = ClientHooks.onRenderTooltipTexture(ModelExt.tooltipStack, graphics, x, y, font, components, texture);
+         original.call(graphics, x, y, width, height, z, event.getTexture());
+      }
+   }
+
+   @Mixin(AbstractContainerScreen.class)
+   public abstract static class ContainerTooltip {
+      @WrapOperation(
+         method = "renderTooltip",
+         at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/ResourceLocation;)V"
+         )
+      )
+      private void neobridge$stack(
+         GuiGraphics graphics, Font font, List<Component> lines, Optional<TooltipComponent> image, int x, int y, ResourceLocation texture, Operation<Void> original, @Local ItemStack stack
+      ) {
+         ModelExt.withTooltipStack(stack, () -> original.call(graphics, font, lines, image, x, y, texture));
       }
    }
 

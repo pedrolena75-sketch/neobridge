@@ -617,4 +617,8 @@ public final class VanillaStatics {
    ) {
       return net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(listener, type);
    }
+
+   public static java.util.Set<net.minecraft.world.level.block.Block> blockSet(net.minecraft.world.level.block.Block[] blocks) {
+      return java.util.Set.of(blocks);
+   }
 }

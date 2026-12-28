@@ -38,6 +38,7 @@ public final class ForgeJars {
    private static final java.util.Set<Path> CONVERTED = java.util.concurrent.ConcurrentHashMap.newKeySet();
    private static final String FORGE_TOML = "META-INF/mods.toml";
    private static final String SERVICES = "META-INF/services/";
+   private static final Pattern CLIENT_ONLY = Pattern.compile("(?m)^\\s*clientSideOnly\\s*=\\s*true\\b");
    private static final Pattern TEXT_NAMES = Pattern.compile("net[./]minecraftforge[./][A-Za-z0-9_$]+([./][A-Za-z0-9_$]+)*");
    private static final Remapper REMAPPER = new Remapper() {
       @Override
@@ -138,6 +139,20 @@ public final class ForgeJars {
       }
    }
 
+   /** clientSideOnly=true no mods.toml: o Forge nem carrega o mod num servidor dedicado. (O NeoForge nao tem isto.) */
+   static boolean isClientOnly(Path jar) {
+      if (!isConverted(jar)) {
+         return false;
+      }
+
+      try (ZipFile zip = new ZipFile(jar.toFile());
+           InputStream in = zip.getInputStream(zip.getEntry(NeoModScanner.MODS_TOML))) {
+         return CLIENT_ONLY.matcher(new String(in.readAllBytes(), StandardCharsets.UTF_8)).find();
+      } catch (IOException | RuntimeException e) {
+         return false;
+      }
+   }
+
    private static void write(Path source, Path target) throws IOException {
       try (JarFile in = new JarFile(source.toFile());
            OutputStream fileOut = Files.newOutputStream(target);
@@ -158,7 +173,16 @@ public final class ForgeJars {
             String name = entry.getName();
             if (name.endsWith(".class")) {
                ClassWriter writer = new ClassWriter(0);
-               new ClassReader(bytes).accept(new ClassRemapper(writer, REMAPPER), 0);
+               new ClassReader(bytes).accept(new ClassRemapper(writer, REMAPPER) {
+                  @Override
+                  public void visitInnerClass(String name, String outerName, String innerName, int access) {
+                     // uma classe interior do Forge pode ser uma classe solta no NeoForge: a relacao deixa de existir, e com os
+                     // nomes trocados a JVM recusa a classe do mod ("both outer and inner class")
+                     if (outerName == null || ForgeNames.map(name).equals(ForgeNames.map(outerName) + "$" + innerName)) {
+                        super.visitInnerClass(name, outerName, innerName, access);
+                     }
+                  }
+               }, 0);
                bytes = writer.toByteArray();
                name = ForgeNames.map(name.substring(0, name.length() - 6)) + ".class";
             } else if (FORGE_TOML.equals(name)) {

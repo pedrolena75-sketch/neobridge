@@ -45,6 +45,8 @@ dependencies {
     // anotacoes que o NeoForge traz no classpath (alguns mods usam-nas em mixins)
     implementation include('org.jetbrains:annotations:24.1.0')
     implementation include('org.apache.maven:maven-artifact:3.9.16')
+    // vem com o Forge; ha mods (ex.: GlitchCore) que o usam para saber o tipo de um lambda
+    implementation include('net.jodah:typetools:0.6.3')
 }
 
 java {

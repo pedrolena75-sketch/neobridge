@@ -134,7 +134,7 @@ public final class NeoBridgeLoader {
                }
             }
 
-            if (isDuplicate(jar, file, fabric, neoIds) || conflictsWithFabric(jar, file, fabric)) {
+            if (isDuplicate(jar, file, fabric, neoIds) || conflictsWithFabric(jar, file, fabric) || clientOnly(jar, file, fabric)) {
                pending.remove(jar);
                continue;
             }
@@ -360,6 +360,16 @@ public final class NeoBridgeLoader {
       }
 
       return false;
+   }
+
+   private static boolean clientOnly(ScannedJar jar, Path file, FabricLoader fabric) {
+      if (fabric.getEnvironmentType() != net.fabricmc.api.EnvType.SERVER || !ForgeJars.isClientOnly(file)) {
+         return false;
+      }
+
+      NeoBridge.LOG.info("{} e so para o cliente: no servidor fica de fora", file.getFileName());
+      jar.mods().forEach(info -> LEFT_OUT.add(new LeftOut(info, "e so para o cliente")));
+      return true;
    }
 
    /** Mod NeoForge que ficou de fora no arranque (repetido ou incompativel), para o /neobridge mods. */

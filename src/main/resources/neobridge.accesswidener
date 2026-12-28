@@ -1207,3 +1207,52 @@ accessible	field	net/minecraft/client/resources/model/BlockStateModelLoader	STAT
 mutable	field	net/minecraft/client/renderer/special/SpecialModelRenderers	STATIC_BLOCK_MAPPING	Ljava/util/Map;
 mutable	field	net/minecraft/client/resources/model/BlockStateModelLoader	STATIC_DEFINITIONS	Ljava/util/Map;
 accessible	field	net/minecraft/world/item/crafting/RecipeManager	recipes	Lnet/minecraft/world/item/crafting/RecipeMap;
+
+# o que o Forge 54 abre e o NeoForge nao
+accessible	field	net/minecraft/client/Minecraft	textureManager	Lnet/minecraft/client/renderer/texture/TextureManager;
+accessible	field	net/minecraft/client/gui/components/DebugScreenOverlay	block	Lnet/minecraft/world/phys/HitResult;
+accessible	field	net/minecraft/client/gui/components/DebugScreenOverlay	liquid	Lnet/minecraft/world/phys/HitResult;
+extendable	method	net/minecraft/client/gui/components/DebugScreenOverlay	renderLines	(Lnet/minecraft/client/gui/GuiGraphics;Ljava/util/List;Z)V
+accessible	method	net/minecraft/client/gui/screens/MenuScreens	register	(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
+extendable	method	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderSlotHighlightBack	(Lnet/minecraft/client/gui/GuiGraphics;)V
+extendable	method	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	renderSlotHighlightFront	(Lnet/minecraft/client/gui/GuiGraphics;)V
+mutable	field	net/minecraft/client/renderer/RenderStateShard	setupState	Ljava/lang/Runnable;
+accessible	field	net/minecraft/client/renderer/block/model/BlockModel	parent	Lnet/minecraft/client/resources/model/UnbakedModel;
+accessible	field	net/minecraft/client/renderer/block/model/BlockModel	textureSlots	Lnet/minecraft/client/renderer/block/model/TextureSlots$Data;
+accessible	field	net/minecraft/client/renderer/blockentity/PistonHeadRenderer	blockRenderer	Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;
+mutable	field	net/minecraft/client/renderer/blockentity/PistonHeadRenderer	blockRenderer	Lnet/minecraft/client/renderer/block/BlockRenderDispatcher;
+accessible	method	net/minecraft/client/renderer/entity/ItemRenderer	renderModelLists	(Lnet/minecraft/client/resources/model/BakedModel;[IIILcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V
+accessible	method	net/minecraft/client/renderer/entity/ItemRenderer	renderQuadList	(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Ljava/util/List;[III)V
+extendable	method	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	getArmorModel	(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/client/model/HumanoidModel;
+accessible	field	net/minecraft/client/renderer/item/BlockModelWrapper	model	Lnet/minecraft/client/resources/model/BakedModel;
+accessible	method	net/minecraft/client/renderer/texture/SpriteContents	getFrameCount	()I
+accessible	method	net/minecraft/core/Holder$Reference	bindKey	(Lnet/minecraft/resources/ResourceKey;)V
+accessible	method	net/minecraft/core/Holder$Reference	bindTags	(Ljava/util/Collection;)V
+accessible	method	net/minecraft/core/Holder$Reference	bindValue	(Ljava/lang/Object;)V
+accessible	method	net/minecraft/core/HolderSet$Named	<init>	(Lnet/minecraft/core/HolderOwner;Lnet/minecraft/tags/TagKey;)V
+accessible	method	net/minecraft/core/HolderSet$Named	bind	(Ljava/util/List;)V
+accessible	field	net/minecraft/core/MappedRegistry	unregisteredIntrusiveHolders	Ljava/util/Map;
+extendable	method	net/minecraft/core/MappedRegistry	getOrCreateHolderOrThrow	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder$Reference;
+extendable	method	net/minecraft/core/MappedRegistry	getOrCreateTagForRegistration	(Lnet/minecraft/tags/TagKey;)Lnet/minecraft/core/HolderSet$Named;
+accessible	class	net/minecraft/core/MappedRegistry$TagSet
+accessible	method	net/minecraft/core/RegistrySetBuilder$LazyHolder	bindValue	(Ljava/lang/Object;)V
+accessible	method	net/minecraft/gametest/framework/GameTestServer	<init>	(Ljava/lang/Thread;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/server/packs/repository/PackRepository;Lnet/minecraft/server/WorldStem;Ljava/util/Collection;Lnet/minecraft/core/BlockPos;)V
+accessible	field	net/minecraft/server/MinecraftServer	tickTimesNanos	[J
+accessible	field	net/minecraft/server/dedicated/DedicatedServer	consoleInput	Ljava/util/List;
+accessible	field	net/minecraft/server/level/ServerPlayer	containerCounter	I
+accessible	method	net/minecraft/server/level/ServerPlayer	initMenu	(Lnet/minecraft/world/inventory/AbstractContainerMenu;)V
+accessible	method	net/minecraft/server/level/ServerPlayer	nextContainerCounter	()V
+accessible	class	net/minecraft/server/packs/repository/FolderRepositorySource$FolderPackDetector
+accessible	method	net/minecraft/server/packs/repository/FolderRepositorySource$FolderPackDetector	<init>	(Lnet/minecraft/world/level/validation/DirectoryValidator;)V
+extendable	method	net/minecraft/server/packs/resources/SimpleJsonResourceReloadListener	<init>	(Lcom/mojang/serialization/DynamicOps;Lcom/mojang/serialization/Codec;Lnet/minecraft/resources/FileToIdConverter;)V
+accessible	field	net/minecraft/world/entity/raid/Raid$RaiderType	VALUES	[Lnet/minecraft/world/entity/raid/Raid$RaiderType;
+mutable	field	net/minecraft/world/entity/raid/Raid$RaiderType	VALUES	[Lnet/minecraft/world/entity/raid/Raid$RaiderType;
+accessible	class	net/minecraft/world/inventory/BrewingStandMenu$PotionSlot
+accessible	field	net/minecraft/world/item/ItemDisplayContext	id	B
+mutable	field	net/minecraft/world/item/ItemDisplayContext	id	B
+accessible	class	net/minecraft/world/item/alchemy/PotionBrewing$Mix
+accessible	field	net/minecraft/world/item/alchemy/PotionBrewing$Mix	ingredient	Lnet/minecraft/world/item/crafting/Ingredient;
+extendable	class	net/minecraft/world/item/crafting/Ingredient
+extendable	method	net/minecraft/world/item/crafting/Ingredient	<init>	(Lnet/minecraft/core/HolderSet;)V
+accessible	method	net/minecraft/world/level/chunk/status/ChunkStatus	<init>	(Lnet/minecraft/world/level/chunk/status/ChunkStatus;Ljava/util/EnumSet;Lnet/minecraft/world/level/chunk/status/ChunkType;)V
+accessible	method	net/minecraft/client/gui/GuiGraphics	renderTooltipInternal	(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/ResourceLocation;)V

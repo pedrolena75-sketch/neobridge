@@ -465,6 +465,15 @@ public final class JarPatcher {
       String me = "dev/neobridge/compat/client/ModelExt";
       put(m, "net/minecraft/client/multiplayer/ClientPacketListener", "hasChannel",
          "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload$Type;)Z", me, "hasChannel", null);
+      for (String model : List.of("net/minecraft/client/resources/model/BakedModel", "net/minecraft/client/resources/model/DelegateBakedModel")) {
+         put(m, model, "applyTransform", "(Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)V",
+            me, "applyTransform", "(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)V");
+         put(m, model, "getRenderPasses", "(Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;",
+            me, "getRenderPasses", "(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;");
+      }
+
+      put(m, "net/minecraft/client/gui/GuiGraphics", "renderComponentTooltipFromElements",
+         "(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/world/item/ItemStack;)V", me, "renderComponentTooltipFromElements", null);
       put(m, "net/minecraft/client/resources/model/ModelManager", "getModelBakery", "()Lnet/minecraft/client/resources/model/ModelBakery;", me, "getModelBakery", null);
       // o getTopLevelModel(ModelResourceLocation) saiu da API do NeoForge no 1.21.4
       put(m, "net/minecraft/client/renderer/ItemBlockRenderTypes", "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V", me, "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V");
@@ -631,6 +640,14 @@ public final class JarPatcher {
     * argumentos da pilha e deixa os que o construtor vanilla espera.
     */
    static final Map<String, String[]> CTOR_ARG_ADAPTERS = Map.of(
+      // o NeoForge aceita os blocos soltos; o vanilla so um Set
+      "net/minecraft/world/level/block/entity/BlockEntityType(Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;[Lnet/minecraft/world/level/block/Block;)V",
+      new String[]{
+         STATICS,
+         "blockSet",
+         "([Lnet/minecraft/world/level/block/Block;)Ljava/util/Set;",
+         "(Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V"
+      },
       // o NeoForge deixa criar o tipo de uma tarefa de configuracao a partir de um ResourceLocation; o vanilla so com texto
       "net/minecraft/server/network/ConfigurationTask$Type(Lnet/minecraft/resources/ResourceLocation;)V",
       new String[]{

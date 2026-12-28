@@ -1,5 +1,9 @@
 package net.neoforged.neoforge.event;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.mojang.authlib.GameProfile;
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
@@ -192,4 +196,10 @@ public final class EventHooks {
    ) {
       return fireBlockGrowFeature(level, rand, pos, holder);
    }
+
+    public static ItemTooltipEvent onItemTooltip(ItemStack itemStack, Player entityPlayer, List<Component> list, TooltipFlag flags, Item.TooltipContext context) {
+        ItemTooltipEvent event = new ItemTooltipEvent(itemStack, entityPlayer, list, flags, context);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
 }

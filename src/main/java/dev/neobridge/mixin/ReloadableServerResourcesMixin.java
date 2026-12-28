@@ -14,6 +14,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -47,11 +48,9 @@ public abstract class ReloadableServerResourcesMixin {
       GameEventBridge.neobridge$reloadRegistries(registries == null ? null : registries.compositeAccess());
    }
 
-   @Inject(method = "loadResources", at = @At("RETURN"))
-   private static void neobridge$captureResources(CallbackInfoReturnable<CompletableFuture<ReloadableServerResources>> cir) {
-      CompletableFuture<ReloadableServerResources> future = cir.getReturnValue();
-      if (future != null) {
-         future.thenAccept(GameEventBridge::neobridge$reloadResources);
-      }
+   /** Ja aqui, e nao no fim do carregamento: os ouvintes dos mods correm a meio e precisam destes, nao dos do anterior. */
+   @Inject(method = "<init>", at = @At("RETURN"))
+   private void neobridge$captureResources(CallbackInfo ci) {
+      GameEventBridge.neobridge$reloadResources((ReloadableServerResources)(Object)this);
    }
 }

@@ -25,6 +25,7 @@ import org.objectweb.asm.Opcodes;
  * as injeta no AccessWidener do Fabric Loader. Roda no preLaunch, antes de as classes do Minecraft carregarem.
  */
 public final class AccessTransformerBridge {
+   private static final java.util.regex.Pattern SRG_NAME = java.util.regex.Pattern.compile("\\b[fm]_\\d+_(?![\\w$])([^#]*)#\\s*([\\w$<>]+)");
    private static final String DEFAULT_AT = "META-INF/accesstransformer.cfg";
 
    private AccessTransformerBridge() {
@@ -107,6 +108,12 @@ public final class AccessTransformerBridge {
       Set<String> alreadyLoaded = new LinkedHashSet<>();
 
       for (String raw : atLines) {
+         // os mods Forge ainda trazem aqui nomes SRG (f_43110_), com o nome a serio no comentario
+         java.util.regex.Matcher srg = SRG_NAME.matcher(raw);
+         if (srg.find()) {
+            raw = raw.substring(0, srg.start()) + srg.group(2) + srg.group(1);
+         }
+
          String line = raw.contains("#") ? raw.substring(0, raw.indexOf('#')) : raw;
          line = line.trim();
          if (line.isEmpty()) {

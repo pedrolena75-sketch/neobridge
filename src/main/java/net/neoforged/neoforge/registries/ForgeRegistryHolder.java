@@ -18,6 +18,14 @@ public class ForgeRegistryHolder<V> implements Supplier<IForgeRegistry<V>> {
       return this.key;
    }
 
+   public ResourceKey<? extends Registry<V>> getKey() {
+      return this.key;
+   }
+
+   public net.minecraft.resources.ResourceLocation getRegistryName() {
+      return this.key.location();
+   }
+
    @SuppressWarnings("unchecked")
    @Override
    public IForgeRegistry<V> get() {
