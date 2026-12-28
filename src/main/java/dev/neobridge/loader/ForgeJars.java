@@ -12,9 +12,11 @@ import java.security.MessageDigest;
 import java.util.Collection;
 import java.util.Enumeration;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -58,6 +60,37 @@ public final class ForgeJars {
          return !text.contains("\"neoforge\"") && !text.contains("'neoforge'");
       } catch (IOException | RuntimeException e) {
          return false;
+      }
+   }
+
+   /** Cada jar na sua pasta: um mod Forge largado em neoforge-mods/ passa para forge-mods/, e ao contrario. */
+   static void sortFolders(Path neoForgeDir, Path forgeDir) throws IOException {
+      moveMisplaced(neoForgeDir, forgeDir, "Forge", ForgeJars::isForge);
+      moveMisplaced(forgeDir, neoForgeDir, "NeoForge", zip -> zip.getEntry(NeoModScanner.MODS_TOML) != null && zip.getEntry("fabric.mod.json") == null);
+   }
+
+   private static void moveMisplaced(Path from, Path to, String loader, Predicate<ZipFile> belongsThere) throws IOException {
+      List<Path> jars;
+      try (Stream<Path> files = Files.list(from)) {
+         jars = files.filter(NeoBridgeLoader::isModFile).toList();
+      }
+
+      for (Path jar : jars) {
+         try (ZipFile zip = new ZipFile(jar.toFile())) {
+            if (!belongsThere.test(zip)) {
+               continue;
+            }
+         } catch (IOException e) {
+            continue; // jar ilegivel: quem o le a seguir e que diz porque
+         }
+
+         try {
+            // sem REPLACE_EXISTING: se ja la houver um com o mesmo nome, nenhum dos dois se perde
+            Files.move(jar, to.resolve(jar.getFileName()));
+            NeoBridge.LOG.info("{} e um mod {}: passou de {}/ para {}/", jar.getFileName(), loader, from.getFileName(), to.getFileName());
+         } catch (IOException e) {
+            NeoBridge.LOG.warn("{} e um mod {} mas ficou em {}/, nao deu para o passar para {}/: {}", jar.getFileName(), loader, from.getFileName(), to.getFileName(), e.toString());
+         }
       }
    }
 

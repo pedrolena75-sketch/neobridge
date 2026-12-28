@@ -41,9 +41,10 @@ public final class NeoBridgeLoader {
       FabricLoader fabric = FabricLoader.getInstance();
       Path modsDir = fabric.getGameDir().resolve("neoforge-mods");
       Files.createDirectories(modsDir);
-      // pasta propria para mods Forge; o ForgeJars.convert continua a decidir pelo conteudo, a pasta e so arrumacao
+      // pasta propria para mods Forge: o sortFolders poe cada jar na sua, o ForgeJars.convert decide pelo conteudo
       Path forgeDir = fabric.getGameDir().resolve("forge-mods");
       Files.createDirectories(forgeDir);
+      ForgeJars.sortFolders(modsDir, forgeDir);
       List<Path> inFabricFolder = neoForgeJarsIn(fabric.getGameDir().resolve("mods"));
       String runtimeNs = fabric.getMappingResolver().getCurrentRuntimeNamespace();
       boolean remap = !"named".equals(runtimeNs);
@@ -390,7 +391,7 @@ public final class NeoBridgeLoader {
     * dele) e o NeoBridge trata-os como os de neoforge-mods/. Jars com fabric.mod.json sao multiloader: ficam para o Fabric.
     */
    /** Jars e, para os explicar, os .litemod do LiteLoader (zips com outro nome). */
-   private static boolean isModFile(Path file) {
+   static boolean isModFile(Path file) {
       String name = file.getFileName().toString();
       return name.endsWith(".jar") || name.endsWith(".litemod");
    }
