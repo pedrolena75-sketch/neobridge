@@ -13,4 +13,33 @@ public final class FMLLoader {
    public static boolean isProduction() {
       return FMLEnvironment.production;
    }
+
+   public static LoadingModList getLoadingModList() {
+      return LoadingModList.get();
+   }
+
+   public static java.nio.file.Path getGamePath() {
+      return FMLPaths.GAMEDIR.get();
+   }
+
+   /** ForgeVersion.getVersion(): a API do Forge que a ponte imita. */
+   public static String getVersion() {
+      return "54.1.22";
+   }
+
+   public static String getSpec() {
+      return "54.1";
+   }
+
+   public static String getGroup() {
+      return "net.minecraftforge";
+   }
+
+   public static String getTarget() {
+      return "";
+   }
+
+   public static net.neoforged.fml.VersionChecker.Status getStatus() {
+      return net.neoforged.fml.VersionChecker.Status.UP_TO_DATE;
+   }
 }

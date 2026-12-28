@@ -322,6 +322,11 @@ public final class VanillaStatics {
       return listener.connection;
    }
 
+   /** O canal do Netty por baixo da ligacao: e onde os mods penduram atributos. */
+   public static io.netty.channel.Channel channel(net.minecraft.network.Connection connection) {
+      return connection.channel;
+   }
+
    // ---- CreativeModeTab(Builder) do NeoForge (o JarPatcher troca o super(builder) pelo construtor vanilla) ----
 
    public static net.minecraft.world.item.CreativeModeTab.Row creativeTabRow(net.minecraft.world.item.CreativeModeTab.Builder b) {

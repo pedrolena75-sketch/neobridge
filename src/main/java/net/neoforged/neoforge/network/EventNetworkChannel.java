@@ -5,7 +5,6 @@ import dev.neobridge.network.ForgeChannel;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
-import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,12 +15,17 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * O canal "cru" do Forge: nao sabe nada das mensagens, entrega o buffer a quem o ouve. E este que o collective usa, e o
  * unico dos canais do Forge que se viu mesmo em uso no 1.21.1.
  */
-public class EventNetworkChannel {
+public class EventNetworkChannel extends Channel<Object> {
    private final ForgeChannel channel;
    private final List<Consumer<CustomPayloadEvent>> listeners = new CopyOnWriteArrayList<>();
 
    public EventNetworkChannel(ResourceLocation id) {
-      this.channel = ForgeChannel.of(id);
+      this(ChannelBuilder.named(id));
+   }
+
+   EventNetworkChannel(ChannelBuilder builder) {
+      super(builder);
+      this.channel = ForgeChannel.of(builder.getName());
       this.channel.setReceiver(this::receive);
    }
 
@@ -33,37 +37,10 @@ public class EventNetworkChannel {
       return this;
    }
 
-   /**
-    * No Forge isto diz se o outro lado anunciou este canal no aperto de mao. Aqui nao ha aperto de mao por canal, por
-    * isso responde-se que sim: o pacote segue e, se do outro lado ninguem o conhecer, e descartado em vez de rebentar.
-    */
-   public boolean isRemotePresent(Connection connection) {
-      return true;
-   }
-
-   /** O que o Forge chama com o buffer ja escrito. O tipo e Object porque o do Forge e generico e apaga-se para Object. */
-   public void send(Object message, Connection connection) {
+   @Override
+   protected net.minecraft.network.protocol.common.custom.CustomPacketPayload neobridge$payload(Object message) {
       FriendlyByteBuf data = asBuffer(message);
-      if (data != null) {
-         this.channel.sendTo(ForgePacketDistributor.playerFor(connection), ForgePacketDistributor.isClientSide(connection), data);
-      }
-   }
-
-   public void send(Object message, ForgePacketDistributor.PacketTarget target) {
-      FriendlyByteBuf data = asBuffer(message);
-      if (data != null) {
-         if (target.toServer()) {
-            this.channel.sendToServer(data);
-         } else {
-            for (ServerPlayer player : target.players()) {
-               this.channel.sendToPlayer(player, data);
-            }
-         }
-      }
-   }
-
-   public ResourceLocation getName() {
-      return this.channel.id();
+      return data == null ? null : this.channel.payload(data);
    }
 
    private void receive(FriendlyByteBuf data, IPayloadContext context) {

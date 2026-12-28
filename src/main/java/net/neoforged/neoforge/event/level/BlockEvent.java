@@ -325,6 +325,11 @@ public abstract class BlockEvent extends Event {
         /**
          * @return the ability being performed
          */
+        /** O nome do Forge para o getItemAbility. */
+        public ItemAbility getToolAction() {
+            return this.itemAbility;
+        }
+
         public ItemAbility getItemAbility() {
             return this.itemAbility;
         }

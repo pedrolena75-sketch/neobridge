@@ -146,4 +146,9 @@ public class ItemHandlerHelper {
             return Mth.floor(proportion * 14.0F) + (itemsFound > 0 ? 1 : 0);
         }
     }
+
+    /** O nome do Forge para o ItemStack.isSameItemSameComponents. */
+    public static boolean canItemStacksStack(ItemStack a, ItemStack b) {
+        return ItemStack.isSameItemSameComponents(a, b);
+    }
 }

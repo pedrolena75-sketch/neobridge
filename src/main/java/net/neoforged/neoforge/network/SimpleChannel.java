@@ -1,5 +1,15 @@
 package net.neoforged.neoforge.network;
 
+import io.netty.util.AttributeKey;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.simple.SimpleFlow;
+import net.neoforged.neoforge.network.simple.SimpleProtocol;
+import net.neoforged.neoforge.network.simple.handler.SimpleHandlerFlow;
+import net.neoforged.neoforge.network.simple.handler.SimpleHandlerProtocol;
+import net.neoforged.neoforge.network.simple.handler.SimplePacket;
+import org.apache.commons.lang3.function.TriConsumer;
 import dev.neobridge.NeoBridge;
 import dev.neobridge.network.ForgeChannel;
 import java.util.Map;
@@ -22,13 +32,18 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * <p>Ha duas geracoes desta API a viver lado a lado no Forge 1.21.1 — a do {@code NetworkRegistry.newSimpleChannel},
  * que e a que a documentacao dele ainda mostra, e a do {@link ChannelBuilder}. As duas entram por aqui.
  */
-public class SimpleChannel {
+public class SimpleChannel extends Channel<Object> implements net.neoforged.neoforge.network.simple.SimpleConnection<Object> {
    private final ForgeChannel channel;
    private final Map<Class<?>, SimpleChannel.Registration> byClass = new ConcurrentHashMap<>();
    private final Map<Integer, SimpleChannel.Registration> byIndex = new ConcurrentHashMap<>();
 
    public SimpleChannel(ResourceLocation id) {
-      this.channel = ForgeChannel.of(id);
+      this(ChannelBuilder.named(id));
+   }
+
+   SimpleChannel(ChannelBuilder builder) {
+      super(builder);
+      this.channel = ForgeChannel.of(builder.getName());
       this.channel.setReceiver(this::receive);
    }
 
@@ -62,6 +77,14 @@ public class SimpleChannel {
       return new SimpleChannel.MessageBuilder<>(this, type, index);
    }
 
+   public <MSG> SimpleChannel.MessageBuilder<MSG> messageBuilder(Class<MSG> type, NetworkProtocol<?> protocol) {
+      return this.messageBuilder(type);
+   }
+
+   public <MSG> SimpleChannel.MessageBuilder<MSG> messageBuilder(Class<MSG> type, int index, NetworkProtocol<?> protocol) {
+      return this.messageBuilder(type, index);
+   }
+
    public <MSG> SimpleChannel.MessageBuilder<MSG> messageBuilder(Class<MSG> type, NetworkDirection direction) {
       return new SimpleChannel.MessageBuilder<>(this, type, this.byIndex.size());
    }
@@ -71,59 +94,19 @@ public class SimpleChannel {
    }
 
    public void send(ForgePacketDistributor.PacketTarget target, Object message) {
-      this.dispatch(message, target);
-   }
-
-   /** A ordem da geracao nova. Sao descritores diferentes, por isso as duas podem viver juntas. */
-   public void send(Object message, ForgePacketDistributor.PacketTarget target) {
-      this.dispatch(message, target);
+      this.send(message, target);
    }
 
    public void sendToServer(Object message) {
-      FriendlyByteBuf data = this.encode(message);
-      if (data != null) {
-         this.channel.sendToServer(data);
-      }
+      this.neobridge$sendTo(message, null, true);
    }
 
    public void sendTo(Object message, Connection connection, NetworkDirection direction) {
-      FriendlyByteBuf data = this.encode(message);
-      if (data != null) {
-         this.channel.sendTo(ForgePacketDistributor.playerFor(connection), ForgePacketDistributor.isClientSide(connection), data);
-      }
+      this.send(message, connection);
    }
 
    public void reply(Object message, NetworkEvent.Context context) {
-      this.replyTo(message, context == null ? null : context.getSender(), context != null && context.isClientSide());
-   }
-
-   public void reply(Object message, CustomPayloadEvent.Context context) {
-      this.replyTo(message, context == null ? null : context.getSender(), context != null && context.isClientSide());
-   }
-
-   public ResourceLocation getName() {
-      return this.channel.id();
-   }
-
-   /** Do lado do servidor a resposta vai para quem mandou; do lado do cliente nao ha sender e vai para o servidor. */
-   private void replyTo(Object message, ServerPlayer sender, boolean clientSide) {
-      FriendlyByteBuf data = this.encode(message);
-      if (data != null) {
-         this.channel.sendTo(sender, clientSide, data);
-      }
-   }
-
-   private void dispatch(Object message, ForgePacketDistributor.PacketTarget target) {
-      FriendlyByteBuf data = this.encode(message);
-      if (data != null && target != null) {
-         if (target.toServer()) {
-            this.channel.sendToServer(data);
-         } else {
-            for (ServerPlayer player : target.players()) {
-               this.channel.sendToPlayer(player, data);
-            }
-         }
-      }
+      this.neobridge$sendTo(message, context == null ? null : context.getSender(), context != null && context.isClientSide());
    }
 
    private <MSG> SimpleChannel add(
@@ -135,6 +118,120 @@ public class SimpleChannel {
       this.byClass.put(type, registration);
       this.byIndex.put(index, registration);
       return this;
+   }
+
+   /** Chamado no fim do registo; no Forge fecha o canal, aqui nao ha nada para fechar. */
+   public SimpleChannel build() {
+      return this;
+   }
+
+   @Override
+   protected CustomPacketPayload neobridge$payload(Object message) {
+      FriendlyByteBuf data = this.encode(message);
+      return data == null ? null : this.channel.payload(data);
+   }
+
+   private <MSG> void neobridge$add(Class<MSG> type, StreamCodec<? extends FriendlyByteBuf, MSG> codec, BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
+      this.messageBuilder(type).codec(codec).consumer(handler).add();
+   }
+
+   @Override
+   public <NEWBUF extends FriendlyByteBuf, NEWBASE> SimpleProtocol<NEWBUF, NEWBASE> protocol(NetworkProtocol<NEWBUF> protocol) {
+      return new Flow<>(null);
+   }
+
+   @Override
+   public <NEWBUF extends FriendlyByteBuf, CTX, NEWBASE extends SimplePacket<CTX>> SimpleHandlerProtocol<NEWBUF, NEWBASE> protocol(
+      AttributeKey<CTX> key, NetworkProtocol<NEWBUF> protocol
+   ) {
+      return new HandlerFlow<CTX, NEWBUF, NEWBASE>(key, null);
+   }
+
+   private final class Flow<BUF extends FriendlyByteBuf, BASE> implements SimpleFlow<BUF, BASE> {
+      private final PacketFlow flow;
+
+      private Flow(PacketFlow flow) {
+         this.flow = flow;
+      }
+
+      @Override
+      public SimpleFlow<BUF, BASE> flow(PacketFlow flow) {
+         return new Flow<>(flow);
+      }
+
+      @Override
+      public <MSG extends BASE> SimpleFlow<BUF, BASE> add(Class<MSG> type, StreamCodec<BUF, MSG> codec, BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
+         SimpleChannel.this.neobridge$add(type, codec, handler);
+         return this;
+      }
+
+      @Override
+      public <NEWBUF extends FriendlyByteBuf, NEWBASE> SimpleProtocol<NEWBUF, NEWBASE> protocol(NetworkProtocol<NEWBUF> protocol) {
+         return SimpleChannel.this.protocol(protocol);
+      }
+
+      @Override
+      public <NEWBUF extends FriendlyByteBuf, NEWCTX, NEWBASE extends SimplePacket<NEWCTX>> SimpleHandlerProtocol<NEWBUF, NEWBASE> protocol(
+         AttributeKey<NEWCTX> key, NetworkProtocol<NEWBUF> protocol
+      ) {
+         return SimpleChannel.this.protocol(key, protocol);
+      }
+
+      @Override
+      public SimpleChannel build() {
+         return SimpleChannel.this;
+      }
+   }
+
+   private final class HandlerFlow<CTX, BUF extends FriendlyByteBuf, BASE> implements SimpleHandlerFlow<BUF, BASE> {
+      private final AttributeKey<CTX> key;
+      private final PacketFlow flow;
+
+      private HandlerFlow(AttributeKey<CTX> key, PacketFlow flow) {
+         this.key = key;
+         this.flow = flow;
+      }
+
+      @Override
+      public SimpleHandlerFlow<BUF, BASE> flow(PacketFlow flow) {
+         return new HandlerFlow<>(this.key, flow);
+      }
+
+      @SuppressWarnings("unchecked")
+      @Override
+      public <MSG extends BASE> SimpleHandlerFlow<BUF, BASE> add(Class<MSG> type, StreamCodec<BUF, MSG> codec) {
+         return this.add(type, codec, (message, context) -> ((SimplePacket<CTX>)message).handle(SimpleChannel.this.neobridge$attribute(this.key, context), context));
+      }
+
+      @Override
+      public <MSG extends BASE> SimpleHandlerFlow<BUF, BASE> addMain(Class<MSG> type, StreamCodec<BUF, MSG> codec) {
+         return this.add(type, codec);
+      }
+
+      @Override
+      public <MSG extends BASE> SimpleHandlerFlow<BUF, BASE> add(
+         Class<MSG> type, StreamCodec<BUF, MSG> codec, BiConsumer<MSG, CustomPayloadEvent.Context> handler
+      ) {
+         SimpleChannel.this.neobridge$add(type, codec, handler);
+         return this;
+      }
+
+      @Override
+      public <NEWBUF extends FriendlyByteBuf, NEWBASE> SimpleProtocol<NEWBUF, NEWBASE> protocol(NetworkProtocol<NEWBUF> protocol) {
+         return SimpleChannel.this.protocol(protocol);
+      }
+
+      @Override
+      public <NEWBUF extends FriendlyByteBuf, NEWCTX, NEWBASE extends SimplePacket<NEWCTX>> SimpleHandlerProtocol<NEWBUF, NEWBASE> protocol(
+         AttributeKey<NEWCTX> key, NetworkProtocol<NEWBUF> protocol
+      ) {
+         return SimpleChannel.this.protocol(key, protocol);
+      }
+
+      @Override
+      public SimpleChannel build() {
+         return SimpleChannel.this;
+      }
    }
 
    private FriendlyByteBuf encode(Object message) {
@@ -243,19 +340,61 @@ public class SimpleChannel {
          return this;
       }
 
-      /** Aqui ja se esta na thread do jogo, por isso "main" e "network" acabam no mesmo sitio. */
-      public SimpleChannel.MessageBuilder<MSG> consumerMainThread(BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+      /** O sentido nao muda nada aqui: o ForgeChannel recebe nos dois. */
+      public SimpleChannel.MessageBuilder<MSG> direction(PacketFlow direction) {
+         return this;
+      }
+
+      @SuppressWarnings("unchecked")
+      public SimpleChannel.MessageBuilder<MSG> codec(StreamCodec<? extends FriendlyByteBuf, MSG> codec) {
+         StreamCodec<FriendlyByteBuf, MSG> any = (StreamCodec<FriendlyByteBuf, MSG>)codec;
+         this.encoder = (message, buf) -> any.encode(buf, message);
+         this.decoder = any::decode;
+         return this;
+      }
+
+      /** O contexto serve as duas geracoes: e o do Forge atual e tambem o Supplier que a API antiga esperava. */
+      public SimpleChannel.MessageBuilder<MSG> consumer(BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
          this.handler = handler;
          return this;
       }
 
-      public SimpleChannel.MessageBuilder<MSG> consumerNetworkThread(BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
-         this.handler = handler;
-         return this;
+      public SimpleChannel.MessageBuilder<MSG> consumerMainThread(BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
+         return this.consumer(handler);
+      }
+
+      public <C> SimpleChannel.MessageBuilder<MSG> consumerMainThread(AttributeKey<C> key, TriConsumer<C, MSG, CustomPayloadEvent.Context> handler) {
+         return this.consumer((message, context) -> handler.accept(this.channel.neobridge$attribute(key, context), message, context));
+      }
+
+      public SimpleChannel.MessageBuilder<MSG> consumerNetworkThread(BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
+         return this.consumer(handler);
+      }
+
+      public <C> SimpleChannel.MessageBuilder<MSG> consumerNetworkThread(AttributeKey<C> key, TriConsumer<C, MSG, CustomPayloadEvent.Context> handler) {
+         return this.consumerMainThread(key, handler);
+      }
+
+      public SimpleChannel.MessageBuilder<MSG> consumerNetworkThread(ToBooleanBiFunction<MSG, CustomPayloadEvent.Context> handler) {
+         return this.consumer(handler::applyAsBool);
+      }
+
+      public <C> SimpleChannel.MessageBuilder<MSG> consumerNetworkThread(AttributeKey<C> key, ToBooleanTriFunction<C, MSG, CustomPayloadEvent.Context> handler) {
+         return this.consumer((message, context) -> handler.applyAsBool(this.channel.neobridge$attribute(key, context), message, context));
       }
 
       public SimpleChannel add() {
          return this.channel.add(this.index, this.type, this.encoder, this.decoder, this.handler);
+      }
+
+      @FunctionalInterface
+      public interface ToBooleanBiFunction<T, U> {
+         boolean applyAsBool(T first, U second);
+      }
+
+      @FunctionalInterface
+      public interface ToBooleanTriFunction<T, U, V> {
+         boolean applyAsBool(T first, U second, V third);
       }
    }
 }

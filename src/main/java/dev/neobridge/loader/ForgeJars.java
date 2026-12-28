@@ -44,6 +44,14 @@ public final class ForgeJars {
       public String map(String internalName) {
          return ForgeNames.map(internalName);
       }
+
+      /** O resultado do Event do Forge: ver Event.neobridge$setResult. */
+      @Override
+      public String mapMethodName(String owner, String name, String descriptor) {
+         return descriptor.contains("Lnet/minecraftforge/eventbus/api/Event$Result;") && (name.equals("getResult") || name.equals("setResult"))
+            ? "neobridge$" + name
+            : name;
+      }
    };
 
    private ForgeJars() {

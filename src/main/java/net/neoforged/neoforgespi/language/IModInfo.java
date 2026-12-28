@@ -12,6 +12,10 @@ public interface IModInfo {
 
    String getModId();
 
+   default IModFileInfo getOwningFile() {
+      return net.neoforged.fml.ModList.get().getModFileById(this.getModId());
+   }
+
    String getDisplayName();
 
    String getDescription();

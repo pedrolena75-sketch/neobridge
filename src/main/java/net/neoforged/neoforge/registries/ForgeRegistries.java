@@ -35,6 +35,23 @@ public final class ForgeRegistries {
    public static final IForgeRegistry<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>> PLACEMENT_MODIFIER_TYPES =
       of(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE);
 
+   public static final IForgeRegistry<net.minecraft.commands.synchronization.ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPES = of(BuiltInRegistries.COMMAND_ARGUMENT_TYPE);
+   public static final IForgeRegistry<net.minecraft.world.entity.ai.village.poi.PoiType> POI_TYPES = of(BuiltInRegistries.POINT_OF_INTEREST_TYPE);
+   public static final IForgeRegistry<net.minecraft.world.entity.schedule.Schedule> SCHEDULES = of(BuiltInRegistries.SCHEDULE);
+   public static final IForgeRegistry<net.minecraft.world.level.levelgen.carver.WorldCarver<?>> WORLD_CARVERS = of(BuiltInRegistries.CARVER);
+   public static final IForgeRegistry<net.minecraft.world.level.chunk.status.ChunkStatus> CHUNK_STATUS = of(BuiltInRegistries.CHUNK_STATUS);
+   public static final IForgeRegistry<net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType<?>> BLOCK_STATE_PROVIDER_TYPES = of(BuiltInRegistries.BLOCKSTATE_PROVIDER_TYPE);
+   public static final IForgeRegistry<net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<?>> FOLIAGE_PLACER_TYPES = of(BuiltInRegistries.FOLIAGE_PLACER_TYPE);
+   public static final IForgeRegistry<net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType<?>> TREE_DECORATOR_TYPES = of(BuiltInRegistries.TREE_DECORATOR_TYPE);
+   // os registos do proprio Forge: a referencia guarda-se antes de existirem
+   public static final ForgeRegistryHolder<net.minecraft.network.syncher.EntityDataSerializer<?>> ENTITY_DATA_SERIALIZERS = new ForgeRegistryHolder<>(Keys.ENTITY_DATA_SERIALIZERS);
+   public static final ForgeRegistryHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS = new ForgeRegistryHolder<>(Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS);
+   public static final ForgeRegistryHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.BiomeModifier>> BIOME_MODIFIER_SERIALIZERS = new ForgeRegistryHolder<>(Keys.BIOME_MODIFIER_SERIALIZERS);
+   public static final ForgeRegistryHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>> STRUCTURE_MODIFIER_SERIALIZERS = new ForgeRegistryHolder<>(Keys.STRUCTURE_MODIFIER_SERIALIZERS);
+   public static final ForgeRegistryHolder<net.neoforged.neoforge.fluids.FluidType> FLUID_TYPES = new ForgeRegistryHolder<>(Keys.FLUID_TYPES);
+   public static final ForgeRegistryHolder<net.neoforged.neoforge.registries.holdersets.HolderSetType> HOLDER_SET_TYPES = new ForgeRegistryHolder<>(Keys.HOLDER_SET_TYPES);
+   public static final ForgeRegistryHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>> CONDITION_SERIALIZERS = new ForgeRegistryHolder<>(Keys.CONDITION_SERIALIZERS);
+
    private ForgeRegistries() {
    }
 
@@ -75,6 +92,23 @@ public final class ForgeRegistries {
       public static final ResourceKey<Registry<net.minecraft.world.entity.decoration.PaintingVariant>> PAINTING_VARIANTS = Registries.PAINTING_VARIANT;
       public static final ResourceKey<Registry<net.minecraft.world.entity.ai.village.poi.PoiType>> POI_TYPES = Registries.POINT_OF_INTEREST_TYPE;
       public static final ResourceKey<Registry<net.minecraft.world.level.biome.Biome>> BIOMES = Registries.BIOME;
+
+      public static final ResourceKey<Registry<net.minecraft.commands.synchronization.ArgumentTypeInfo<?, ?>>> COMMAND_ARGUMENT_TYPES = Registries.COMMAND_ARGUMENT_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.entity.schedule.Schedule>> SCHEDULES = Registries.SCHEDULE;
+      public static final ResourceKey<Registry<net.minecraft.world.level.levelgen.carver.WorldCarver<?>>> WORLD_CARVERS = Registries.CARVER;
+      public static final ResourceKey<Registry<net.minecraft.world.level.chunk.status.ChunkStatus>> CHUNK_STATUS = Registries.CHUNK_STATUS;
+      public static final ResourceKey<Registry<net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType<?>>> BLOCK_STATE_PROVIDER_TYPES = Registries.BLOCK_STATE_PROVIDER_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPES = Registries.FOLIAGE_PLACER_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType<?>>> TREE_DECORATOR_TYPES = Registries.TREE_DECORATOR_TYPE;
+      public static final ResourceKey<Registry<net.minecraft.network.syncher.EntityDataSerializer<?>>> ENTITY_DATA_SERIALIZERS = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS;
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>>> GLOBAL_LOOT_MODIFIER_SERIALIZERS = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS;
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.BiomeModifier>>> BIOME_MODIFIER_SERIALIZERS = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS;
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>>> STRUCTURE_MODIFIER_SERIALIZERS = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.STRUCTURE_MODIFIER_SERIALIZERS;
+      public static final ResourceKey<Registry<net.neoforged.neoforge.fluids.FluidType>> FLUID_TYPES = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES;
+      public static final ResourceKey<Registry<net.neoforged.neoforge.registries.holdersets.HolderSetType>> HOLDER_SET_TYPES = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.HOLDER_SET_TYPES;
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>>> CONDITION_SERIALIZERS = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.CONDITION_CODECS;
+      public static final ResourceKey<Registry<net.neoforged.neoforge.common.world.BiomeModifier>> BIOME_MODIFIERS = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS;
+      public static final ResourceKey<Registry<net.neoforged.neoforge.common.world.StructureModifier>> STRUCTURE_MODIFIERS = net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.STRUCTURE_MODIFIERS;
 
       private Keys() {
       }

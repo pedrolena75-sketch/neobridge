@@ -66,4 +66,9 @@ public final class ServerPayloadContext implements IPayloadContext {
    public PacketFlow flow() {
       return PacketFlow.SERVERBOUND;
    }
+
+   @Override
+   public net.minecraft.network.Connection connection() {
+      return dev.neobridge.compat.VanillaStatics.connection(this.player.connection);
+   }
 }

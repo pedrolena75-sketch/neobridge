@@ -1184,3 +1184,5 @@ accessible	method	net/minecraft/util/context/ContextMap	<init>	(Ljava/util/Map;)
 accessible	field	net/minecraft/util/context/ContextMap$Builder	params	Ljava/util/Map;
 accessible	field	net/minecraft/world/item/crafting/Ingredient	values	Lnet/minecraft/core/HolderSet;
 accessible	field	net/minecraft/client/resources/model/UnbakedModel$GuiLight	name	Ljava/lang/String;
+accessible	field	net/minecraft/network/Connection	channel	Lio/netty/channel/Channel;
+accessible	field	net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl	connection	Lnet/minecraft/network/Connection;

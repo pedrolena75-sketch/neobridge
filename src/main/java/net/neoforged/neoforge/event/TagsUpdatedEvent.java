@@ -58,4 +58,9 @@ public class TagsUpdatedEvent extends Event {
          */
         CLIENT_PACKET_RECEIVED
     }
+
+    /** O nome do Forge para o getLookupProvider. */
+    public net.minecraft.core.RegistryAccess getRegistryAccess() {
+        return lookupProvider instanceof net.minecraft.core.RegistryAccess access ? access : null;
+    }
 }

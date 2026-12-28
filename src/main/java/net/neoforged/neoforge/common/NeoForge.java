@@ -8,4 +8,20 @@ public final class NeoForge {
 
    private NeoForge() {
    }
+
+   // ---- MinecraftForge.registerConfigScreen: o ecra de opcoes do mod que esta a ser construido ----
+
+   public static void registerConfigScreen(java.util.function.Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> factory) {
+      registerConfigScreen((minecraft, parent) -> factory.apply(parent));
+   }
+
+   public static void registerConfigScreen(
+      java.util.function.BiFunction<net.minecraft.client.Minecraft, net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> factory
+   ) {
+      net.neoforged.fml.ModLoadingContext.get()
+         .registerExtensionPoint(
+            net.neoforged.neoforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+            () -> new net.neoforged.neoforge.client.ConfigScreenHandler.ConfigScreenFactory(factory)
+         );
+   }
 }

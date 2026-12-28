@@ -22,6 +22,11 @@ public final class NeoForgeRegistries {
       NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS
    );
    public static final Registry<MapCodec<? extends ICondition>> CONDITION_SERIALIZERS = ExtraRegistries.create(NeoForgeRegistries.Keys.CONDITION_CODECS);
+   // shortcut: estes dois registam-se mas nao mudam a geracao; ligar quando um mod precisar de modificar estruturas
+   public static final Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>> STRUCTURE_MODIFIER_SERIALIZERS = ExtraRegistries.create(
+      NeoForgeRegistries.Keys.STRUCTURE_MODIFIER_SERIALIZERS
+   );
+   public static final Registry<net.neoforged.neoforge.registries.holdersets.HolderSetType> HOLDER_SET_TYPES = ExtraRegistries.create(NeoForgeRegistries.Keys.HOLDER_SET_TYPES);
    public static final Registry<MapCodec<? extends BiomeModifier>> BIOME_MODIFIER_SERIALIZERS = ExtraRegistries.create(
       NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS
    );
@@ -56,6 +61,9 @@ public final class NeoForgeRegistries {
       );
       public static final ResourceKey<Registry<MapCodec<? extends ICondition>>> CONDITION_CODECS = key("condition_codecs");
       public static final ResourceKey<Registry<MapCodec<? extends BiomeModifier>>> BIOME_MODIFIER_SERIALIZERS = key("biome_modifier_serializers");
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>>> STRUCTURE_MODIFIER_SERIALIZERS = key("structure_modifier_serializers");
+      public static final ResourceKey<Registry<net.neoforged.neoforge.common.world.StructureModifier>> STRUCTURE_MODIFIERS = key("structure_modifier");
+      public static final ResourceKey<Registry<net.neoforged.neoforge.registries.holdersets.HolderSetType>> HOLDER_SET_TYPES = key("holder_set_type");
       public static final ResourceKey<Registry<BiomeModifier>> BIOME_MODIFIERS = key("biome_modifier");
       public static final ResourceKey<Registry<FluidType>> FLUID_TYPES = key("fluid_type");
       public static final ResourceKey<Registry<EntityDataSerializer<?>>> ENTITY_DATA_SERIALIZERS = key("entity_data_serializers");

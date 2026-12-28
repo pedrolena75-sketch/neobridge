@@ -240,6 +240,15 @@ public class ModConfigSpec implements IConfigSpec {
          return this.defineInRange(path, defaultSupplier.get(), min, max);
       }
 
+      public ModConfigSpec.FloatValue defineInRange(String path, float defaultValue, float min, float max) {
+         return this.add(new ModConfigSpec.FloatValue(this.fullPath(path), defaultValue, min, max, this.comment()));
+      }
+
+      /** O Forge deixa escolher como o nome do enum e lido; aqui a leitura ja ignora maiusculas. */
+      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod converter) {
+         return this.defineEnum(path, defaultValue);
+      }
+
       public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue) {
          return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), null));
       }
@@ -453,6 +462,19 @@ public class ModConfigSpec implements IConfigSpec {
             this.value = converted;
             return true;
          }
+      }
+   }
+
+   /** Do Forge. O ficheiro guarda numeros com casas decimais como double. */
+   public static class FloatValue extends ModConfigSpec.ConfigValue<Float> {
+      FloatValue(List<String> path, float def, float min, float max, String comment) {
+         super(
+            path,
+            def,
+            ModConfigSpec.rangeComment(comment, min, max),
+            raw -> raw instanceof Number n && n.floatValue() >= min && n.floatValue() <= max ? n.floatValue() : null
+         );
+         this.range = new ModConfigSpec.Range<>(Float.class, min, max);
       }
    }
 

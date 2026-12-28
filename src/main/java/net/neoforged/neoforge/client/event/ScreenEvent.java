@@ -691,6 +691,15 @@ public abstract class ScreenEvent extends Event {
         /**
          * {@return the amount of change / delta of the mouse scroll on the Y axis}
          */
+        /** Os nomes do Forge. */
+        public double getDeltaX() {
+            return scrollDeltaX;
+        }
+
+        public double getDeltaY() {
+            return scrollDeltaY;
+        }
+
         public double getScrollDeltaY() {
             return scrollDeltaY;
         }

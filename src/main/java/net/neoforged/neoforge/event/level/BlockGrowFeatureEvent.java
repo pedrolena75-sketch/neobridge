@@ -82,4 +82,9 @@ public class BlockGrowFeatureEvent extends LevelEvent implements ICancellableEve
     public void setCanceled(boolean canceled) {
         ICancellableEvent.super.setCanceled(canceled);
     }
+
+    /** O nome do Forge para o getRandom. */
+    public RandomSource getRandomSource() {
+        return this.rand;
+    }
 }

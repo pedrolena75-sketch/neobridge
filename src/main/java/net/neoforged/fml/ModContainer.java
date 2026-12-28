@@ -59,13 +59,16 @@ public class ModContainer {
    }
 
    public void registerConfig(ModConfig.Type type, IConfigSpec configSpec, String fileName) {
-      ModConfig config = new ModConfig(type, configSpec, this, fileName);
+      this.addConfig(new ModConfig(type, configSpec, this, fileName));
+   }
+
+   public void addConfig(ModConfig config) {
       this.configs.add(config);
-      if (configSpec instanceof ModConfigSpec spec) {
+      if (config.getSpec() instanceof ModConfigSpec spec) {
          try {
             ConfigIO.loadOrCreate(spec, config.getFullPath());
-         } catch (Exception var7) {
-            NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{fileName, this.modId, var7});
+         } catch (Exception e) {
+            NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{config.getFileName(), this.modId, e});
          }
       }
    }
@@ -94,5 +97,21 @@ public class ModContainer {
    @Override
    public String toString() {
       return "ModContainer[" + this.modId + "]";
+   }
+
+   public void registerDisplayTest(IExtensionPoint.DisplayTest test) {
+      this.registerDisplayTest(() -> test);
+   }
+
+   public void registerDisplayTest(Supplier<IExtensionPoint.DisplayTest> test) {
+      this.registerExtensionPoint(IExtensionPoint.DisplayTest.class, test);
+   }
+
+   public void registerDisplayTest(String version, java.util.function.BiPredicate<String, Boolean> remoteVersionTest) {
+      this.registerDisplayTest(new IExtensionPoint.DisplayTest(version, remoteVersionTest));
+   }
+
+   public void registerDisplayTest(Supplier<String> version, java.util.function.BiPredicate<String, Boolean> remoteVersionTest) {
+      this.registerDisplayTest(new IExtensionPoint.DisplayTest(version, remoteVersionTest));
    }
 }

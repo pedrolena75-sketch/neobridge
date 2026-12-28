@@ -26,6 +26,13 @@ public interface IConfigScreenFactory extends IExtensionPoint {
     Screen createScreen(ModContainer container, Screen modListScreen);
 
     static Optional<IConfigScreenFactory> getForMod(IModInfo selectedMod) {
-        return ModList.get().getModContainerById(selectedMod.getModId()).flatMap(m -> m.getCustomExtension(IConfigScreenFactory.class));
+        return ModList.get().getModContainerById(selectedMod.getModId()).flatMap(IConfigScreenFactory::neobridge$of);
+    }
+
+    /** O ecra de opcoes do mod, registado pela API do NeoForge ou pela do Forge. */
+    static Optional<IConfigScreenFactory> neobridge$of(net.neoforged.fml.ModContainer container) {
+        return container.getCustomExtension(IConfigScreenFactory.class)
+            .or(() -> container.getCustomExtension(net.neoforged.neoforge.client.ConfigScreenHandler.ConfigScreenFactory.class)
+                .map(forge -> (owner, parent) -> forge.screenFunction().apply(net.minecraft.client.Minecraft.getInstance(), parent)));
     }
 }

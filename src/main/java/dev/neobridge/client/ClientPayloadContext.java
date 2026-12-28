@@ -70,4 +70,10 @@ final class ClientPayloadContext implements IPayloadContext {
    public PacketFlow flow() {
       return PacketFlow.CLIENTBOUND;
    }
+
+   @Override
+   public net.minecraft.network.Connection connection() {
+      ClientPacketListener listener = Minecraft.getInstance().getConnection();
+      return listener == null ? null : listener.getConnection();
+   }
 }

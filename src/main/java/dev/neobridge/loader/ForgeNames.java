@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * Nomes do Forge (net.minecraftforge) para os do NeoForge (net.neoforged), que o NeoBridge ja emula. O NeoForge nasceu
- * do Forge no 1.20.1: no 1.21.1 as duas APIs ainda sao quase a mesma, so com outro pacote e alguns nomes trocados. Com
+ * do Forge no 1.20.1: no 1.21.4 as duas APIs ainda sao quase a mesma, so com outro pacote e alguns nomes trocados. Com
  * esta tabela um mod Forge passa a ser, para o resto do NeoBridge, um mod NeoForge normal.
  *
  * <p>A tabela foi feita comparando as 1201 classes do Forge 1.21.1 com as do NeoForge 21.1 uma a uma. O que nao tem
@@ -61,6 +61,15 @@ public final class ForgeNames {
       // os dois PacketDistributor nao sao a mesma coisa: o do Forge e um objeto com constantes e um with(...), o do
       // NeoForge sao metodos estaticos. Com o mesmo nome, um mod Forge ia dar de caras com a API errada.
       EXACT.put("net/minecraftforge/network/PacketDistributor", "net/neoforged/neoforge/network/ForgePacketDistributor");
+      // eventos que o NeoForge mudou de sitio ou de forma
+      EXACT.put("net/minecraftforge/event/entity/living/LivingDamageEvent", "net/neoforged/neoforge/event/entity/living/ForgeLivingDamageEvent");
+      EXACT.put("net/minecraftforge/event/entity/living/MobSpawnEvent$FinalizeSpawn", "net/neoforged/neoforge/event/entity/living/FinalizeSpawnEvent");
+      EXACT.put("net/minecraftforge/event/level/BlockEvent$CropGrowEvent", "net/neoforged/neoforge/event/level/block/CropGrowEvent");
+      EXACT.put("net/minecraftforge/event/level/SaplingGrowTreeEvent", "net/neoforged/neoforge/event/level/BlockGrowFeatureEvent");
+      EXACT.put("net/minecraftforge/client/event/TextureStitchEvent", "net/neoforged/neoforge/client/event/TextureAtlasStitchedEvent");
+      EXACT.put("net/minecraftforge/client/event/TextureStitchEvent$Post", "net/neoforged/neoforge/client/event/TextureAtlasStitchedEvent");
+      EXACT.put("net/minecraftforge/client/event/CustomizeGuiOverlayEvent$DebugText", "net/neoforged/neoforge/client/event/ForgeDebugTextEvent");
+      EXACT.put("net/minecraftforge/registries/DeferredRegister$RegistryHolder", "net/neoforged/neoforge/registries/ForgeRegistryHolder");
       // cliente
       EXACT.put("net/minecraftforge/client/ForgeHooksClient", "net/neoforged/neoforge/client/ClientHooks");
       EXACT.put("net/minecraftforge/client/event/ForgeEventFactoryClient", "net/neoforged/neoforge/client/ClientHooks");

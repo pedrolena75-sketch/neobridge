@@ -88,4 +88,11 @@ public abstract class LivingEvent extends EntityEvent {
             return lookingEntity;
         }
     }
+
+    /** Do Forge: antes de cada tick de um ser vivo; cancelar salta o tick. */
+    public static class LivingTickEvent extends LivingEvent implements net.neoforged.bus.api.ICancellableEvent {
+        public LivingTickEvent(LivingEntity entity) {
+            super(entity);
+        }
+    }
 }

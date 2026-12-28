@@ -18,6 +18,26 @@ public class ModConfig {
       this.fileName = fileName;
    }
 
+   public ModConfig(ModConfig.Type type, IConfigSpec spec, ModContainer container) {
+      this(type, spec, container, container.getModId() + "-" + type.extension() + ".toml");
+   }
+
+   /** Uma copia dos valores de agora, na forma que a API do Forge da aos mods. Mudar a copia nao muda o config. */
+   public com.electronwill.nightconfig.core.CommentedConfig getConfigData() {
+      com.electronwill.nightconfig.core.CommentedConfig data = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
+         values.neobridge$values().forEach(value -> data.set(value.getPath(), value.get()));
+      }
+
+      return data;
+   }
+
+   public void save() {
+      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
+         values.save();
+      }
+   }
+
    public ModConfig.Type getType() {
       return this.type;
    }

@@ -51,4 +51,30 @@ public class ModLoadingContext {
          this.activeContainer.registerExtensionPoint(point, extension);
       }
    }
+
+   /** O nome do Forge para o getActiveContainer. */
+   public ModContainer getContainer() {
+      return this.getActiveContainer();
+   }
+
+   @SuppressWarnings("unchecked")
+   public <T> T extension() {
+      return (T)net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext.get();
+   }
+
+   public void registerDisplayTest(IExtensionPoint.DisplayTest test) {
+      this.registerDisplayTest(() -> test);
+   }
+
+   public void registerDisplayTest(Supplier<IExtensionPoint.DisplayTest> test) {
+      this.registerExtensionPoint(IExtensionPoint.DisplayTest.class, test);
+   }
+
+   public void registerDisplayTest(String version, java.util.function.BiPredicate<String, Boolean> remoteVersionTest) {
+      this.registerDisplayTest(new IExtensionPoint.DisplayTest(version, remoteVersionTest));
+   }
+
+   public void registerDisplayTest(Supplier<String> version, java.util.function.BiPredicate<String, Boolean> remoteVersionTest) {
+      this.registerDisplayTest(new IExtensionPoint.DisplayTest(version, remoteVersionTest));
+   }
 }

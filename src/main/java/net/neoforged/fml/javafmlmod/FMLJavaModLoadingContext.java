@@ -5,25 +5,18 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
 
 /**
- * Como no Forge: e daqui que um mod Forge tira o seu bus de eventos, dentro do construtor. No NeoForge esta classe
- * deixou de existir (o bus chega como argumento do construtor), por isso e o NeoBridge que a traz, apontada ao mod que
- * esta a ser construido neste momento (ModLoadingContext).
+ * O contexto do Forge. Os mods recebem-no no construtor da classe @Mod (e guardam-no para depois) ou pedem-no com
+ * get(), que so funciona enquanto o mod esta a ser construido.
  */
-public class FMLJavaModLoadingContext {
-   private static final FMLJavaModLoadingContext INSTANCE = new FMLJavaModLoadingContext();
+public class FMLJavaModLoadingContext extends ModLoadingContext {
+   private final ModContainer container;
 
-   private FMLJavaModLoadingContext() {
+   public FMLJavaModLoadingContext(ModContainer container) {
+      this.container = container;
+      this.setActiveContainer(container);
    }
 
    public static FMLJavaModLoadingContext get() {
-      return INSTANCE;
-   }
-
-   public IEventBus getModEventBus() {
-      return this.getContainer().getEventBus();
-   }
-
-   public ModContainer getContainer() {
       ModContainer active = ModLoadingContext.get().neobridge$active();
       if (active == null) {
          throw new IllegalStateException(
@@ -31,6 +24,15 @@ public class FMLJavaModLoadingContext {
          );
       }
 
-      return active;
+      return new FMLJavaModLoadingContext(active);
+   }
+
+   public IEventBus getModEventBus() {
+      return this.container.getEventBus();
+   }
+
+   @Override
+   public ModContainer getContainer() {
+      return this.container;
    }
 }

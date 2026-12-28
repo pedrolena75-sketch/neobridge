@@ -16,4 +16,20 @@ public enum NetworkDirection {
    public boolean isClientbound() {
       return !this.isServerbound();
    }
+
+   public NetworkProtocol<?> protocol() {
+      return switch (this) {
+         case PLAY_TO_SERVER, PLAY_TO_CLIENT -> NetworkProtocol.PLAY;
+         case LOGIN_TO_SERVER, LOGIN_TO_CLIENT -> NetworkProtocol.LOGIN;
+         case CONFIGURATION_TO_SERVER, CONFIGURATION_TO_CLIENT -> NetworkProtocol.CONFIGURATION;
+      };
+   }
+
+   public net.minecraft.network.protocol.PacketFlow direction() {
+      return this.isServerbound() ? net.minecraft.network.protocol.PacketFlow.SERVERBOUND : net.minecraft.network.protocol.PacketFlow.CLIENTBOUND;
+   }
+
+   public <MSG> net.minecraft.network.protocol.Packet<?> buildPacket(Channel<MSG> channel, MSG message) {
+      return Channel.packet(channel.neobridge$payload(message), this.isServerbound());
+   }
 }

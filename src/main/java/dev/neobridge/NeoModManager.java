@@ -249,6 +249,7 @@ public final class NeoModManager {
                }
             }
 
+            e.container.getEventBus().post(new net.neoforged.fml.event.lifecycle.FMLConstructModEvent(e.container));
             NeoBridge.LOG.info(
                "Mod {} construido: {} {}",
                dev.neobridge.loader.ForgeJars.isConverted(e.jar.scanned().source()) ? "Forge" : "NeoForge",
@@ -286,6 +287,9 @@ public final class NeoModManager {
                args[i] = container;
             } else if (types[i] == Dist.class) {
                args[i] = FMLEnvironment.dist;
+            } else if (types[i].isAssignableFrom(net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext.class) && types[i] != Object.class) {
+               // mods Forge: o construtor recebe o FMLJavaModLoadingContext (ou o ModLoadingContext, que e a base dele)
+               args[i] = new net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext(container);
             } else {
                ok = false;
             }
@@ -298,7 +302,7 @@ public final class NeoModManager {
          }
       }
 
-      throw new NoSuchMethodException(cls.getName() + " nao tem construtor compativel (IEventBus, ModContainer, Dist)");
+      throw new NoSuchMethodException(cls.getName() + " nao tem construtor compativel (IEventBus, ModContainer, Dist, FMLJavaModLoadingContext)");
    }
 
    static void runRegistration() {

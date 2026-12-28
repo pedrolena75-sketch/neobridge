@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.NetworkDirection;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** O que o Forge entrega a quem ouve um EventNetworkChannel: o buffer que chegou e de onde veio. */
-public class CustomPayloadEvent {
+public class CustomPayloadEvent extends net.neoforged.bus.api.Event {
    private final ResourceLocation channel;
    private final FriendlyByteBuf payload;
    private final CustomPayloadEvent.Context source;
@@ -73,7 +73,12 @@ public class CustomPayloadEvent {
       }
 
       public Connection getConnection() {
-         return this.sender == null ? null : VanillaStatics.connection(this.sender.connection);
+         // no cliente quem sabe da ligacao e o listener dele
+         return this.sender != null ? VanillaStatics.connection(this.sender.connection) : this.context.connection();
+      }
+
+      public <T> io.netty.util.Attribute<T> attr(io.netty.util.AttributeKey<T> key) {
+         return VanillaStatics.channel(this.getConnection()).attr(key);
       }
 
       public void setPacketHandled(boolean handled) {

@@ -1,5 +1,8 @@
 package net.neoforged.neoforge.network;
 
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import net.minecraft.network.protocol.Packet;
 import dev.neobridge.compat.VanillaStatics;
 import dev.neobridge.network.NetworkBridge;
 import java.util.ArrayList;
@@ -35,23 +38,46 @@ public class ForgePacketDistributor<T> {
    );
    public static final ForgePacketDistributor<ResourceKey<Level>> DIMENSION = new ForgePacketDistributor<>(ForgePacketDistributor.Kind.DIMENSION);
 
+   public static final ForgePacketDistributor<ForgePacketDistributor.TargetPoint> NEAR = new ForgePacketDistributor<>(ForgePacketDistributor.Kind.NEAR);
+   public static final ForgePacketDistributor<List<Connection>> NMLIST = new ForgePacketDistributor<>(
+      (distributor, connections) -> packet -> connections.forEach(connection -> connection.send(packet))
+   );
    private final ForgePacketDistributor.Kind kind;
+   private final BiFunction<ForgePacketDistributor<T>, T, Consumer<Packet<?>>> functor;
+   private final NetworkDirection direction;
 
    private ForgePacketDistributor(ForgePacketDistributor.Kind kind) {
       this.kind = kind;
+      this.functor = null;
+      this.direction = kind == ForgePacketDistributor.Kind.SERVER ? NetworkDirection.PLAY_TO_SERVER : NetworkDirection.PLAY_TO_CLIENT;
+   }
+
+   /** Um distribuidor feito pelo mod: ele e que sabe a quem entrega o pacote. */
+   public ForgePacketDistributor(BiFunction<ForgePacketDistributor<T>, T, Consumer<Packet<?>>> functor) {
+      this(functor, NetworkDirection.PLAY_TO_CLIENT);
+   }
+
+   public ForgePacketDistributor(BiFunction<ForgePacketDistributor<T>, T, Consumer<Packet<?>>> functor, NetworkDirection direction) {
+      this.kind = direction.isServerbound() ? ForgePacketDistributor.Kind.SERVER : ForgePacketDistributor.Kind.ALL;
+      this.functor = functor;
+      this.direction = direction;
+   }
+
+   public NetworkDirection direction() {
+      return this.direction;
    }
 
    public ForgePacketDistributor.PacketTarget with(T arg) {
-      return new ForgePacketDistributor.PacketTarget(this.kind, arg);
+      return new ForgePacketDistributor.PacketTarget(this.kind, arg, this.functor == null ? null : this.functor.apply(this, arg));
    }
 
    /** A forma antiga, em que o alvo chegava dentro de um fornecedor. */
    public ForgePacketDistributor.PacketTarget with(Supplier<T> arg) {
-      return new ForgePacketDistributor.PacketTarget(this.kind, arg == null ? null : arg.get());
+      return this.with(arg == null ? null : arg.get());
    }
 
    public ForgePacketDistributor.PacketTarget noArg() {
-      return new ForgePacketDistributor.PacketTarget(this.kind, null);
+      return this.with((T)null);
    }
 
    /** O jogador desta ligacao, ou nulo se for a do cliente. A lista de jogadores e curta; nao vale a pena um indice. */
@@ -83,16 +109,43 @@ public class ForgePacketDistributor<T> {
       TRACKING_CHUNK,
       TRACKING_ENTITY,
       TRACKING_ENTITY_AND_SELF,
-      DIMENSION;
+      DIMENSION,
+      NEAR;
    }
 
    public static final class PacketTarget {
       private final ForgePacketDistributor.Kind kind;
       private final Object arg;
 
-      PacketTarget(ForgePacketDistributor.Kind kind, Object arg) {
+      private final Consumer<Packet<?>> sender;
+
+      PacketTarget(ForgePacketDistributor.Kind kind, Object arg, Consumer<Packet<?>> sender) {
          this.kind = kind;
          this.arg = arg;
+         this.sender = sender;
+      }
+
+      boolean custom() {
+         return this.sender != null;
+      }
+
+      public NetworkDirection direction() {
+         return this.toServer() ? NetworkDirection.PLAY_TO_SERVER : NetworkDirection.PLAY_TO_CLIENT;
+      }
+
+      /** Um pacote ja feito (os mods Forge tambem mandam pacotes do jogo por aqui). */
+      public void send(Packet<?> packet) {
+         if (this.sender != null) {
+            this.sender.accept(packet);
+         } else if (this.toServer()) {
+            if (packet instanceof net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket custom) {
+               NetworkBridge.sendToServer(custom.payload());
+            } else {
+               dev.neobridge.NeoBridge.LOG.warn("PacketDistributor.SERVER do Forge: {} nao e um pacote de mod, nao foi enviado", packet.type());
+            }
+         } else {
+            this.players().forEach(player -> player.connection.send(packet));
+         }
       }
 
       public boolean toServer() {
@@ -126,6 +179,19 @@ public class ForgePacketDistributor<T> {
                }
 
                return List.of();
+            case NEAR:
+               if (server != null && this.arg instanceof ForgePacketDistributor.TargetPoint point) {
+                  ServerLevel level = server.getLevel(point.dim());
+                  if (level != null) {
+                     net.minecraft.world.phys.Vec3 center = new net.minecraft.world.phys.Vec3(point.x(), point.y(), point.z());
+                     return level.players()
+                        .stream()
+                        .filter(player -> player != point.excluded() && player.position().distanceToSqr(center) < point.r2())
+                        .toList();
+                  }
+               }
+
+               return List.of();
             case DIMENSION:
                if (server != null && this.arg instanceof ResourceKey<?> key) {
                   ServerLevel level = server.getLevel((ResourceKey<Level>)key);
@@ -138,6 +204,18 @@ public class ForgePacketDistributor<T> {
             default:
                return List.of();
          }
+      }
+   }
+
+   /** Um sitio e a que distancia dele se recebe. */
+   public record TargetPoint(ServerPlayer excluded, double x, double y, double z, double r2, ResourceKey<Level> dim) {
+      public TargetPoint(double x, double y, double z, double r2, ResourceKey<Level> dim) {
+         this(null, x, y, z, r2, dim);
+      }
+
+      public static Supplier<ForgePacketDistributor.TargetPoint> p(double x, double y, double z, double r2, ResourceKey<Level> dim) {
+         ForgePacketDistributor.TargetPoint point = new ForgePacketDistributor.TargetPoint(x, y, z, r2, dim);
+         return () -> point;
       }
    }
 }

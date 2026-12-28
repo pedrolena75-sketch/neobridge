@@ -142,6 +142,24 @@ public class DeferredRegister<T> {
      * @see #create(ResourceLocation, String)
      * @see #createBlocks(String)
      */
+    // ---- as formas do Forge ----
+
+    public static <B> DeferredRegister<B> create(IForgeRegistry<B> registry, String modid) {
+        return new DeferredRegister<>(registry.getRegistryKey(), modid);
+    }
+
+    public static <B> DeferredRegister<B> create(ForgeRegistryHolder<B> registry, String modid) {
+        return new DeferredRegister<>(registry.getRegistryKey(), modid);
+    }
+
+    public static <B> DeferredRegister<B> createOptional(ResourceKey<? extends Registry<B>> key, String modid) {
+        return new DeferredRegister<>(key, modid);
+    }
+
+    public static <B> DeferredRegister<B> createOptional(ResourceLocation registryName, String modid) {
+        return new DeferredRegister<>(ResourceKey.createRegistryKey(registryName), modid);
+    }
+
     public static DeferredRegister.Items createItems(String modid) {
         return new Items(modid);
     }

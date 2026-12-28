@@ -204,4 +204,8 @@ public final class FluidUtil {
    public static ItemStack getFilledBucket(FluidStack fluidStack) {
       return fluidStack.isEmpty() ? ItemStack.EMPTY : new ItemStack(fluidStack.getFluid().getBucket());
    }
+
+   public static boolean interactWithFluidHandler(Player player, InteractionHand hand, Level level, BlockPos pos, Direction side) {
+      return getFluidHandler(level, pos, side).map(handler -> interactWithFluidHandler(player, hand, handler)).orElse(false);
+   }
 }
