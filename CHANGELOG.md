@@ -8,6 +8,7 @@
 - Um mixin que conte com um campo ou metodo que so existe no Minecraft do NeoForge ja nao fecha o jogo.
 - O ServerStartingEvent dispara com os mundos ja carregados, como no NeoForge. Saia antes, e um mod que olhasse para o mundo nessa altura deitava o servidor abaixo.
 - Os mods Forge que dizem ser so de cliente ficam de fora num servidor dedicado, como no Forge.
+- Os access transformers dos mods Forge com nomes SRG passam a valer. Sem isso o Biomes O' Plenty deitava o servidor abaixo a gerar a primeira arvore.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

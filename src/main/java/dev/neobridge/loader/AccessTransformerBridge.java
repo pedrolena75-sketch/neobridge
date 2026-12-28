@@ -31,6 +31,12 @@ public final class AccessTransformerBridge {
    private AccessTransformerBridge() {
    }
 
+   /** Os mods Forge ainda trazem aqui nomes SRG (f_43110_), com o nome a serio no comentario. */
+   private static String mojangName(String line) {
+      java.util.regex.Matcher srg = SRG_NAME.matcher(line);
+      return srg.find() ? line.substring(0, srg.start()) + srg.group(2) + srg.group(1) : line;
+   }
+
    /** Le os ATs declarados no jar (o padrao e os listados em [[accessTransformers]] do neoforge.mods.toml). */
    public static List<String> read(ZipFile jar) throws IOException {
       Set<String> files = new LinkedHashSet<>();
@@ -52,7 +58,7 @@ public final class AccessTransformerBridge {
          ZipEntry entry = jar.getEntry(name);
          if (entry != null) {
             try (InputStream in = jar.getInputStream(entry)) {
-               lines.addAll(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+               lines.addAll(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().map(AccessTransformerBridge::mojangName).toList());
             }
          }
       }
@@ -108,12 +114,6 @@ public final class AccessTransformerBridge {
       Set<String> alreadyLoaded = new LinkedHashSet<>();
 
       for (String raw : atLines) {
-         // os mods Forge ainda trazem aqui nomes SRG (f_43110_), com o nome a serio no comentario
-         java.util.regex.Matcher srg = SRG_NAME.matcher(raw);
-         if (srg.find()) {
-            raw = raw.substring(0, srg.start()) + srg.group(2) + srg.group(1);
-         }
-
          String line = raw.contains("#") ? raw.substring(0, raw.indexOf('#')) : raw;
          line = line.trim();
          if (line.isEmpty()) {

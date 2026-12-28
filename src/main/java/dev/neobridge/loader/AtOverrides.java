@@ -26,6 +26,15 @@ import org.objectweb.asm.tree.MethodNode;
  * Brandon's Core e do Draconic davam ClassCastException). Aqui cada um recebe o nome de execucao do metodo que sobrepoe.
  */
 final class AtOverrides {
+   /** Privados no jogo que o proprio NeoBridge abre para os mods sobreporem ("extendable" em neobridge.accesswidener). */
+   private static final Map<String, Set<String>> OWN = Map.of(
+      "net/minecraft/client/gui/components/DebugScreenOverlay", Set.of("renderLines(Lnet/minecraft/client/gui/GuiGraphics;Ljava/util/List;Z)V"),
+      "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen",
+      Set.of("renderSlotHighlightBack(Lnet/minecraft/client/gui/GuiGraphics;)V", "renderSlotHighlightFront(Lnet/minecraft/client/gui/GuiGraphics;)V"),
+      "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer",
+      Set.of("getArmorModel(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/client/model/HumanoidModel;")
+   );
+
    private AtOverrides() {
    }
 
@@ -125,6 +134,7 @@ final class AtOverrides {
    /** dono -> nome+descritor dos metodos que algum AT torna public/protected (os construtores nao se sobrepoem). */
    private static Map<String, Set<String>> widenedMethods(Collection<Path> jars) throws IOException {
       Map<String, Set<String>> widened = new HashMap<>();
+      OWN.forEach((owner, methods) -> widened.put(owner, new HashSet<>(methods)));
       for (Path jar : jars) {
          try (ZipFile zip = new ZipFile(jar.toFile())) {
             for (String raw : AccessTransformerBridge.read(zip)) {
