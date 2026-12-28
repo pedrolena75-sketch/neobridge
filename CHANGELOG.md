@@ -18,13 +18,13 @@
   as que devolviam valores errados foram escritas a serio (fluidos, energia, itens, ingredientes,
   condicoes, loot, atributos, botoes).
 - Um mod que chamasse super.metodo() num metodo que so o NeoForge tem fechava o jogo com NoSuchMethodError
-  (o Mekanism fazia-o ao desenhar itens). A traducao passa a ligar essas chamadas ao sitio certo, e se nao
+  (o Mekanism chama um assim ao desenhar itens). A traducao passa a ligar essas chamadas ao sitio certo, e se nao
   houver sitio nenhum devolve um valor seguro em vez de fechar o jogo.
 - As armaduras de mergulho e as mochilas de netherite do Create usam o desenho proprio delas, e as asas de
   mods que herdam da camada do elitro passam a aparecer com a textura do mod.
-- isAddedToLevel() dizia que sim ainda durante a construcao da entidade. Com o Create e o Spectrum juntos
-  isso impedia o jogador de entrar no mundo ("Dados invalidos do jogador"). Passa a ser uma marca verdadeira,
-  posta quando a entidade entra no mundo e tirada quando sai.
+- isAddedToLevel() dizia que sim ainda durante a construcao da entidade. Passa a ser uma marca verdadeira,
+  posta quando a entidade entra no mundo e tirada quando sai: sem isso, os eventos novos desta versao nao
+  deixariam entrar no mundo com o Create e o Spectrum juntos.
 - Colocar um letreiro ou uma cabeca de um mod que herda do letreiro do jogo e so redefine getType() dava
   "Invalid block entity" e fechava o jogo. O NeoForge valida com esse metodo e o Minecraft nao; agora vale
   qualquer um dos dois.
