@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import dev.neobridge.NeoBridge;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -38,7 +39,7 @@ public final class TradesBridge {
 
             bus.post(new VillagerTradesEvent(lists, profession, server.registryAccess()));
             Int2ObjectMap<VillagerTrades.ItemListing[]> updated = new Int2ObjectOpenHashMap<>();
-            lists.forEach((level, list) -> updated.put(level.intValue(), list.toArray(VillagerTrades.ItemListing[]::new)));
+            lists.forEach((level, list) -> updated.put(level.intValue(), listings(list, profession.name())));
             VillagerTrades.TRADES.put(profession, updated);
          }
       }
@@ -47,8 +48,21 @@ public final class TradesBridge {
          List<VillagerTrades.ItemListing> generic = new ArrayList<>(Arrays.asList(VillagerTrades.WANDERING_TRADER_TRADES.getOrDefault(1, new VillagerTrades.ItemListing[0])));
          List<VillagerTrades.ItemListing> rare = new ArrayList<>(Arrays.asList(VillagerTrades.WANDERING_TRADER_TRADES.getOrDefault(2, new VillagerTrades.ItemListing[0])));
          bus.post(new WandererTradesEvent(generic, rare, server.registryAccess()));
-         VillagerTrades.WANDERING_TRADER_TRADES.put(1, generic.toArray(VillagerTrades.ItemListing[]::new));
-         VillagerTrades.WANDERING_TRADER_TRADES.put(2, rare.toArray(VillagerTrades.ItemListing[]::new));
+         VillagerTrades.WANDERING_TRADER_TRADES.put(1, listings(generic, "wandering_trader"));
+         VillagerTrades.WANDERING_TRADER_TRADES.put(2, listings(rare, "wandering_trader"));
       }
+   }
+
+   /**
+    * Os genericos nao impedem um mod de juntar um objeto que nao e uma troca (ex.: uma classe vazia do EventStubs), e o
+    * ArrayStoreException deitava o servidor abaixo ao arrancar. List&lt;?&gt; para o filtro nao fazer cast antes de testar.
+    */
+   private static VillagerTrades.ItemListing[] listings(List<?> list, String trader) {
+      VillagerTrades.ItemListing[] valid = list.stream().filter(VillagerTrades.ItemListing.class::isInstance).toArray(VillagerTrades.ItemListing[]::new);
+      if (valid.length < list.size()) {
+         NeoBridge.LOG.warn("Trocas de {}: {} entrada(s) nao sao trocas e ficaram de fora", trader, list.size() - valid.length);
+      }
+
+      return valid;
    }
 }

@@ -1,3 +1,16 @@
+## 0.7.20 - As trocas dos mods com os aldeoes voltaram a existir
+
+- Um relatorio trazia um servidor que caia ao arrancar com ArrayStoreException no TradesBridge, com mods
+  de decoracao do NeoForge. Vinha do 0.7.16: o BasicItemListing, que e a classe com que esses mods juntam
+  trocas aos aldeoes, ainda nao existia, e a classe vazia posta no lugar dele nao era uma troca. O erro
+  seguinte, o NullPointerException a parar o servidor, era so o jogo a fechar um mundo que nao abriu.
+- Do 0.7.17 ao 0.7.19 o servidor ja nao caia, mas as trocas desapareciam sem se dar por isso: a classe
+  foi escrita so a partir das assinaturas, os construtores punham o preco no sitio do numero de usos e o
+  artigo a venda ficava a null. Agora esta escrita a serio.
+- Uma entrada que nao seja uma troca fica de fora com um aviso no log, em vez de deitar o servidor abaixo.
+- Testado com um mod minimo que usa os quatro construtores, nos aldeoes e no vendedor ambulante: as seis
+  ofertas sao iguais as que a classe do NeoForge devolve. No 0.7.19 falhavam as seis.
+
 ## 0.7.19 - O que os mods dizem sobre fogo e cor de fluido passou a contar
 
 - O que arde no Minecraft sai de duas tabelas privadas do FireBlock, cheias no arranque com os blocos do

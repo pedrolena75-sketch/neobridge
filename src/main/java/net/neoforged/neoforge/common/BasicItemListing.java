@@ -1,45 +1,52 @@
 package net.neoforged.neoforge.common;
 
-public class BasicItemListing implements net.minecraft.world.entity.npc.VillagerTrades.ItemListing {
-   protected net.minecraft.world.item.ItemStack price;
-   protected net.minecraft.world.item.ItemStack price2;
-   protected net.minecraft.world.item.ItemStack forSale;
-   protected int maxTrades;
-   protected int xp;
-   protected float priceMult;
-   public BasicItemListing(net.minecraft.world.item.ItemStack p0, net.minecraft.world.item.ItemStack p1, net.minecraft.world.item.ItemStack p2, int p3, int p4, float p5) {
-      this.price = p0;
-      this.price2 = p1;
-      this.forSale = p2;
-      this.maxTrades = p3;
-      this.xp = p4;
-      this.priceMult = p5;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+
+/** Troca fixa que os mods juntam no VillagerTradesEvent e no WandererTradesEvent (os mods do MCreator usam so esta). */
+public class BasicItemListing implements VillagerTrades.ItemListing {
+   protected final ItemStack price;
+   protected final ItemStack price2;
+   protected final ItemStack forSale;
+   protected final int maxTrades;
+   protected final int xp;
+   protected final float priceMult;
+
+   public BasicItemListing(ItemStack price, ItemStack price2, ItemStack forSale, int maxTrades, int xp, float priceMult) {
+      this.price = price;
+      this.price2 = price2;
+      this.forSale = forSale;
+      this.maxTrades = maxTrades;
+      this.xp = xp;
+      this.priceMult = priceMult;
    }
-   public BasicItemListing(net.minecraft.world.item.ItemStack p0, net.minecraft.world.item.ItemStack p1, int p2, int p3, float p4) {
-      this.price = p0;
-      this.price2 = p1;
-      this.forSale = null;
-      this.maxTrades = p2;
-      this.xp = p3;
-      this.priceMult = p4;
+
+   public BasicItemListing(ItemStack price, ItemStack forSale, int maxTrades, int xp, float priceMult) {
+      this(price, ItemStack.EMPTY, forSale, maxTrades, xp, priceMult);
    }
-   public BasicItemListing(int p0, net.minecraft.world.item.ItemStack p1, int p2, int p3, float p4) {
-      this.price = p1;
-      this.price2 = null;
-      this.forSale = null;
-      this.maxTrades = p0;
-      this.xp = p2;
-      this.priceMult = p4;
+
+   public BasicItemListing(int emeralds, ItemStack forSale, int maxTrades, int xp, float priceMult) {
+      this(new ItemStack(Items.EMERALD, emeralds), forSale, maxTrades, xp, priceMult);
    }
-   public BasicItemListing(int p0, net.minecraft.world.item.ItemStack p1, int p2, int p3) {
-      this.price = p1;
-      this.price2 = null;
-      this.forSale = null;
-      this.maxTrades = p0;
-      this.xp = p2;
-      this.priceMult = 0.0F;
+
+   public BasicItemListing(int emeralds, ItemStack forSale, int maxTrades, int xp) {
+      this(emeralds, forSale, maxTrades, xp, 1.0F);
    }
-   public net.minecraft.world.item.trading.MerchantOffer getOffer(net.minecraft.world.entity.Entity p0, net.minecraft.util.RandomSource p1) {
-      return (net.minecraft.world.item.trading.MerchantOffer)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.trading.MerchantOffer.class, this, BasicItemListing.class, "net/neoforged/neoforge/common/BasicItemListing", "getOffer");
+
+   @Override
+   public MerchantOffer getOffer(Entity trader, RandomSource random) {
+      Optional<ItemCost> second = this.price2.isEmpty() ? Optional.empty() : Optional.of(cost(this.price2));
+      return new MerchantOffer(cost(this.price), second, this.forSale.copy(), this.maxTrades, this.xp, this.priceMult);
+   }
+
+   private static ItemCost cost(ItemStack stack) {
+      return new ItemCost(stack.getItemHolder(), stack.getCount(), DataComponentPredicate.EMPTY, stack);
    }
 }
