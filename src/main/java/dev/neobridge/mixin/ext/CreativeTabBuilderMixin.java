@@ -53,12 +53,13 @@ public abstract class CreativeTabBuilderMixin {
       return (CreativeModeTab.Builder)(Object)this;
    }
 
-   // shortcut: a barra e a imagem do separador ficam as do jogo; desenhar as do mod quando algum as pedir
    public CreativeModeTab.Builder withScrollBarSpriteLocation(ResourceLocation location) {
+      this.neobridge$options.scroller = location;
       return (CreativeModeTab.Builder)(Object)this;
    }
 
    public CreativeModeTab.Builder withTabsImage(ResourceLocation location) {
+      this.neobridge$options.tabsImage = location;
       return (CreativeModeTab.Builder)(Object)this;
    }
 

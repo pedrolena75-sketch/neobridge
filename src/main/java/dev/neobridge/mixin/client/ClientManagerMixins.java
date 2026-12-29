@@ -1,5 +1,6 @@
 package dev.neobridge.mixin.client;
 
+import org.spongepowered.asm.mixin.injection.Constant;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -100,6 +101,15 @@ public final class ClientManagerMixins {
          RecipeBookManager.getSearchCategories()
             .forEach((tab, included) -> tabs.put(tab, included.stream().flatMap(category -> tabs.getOrDefault(category, List.of()).stream()).toList()));
          this.collectionsByTab = Map.copyOf(tabs);
+      }
+   }
+
+   /** As abas de procura dos mods estao sempre a vista, como a do jogo. */
+   @Mixin(net.minecraft.client.gui.screens.recipebook.RecipeBookComponent.class)
+   public abstract static class SearchTabs {
+      @WrapOperation(method = "updateTabs", constant = @Constant(classValue = net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory.class))
+      private boolean neobridge$modSearch(Object category, Operation<Boolean> original) {
+         return original.call(category) || RecipeBookManager.getSearchCategories().containsKey(category);
       }
    }
 

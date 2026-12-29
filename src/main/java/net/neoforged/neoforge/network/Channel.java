@@ -44,11 +44,11 @@ public abstract class Channel<MSG> {
    }
 
    /**
-    * No Forge isto diz se o outro lado anunciou este canal no aperto de mao. Aqui nao ha aperto de mao proprio, por
-    * isso responde-se que sim: o pacote segue e, se do outro lado ninguem o conhecer, e descartado sem mais.
+    * Se o outro lado anunciou este canal. Sem ligacao responde-se que sim: num handler do cliente o getNetworkManager
+    * do Forge chega aqui nulo, e o pacote segue na mesma.
     */
    public boolean isRemotePresent(Connection connection) {
-      return true;
+      return connection == null || NetworkBridge.hasChannel(connection, this.name);
    }
 
    public void send(MSG message, Connection connection) {

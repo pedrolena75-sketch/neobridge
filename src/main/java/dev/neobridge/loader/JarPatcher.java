@@ -627,6 +627,14 @@ public final class JarPatcher {
          "([Lnet/minecraft/world/level/block/Block;)Ljava/util/Set;",
          "(Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V"
       },
+      // no NeoForge e quem cria o carril que diz se e eletrico (true) ou ativador
+      "net/minecraft/world/level/block/PoweredRailBlock(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Z)V",
+      new String[]{
+         STATICS,
+         "poweredRail",
+         "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Z)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;",
+         "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V"
+      },
       // o NeoForge deixa criar o tipo de uma tarefa de configuracao a partir de um ResourceLocation; o vanilla so com texto
       "net/minecraft/server/network/ConfigurationTask$Type(Lnet/minecraft/resources/ResourceLocation;)V",
       new String[]{

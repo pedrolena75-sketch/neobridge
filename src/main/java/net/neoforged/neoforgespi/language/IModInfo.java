@@ -40,6 +40,8 @@ public interface IModInfo {
 
    boolean getLogoBlur();
 
+   IConfigurable getConfig();
+
    private static VersionRange unbounded() {
       try {
          return VersionRange.createFromVersionSpec("");

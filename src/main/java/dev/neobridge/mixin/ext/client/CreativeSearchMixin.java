@@ -1,5 +1,7 @@
 package dev.neobridge.mixin.ext.client;
 
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import net.minecraft.resources.ResourceLocation;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.neobridge.ext.TabOptions;
 import java.util.Collection;
@@ -89,5 +91,19 @@ public abstract class CreativeSearchMixin extends AbstractContainerScreen<Creati
    @ModifyConstant(method = "renderLabels", constant = @Constant(intValue = 4210752))
    private int neobridge$labelColor(int color) {
       return neobridge$options().labelColor;
+   }
+
+   @ModifyArg(
+      method = "renderBg",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIII)V"),
+      index = 1
+   )
+   private ResourceLocation neobridge$scroller(ResourceLocation sprite) {
+      ResourceLocation own = neobridge$options().scroller;
+      return own == null ? sprite : own;
+   }
+
+   public int getSlotColor(int index) {
+      return neobridge$options().slotColor;
    }
 }

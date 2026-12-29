@@ -1,5 +1,9 @@
 package dev.neobridge.network;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.Connection;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
 import io.netty.util.AttributeKey;
 import java.util.function.BiConsumer;
 import net.minecraft.network.FriendlyByteBuf;
@@ -27,6 +31,8 @@ import net.neoforged.neoforge.network.simple.handler.SimplePacket;
  * precise mesmo de falar antes de o jogador entrar fica sem essa mensagem.
  */
 public final class ForgePayloadChannel extends Channel<CustomPacketPayload> implements PayloadConnection<CustomPacketPayload> {
+   private final Set<ResourceLocation> types = ConcurrentHashMap.newKeySet();
+
    public ForgePayloadChannel(ChannelBuilder builder) {
       super(builder);
    }
@@ -36,10 +42,17 @@ public final class ForgePayloadChannel extends Channel<CustomPacketPayload> impl
       return message;
    }
 
+   /** Aqui cada tipo de pacote e um canal: basta o outro lado conhecer um. */
+   @Override
+   public boolean isRemotePresent(Connection connection) {
+      return connection == null || this.types.stream().anyMatch(id -> NetworkBridge.hasChannel(connection, id));
+   }
+
    @SuppressWarnings("unchecked")
    private <BUF extends FriendlyByteBuf, MSG extends CustomPacketPayload> void register(
       PacketFlow flow, CustomPacketPayload.Type<MSG> type, StreamCodec<BUF, MSG> codec, BiConsumer<MSG, CustomPayloadEvent.Context> handler
    ) {
+      this.types.add(type.id());
       StreamCodec<RegistryFriendlyByteBuf, MSG> play = (StreamCodec<RegistryFriendlyByteBuf, MSG>)(StreamCodec<?, MSG>)codec;
       if (flow != PacketFlow.SERVERBOUND) {
          NetworkBridge.registerToClient(type, play, (message, context) -> handler.accept(message, new SimpleChannel.MessageContext(context)));

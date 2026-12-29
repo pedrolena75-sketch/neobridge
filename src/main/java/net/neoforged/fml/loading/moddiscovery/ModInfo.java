@@ -6,6 +6,14 @@
 
 package net.neoforged.fml.loading.moddiscovery;
 
+import net.neoforged.neoforgespi.language.IConfigurable;
+import java.util.List;
+import java.nio.file.Files;
+import java.net.URI;
+import java.net.MalformedURLException;
+import java.io.IOException;
+import dev.neobridge.loader.Toml;
+import dev.neobridge.NeoBridge;
 import java.net.URL;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +30,7 @@ public class ModInfo implements IModInfo {
    private final String displayName;
    private final String description;
    private final String version;
+   private Map<String, Object> toml;
 
    public ModInfo(String modId, String displayName, String description, String version) {
       this.modId = modId;
@@ -57,7 +66,30 @@ public class ModInfo implements IModInfo {
 
    @Override
    public Map<String, Object> getModProperties() {
-      return Map.of();
+      return new Table(this.toml()).<Map<String, Object>>getConfigElement("modproperties", this.modId).orElse(Map.of());
+   }
+
+   @Override
+   public IConfigurable getConfig() {
+      return new Table(
+         Toml.tables(this.toml(), "mods").stream().filter(mod -> this.modId.equals(mod.get("modId"))).findFirst().orElse(Map.of())
+      );
+   }
+
+   /** Lido do jar so quando alguem pergunta. */
+   private synchronized Map<String, Object> toml() {
+      if (this.toml == null) {
+         this.toml = Map.of();
+         if (this.getOwningFile() != null) {
+            try {
+               this.toml = Toml.parse(Files.readString(this.getOwningFile().getFile().findResource("META-INF/neoforge.mods.toml")));
+            } catch (IOException e) {
+               NeoBridge.LOG.warn("Nao consegui ler o neoforge.mods.toml de {}", this.modId, e);
+            }
+         }
+      }
+
+      return this.toml;
    }
 
    @Override
@@ -67,21 +99,43 @@ public class ModInfo implements IModInfo {
 
    @Override
    public Optional<URL> getModURL() {
-      return Optional.empty();
+      return this.getConfig().<String>getConfigElement("modUrl").map(url -> {
+         try {
+            return URI.create(url).toURL();
+         } catch (IllegalArgumentException | MalformedURLException e) {
+            return null;
+         }
+      });
    }
 
    @Override
    public Optional<String> getLogoFile() {
-      return Optional.empty();
+      return this.getConfig().<String>getConfigElement("logoFile").or(() -> new Table(this.toml()).getConfigElement("logoFile"));
    }
 
    @Override
    public boolean getLogoBlur() {
-      return true;
+      return this.getConfig().<Boolean>getConfigElement("logoBlur").or(() -> new Table(this.toml()).getConfigElement("logoBlur")).orElse(true);
    }
 
    @Override
    public String toString() {
       return "ModInfo[" + this.modId + " " + this.version + "]";
+   }
+
+   private record Table(Map<String, Object> values) implements IConfigurable {
+      @Override
+      @SuppressWarnings("unchecked")
+      public <T> Optional<T> getConfigElement(String... key) {
+         return Optional.ofNullable((T)Toml.get(this.values, List.of(key)));
+      }
+
+      @Override
+      @SuppressWarnings("unchecked")
+      public List<? extends IConfigurable> getConfigList(String... key) {
+         return Toml.get(this.values, List.of(key)) instanceof List<?> list
+            ? list.stream().filter(Map.class::isInstance).map(item -> new Table((Map<String, Object>)item)).toList()
+            : List.of();
+      }
    }
 }

@@ -645,6 +645,22 @@ public final class VanillaStatics {
       return net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(listener, type);
    }
 
+   private static final ThreadLocal<Boolean> POWERED_RAIL = new ThreadLocal<>();
+
+   /** O segundo argumento do construtor do PoweredRailBlock no NeoForge: vai ate ao RailMixins$Powered por aqui. */
+   public static net.minecraft.world.level.block.state.BlockBehaviour.Properties poweredRail(
+      net.minecraft.world.level.block.state.BlockBehaviour.Properties properties, boolean powered
+   ) {
+      POWERED_RAIL.set(powered);
+      return properties;
+   }
+
+   public static boolean takePoweredRail() {
+      boolean powered = Boolean.TRUE.equals(POWERED_RAIL.get());
+      POWERED_RAIL.remove();
+      return powered;
+   }
+
    public static java.util.Set<net.minecraft.world.level.block.Block> blockSet(net.minecraft.world.level.block.Block[] blocks) {
       return java.util.Set.of(blocks);
    }

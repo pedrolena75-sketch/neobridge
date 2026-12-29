@@ -8,7 +8,6 @@ package net.neoforged.fml.loading.moddiscovery;
 
 import dev.neobridge.loader.LoadedJar;
 import java.util.List;
-import java.util.Objects;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModFileInfo;
@@ -30,9 +29,9 @@ public class ModFileInfo implements IModFileInfo {
          .scanned()
          .mods()
          .stream()
-         .map(m -> ModList.get().getModContainerById(m.modId()).orElse(null))
-         .filter(Objects::nonNull)
-         .map(c -> ((ModContainer)c).getModInfo())
+         // as flags dos mods leem-se antes de haver contentores (FeatureFlagLoader)
+         .map(m -> ModList.get().getModContainerById(m.modId()).map(ModContainer::getModInfo)
+            .orElseGet(() -> new ModInfo(m.modId(), m.displayName(), m.description(), m.version())))
          .toList();
    }
 

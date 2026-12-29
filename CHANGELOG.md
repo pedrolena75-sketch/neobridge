@@ -52,6 +52,11 @@
 - Bambu, trepadeiras, chorus, cogumelos e fungos gigantes perguntam aos mods antes de crescer.
 - Um attachment com dados que nao se conseguem gravar ja nao estraga o resto, e as copias ao morrer e ao voltar do End seguem as regras do NeoForge.
 - Os separadores do criativo ficam pela ordem que os mods pedem, e os que pedem barra de procura tem-na (Oh The Biomes We've Gone).
+- Os carris dos mods contam: a forma que o carril diz ao carrinho (getRailDirection), os eletricos e os ativadores proprios, nos carrinhos antigos e nos novos.
+- As flags de funcionalidades dos mods (featureFlags no neoforge.mods.toml) existem, ficam gravadas no mundo e chegam ao cliente.
+- Um tipo novo de livro de receitas guarda se esta aberto e filtrado, e as abas de procura dos mods estao sempre a vista.
+- Os mods podem ler o seu proprio neoforge.mods.toml (getConfig, propriedades, logotipo, pagina). Vinha tudo vazio.
+- O isRemotePresent dos canais do Forge diz a verdade. Respondia sempre que sim.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

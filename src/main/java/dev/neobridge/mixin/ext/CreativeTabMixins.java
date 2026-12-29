@@ -1,5 +1,6 @@
 package dev.neobridge.mixin.ext;
 
+import net.minecraft.resources.ResourceLocation;
 import dev.neobridge.NeoModManager;
 import dev.neobridge.ext.TabOptions;
 import java.util.ArrayList;
@@ -35,6 +36,9 @@ public final class CreativeTabMixins {
       @Shadow
       @Final
       private CreativeModeTab.Type type;
+      @Shadow
+      public abstract boolean canScroll();
+
       @Unique
       private TabOptions neobridge$options = new TabOptions();
 
@@ -66,6 +70,18 @@ public final class CreativeTabMixins {
 
       public int getLabelColor() {
          return this.neobridge$options.labelColor;
+      }
+
+      public ResourceLocation getTabsImage() {
+         return this.neobridge$options.tabsImage;
+      }
+
+      public ResourceLocation getScrollerSprite() {
+         if (this.neobridge$options.scroller != null) {
+            return this.neobridge$options.scroller;
+         }
+
+         return ResourceLocation.withDefaultNamespace(this.canScroll() ? "container/creative_inventory/scroller" : "container/creative_inventory/scroller_disabled");
       }
 
       public int getSlotColor() {

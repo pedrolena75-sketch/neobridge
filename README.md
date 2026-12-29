@@ -63,9 +63,7 @@ models, item transforms, creative tabs, key bindings, screens and resource packs
 
 ### Known limits
 
-- Forge networking (`SimpleChannel`, `EventNetworkChannel`) works, but `isRemotePresent` always
-  says yes.
-- Custom feature flags load but have no effect yet.
+- Custom feature flags work, up to 60 across all mods.
 - `MissingMappingsEvent` and data generation never run.
 - Capabilities attached to item stacks are not saved (entities and block entities are).
 - Worlds saved by NeoForge keep the data mods attach to players, entities, blocks, chunks and dimensions. It is one-way: going back to NeoForge loses it, so keep a copy.
@@ -140,9 +138,7 @@ ecrãs e resource packs.
 
 ### Limites conhecidos
 
-- A rede do Forge (`SimpleChannel`, `EventNetworkChannel`) funciona, mas o `isRemotePresent` responde
-  sempre que sim.
-- As flags de funcionalidades próprias carregam mas ainda não têm efeito.
+- As flags de funcionalidades próprias funcionam, até 60 no total dos mods.
 - O `MissingMappingsEvent` e a geração de dados nunca correm.
 - As capabilities penduradas em ItemStack não se guardam (as das entidades e dos block entity
   guardam-se).
