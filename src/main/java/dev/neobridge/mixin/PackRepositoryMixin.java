@@ -28,7 +28,6 @@ public abstract class PackRepositoryMixin {
    )
    private void neobridge$addNeoModPacks(RepositorySource[] repositorySources, CallbackInfo ci) {
       Set<RepositorySource> withNeoMods = new LinkedHashSet<>(this.sources);
-      withNeoMods.add(new NeoModPackSource());
       // AddPackFindersEvent: o tipo do repositorio e deduzido das fontes vanilla (dados do servidor ou recursos do cliente)
       PackType type = null;
       for (RepositorySource source : repositorySources) {
@@ -37,6 +36,7 @@ public abstract class PackRepositoryMixin {
          }
       }
 
+      withNeoMods.add(new NeoModPackSource(type == null ? PackType.SERVER_DATA : type));
       if (type != null && dev.neobridge.NeoModManager.hasMods()) {
          net.neoforged.fml.ModLoader.postEvent(new net.neoforged.neoforge.event.AddPackFindersEvent(type, withNeoMods::add));
       }

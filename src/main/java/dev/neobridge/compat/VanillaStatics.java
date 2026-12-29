@@ -143,13 +143,12 @@ public final class VanillaStatics {
    }
 
    public static int itemLifespan(Object itemEntity) {
-      return 6000;
+      return itemEntity instanceof dev.neobridge.ext.ItemLife item ? item.neobridge$lifespan() : 6000;
    }
 
-   /** lifespan maior que o padrao: o item deixa de expirar. */
    public static void setItemLifespan(Object itemEntity, int lifespan) {
-      if (lifespan > 6000 && itemEntity instanceof net.minecraft.world.entity.item.ItemEntity item) {
-         item.setUnlimitedLifetime();
+      if (itemEntity instanceof dev.neobridge.ext.ItemLife item) {
+         item.neobridge$lifespan(lifespan);
       }
    }
 

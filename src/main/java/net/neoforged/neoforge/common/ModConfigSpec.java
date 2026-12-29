@@ -110,7 +110,10 @@ public class ModConfigSpec implements IConfigSpec {
       for (ModConfigSpec.ConfigValue<?> v : this.values) {
          Object raw = config.get(v.getPath());
          if (raw == null || !v.neobridge$load(raw)) {
-            config.set(v.getPath(), v.getDefault() instanceof Enum<?> e ? e.name() : v.getDefault());
+            Object fallback = v.getDefault() instanceof Enum<?> e ? e.name() : v.getDefault();
+            Object right = raw == null || v.range == null ? fallback : v.range.correct(raw, fallback);
+            config.set(v.getPath(), right);
+            v.neobridge$load(right); // senao, ao reler, ficava o valor de antes
             if (v.neobridge$comment() != null) {
                config.setComment(v.getPath(), v.neobridge$comment());
             }
@@ -867,7 +870,8 @@ public class ModConfigSpec implements IConfigSpec {
       }
 
       public Object correct(Object raw) {
-         return this.test(raw) ? raw : this.getDefault();
+         // fora do limite fica no limite mais perto, como no NeoForge; o que nem e do tipo certo volta ao de origem
+         return this.test(raw) ? raw : this.value.range == null ? this.getDefault() : this.value.range.correct(raw, this.getDefault());
       }
    }
 
@@ -947,7 +951,16 @@ public class ModConfigSpec implements IConfigSpec {
       }
 
       public Object correct(Object value, Object def) {
-         return this.test(value) ? value : def;
+         if (value instanceof Number n && this.min instanceof Number low && this.max instanceof Number high) {
+            return n.doubleValue() < low.doubleValue() ? this.min : n.doubleValue() > high.doubleValue() ? this.max : value;
+         }
+
+         if (!this.clazz.isInstance(value)) {
+            return def;
+         }
+
+         V c = this.clazz.cast(value);
+         return c.compareTo(this.min) < 0 ? this.min : c.compareTo(this.max) > 0 ? this.max : value;
       }
 
       @Override

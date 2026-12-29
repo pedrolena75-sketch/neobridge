@@ -42,7 +42,14 @@ public interface IClientFluidTypeExtensions {
                   BlockPos pos, BlockAndTintGetter world, com.mojang.blaze3d.vertex.VertexConsumer vertices, net.minecraft.world.level.block.state.BlockState block, FluidState state
                ) {
                   if (!extensions.renderFluid(state, world, pos, vertices, block)) {
-                     super.renderFluid(pos, world, vertices, block, state);
+                     // o jogo e o Fabric so usam o RGB da cor: a transparencia que o mod pediu perdia-se
+                     int alpha = this.getFluidColor(world, pos, state) >>> 24;
+                     super.renderFluid(pos, world, alpha == 255 ? vertices : new net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper(vertices) {
+                        @Override
+                        public com.mojang.blaze3d.vertex.VertexConsumer setColor(int r, int g, int b, int a) {
+                           return super.setColor(r, g, b, alpha);
+                        }
+                     }, block, state);
                   }
                }
             }

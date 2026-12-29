@@ -40,10 +40,11 @@ public final class FireBridge {
             // shortcut: le-se um valor so, sem mundo nem posicao, porque o registo do Fabric guarda um numero fixo por
             // bloco; um bloco cuja inflamabilidade mude com o sitio fica pelo valor de base. Para esses seria preciso
             // um mixin no FireBlock, e nenhum mod conhecido precisa disso.
+            // o "burn" do Fabric e a facilidade de pegar (igniteOdds) e o "spread" a de se consumir (burnOdds)
             int queima = ext.getFlammability(estado, (BlockGetter)null, (BlockPos)null, Direction.UP);
             int espalha = ext.getFireSpreadSpeed(estado, (BlockGetter)null, (BlockPos)null, Direction.UP);
             if (queima > 0 || espalha > 0) {
-               FlammableBlockRegistry.getDefaultInstance().add(block, queima, espalha);
+               FlammableBlockRegistry.getDefaultInstance().add(block, espalha, queima);
                postos++;
             }
          } catch (RuntimeException | LinkageError e) {

@@ -100,6 +100,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       }
 
       if (NeoModManager.hasMods()) {
+         FluidOverlays.install();
          // dentro do carregamento de recursos: um shader/modelo de um mod que falhe nao pode parar o jogo inteiro
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.RegisterShadersEvent.class);
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult.class);

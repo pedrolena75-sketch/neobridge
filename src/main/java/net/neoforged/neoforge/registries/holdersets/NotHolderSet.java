@@ -104,7 +104,7 @@ public class NotHolderSet<T> implements ICustomHolderSet<T> {
 
    /** Nao se escreve no JSON: vem do registo com que se esta a ler. */
    @SuppressWarnings("unchecked")
-   private static <T> MapCodec<HolderLookup.RegistryLookup<T>> lookupCodec(ResourceKey<? extends Registry<T>> key) {
+   static <T> MapCodec<HolderLookup.RegistryLookup<T>> lookupCodec(ResourceKey<? extends Registry<T>> key) {
       return ExtraCodecs.retrieveContext(
          ops -> ops instanceof RegistryOps<?> registryOps && registryOps.owner(key).orElse(null) instanceof HolderLookup.RegistryLookup<?> lookup
             ? DataResult.success((HolderLookup.RegistryLookup<T>)lookup)

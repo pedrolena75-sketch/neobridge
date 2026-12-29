@@ -26,6 +26,38 @@ abstract class PlayerContainerEventsMixin {
       NeoForge.EVENT_BUS.post(new PlayerContainerEvent.Open(self, self.containerMenu));
    }
 
+   /** Menus que pedem para o cliente nao fechar o anterior: o rato fica onde estava. */
+   @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+      method = "openMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;closeContainer()V"), require = 0
+   )
+   private void neobridge$keepScreen(
+      ServerPlayer self, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) MenuProvider provider
+   ) {
+      if (dev.neobridge.compat.Overrides.has(provider, "shouldTriggerClientSideContainerClosingOnOpen")
+         && !((net.neoforged.neoforge.client.extensions.IMenuProviderExtension)provider).shouldTriggerClientSideContainerClosingOnOpen()) {
+         self.doCloseContainer();
+      } else {
+         original.call(self);
+      }
+   }
+
+   /** Dados extra do menu, mesmo antes do pacote que o abre no cliente. */
+   @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+      method = "openMenu",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/MenuProvider;createMenu(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/inventory/AbstractContainerMenu;")
+   )
+   private net.minecraft.world.inventory.AbstractContainerMenu neobridge$menuData(
+      MenuProvider provider, int id, net.minecraft.world.entity.player.Inventory inventory, Player player,
+      com.llamalad7.mixinextras.injector.wrapoperation.Operation<net.minecraft.world.inventory.AbstractContainerMenu> original
+   ) {
+      net.minecraft.world.inventory.AbstractContainerMenu menu = original.call(provider, id, inventory, player);
+      if (menu != null) {
+         dev.neobridge.ext.MenuBridge.sendData((ServerPlayer)player, provider, menu);
+      }
+
+      return menu;
+   }
+
    @Inject(method = "openHorseInventory", at = @At("TAIL"))
    private void neobridge$openedHorse(AbstractHorse horse, Container container, CallbackInfo ci) {
       ServerPlayer self = (ServerPlayer)(Object)this;

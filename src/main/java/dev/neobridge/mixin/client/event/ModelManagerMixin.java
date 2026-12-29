@@ -24,6 +24,14 @@ public abstract class ModelManagerMixin {
       // no fio principal, antes de os chunks se refazerem: as camadas que os modelos dos blocos NeoForge pedem
       Map<ModelResourceLocation, BakedModel> models = state.modelBakery().getBakedTopLevelModels();
       dev.neobridge.client.ModelRenderTypes.apply(models);
+      // os modelos avulsos do NeoForge ("standalone") sao carregados pelo Fabric com a variante "fabric_resource": nos
+      // eventos os mods procuram-nos pelo nome deles (o Pipez ficava com null)
+      for (ModelResourceLocation location : java.util.List.copyOf(models.keySet())) {
+         if ("fabric_resource".equals(location.variant())) {
+            models.putIfAbsent(new ModelResourceLocation(location.id(), "standalone"), models.get(location));
+         }
+      }
+
       // os mods procuram as classes do NeoForge (o Mekanism da luz a cada vista do SeparateTransformsModel.Baked da
       // Meka-Tool): durante o evento veem o modelo sem o wrapper que um mod Fabric (ex.: Continuity) lhe pos
       Map<ModelResourceLocation, BakedModel> wrappers = neobridge$unwrap(models);
@@ -61,6 +69,6 @@ public abstract class ModelManagerMixin {
    /** Modelos "standalone" do NeoForge sao carregados pelo Fabric com a variante "fabric_resource". */
    @ModifyVariable(method = "getModel", at = @At("HEAD"), argsOnly = true)
    private ModelResourceLocation neobridge$standalone(ModelResourceLocation location) {
-      return "standalone".equals(location.variant()) ? new ModelResourceLocation(location.id(), "fabric_resource") : location;
+      return "standalone".equals(location.variant()) && !this.bakedRegistry.containsKey(location) ? new ModelResourceLocation(location.id(), "fabric_resource") : location;
    }
 }

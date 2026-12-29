@@ -109,33 +109,7 @@ public final class JarPatcher {
       KEY_MAPPING_REDIRECTS,
       Map.of(
          new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab", "builder", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "builder", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target(
-            "net/minecraft/world/item/CreativeModeTab$Builder",
-            "withTabsBefore",
-            "([Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/item/CreativeModeTab$Builder;"
-         ),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withTabsBefore", null),
-         new JarPatcher.Target(
-            "net/minecraft/world/item/CreativeModeTab$Builder",
-            "withTabsAfter",
-            "([Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/item/CreativeModeTab$Builder;"
-         ),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withTabsAfter", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withSearchBar", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withSearchBar", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withSearchBar", "(I)Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withSearchBar", null),
-         new JarPatcher.Target(
-            "net/minecraft/world/item/CreativeModeTab$Builder",
-            "withBackgroundLocation",
-            "(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/world/item/CreativeModeTab$Builder;"
-         ),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withBackgroundLocation", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withLabelColor", "(I)Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withLabelColor", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withSlotColor", "(I)Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withSlotColor", null)
+         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "builder", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;")
       ),
       vanillaExtensions()
    );

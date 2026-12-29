@@ -1,3 +1,25 @@
+## 0.7.25
+
+Corrigido (dados dos mods):
+- Etiquetas com "remove" (Mekanism, ProjectE, Create): o que o mod mandava tirar ficava la.
+- Conjuntos {"type": "neoforge:any/and/or/not"} nos datapacks passam a ser lidos.
+- O aviso de "mundo experimental" ja nao aparece por causa de mods que trazem dados proprios.
+- Pastas a mais do pack.mcmeta (overlays) e receitas sem forma com mais de 9 ingredientes.
+- Config com um numero fora do limite fica no limite mais perto, e um valor estragado ao reler ja nao deixa o antigo.
+
+Corrigido (o que se ve e ouve):
+- A ferramenta ja nao "salta" na mao cada vez que a energia muda.
+- Separadores do criativo pela ordem que o mod pediu, com barra de procura, cor do titulo e fundo proprios.
+- Fluidos de mods meio transparentes deixam de sair opacos; a agua atras de blocos de vidro dos mods.
+- Modelos avulsos que chegavam vazios aos mods (Pipez), cor da casa apontada nos menus, cor do feixe do farol.
+- Som e escorregar que dependem do sitio do bloco (Create).
+
+Corrigido (mundo):
+- Carris que nao sobem (Cart Assembler do Create) ao pe de um degrau podiam parar o jogo.
+- Carris que dizem a sua direcao, molduras de portal e terra de plantar dos mods.
+- O fogo pegava e consumia ao contrario: os dois numeros estavam trocados.
+- Itens que duram menos ou mais tempo no chao; o evento de um liquido fazer pedra (ProjectE); dados que o proprio menu manda ao ecra.
+
 ## 0.7.24 - Ecra de configuracao, o resto da UI, e configs que perdiam o que o jogador escolheu
 
 O ecra de configuracao dos mods:

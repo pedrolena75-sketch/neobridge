@@ -113,6 +113,7 @@ public final class NeoBridgeInit implements ModInitializer {
       fluidIngredient("difference", net.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient.TYPE);
       fluidIngredient("intersection", net.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient.TYPE);
       register(NeoForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS, "add_table", net.neoforged.neoforge.common.loot.AddTableLootModifier.CODEC);
+      register(NeoForgeRegistries.HOLDER_SET_TYPES, "any", net.neoforged.neoforge.registries.holdersets.AnyHolderSet.TYPE);
       register(NeoForgeRegistries.HOLDER_SET_TYPES, "and", net.neoforged.neoforge.registries.holdersets.AndHolderSet.TYPE);
       register(NeoForgeRegistries.HOLDER_SET_TYPES, "or", net.neoforged.neoforge.registries.holdersets.OrHolderSet.TYPE);
       register(NeoForgeRegistries.HOLDER_SET_TYPES, "not", net.neoforged.neoforge.registries.holdersets.NotHolderSet.TYPE);
