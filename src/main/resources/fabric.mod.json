@@ -5,7 +5,7 @@
   "name": "NeoBridge",
   "description": "Carrega mods NeoForge e Forge no Fabric (na pasta mods, junto dos mods Fabric, ou em neoforge-mods e forge-mods), traduzindo as APIs deles para Fabric.",
   "authors": ["NeoBridge contributors"],
-  "license": "MIT",
+  "license": ["MIT", "LGPL-2.1-only"],
   "icon": "assets/neobridge/icon.png",
   "environment": "*",
   "entrypoints": {

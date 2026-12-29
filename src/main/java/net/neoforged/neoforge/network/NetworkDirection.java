@@ -1,3 +1,8 @@
+/*
+ * Part of the NeoForge / Minecraft Forge API, reimplemented for Fabric by the NeoBridge contributors (2026).
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.network;
 
 /** Os sentidos que o Forge distingue. Aqui so servem para responder a quem pergunta: a rede do Fabric ja sabe o seu. */

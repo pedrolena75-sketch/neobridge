@@ -176,4 +176,8 @@ The jar lands in `build/libs/`. Needs a JDK 21.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+NeoBridge's own code is MIT: see [LICENSE](LICENSE). The NeoForge and Minecraft Forge code it carries (`net/neoforged/`)
+stays under the LGPL-2.1-only of its authors, and the bundled libraries keep their own licenses: see [NOTICE.md](NOTICE.md).
+
+O código próprio do NeoBridge é MIT. O código do NeoForge e do Minecraft Forge que ele leva (`net/neoforged/`) continua
+com a licença LGPL-2.1-only dos seus autores, e as bibliotecas embutidas mantêm as delas: ver [NOTICE.md](NOTICE.md).

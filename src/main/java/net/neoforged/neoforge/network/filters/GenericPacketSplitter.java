@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ * Modified by the NeoBridge contributors (2026) to run on Fabric.
+ */
+
 package net.neoforged.neoforge.network.filters;
 
 public class GenericPacketSplitter extends io.netty.handler.codec.MessageToMessageEncoder<net.minecraft.network.protocol.Packet<?>> implements net.neoforged.neoforge.network.filters.DynamicChannelHandler {

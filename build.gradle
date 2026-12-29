@@ -80,7 +80,24 @@ jar {
     from(tasks.shimJar.archiveFile) {
         into 'META-INF/neobridge'
     }
+    from('NOTICE.md') {
+        into 'META-INF'
+    }
+    from('licenses') {
+        into 'META-INF/licenses'
+    }
 }
+
+// A LGPL pede que as fontes acompanhem o jar: publicar este zip ao lado dele
+tasks.register('sourcesZip', Zip) {
+    archiveBaseName = project.archives_name
+    archiveClassifier = 'sources'
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    from(projectDir) {
+        include 'src/**', 'gradle/**', 'licenses/**', 'gradlew*', '*.gradle', 'gradle.properties', '*.md', 'LICENSE'
+    }
+}
+build.dependsOn tasks.sourcesZip
 
 // No jar final as classes net.neoforged do NeoBridge passam para dev.neobridge.nf.net.neoforged. Mods Fabric trazem
 // classes com os nomes verdadeiros do NeoForge (Forge Config API Port, a biblioteca de eventos, CreativeCore) e as duas

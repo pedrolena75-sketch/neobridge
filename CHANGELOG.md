@@ -1,6 +1,7 @@
 ## 0.7.21+1.21.4 — O NeoBridge passa para o Minecraft 1.21.4
 
 - Este ramo e so para o Minecraft 1.21.4. O 1.21.1 continua no ramo main.
+- Licencas em ordem: o codigo do NeoForge e do Forge que vai no jar esta identificado como LGPL-2.1, com os autores, os textos das licencas e um zip com as fontes. O codigo proprio do NeoBridge continua MIT.
 - Experimentado num servidor dedicado com 20 mods Forge e NeoForge verdadeiros ligados ao mesmo tempo (Biomes O' Plenty, Waystones, Jade, JEI, Iron Chest, JourneyMap, Xaero's Minimap, GeckoLib, TerraBlender, Collective e outros), sem erros no log.
 - A API que o NeoForge 21.4 mudou foi refeita: modelos de item, ouvintes de recarga, receitas enviadas ao cliente, dicas dos itens, armaduras.
 - Um jar para varios carregadores posto em neoforge-mods/ ou forge-mods/ carrega como mod dessa pasta. Antes era mandado para a mods/ so por trazer um fabric.mod.json, e ha mods (JourneyMap) que so o trazem para avisar que se enganaram no carregador.

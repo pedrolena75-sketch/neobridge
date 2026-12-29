@@ -133,3 +133,9 @@ Os mods que nao consegue carregar nunca desaparecem em silencio. O NeoBridge lis
 - **Falta um mod dentro do jogo.** Procura o nome do ficheiro no log. O NeoBridge escreve porque e que o deixou de fora.
 - **Mudaste os mods e algo esta estranho.** Apaga a pasta `.neobridge/` e abre o jogo outra vez para refazer a cache.
 - **Reportar um problema.** Junta o `logs/latest.log` e a lista dos ficheiros que tens em `mods/`, `neoforge-mods/` e `forge-mods/`.
+
+## License / Licenca
+
+NeoBridge's own code is MIT. It carries code from NeoForge and Minecraft Forge under the LGPL-2.1; the full source is in the `-sources.zip` published with each version. Not affiliated with NeoForged or Minecraft Forge.
+
+O codigo proprio do NeoBridge e MIT. Leva codigo do NeoForge e do Minecraft Forge com licenca LGPL-2.1; as fontes completas estao no `-sources.zip` publicado com cada versao. Sem ligacao ao NeoForged nem ao Minecraft Forge.
