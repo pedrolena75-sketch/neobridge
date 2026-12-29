@@ -283,6 +283,49 @@ public final class NeoBridgeClient implements ClientModInitializer {
             return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neoforge", "block/milk_flowing");
          }
       }, milk));
+      // agua e lava: ha fluidos de mods que usam estes tipos (a agua falsa do SecurityCraft)
+      event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+         @Override
+         public net.minecraft.resources.ResourceLocation getStillTexture() {
+            return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_still");
+         }
+
+         @Override
+         public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+            return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_flow");
+         }
+
+         @Override
+         public net.minecraft.resources.ResourceLocation getOverlayTexture() {
+            return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_overlay");
+         }
+
+         @Override
+         public net.minecraft.resources.ResourceLocation getRenderOverlayTexture(Minecraft mc) {
+            return net.minecraft.resources.ResourceLocation.withDefaultNamespace("textures/misc/underwater.png");
+         }
+
+         @Override
+         public int getTintColor() {
+            return 0xFF3F76E4;
+         }
+
+         @Override
+         public int getTintColor(net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos) {
+            return net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(getter, pos) | 0xFF000000;
+         }
+      }, net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value());
+      event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+         @Override
+         public net.minecraft.resources.ResourceLocation getStillTexture() {
+            return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/lava_still");
+         }
+
+         @Override
+         public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+            return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/lava_flow");
+         }
+      }, net.neoforged.neoforge.common.NeoForgeMod.LAVA_TYPE.value());
       // por mod: um mod que falhe aqui (o Orespawn com itens por registar) fica desativado em vez de parar o jogo
       NeoModManager.postToAll(c -> event, "registrar extensoes do cliente");
       for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {

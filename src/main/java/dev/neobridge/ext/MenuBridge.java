@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -18,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.client.extensions.IMenuProviderExtension;
 import net.neoforged.neoforge.network.IContainerFactory;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,6 +28,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class MenuBridge {
    private static byte[] pending;
+   /** So no fio do servidor, entre o openMenu e o sendData. */
+   @Nullable
+   private static Consumer<RegistryFriendlyByteBuf> extraData;
 
    private MenuBridge() {
    }
@@ -62,39 +65,37 @@ public final class MenuBridge {
       return new MenuType<>(factory, FeatureFlags.VANILLA_SET);
    }
 
-   public static OptionalInt openMenu(Player player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
+   public static OptionalInt openMenu(Player player, @Nullable MenuProvider provider, @Nullable Consumer<RegistryFriendlyByteBuf> extraDataWriter) {
       if (!(player instanceof ServerPlayer serverPlayer)) {
          return OptionalInt.empty();
       }
 
-      return serverPlayer.openMenu(new MenuProvider() {
-         @Override
-         public Component getDisplayName() {
-            return provider.getDisplayName();
+      extraData = extraDataWriter;
+      try {
+         return serverPlayer.openMenu(provider);
+      } finally {
+         extraData = null;
+      }
+   }
+
+   /** Do ServerPlayer.openMenu, com o menu ja criado: os dados do proprio MenuProvider e depois os de quem o abriu. */
+   public static void sendData(ServerPlayer player, MenuProvider provider, AbstractContainerMenu menu) {
+      Consumer<RegistryFriendlyByteBuf> writer = extraData;
+      extraData = null;
+      RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess());
+      try {
+         ((IMenuProviderExtension)provider).writeClientSideData(menu, buf);
+         if (writer != null) {
+            writer.accept(buf);
          }
 
-         @Override
-         public AbstractContainerMenu createMenu(int id, Inventory inventory, Player p) {
-            AbstractContainerMenu menu = provider.createMenu(id, inventory, p);
-            if (menu != null) {
-               RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), serverPlayer.registryAccess());
-               try {
-                  extraDataWriter.accept(buf);
-                  byte[] bytes = new byte[buf.readableBytes()];
-                  buf.readBytes(bytes);
-                  ServerPlayNetworking.send(serverPlayer, new MenuData(bytes));
-               } finally {
-                  buf.release();
-               }
-            }
-
-            return menu;
+         if (buf.isReadable()) {
+            byte[] bytes = new byte[buf.readableBytes()];
+            buf.readBytes(bytes);
+            ServerPlayNetworking.send(player, new MenuData(bytes));
          }
-
-         @Override
-         public boolean shouldCloseCurrentScreen() {
-            return provider.shouldCloseCurrentScreen();
-         }
-      });
+      } finally {
+         buf.release();
+      }
    }
 }

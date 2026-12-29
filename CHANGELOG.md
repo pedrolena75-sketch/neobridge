@@ -34,6 +34,10 @@
   - O feixe do farol, o ceu, as nuvens e a chuva dos mods, os simbolos no mapa, os icones de efeitos, a altura das barras do ecra e o nome do item na mao seguem o que o mod pede.
   - Os mods que precisam de stencil no ecra principal passam a te-lo.
   - Com a camara noutra entidade (cameras de vigilancia) o jogador ve-se a si proprio.
+  - Abrir um mundo com mods ja nao mostra sempre o aviso de "definicoes experimentais". Os dados de cada mod passam a ter o nome que o jogo espera.
+  - Os menus que levam os dados pelo proprio bloco (writeClientSideData) abrem. O do Block Pocket Manager do SecurityCraft expulsava o jogador do mundo.
+  - Um bloco de um mod feito a partir de um bloco do jogo (a mina Creaking Heart do SecurityCraft) ja nao rebenta por o tipo ser outro.
+  - Os liquidos de mods que usam o tipo da agua ou da lava dao as texturas e a cor certas.
   - Por baixo dos itens do jogo aparece "Minecraft" e nao "minecraft", e as dicas mostram os atributos que o item define em codigo.
 - O leite como liquido existe quando um mod o pede.
 - O fogo pegava e queimava com os dois valores trocados nos blocos dos mods.

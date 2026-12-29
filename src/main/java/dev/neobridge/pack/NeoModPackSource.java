@@ -39,7 +39,9 @@ public final class NeoModPackSource implements RepositorySource {
 
             try {
                PackLocationInfo location = new PackLocationInfo(
-                  "neobridge/" + info.modId(), Component.literal(info.displayName()), PackSource.BUILT_IN, Optional.empty()
+                  "neobridge/" + info.modId(), Component.literal(info.displayName()), PackSource.BUILT_IN,
+                  // sem isto o jogo da os dados do mod por experimentais e avisa cada vez que se abre o mundo
+                  Optional.of(new net.minecraft.server.packs.repository.KnownPack("neoforge", "mod/" + info.modId(), info.version()))
                );
                Metadata metadata = new Metadata(
                   Component.literal(info.displayName() + " (NeoForge)"), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of()

@@ -1,12 +1,13 @@
 package dev.neobridge.mixin.ext;
 
-import java.util.function.Predicate;
-import net.minecraft.core.BlockPos.MutableBlockPos;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.neobridge.ext.MenuBridge;
 import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -29,8 +30,10 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.creaking.Creaking;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.BedBlock;
@@ -244,6 +247,17 @@ public final class EntityHookMixins {
          if (!forced && !(state.getBlock() instanceof BedBlock) && !(state.getBlock() instanceof RespawnAnchorBlock)) {
             cir.setReturnValue(((IBlockStateExtension)state).getRespawnPosition(EntityType.PLAYER, level, pos, angle));
          }
+      }
+
+      /** Dados extra do menu, mesmo antes do pacote que o abre no cliente. */
+      @WrapOperation(method = "openMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/MenuProvider;createMenu(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/inventory/AbstractContainerMenu;"))
+      private AbstractContainerMenu neobridge$menuData(MenuProvider provider, int id, Inventory inventory, Player player, Operation<AbstractContainerMenu> original) {
+         AbstractContainerMenu menu = original.call(provider, id, inventory, player);
+         if (menu != null) {
+            MenuBridge.sendData((ServerPlayer)player, provider, menu);
+         }
+
+         return menu;
       }
 
       /** Menus que pedem para o cliente nao fechar o anterior: o rato fica onde estava. */
