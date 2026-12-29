@@ -188,7 +188,7 @@ public final class ModelExt {
    ) {
       // a mesma regra do tesselateBlock do NeoForge
       TriState modelAo = useAmbientOcclusion(model, state, data, renderType);
-      boolean ao = Minecraft.useAmbientOcclusion() && (modelAo == TriState.TRUE || modelAo == TriState.DEFAULT && state.getLightEmission() == 0);
+      boolean ao = Minecraft.useAmbientOcclusion() && (modelAo == TriState.TRUE || modelAo == TriState.DEFAULT && ((net.neoforged.neoforge.common.extensions.IBlockStateExtension)state).getLightEmission(level, pos) == 0);
       MethodHandle prepare = PREPARE_LAYER.get(consumer.getClass());
       if (prepare != null) {
          try {

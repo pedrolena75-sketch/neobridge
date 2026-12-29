@@ -40,6 +40,11 @@ public class RecipePriorityManager extends SimplePreparableReloadListener<Object
 
     @Override
     protected Object2IntMap<ResourceKey<Recipe<?>>> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        return neobridge$load(resourceManager);
+    }
+
+    /** O NeoBridge chama isto do proprio RecipeManager (RecipePriorityMixins). */
+    public static Object2IntMap<ResourceKey<Recipe<?>>> neobridge$load(ResourceManager resourceManager) {
         Object2IntMap<ResourceKey<Recipe<?>>> map = new Object2IntOpenHashMap<>();
         ResourceLocation resourceLocation = ResourceLocation.fromNamespaceAndPath("neoforge", "recipe_priorities.json");
         //read in all data files from neoforge:recipe_priorities in order to do layering
@@ -64,7 +69,6 @@ public class RecipePriorityManager extends SimplePreparableReloadListener<Object
     @Override
     protected void apply(Object2IntMap<ResourceKey<Recipe<?>>> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         this.recipePriorities = map;
-        // shortcut: o RecipeManager da vanilla nao ordena por prioridade; ligar quando um mod precisar
         LOGGER.info("Loaded {} recipe priority overrides", this.recipePriorities.size());
     }
 

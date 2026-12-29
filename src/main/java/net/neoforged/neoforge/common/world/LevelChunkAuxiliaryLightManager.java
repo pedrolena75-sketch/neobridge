@@ -5,7 +5,8 @@
 
 package net.neoforged.neoforge.common.world;
 
-import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,10 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.game.ClientboundBundlePacket;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.lighting.LightEngine;
@@ -83,9 +80,11 @@ public final class LevelChunkAuxiliaryLightManager implements AuxiliaryLightMana
         }
     }
 
-    public Packet<?> sendLightDataTo(ClientboundLevelChunkWithLightPacket chunkPacket) {
-        return new ClientboundBundlePacket(List.of(chunkPacket, new ClientboundCustomPayloadPacket(
-                new AuxiliaryLightDataPayload(owner.getPos(), Map.copyOf(lights)))));
+    /** O NeoForge manda isto num molho com o pacote do chunk; aqui vai logo a seguir, e so se houver luzes. */
+    public void neobridge$sendTo(ServerPlayer player) {
+        if (!lights.isEmpty() && ServerPlayNetworking.canSend(player, AuxiliaryLightDataPayload.TYPE)) {
+            ServerPlayNetworking.send(player, new AuxiliaryLightDataPayload(owner.getPos(), Map.copyOf(lights)));
+        }
     }
 
     public void handleLightDataSync(Map<BlockPos, Byte> lights) {

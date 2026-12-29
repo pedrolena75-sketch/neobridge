@@ -191,6 +191,18 @@ public final class NeoBridgeClient implements ClientModInitializer {
       ClientPlayNetworking.registerGlobalReceiver(
          net.neoforged.neoforge.network.payload.AdvancedAddEntityPayload.TYPE, (payload, context) -> receiveSpawnData(payload, context.client())
       );
+      ClientPlayNetworking.registerGlobalReceiver(net.neoforged.neoforge.network.payload.AuxiliaryLightDataPayload.TYPE, (payload, context) -> {
+         if (((net.neoforged.neoforge.common.extensions.IBlockGetterExtension)context.player().level()).getAuxLightManager(payload.pos())
+            instanceof net.neoforged.neoforge.common.world.LevelChunkAuxiliaryLightManager lights) {
+            lights.handleLightDataSync(payload.entries());
+         }
+      });
+      ClientPlayNetworking.registerGlobalReceiver(net.neoforged.neoforge.network.payload.ClientboundCustomSetTimePayload.TYPE, (payload, context) -> {
+         context.client().level.setTimeFromServer(payload.gameTime(), payload.dayTime(), payload.gameRule());
+         dev.neobridge.ext.DayTimeSpeed speed = dev.neobridge.ext.DayTimeSpeed.of(context.client().level);
+         speed.fraction = payload.dayTimeFraction();
+         speed.perTick = payload.dayTimePerTick();
+      });
       ClientPlayNetworking.registerGlobalReceiver(dev.neobridge.ext.MenuBridge.MenuData.TYPE, (payload, context) -> dev.neobridge.ext.MenuBridge.receive(payload.data()));
       if (NeoModManager.hasMods() || !dev.neobridge.loader.NeoBridgeLoader.leftOut().isEmpty()) {
          ModMenuBridge.install();

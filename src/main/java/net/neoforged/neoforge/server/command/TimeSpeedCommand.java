@@ -6,28 +6,78 @@
 
 package net.neoforged.neoforge.server.command;
 
+import dev.neobridge.ext.DayTimeSpeed;
+import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameRules.BooleanValue;
+
 class TimeSpeedCommand {
-   TimeSpeedCommand() {
-   }
-   static com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?> register() {
-      return (com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?>)dev.neobridge.runtime.LateLink.stub(com.mojang.brigadier.builder.ArgumentBuilder.class, null, TimeSpeedCommand.class, "net/neoforged/neoforge/server/command/TimeSpeedCommand", "register");
-   }
-   private static int query(net.minecraft.commands.CommandSourceStack p0) {
-      return 0;
-   }
-   private static net.minecraft.network.chat.Component levelName(net.minecraft.commands.CommandSourceStack p0) {
-      return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, null, TimeSpeedCommand.class, "net/neoforged/neoforge/server/command/TimeSpeedCommand", "levelName");
-   }
-   private static float minutes(float p0) {
-      return 0.0F;
-   }
-   private static int setSpeed(net.minecraft.commands.CommandSourceStack p0, float p1) {
-      return 0;
-   }
-   private static int setDaylength(net.minecraft.commands.CommandSourceStack p0, int p1) {
-      return 0;
-   }
-   private static int setDefault(net.minecraft.commands.CommandSourceStack p0) {
-      return 0;
-   }
+    static ArgumentBuilder<CommandSourceStack, ?> register() {
+        return Commands.literal("day")
+                .then(Commands.literal("speed")
+                        .then(Commands.literal("set").requires(cs -> cs.hasPermission(Commands.LEVEL_GAMEMASTERS)) // same as /gamerule
+                                .then(Commands.literal("default").executes(context -> setDefault(context.getSource())))
+                                .then(Commands.literal("realtime").executes(context -> setDaylength(context.getSource(), 1440)))
+                                .then(Commands.argument("speed", FloatArgumentType.floatArg(0f, 1000f)).executes(context -> setSpeed(context.getSource(), FloatArgumentType.getFloat(context, "speed")))))
+                        .executes(context -> query(context.getSource())))
+                .then(Commands.literal("length")
+                        .then(Commands.literal("set").requires(cs -> cs.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .then(Commands.literal("default").executes(context -> setDefault(context.getSource())))
+                                .then(Commands.literal("realtime").executes(context -> setDaylength(context.getSource(), 1440)))
+                                .then(Commands.argument("minutes", IntegerArgumentType.integer(1, 1440)).executes(context -> setDaylength(context.getSource(), IntegerArgumentType.getInteger(context, "minutes")))))
+                        .executes(context -> query(context.getSource())))
+                .executes(context -> query(context.getSource()));
+    }
+
+    private static int query(CommandSourceStack source) {
+        final float speed = DayTimeSpeed.of(source.getLevel()).perTick;
+        if (speed < 0) {
+            source.sendSuccess(() -> CommandUtils.makeTranslatableWithFallback("commands.neoforge.timespeed.query.default", levelName(source)), true);
+        } else {
+            source.sendSuccess(() -> CommandUtils.makeTranslatableWithFallback("commands.neoforge.timespeed.query", levelName(source), speed, minutes(speed)), true);
+        }
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static Component levelName(CommandSourceStack source) {
+        return ((net.neoforged.neoforge.common.extensions.ILevelExtension) source.getLevel()).getDescription();
+    }
+
+    private static float minutes(final float speed) {
+        return (int) (200f / speed) / 10f;
+    }
+
+    private static int setSpeed(CommandSourceStack source, float speed) {
+        final BooleanValue rule = source.getLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT);
+        if (!rule.get() && speed > 0) {
+            rule.set(true, null);
+            source.sendSuccess(() -> CommandUtils.makeTranslatableWithFallback("commands.gamerule.set", GameRules.RULE_DAYLIGHT.getId(), rule.toString()), true);
+        } else if (rule.get() && speed == 0) {
+            rule.set(false, null);
+            source.sendSuccess(() -> CommandUtils.makeTranslatableWithFallback("commands.gamerule.set", GameRules.RULE_DAYLIGHT.getId(), rule.toString()), true);
+            return Command.SINGLE_SUCCESS;
+        }
+        DayTimeSpeed.set(source.getLevel(), speed);
+        source.sendSuccess(() -> CommandUtils.makeTranslatableWithFallback("commands.neoforge.timespeed.set", levelName(source), speed, minutes(speed)), true);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int setDaylength(CommandSourceStack source, int minutes) {
+        if (minutes == 20) {
+            return setDefault(source);
+        }
+        return setSpeed(source, 20f / minutes);
+    }
+
+    private static int setDefault(CommandSourceStack source) {
+        DayTimeSpeed.set(source.getLevel(), -1f);
+        source.sendSuccess(() -> CommandUtils.makeTranslatableWithFallback("commands.neoforge.timespeed.set.default", levelName(source)), true);
+        return Command.SINGLE_SUCCESS;
+    }
 }

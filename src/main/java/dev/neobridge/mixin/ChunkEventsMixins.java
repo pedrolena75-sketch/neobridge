@@ -1,5 +1,11 @@
 package dev.neobridge.mixin;
 
+import net.neoforged.neoforge.common.world.LevelChunkAuxiliaryLightManager;
+import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
+import net.neoforged.neoforge.common.extensions.IBlockGetterExtension;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
 import dev.neobridge.attachment.NeoForgeWorldData;
 import dev.neobridge.event.BridgeEventBus;
 import dev.neobridge.ext.DadosDoChunk;
@@ -92,10 +98,20 @@ public final class ChunkEventsMixins {
          }
       }
 
+      @Unique
+      private static AuxiliaryLightManager neobridge$auxLight(LevelChunk chunk) {
+         return ((IBlockGetterExtension)chunk).getAuxLightManager(chunk.getPos());
+      }
+
       @Inject(method = "read", at = @At("RETURN"))
       private void neobridge$load(
          ServerLevel level, PoiManager poi, RegionStorageInfo info, ChunkPos pos, CallbackInfoReturnable<ProtoChunk> cir
       ) {
+         if (cir.getReturnValue() instanceof ImposterProtoChunk full && this.neobridge$tag() != null
+            && neobridge$auxLight(full.getWrapped()) instanceof LevelChunkAuxiliaryLightManager lights) {
+            lights.deserializeNBT(level.registryAccess(), this.neobridge$tag().getList(LevelChunkAuxiliaryLightManager.LIGHT_NBT_KEY, Tag.TAG_COMPOUND));
+         }
+
          BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
          if (bus.hasListeners(ChunkDataEvent.Load.class)) {
             ProtoChunk chunk = cir.getReturnValue();
@@ -109,6 +125,13 @@ public final class ChunkEventsMixins {
 
       @Inject(method = "write", at = @At("RETURN"))
       private void neobridge$save(CallbackInfoReturnable<CompoundTag> cir) {
+         if (this.neobridge$chunk() instanceof LevelChunk full && neobridge$auxLight(full) instanceof LevelChunkAuxiliaryLightManager lights) {
+            ListTag saved = lights.serializeNBT(this.neobridge$level().registryAccess());
+            if (saved != null) {
+               cir.getReturnValue().put(LevelChunkAuxiliaryLightManager.LIGHT_NBT_KEY, saved);
+            }
+         }
+
          BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
          if (bus.hasListeners(ChunkDataEvent.Save.class)) {
             ChunkAccess chunk = this.neobridge$chunk();

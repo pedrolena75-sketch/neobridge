@@ -1,5 +1,6 @@
 package dev.neobridge.attachment;
 
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import dev.neobridge.NeoBridge;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,6 +43,24 @@ public final class AttachmentBridge {
             return builder.buildAndRegister(id);
          }
       });
+   }
+
+   /**
+    * O que passa para o dono novo quando o jogador renasce, o bicho se converte ou o chunk fica pronto. A Fabric passa o
+    * mesmo objeto; no NeoForge cada dono fica com a sua copia. Null se nao for para passar.
+    */
+   @SuppressWarnings("unchecked")
+   public static Object copy(net.fabricmc.fabric.api.attachment.v1.AttachmentType<?> fabric, Object value, Object holder) {
+      AttachmentType<Object> type = (AttachmentType<Object>)NeoForgeRegistries.ATTACHMENT_TYPES.getValue(fabric.identifier());
+      if (type == null || value == null || ServerLifecycleHooks.getCurrentServer() == null) {
+         return value;
+      } else if (type.neobridge$codec() == null) {
+         return null;
+      } else {
+         return type.neobridge$copyHandler() != null
+            ? type.neobridge$copyHandler().copy(value, (IAttachmentHolder)holder, NbtSerializableCodec.registries())
+            : NbtSerializableCodec.copy(type.neobridge$codec(), value, (IAttachmentHolder)holder);
+      }
    }
 
    private static AttachmentTarget target(Object holder) {

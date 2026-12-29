@@ -87,15 +87,6 @@ public final class SmallExtensionMixins {
 
    @Mixin(Level.class)
    public abstract static class Levels {
-      // shortcut: a duracao do dia e sempre a do jogo; quem a queira mudar precisa do advanceDaytime do NeoForge
-      public float getDayTimeFraction() {
-         return 0.0F;
-      }
-
-      public float getDayTimePerTick() {
-         return -1.0F;
-      }
-
       /** O que o setBlock faz depois de trocar o bloco. */
       public void markAndNotifyBlock(BlockPos pos, LevelChunk chunk, BlockState before, BlockState after, int flags, int recursionLeft) {
          Level self = (Level)(Object)this;

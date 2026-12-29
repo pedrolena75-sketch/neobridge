@@ -20,11 +20,13 @@ public final class AttachmentType<T> {
    private final Function<IAttachmentHolder, T> defaultValue;
    private final Codec<T> codec;
    private final boolean copyOnDeath;
+   private final IAttachmentCopyHandler<T> copyHandler;
 
    private AttachmentType(AttachmentType.Builder<T> builder) {
       this.defaultValue = builder.defaultValue;
       this.codec = builder.codec;
       this.copyOnDeath = builder.copyOnDeath;
+      this.copyHandler = builder.copyHandler;
    }
 
    public static <T> AttachmentType.Builder<T> builder(Supplier<T> defaultValueSupplier) {
@@ -55,6 +57,10 @@ public final class AttachmentType<T> {
       return this.codec;
    }
 
+   public IAttachmentCopyHandler<T> neobridge$copyHandler() {
+      return this.copyHandler;
+   }
+
    public boolean neobridge$copyOnDeath() {
       return this.copyOnDeath;
    }
@@ -63,6 +69,7 @@ public final class AttachmentType<T> {
       private final Function<IAttachmentHolder, T> defaultValue;
       private Codec<T> codec;
       private boolean copyOnDeath;
+      private IAttachmentCopyHandler<T> copyHandler;
 
       private Builder(Function<IAttachmentHolder, T> defaultValue) {
          this.defaultValue = defaultValue;
@@ -74,7 +81,7 @@ public final class AttachmentType<T> {
       }
 
       public AttachmentType.Builder<T> serialize(Codec<T> codec, Predicate<? super T> shouldSerialize) {
-         return this.serialize(codec);
+         return this.serialize(dev.neobridge.attachment.NbtSerializableCodec.onlyIf(codec, shouldSerialize));
       }
 
       public <S extends net.minecraft.nbt.Tag> AttachmentType.Builder<T> serialize(IAttachmentSerializer<S, T> serializer) {
@@ -87,7 +94,7 @@ public final class AttachmentType<T> {
       }
 
       public AttachmentType.Builder<T> copyHandler(IAttachmentCopyHandler<T> handler) {
-         this.copyOnDeath = true;
+         this.copyHandler = handler;
          return this;
       }
 

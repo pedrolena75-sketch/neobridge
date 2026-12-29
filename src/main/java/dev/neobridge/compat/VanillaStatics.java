@@ -129,17 +129,6 @@ public final class VanillaStatics {
    public static void setLevelSnapshots(Object level, java.util.ArrayList<?> value) {
    }
 
-   public static int itemLifespan(Object itemEntity) {
-      return 6000;
-   }
-
-   /** lifespan maior que o padrao: o item deixa de expirar. */
-   public static void setItemLifespan(Object itemEntity, int lifespan) {
-      if (lifespan > 6000 && itemEntity instanceof net.minecraft.world.entity.item.ItemEntity item) {
-         item.setUnlimitedLifetime();
-      }
-   }
-
    @SuppressWarnings({"unchecked", "rawtypes"})
    public static net.minecraft.commands.synchronization.ArgumentTypeInfo registerArgumentByClass(Class infoClass, net.minecraft.commands.synchronization.ArgumentTypeInfo info) {
       ((java.util.Map)net.minecraft.commands.synchronization.ArgumentTypeInfos.BY_CLASS).put(infoClass, info);
@@ -271,10 +260,6 @@ public final class VanillaStatics {
 
    public static java.util.Optional<net.minecraft.sounds.SoundEvent> pickupSound(net.minecraft.world.level.block.BucketPickup pickup, net.minecraft.world.level.block.state.BlockState state) {
       return pickup.getPickupSound();
-   }
-
-   public static net.neoforged.neoforge.common.world.AuxiliaryLightManager auxLight(Object level, net.minecraft.core.BlockPos pos) {
-      return null;
    }
 
    public static float compostValue(net.minecraft.world.item.ItemStack stack) {

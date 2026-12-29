@@ -104,33 +104,7 @@ public final class JarPatcher {
       KEY_MAPPING_REDIRECTS,
       Map.of(
          new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab", "builder", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "builder", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target(
-            "net/minecraft/world/item/CreativeModeTab$Builder",
-            "withTabsBefore",
-            "([Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/item/CreativeModeTab$Builder;"
-         ),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withTabsBefore", null),
-         new JarPatcher.Target(
-            "net/minecraft/world/item/CreativeModeTab$Builder",
-            "withTabsAfter",
-            "([Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/world/item/CreativeModeTab$Builder;"
-         ),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withTabsAfter", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withSearchBar", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withSearchBar", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withSearchBar", "(I)Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withSearchBar", null),
-         new JarPatcher.Target(
-            "net/minecraft/world/item/CreativeModeTab$Builder",
-            "withBackgroundLocation",
-            "(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/world/item/CreativeModeTab$Builder;"
-         ),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withBackgroundLocation", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withLabelColor", "(I)Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withLabelColor", null),
-         new JarPatcher.Target("net/minecraft/world/item/CreativeModeTab$Builder", "withSlotColor", "(I)Lnet/minecraft/world/item/CreativeModeTab$Builder;"),
-         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "withSlotColor", null)
+         new JarPatcher.Target("dev/neobridge/compat/CreativeTabCompat", "builder", "()Lnet/minecraft/world/item/CreativeModeTab$Builder;")
       ),
       vanillaExtensions()
    );
@@ -429,18 +403,6 @@ public final class JarPatcher {
          put(m, owner, "getPickupSound", soundDesc, STATICS, "pickupSound", "(Lnet/minecraft/world/level/block/BucketPickup;" + soundDesc.substring(1));
       }
 
-      for (String owner : List.of("net/minecraft/world/level/BlockGetter", "net/minecraft/world/level/LevelReader", "net/minecraft/world/level/BlockAndTintGetter")) {
-         put(
-            m,
-            owner,
-            "getAuxLightManager",
-            "(Lnet/minecraft/core/BlockPos;)Lnet/neoforged/neoforge/common/world/AuxiliaryLightManager;",
-            STATICS,
-            "auxLight",
-            "(Ljava/lang/Object;Lnet/minecraft/core/BlockPos;)Lnet/neoforged/neoforge/common/world/AuxiliaryLightManager;"
-         );
-      }
-
       put(m, "net/minecraft/world/level/block/ComposterBlock", "getValue", "(Lnet/minecraft/world/item/ItemStack;)F", STATICS, "compostValue", null);
       String arrowDesc = "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)Z";
       for (String owner : List.of("net/minecraft/world/item/ArrowItem", "net/minecraft/world/item/SpectralArrowItem", "net/minecraft/world/item/TippedArrowItem")) {
@@ -701,7 +663,6 @@ public final class JarPatcher {
          m.put(new JarPatcher.Target(owner, "capturedBlockSnapshots", "Ljava/util/ArrayList;"), new String[]{STATICS, "levelSnapshots", "setLevelSnapshots"});
       }
 
-      m.put(new JarPatcher.Target("net/minecraft/world/entity/item/ItemEntity", "lifespan", "I"), new String[]{STATICS, "itemLifespan", "setItemLifespan"});
       m.put(new JarPatcher.Target("net/minecraft/world/item/crafting/Recipe", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "recipeConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/advancements/Advancement", "CONDITIONAL_CODEC", "Lcom/mojang/serialization/Codec;"), new String[]{STATICS, "advancementConditionalCodec", null});
       m.put(new JarPatcher.Target("net/minecraft/world/phys/AABB", "INFINITE", "Lnet/minecraft/world/phys/AABB;"), new String[]{STATICS, "aabbInfinite", null});

@@ -50,7 +50,12 @@ public interface IBlockGetterExtension {
      */
     @Nullable
     default AuxiliaryLightManager getAuxLightManager(ChunkPos pos) {
-        // shortcut: a luz por posicao do NeoForge ainda nao existe aqui; null e o que o NeoForge devolve sem chunk
+        if (this instanceof LevelAccessor level) {
+            LightChunk chunk = level.getChunkSource().getChunkForLighting(pos.x, pos.z);
+            return chunk != null ? ((IBlockGetterExtension) chunk).getAuxLightManager(pos) : null;
+        } else if (this instanceof ImposterProtoChunk chunk) {
+            return ((IBlockGetterExtension) chunk.getWrapped()).getAuxLightManager(pos);
+        }
         return null;
     }
 

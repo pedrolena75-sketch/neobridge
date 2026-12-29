@@ -32,8 +32,7 @@ public class CreativeTabsScreenPage {
    }
 
    public int getColumn(CreativeModeTab tab) {
-      int top = this.topTabs.indexOf(tab);
-      return top >= 0 ? top : this.bottomTabs.indexOf(tab);
+      return tab.column();
    }
 
    public CreativeModeTab getDefaultTab() {

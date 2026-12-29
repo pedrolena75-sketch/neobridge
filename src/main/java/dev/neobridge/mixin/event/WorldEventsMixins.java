@@ -1,5 +1,17 @@
 package dev.neobridge.mixin.event;
 
+import net.neoforged.neoforge.common.world.LevelChunkAuxiliaryLightManager;
+import net.neoforged.neoforge.common.extensions.IBlockGetterExtension;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Final;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.llamalad7.mixinextras.sugar.Share;
+import net.minecraft.world.level.block.FungusBlock;
+import net.minecraft.world.level.block.ChorusFlowerBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.GrowingPlantHeadBlock;
+import net.minecraft.world.level.block.BambooStalkBlock;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -77,7 +89,6 @@ public final class WorldEventsMixins {
       }
    }
 
-   // shortcut: faltam o bambu, a flor de chorus e as trepadeiras, que crescem por outro caminho
    @Mixin({CropBlock.class, StemBlock.class, SweetBerryBushBlock.class, CocoaBlock.class, NetherWartBlock.class})
    public abstract static class CropGrowth {
       @WrapOperation(method = "randomTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(I)I", ordinal = 0))
@@ -116,6 +127,94 @@ public final class WorldEventsMixins {
       )
       private void neobridge$grown(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
          CommonHooks.fireCropGrowPost(level, pos.above(), state);
+      }
+   }
+
+   /** O sorteio do bambu e antes da altura, e o evento e depois dela. */
+   @Mixin(BambooStalkBlock.class)
+   public abstract static class BambooGrowth {
+      @WrapOperation(method = "randomTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(I)I", ordinal = 0))
+      private int neobridge$roll(RandomSource random, int bound, Operation<Integer> original, @Share("roll") LocalIntRef roll) {
+         roll.set(original.call(random, bound));
+         return 0;
+      }
+
+      @WrapOperation(
+         method = "randomTick",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/BambooStalkBlock;growBamboo(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;I)V")
+      )
+      private void neobridge$grow(
+         BambooStalkBlock block, BlockState state, Level level, BlockPos pos, RandomSource random, int height, Operation<Void> original, @Share("roll") LocalIntRef roll
+      ) {
+         if (CommonHooks.canCropGrow(level, pos, state, roll.get() == 0)) {
+            original.call(block, state, level, pos, random, height);
+            CommonHooks.fireCropGrowPost(level, pos, state);
+         }
+      }
+   }
+
+   /** Algas, trepadeiras do Nether, bagas luminosas. */
+   @Mixin(GrowingPlantHeadBlock.class)
+   public abstract static class VineGrowth extends GrowingPlantBlock {
+      @Shadow
+      @Final
+      private double growPerTickProbability;
+
+      private VineGrowth() {
+         super(null, null, null, false);
+      }
+
+      @WrapOperation(method = "randomTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextDouble()D"))
+      private double neobridge$canGrow(
+         RandomSource random, Operation<Double> original, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos
+      ) {
+         boolean grows = original.call(random) < this.growPerTickProbability;
+         return CommonHooks.canCropGrow(level, pos.relative(this.growthDirection), state, grows) ? -1.0 : 2.0;
+      }
+
+      @Inject(
+         method = "randomTick",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z", shift = At.Shift.AFTER)
+      )
+      private void neobridge$grown(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+         BlockPos grown = pos.relative(this.growthDirection);
+         CommonHooks.fireCropGrowPost(level, grown, level.getBlockState(grown));
+      }
+   }
+
+   @Mixin(ChorusFlowerBlock.class)
+   public abstract static class ChorusGrowth {
+      @ModifyExpressionValue(
+         method = "randomTick",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;", ordinal = 0)
+      )
+      private Comparable<?> neobridge$canGrow(
+         Comparable<?> age, @Local(argsOnly = true) BlockState state, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos, @Share("grows") LocalBooleanRef grows
+      ) {
+         grows.set((Integer)age < ChorusFlowerBlock.DEAD_AGE && CommonHooks.canCropGrow(level, pos.above(), state, true));
+         return grows.get() ? age : (Integer)ChorusFlowerBlock.DEAD_AGE;
+      }
+
+      @Inject(method = "randomTick", at = @At("RETURN"))
+      private void neobridge$grown(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci, @Share("grows") LocalBooleanRef grows) {
+         if (grows.get()) {
+            CommonHooks.fireCropGrowPost(level, pos, state);
+         }
+      }
+   }
+
+   @Mixin(FungusBlock.class)
+   public abstract static class Fungi {
+      @SuppressWarnings("unchecked")
+      @ModifyExpressionValue(
+         method = "performBonemeal",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FungusBlock;getFeature(Lnet/minecraft/world/level/LevelReader;)Ljava/util/Optional;")
+      )
+      private Optional<?> neobridge$growFeature(
+         Optional<?> feature, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) RandomSource random
+      ) {
+         BlockGrowFeatureEvent event = EventHooks.fireBlockGrowFeature(level, random, pos, (Holder<ConfiguredFeature<?, ?>>)feature.orElse(null));
+         return event.isCanceled() ? Optional.empty() : Optional.ofNullable(event.getFeature());
       }
    }
 
@@ -163,6 +262,7 @@ public final class WorldEventsMixins {
    public abstract static class ChunkSent {
       @Inject(method = "sendChunk", at = @At("TAIL"))
       private static void neobridge$sent(ServerGamePacketListenerImpl listener, ServerLevel level, LevelChunk chunk, CallbackInfo ci) {
+         ((LevelChunkAuxiliaryLightManager)((IBlockGetterExtension)chunk).getAuxLightManager(chunk.getPos())).neobridge$sendTo(listener.player);
          EventHooks.fireChunkSent(listener.player, chunk, level);
       }
    }

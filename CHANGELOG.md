@@ -46,6 +46,12 @@
 - As configs gravam-se quando o mod o pede, recarregam quando se mexe no ficheiro com o jogo aberto (ModConfigEvent.Reloading), e as de servidor sao enviadas a quem entra. Ao sair, os valores do servidor nao ficam para o mundo seguinte.
 - Os comandos /neoforge (tps, track, entity, generate, dimensions, mods, tags, dump, data_components) e /config showfile existem.
 - Um comando que comece por um nome de cliente mas seja do servidor segue para o servidor em vez de dar erro.
+- A duracao do dia muda (/neoforge day e os mods que a mudam), e as prioridades de receitas contam.
+- Os blocos com luz propria que varia de sitio para sitio iluminam mesmo, e a luz mantem-se ao reabrir o mundo.
+- Cada item no chao dura o tempo que o mod diz (lifespan), e as criaturas sabem como nasceram. Os dois ficam gravados, e leem-se de um mundo do NeoForge.
+- Bambu, trepadeiras, chorus, cogumelos e fungos gigantes perguntam aos mods antes de crescer.
+- Um attachment com dados que nao se conseguem gravar ja nao estraga o resto, e as copias ao morrer e ao voltar do End seguem as regras do NeoForge.
+- Os separadores do criativo ficam pela ordem que os mods pedem, e os que pedem barra de procura tem-na (Oh The Biomes We've Gone).
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

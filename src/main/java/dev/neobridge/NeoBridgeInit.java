@@ -43,6 +43,10 @@ public final class NeoBridgeInit implements ModInitializer {
          .register(net.neoforged.neoforge.network.payload.AdvancedAddEntityPayload.TYPE, net.neoforged.neoforge.network.payload.AdvancedAddEntityPayload.STREAM_CODEC);
       net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C()
          .register(net.neoforged.neoforge.network.payload.RecipeContentPayload.TYPE, net.neoforged.neoforge.network.payload.RecipeContentPayload.STREAM_CODEC);
+      net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C()
+         .register(net.neoforged.neoforge.network.payload.AuxiliaryLightDataPayload.TYPE, net.neoforged.neoforge.network.payload.AuxiliaryLightDataPayload.STREAM_CODEC);
+      net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C()
+         .register(net.neoforged.neoforge.network.payload.ClientboundCustomSetTimePayload.TYPE, net.neoforged.neoforge.network.payload.ClientboundCustomSetTimePayload.STREAM_CODEC);
       net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT
          .register((dispatcher, context, selection) -> dev.neobridge.command.NeoBridgeCommand.register(dispatcher));
       if (NeoModManager.hasMods()) {

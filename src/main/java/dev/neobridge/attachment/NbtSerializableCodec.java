@@ -1,5 +1,14 @@
 package dev.neobridge.attachment;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.nbt.EndTag;
+import java.util.function.Supplier;
+import java.util.function.Predicate;
+import java.util.Objects;
+import dev.neobridge.NeoBridge;
+import com.mojang.serialization.Encoder;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import java.util.function.Function;
@@ -34,22 +43,64 @@ public final class NbtSerializableCodec {
 
    @SuppressWarnings("unchecked")
    public static <S extends INBTSerializable<T>, T extends Tag> Codec<S> create(Function<IAttachmentHolder, S> factory) {
-      return Codec.PASSTHROUGH.xmap(dynamic -> {
+      return codec(tag -> {
          S value = factory.apply(READING.get());
-         value.deserializeNBT(registries(), (T)dynamic.convert(NbtOps.INSTANCE).getValue());
+         value.deserializeNBT(registries(), (T)tag);
          return value;
-      }, value -> new Dynamic<>(NbtOps.INSTANCE, value.serializeNBT(registries())));
+      }, value -> value.serializeNBT(registries()));
    }
 
    @SuppressWarnings("unchecked")
    public static <S extends Tag, T> Codec<T> fromSerializer(net.neoforged.neoforge.attachment.IAttachmentSerializer<S, T> serializer) {
-      return Codec.PASSTHROUGH.xmap(
-         dynamic -> serializer.read(READING.get(), (S)dynamic.convert(NbtOps.INSTANCE).getValue(), registries()),
-         value -> new Dynamic<>(NbtOps.INSTANCE, serializer.write(value, registries()))
+      return codec(tag -> serializer.read(READING.get(), (S)tag, registries()), value -> serializer.write(value, registries()));
+   }
+
+   /** Um valor que o mod nao quer gravar sai como END, que o AttachmentSaveMixin tira antes de ir para o disco. */
+   private static <T> Codec<T> codec(Function<Tag, T> read, Function<T, Tag> write) {
+      return Codec.PASSTHROUGH.flatXmap(
+         dynamic -> attempt(() -> read.apply(dynamic.convert(NbtOps.INSTANCE).getValue())),
+         value -> attempt(() -> new Dynamic<>(NbtOps.INSTANCE, Objects.requireNonNullElse(write.apply(value), EndTag.INSTANCE)))
       );
    }
 
-   private static HolderLookup.Provider registries() {
+   /** Como no NeoForge, um dado que rebenta perde-se sozinho e nao leva o chunk ou o jogador com ele. */
+   private static <R> DataResult<R> attempt(Supplier<R> action) {
+      try {
+         return DataResult.success(action.get());
+      } catch (RuntimeException e) {
+         NeoBridge.LOG.error("Um attachment nao se conseguiu ler ou gravar", e);
+         return DataResult.error(e::toString);
+      }
+   }
+
+   public static <T> Codec<T> onlyIf(Codec<T> codec, Predicate<? super T> shouldSerialize) {
+      return Codec.of(new Encoder<>() {
+         @Override
+         public <O> DataResult<O> encode(T value, DynamicOps<O> ops, O prefix) {
+            return shouldSerialize.test(value) ? codec.encode(value, ops, prefix) : DataResult.success(ops.empty());
+         }
+      }, codec);
+   }
+
+   /** A copia por omissao do NeoForge: grava-se e le-se outra vez, ja com o dono novo. Null se nao for para copiar. */
+   @Nullable
+   public static <T> T copy(Codec<T> codec, T value, IAttachmentHolder holder) {
+      var ops = registries().createSerializationContext(NbtOps.INSTANCE);
+      Tag tag = codec.encodeStart(ops, value).result().orElse(EndTag.INSTANCE);
+      if (tag == EndTag.INSTANCE) {
+         return null;
+      }
+
+      IAttachmentHolder before = READING.get();
+      reading(holder);
+      try {
+         return codec.parse(ops, tag).result().orElse(null);
+      } finally {
+         reading(before);
+      }
+   }
+
+   static HolderLookup.Provider registries() {
       var server = ServerLifecycleHooks.getCurrentServer();
       return server != null ? server.registryAccess() : RegistryAccess.EMPTY;
    }

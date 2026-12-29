@@ -65,8 +65,7 @@ models, item transforms, creative tabs, key bindings, screens and resource packs
 
 - Forge networking (`SimpleChannel`, `EventNetworkChannel`) works, but `isRemotePresent` always
   says yes.
-- These load but have no effect yet: recipe priorities, custom feature flags and changing the length
-  of the day.
+- Custom feature flags load but have no effect yet.
 - `MissingMappingsEvent` and data generation never run.
 - Capabilities attached to item stacks are not saved (entities and block entities are).
 - Worlds saved by NeoForge keep the data mods attach to players, entities, blocks, chunks and dimensions. It is one-way: going back to NeoForge loses it, so keep a copy.
@@ -143,8 +142,7 @@ ecrãs e resource packs.
 
 - A rede do Forge (`SimpleChannel`, `EventNetworkChannel`) funciona, mas o `isRemotePresent` responde
   sempre que sim.
-- Estas coisas carregam mas ainda não têm efeito: prioridades de receitas, flags de funcionalidades
-  próprias e mudar a duração do dia.
+- As flags de funcionalidades próprias carregam mas ainda não têm efeito.
 - O `MissingMappingsEvent` e a geração de dados nunca correm.
 - As capabilities penduradas em ItemStack não se guardam (as das entidades e dos block entity
   guardam-se).
