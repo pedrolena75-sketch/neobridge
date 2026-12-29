@@ -114,6 +114,14 @@ public final class NeoBridgeLoader {
                   pending.put(jar, out);
                }
             } else {
+               if (JarInJar.isFmlLibrary(file)) {
+                  // uma biblioteca solta na pasta dos mods; o que interessa pode vir dentro (o Kotlin for Forge)
+                  LIBRARIES.add(file);
+                  queue.addFirst(file);
+                  queueNested(file, cacheDir.resolve("jarjar").resolve(base), queue, seenNested);
+                  continue;
+               }
+
                ForeignJars.Verdict otherVersion = ForeignJars.otherMinecraft(file);
                if (otherVersion != null) {
                   leaveOut(file, otherVersion, fabric, neoIds);

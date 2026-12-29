@@ -91,6 +91,15 @@ final class JarInJar {
       return var2;
    }
 
+   /** Um jar sem mods.toml que se diz biblioteca do FML: o NeoForge carrega-o, e ao que traz dentro. */
+   static boolean isFmlLibrary(Path jar) throws IOException {
+      try (java.util.jar.JarFile file = new java.util.jar.JarFile(jar.toFile())) {
+         java.util.jar.Manifest manifest = file.getManifest();
+         String type = manifest == null ? null : manifest.getMainAttributes().getValue("FMLModType");
+         return ("LIBRARY".equals(type) || "GAMELIBRARY".equals(type)) && kind(jar) == JarInJar.Kind.LIBRARY;
+      }
+   }
+
    static String firstClass(Path jar) throws IOException {
       try (ZipFile zip = new ZipFile(jar.toFile())) {
          Enumeration<? extends ZipEntry> entries = zip.entries();

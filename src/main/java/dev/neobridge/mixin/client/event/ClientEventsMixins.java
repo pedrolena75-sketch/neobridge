@@ -200,6 +200,23 @@ public final class ClientEventsMixins {
       private Minecraft minecraft;
       @Unique
       private List<String> neobridge$left;
+      @Unique
+      private List<String> neobridge$lines;
+
+      @Shadow
+      protected abstract List<String> getGameInformation();
+
+      @Shadow
+      protected abstract List<String> getSystemInformation();
+
+      // no NeoForge o texto de cada lado sai destes dois, e ha mods que entram neles (o BetterF3)
+      protected List<String> collectGameInformationText() {
+         return this.neobridge$lines == null ? this.getGameInformation() : this.neobridge$lines;
+      }
+
+      protected List<String> collectSystemInformationText() {
+         return this.neobridge$lines == null ? this.getSystemInformation() : this.neobridge$lines;
+      }
 
       @WrapOperation(
          method = "drawGameInformation",
@@ -207,7 +224,9 @@ public final class ClientEventsMixins {
       )
       private void neobridge$left(DebugScreenOverlay self, GuiGraphics graphics, List<String> lines, boolean left, Operation<Void> original) {
          // o evento leva os dois lados: este espera pelo outro, que a vanilla desenha logo a seguir
-         this.neobridge$left = lines;
+         this.neobridge$lines = lines;
+         this.neobridge$left = this.collectGameInformationText();
+         this.neobridge$lines = null;
       }
 
       @WrapOperation(
@@ -215,6 +234,9 @@ public final class ClientEventsMixins {
          at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;renderLines(Lnet/minecraft/client/gui/GuiGraphics;Ljava/util/List;Z)V")
       )
       private void neobridge$right(DebugScreenOverlay self, GuiGraphics graphics, List<String> lines, boolean left, Operation<Void> original) {
+         this.neobridge$lines = lines;
+         lines = this.collectSystemInformationText();
+         this.neobridge$lines = null;
          List<String> leftLines = this.neobridge$left == null ? new java.util.ArrayList<>() : this.neobridge$left;
          this.neobridge$left = null;
          DeltaTracker delta = this.minecraft.getDeltaTracker();

@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LootTable.class)
@@ -17,10 +18,14 @@ public abstract class LootTableMixin {
    @org.spongepowered.asm.mixin.Mutable
    private java.util.List<net.minecraft.world.level.storage.loot.LootPool> pools;
 
+   /** Ha mods que juntam grupos diretamente a lista no LootTableLoadEvent (o Galosphere). */
+   @Inject(method = "<init>", at = @At("TAIL"))
+   private void neobridge$openPools(CallbackInfo ci) {
+      this.pools = new java.util.ArrayList<>(this.pools);
+   }
+
    public void addPool(net.minecraft.world.level.storage.loot.LootPool pool) {
-      java.util.List<net.minecraft.world.level.storage.loot.LootPool> all = new java.util.ArrayList<>(this.pools);
-      all.add(pool);
-      this.pools = all;
+      this.pools.add(pool);
    }
 
    // shortcut: os grupos vao pela ordem ("main" se so ha um, "pool0", "pool1"...); guardar o nome do json se um mod usar nomes seus
@@ -37,9 +42,7 @@ public abstract class LootTableMixin {
    public net.minecraft.world.level.storage.loot.LootPool removePool(String name) {
       net.minecraft.world.level.storage.loot.LootPool pool = this.getPool(name);
       if (pool != null) {
-         java.util.List<net.minecraft.world.level.storage.loot.LootPool> all = new java.util.ArrayList<>(this.pools);
-         all.remove(pool);
-         this.pools = all;
+         this.pools.remove(pool);
       }
 
       return pool;

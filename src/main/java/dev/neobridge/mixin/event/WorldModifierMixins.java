@@ -21,6 +21,8 @@ public final class WorldModifierMixins {
 
       @Inject(method = "<init>", at = @At("RETURN"))
       private void neobridge$worldModifiers(CallbackInfo ci) {
+         // os modificadores dos mods perguntam pelo servidor em curso (o Puzzles Lib); o NeoForge ja o tem nesta altura
+         net.neoforged.neoforge.server.ServerLifecycleHooks.neobridge$setServer((MinecraftServer)(Object)this);
          WorldModifiers.apply(this.registryAccess());
       }
    }

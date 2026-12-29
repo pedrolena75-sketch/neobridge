@@ -93,12 +93,33 @@ public final class AccessTransformerBridge {
 
       try {
          readerType.getMethod("read", byte[].class, String.class).invoke(reader, aw, runtimeNs);
+         refreshMixinInfo(aw);
       } catch (java.lang.reflect.InvocationTargetException e) {
          if (e.getCause() instanceof RuntimeException runtime) {
             throw runtime;
          }
 
          throw e;
+      }
+   }
+
+   /**
+    * O Mixin ja leu as classes que os mixins da Fabric API alteram, e guardou os metodos como privados. Depois de um AT os
+    * abrir, nao os encontrava ao procurar as variaveis locais e a classe rebentava (o ModelDiscovery, com o Puzzles Lib).
+    */
+   private static void refreshMixinInfo(byte[] aw) throws ReflectiveOperationException {
+      java.lang.reflect.Field modifiers = Class.forName("org.spongepowered.asm.mixin.transformer.ClassInfo$Member").getDeclaredField("modifiers");
+      modifiers.setAccessible(true);
+      for (String line : new String(aw, StandardCharsets.UTF_8).split("\n")) {
+         String[] p = line.split("\t");
+         var info = p.length == 5 && p[0].equals("accessible") && p[1].equals("method") ? org.spongepowered.asm.mixin.transformer.ClassInfo.fromCache(p[2]) : null;
+         if (info != null) {
+            for (var method : info.getMethods()) {
+               if (method.getOriginalName().equals(p[3]) && method.getOriginalDesc().equals(p[4])) {
+                  modifiers.setInt(method, method.getAccess() & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED | Opcodes.ACC_FINAL) | Opcodes.ACC_PUBLIC);
+               }
+            }
+         }
       }
    }
 

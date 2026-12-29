@@ -461,6 +461,9 @@ public final class JarPatcher {
 
    private static void clientExtensions(Map<JarPatcher.Target, JarPatcher.Target> m) {
       String me = "dev/neobridge/compat/client/ModelExt";
+      String gl = "(Lnet/neoforged/neoforge/client/GlStateBackup;)V";
+      put(m, "com/mojang/blaze3d/systems/RenderSystem", "backupGlState", gl, "dev/neobridge/compat/client/GlState", "backup", null);
+      put(m, "com/mojang/blaze3d/systems/RenderSystem", "restoreGlState", gl, "dev/neobridge/compat/client/GlState", "restore", null);
       put(m, "net/minecraft/client/renderer/Sheets", "addWoodType", "(Lnet/minecraft/world/level/block/state/properties/WoodType;)V", me, "addWoodType", null);
       put(m, "com/mojang/blaze3d/vertex/VertexFormatElement", "findNextId", "()I", me, "nextVertexElementId", null);
       put(m, "net/minecraft/client/gui/screens/MenuScreens", "getScreenFactory", "(Lnet/minecraft/world/inventory/MenuType;)Ljava/util/Optional;", me, "screenFactory", null);

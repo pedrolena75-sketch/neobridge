@@ -14,6 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class HudLevelsMixin {
    @Unique
    private Runnable neobridge$bar;
+   @Unique
+   private Runnable neobridge$armor;
 
    @Unique
    private void renderHealthLevel(GuiGraphics graphics) {
@@ -26,7 +28,12 @@ public abstract class HudLevelsMixin {
    )
    private void neobridge$health(Gui self, GuiGraphics graphics, Player player, int x, int y, int height, int regen, float max, int health, int display, int absorption, boolean blink, Operation<Void> original) {
       this.neobridge$bar = () -> original.call(self, graphics, player, x, y, height, regen, max, health, display, absorption, blink);
-      this.renderHealthLevel(graphics);
+      dev.neobridge.client.GuiLayerBridge.vanilla(net.neoforged.neoforge.client.gui.VanillaGuiLayers.PLAYER_HEALTH, graphics, () -> this.renderHealthLevel(graphics));
+      if (this.neobridge$armor != null) {
+         this.neobridge$bar = this.neobridge$armor;
+         dev.neobridge.client.GuiLayerBridge.vanilla(net.neoforged.neoforge.client.gui.VanillaGuiLayers.ARMOR_LEVEL, graphics, () -> this.renderArmorLevel(graphics));
+         this.neobridge$armor = null;
+      }
    }
 
    @Unique
@@ -39,8 +46,8 @@ public abstract class HudLevelsMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderArmor(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/player/Player;IIII)V")
    )
    private void neobridge$armor(GuiGraphics graphics, Player player, int y, int rows, int height, int x, Operation<Void> original) {
-      this.neobridge$bar = () -> original.call(graphics, player, y, rows, height, x);
-      this.renderArmorLevel(graphics);
+      // a vanilla desenha a armadura antes dos coracoes, o NeoForge depois: os mods somam as alturas por essa ordem
+      this.neobridge$armor = () -> original.call(graphics, player, y, rows, height, x);
    }
 
    @Unique
@@ -54,7 +61,7 @@ public abstract class HudLevelsMixin {
    )
    private void neobridge$food(Gui self, GuiGraphics graphics, Player player, int y, int x, Operation<Void> original) {
       this.neobridge$bar = () -> original.call(self, graphics, player, y, x);
-      this.renderFoodLevel(graphics);
+      dev.neobridge.client.GuiLayerBridge.vanilla(net.neoforged.neoforge.client.gui.VanillaGuiLayers.FOOD_LEVEL, graphics, () -> this.renderFoodLevel(graphics));
    }
 
    @Unique
@@ -68,6 +75,6 @@ public abstract class HudLevelsMixin {
    )
    private void neobridge$air(Gui self, GuiGraphics graphics, Player player, int vehicle, int y, int x, Operation<Void> original) {
       this.neobridge$bar = () -> original.call(self, graphics, player, vehicle, y, x);
-      this.renderAirLevel(graphics);
+      dev.neobridge.client.GuiLayerBridge.vanilla(net.neoforged.neoforge.client.gui.VanillaGuiLayers.AIR_LEVEL, graphics, () -> this.renderAirLevel(graphics));
    }
 }

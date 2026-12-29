@@ -17,6 +17,16 @@ public class ConfigTracker {
 
    protected ConfigTracker() {}
 
+   public ModConfig registerConfig(ModConfig.Type type, IConfigSpec spec, net.neoforged.fml.ModContainer container) {
+      return this.registerConfig(type, spec, container, new ModConfig(type, spec, container).getFileName());
+   }
+
+   public ModConfig registerConfig(ModConfig.Type type, IConfigSpec spec, net.neoforged.fml.ModContainer container, String fileName) {
+      ModConfig config = new ModConfig(type, spec, container, fileName);
+      container.addConfig(config);
+      return config;
+   }
+
    public void loadConfigs(ModConfig.Type type, Path configBasePath) {}
 
    public void loadConfigs(ModConfig.Type type, Path configBasePath, Path configOverrideBasePath) {}

@@ -89,6 +89,11 @@
 - Um mixin de um mod que usa um campo, um argumento ou uma variavel que so o NeoForge tem ja nao para o jogo.
 - Os mixins dos mods chegam aos metodos que o NeoForge acrescenta: casas do inventario, dicas, barras do HUD, particulas.
 - Um liquido que evapora no Nether deita fumo.
+- Mais 62 mods NeoForge abrem e jogam-se ao mesmo tempo (Puzzles Lib e os mods dele, os Macaw's, Waystones, Biomes O' Plenty, Galosphere, Subtle Effects, BetterF3, Inventory HUD e outros), com itens, blocos, menus e HUD comparados imagem a imagem com o NeoForge.
+- Mods em Kotlin: o Kotlin for Forge carrega, e os mods que dependem dele (Fzzy Config, Subtle Effects) tambem.
+- Cada parte do HUD do jogo (coracoes, efeitos, chat, titulo...) e uma camada do NeoForge: um mod pode esconde-la, troca-la, ou desenhar a dele por baixo ou por cima.
+- As plantas em cruz, e tudo o que tem faces rodadas, tem na mao e no inventario a mesma luz que no NeoForge; ficavam escuras.
+- Um mod pode juntar grupos a uma tabela de saque quando ela carrega, criar blocos quando os outros se registam (Easy Anvils) e perguntar pelo servidor nos modificadores de bioma. Cada uma destas impedia o mundo de abrir.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

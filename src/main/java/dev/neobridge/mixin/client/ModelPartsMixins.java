@@ -250,6 +250,7 @@ public final class ModelPartsMixins {
    public abstract static class Bakery {
       @ModifyReturnValue(method = "bakeQuad", at = @At("RETURN"))
       private static BakedQuad neobridge$faceData(BakedQuad quad, @Local(argsOnly = true) BlockElementFace face) {
+         net.neoforged.neoforge.client.ClientHooks.fillNormal(quad.getVertices(), quad.getDirection());
          ExtraFaceData data = ((ModelParts.Face)(Object)face).faceData();
          if (!ExtraFaceData.DEFAULT.equals(data)) {
             ((ModelParts.Quad)quad).neobridge$setAmbientOcclusion(data.ambientOcclusion());

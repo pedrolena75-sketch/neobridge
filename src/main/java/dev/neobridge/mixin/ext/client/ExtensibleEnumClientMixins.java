@@ -80,6 +80,10 @@ public final class ExtensibleEnumClientMixins {
          this.neobridge$modded = modded;
       }
 
+      public com.google.common.collect.ImmutableMap<ItemDisplayContext, ItemTransform> moddedTransforms() {
+         return this.neobridge$modded == null ? com.google.common.collect.ImmutableMap.of() : com.google.common.collect.ImmutableMap.copyOf(this.neobridge$modded);
+      }
+
       @Inject(method = "getTransform", at = @At("HEAD"), cancellable = true)
       private void neobridge$getModded(ItemDisplayContext context, CallbackInfoReturnable<ItemTransform> cir) {
          if (EnumExtender.isAdded(context)) {

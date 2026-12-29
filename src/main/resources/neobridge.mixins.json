@@ -7,6 +7,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ext.StateCacheMixin",
+    "ext.CustomPacketPayloadMixin",
     "ext.MissingMemberMixins$FloatAnywhere",
     "ext.MissingMemberMixins$SwimAnywhere",
     "ext.MissingMemberMixins$BrainTarget",
@@ -600,6 +601,10 @@
     "client.BlockColorsByBlockMixin",
     "client.ParticleEngineProvidersMixin",
     "client.HudLevelsMixin",
+    "client.GuiLayerMixins$Layers",
+    "client.GuiLayerMixins$BossHealth",
+    "client.GuiLayerMixins$Debug",
+    "client.GuiLayerMixins$Subtitle",
     "client.RenderSystemMixin",
     "client.SectionRenderMixins$Compile",
     "client.SectionRenderMixins$Gather",

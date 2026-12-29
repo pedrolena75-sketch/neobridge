@@ -34,6 +34,19 @@ public final class ClientInterfaceMixins {
 
    @Mixin(VertexConsumer.class)
    public interface $VertexConsumer extends IVertexConsumerExtension {
+      // a vanilla ilumina cada face pela direcao mais proxima; numa face rodada (as plantas em cruz) isso da outra luz
+      @org.spongepowered.asm.mixin.injection.Inject(
+         method = "putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/renderer/block/model/BakedQuad;[FFFFF[IIZ)V",
+         at = @org.spongepowered.asm.mixin.injection.At(value = "INVOKE", target = "Lorg/joml/Matrix4f;transformPosition(FFFLorg/joml/Vector3f;)Lorg/joml/Vector3f;", remap = false)
+      )
+      private void neobridge$bakedNormal(
+         org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci,
+         @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) PoseStack.Pose pose,
+         @com.llamalad7.mixinextras.sugar.Local org.joml.Vector3f normal,
+         @com.llamalad7.mixinextras.sugar.Local java.nio.ByteBuffer vertex
+      ) {
+         this.applyBakedNormals(normal, vertex, pose.normal());
+      }
    }
 
    @Mixin(Minecraft.class)

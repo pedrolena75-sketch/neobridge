@@ -1,5 +1,6 @@
 package dev.neobridge.mixin.client;
 
+import dev.neobridge.client.GuiLayerBridge;
 import dev.neobridge.event.BridgeEventBus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -47,7 +49,9 @@ public abstract class GuiRenderMixin implements dev.neobridge.compat.client.HudH
       cancellable = true
    )
    private void neobridge$renderPre(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
-      this.neobridge$measureHud();
+      this.leftHeight = 39;
+      this.rightHeight = 39;
+      GuiLayerBridge.begin();
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       if (bus.hasListeners(RenderGuiEvent.Pre.class) && bus.post(new RenderGuiEvent.Pre(graphics, delta)).isCanceled()) {
          ci.cancel();
@@ -59,33 +63,31 @@ public abstract class GuiRenderMixin implements dev.neobridge.compat.client.HudH
       at = {@At("TAIL")}
    )
    private void neobridge$renderPost(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
+      GuiLayerBridge.finish(graphics);
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       if (bus.hasListeners(RenderGuiEvent.Post.class)) {
          bus.post(new RenderGuiEvent.Post(graphics, delta));
       }
    }
 
-   /** O NeoForge soma estas alturas enquanto desenha cada barra; aqui as barras vanilla sao medidas de uma vez. */
-   @Unique
-   private void neobridge$measureHud() {
-      this.leftHeight = 39;
-      this.rightHeight = 39;
-      Minecraft minecraft = Minecraft.getInstance();
+   /** Como no NeoForge: a altura cresce com cada barra desenhada, e uma que um mod cancela nao conta. */
+   @Override
+   public void neobridge$occupy(net.minecraft.resources.ResourceLocation layer) {
       int vehicleRows = Mth.positiveCeilDiv(this.getVehicleMaxHearts(this.getPlayerVehicleWithHealth()), 10);
-      if (minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer() && minecraft.getCameraEntity() instanceof Player player) {
-         float maxHealth = Math.max((float)player.getAttributeValue(Attributes.MAX_HEALTH), player.getHealth());
-         int rows = Mth.ceil((maxHealth + Mth.ceil(player.getAbsorptionAmount())) / 2.0F / 10.0F);
-         this.leftHeight += 10 + (rows - 1) * Math.max(10 - (rows - 2), 3);
-         if (player.getArmorValue() > 0) {
+      if (layer == VanillaGuiLayers.VEHICLE_HEALTH) {
+         this.rightHeight += vehicleRows * 10;
+      } else if (Minecraft.getInstance().getCameraEntity() instanceof Player player) {
+         if (layer == VanillaGuiLayers.PLAYER_HEALTH) {
+            float maxHealth = Math.max((float)player.getAttributeValue(Attributes.MAX_HEALTH), player.getHealth());
+            int rows = Mth.ceil((maxHealth + Mth.ceil(player.getAbsorptionAmount())) / 2.0F / 10.0F);
+            this.leftHeight += 10 + (rows - 1) * Math.max(10 - (rows - 2), 3);
+         } else if (layer == VanillaGuiLayers.ARMOR_LEVEL && player.getArmorValue() > 0) {
             this.leftHeight += 10;
-         }
-
-         this.rightHeight += Math.max(vehicleRows, 1) * 10; // os coracoes da montada tomam o lugar da comida
-         if (player.isEyeInFluid(FluidTags.WATER) || player.getAirSupply() < player.getMaxAirSupply()) {
+         } else if (layer == VanillaGuiLayers.FOOD_LEVEL && vehicleRows == 0) {
+            this.rightHeight += 10;
+         } else if (layer == VanillaGuiLayers.AIR_LEVEL && (player.isEyeInFluid(FluidTags.WATER) || player.getAirSupply() < player.getMaxAirSupply())) {
             this.rightHeight += 10;
          }
-      } else {
-         this.rightHeight += vehicleRows * 10;
       }
    }
 }

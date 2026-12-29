@@ -5,4 +5,7 @@ public interface HudHeights {
    int neobridge$leftHeight();
 
    int neobridge$rightHeight();
+
+   /** Uma barra desenhada: soma a altura dela. */
+   void neobridge$occupy(net.minecraft.resources.ResourceLocation layer);
 }

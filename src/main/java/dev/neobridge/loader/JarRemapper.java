@@ -70,6 +70,7 @@ public final class JarRemapper {
          .renameInvalidLocals(true)
          .rebuildSourceFilenames(false)
          .ignoreConflicts(true)
+         .extraPostApplyVisitor((cls, next) -> new KotlinMetadata(next, cls.getEnvironment().getRemapper()))
          .extension(new MixinExtension())
          .build();
 

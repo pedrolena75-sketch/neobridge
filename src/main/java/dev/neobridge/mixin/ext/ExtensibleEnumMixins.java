@@ -36,6 +36,10 @@ public final class ExtensibleEnumMixins {
 
    @Mixin(ItemDisplayContext.class)
    public abstract static class Display implements IExtensibleEnum, DisplayContextExt {
+      public boolean isModded() {
+         return dev.neobridge.loader.EnumExtender.isAdded(this);
+      }
+
    }
 
    @Mixin(Rarity.class)

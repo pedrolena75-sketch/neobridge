@@ -138,6 +138,13 @@ public final class NeoModManager {
          for (ScannedJar.ModInfo info : jar.scanned().mods()) {
             IEventBus bus = new BridgeEventBus(info.modId());
             ModContainer container = new net.neoforged.fml.javafmlmod.FMLModContainer(info.modId(), info.displayName(), info.version(), info.description(), bus);
+            for (ScannedJar.ModClass modClass : jar.scanned().modClasses()) {
+               if (modClass.modId().equals(info.modId())) {
+                  container = dev.neobridge.compat.KotlinMods.container(container, modClass.className(), NeoModManager.class.getClassLoader());
+                  break;
+               }
+            }
+
             ModList.get().neobridge$add(container);
             ENTRIES.add(new NeoModManager.Entry(info, jar, container));
          }
@@ -247,7 +254,9 @@ public final class NeoModManager {
 
                   // Um subscriber com API em falta desativa so esse subscriber, nao o mod inteiro
                   try {
-                     Class<?> subscriber = Class.forName(sub.className(), true, cl);
+                     Class<?> owned = Class.forName(sub.className(), true, cl);
+                     Object kotlin = dev.neobridge.compat.KotlinMods.objectOf(owned);
+                     Object subscriber = kotlin == null ? owned : kotlin;
                      if ("AUTO".equals(sub.bus()) && e.container.getEventBus() instanceof dev.neobridge.event.BridgeEventBus modBus
                         && NeoForge.EVENT_BUS instanceof dev.neobridge.event.BridgeEventBus gameBus) {
                         java.util.function.Predicate<Class<?>> modEvent = net.neoforged.fml.event.IModBusEvent.class::isAssignableFrom;
@@ -256,7 +265,7 @@ public final class NeoModManager {
                      } else {
                         bus.register(subscriber);
                      }
-                  } catch (LinkageError | IllegalArgumentException var14) {
+                  } catch (LinkageError | ReflectiveOperationException | IllegalArgumentException var14) {
                      NeoBridge.LOG
                         .warn(
                            "Mod {}: @EventBusSubscriber {} ignorado ({}: {})",
@@ -292,6 +301,10 @@ public final class NeoModManager {
    }
 
    private static void construct(Class<?> cls, ModContainer container) throws ReflectiveOperationException {
+      if (dev.neobridge.compat.KotlinMods.objectOf(cls) != null) {
+         return;
+      }
+
       for (Constructor<?> ctor : cls.getDeclaredConstructors()) {
          Class<?>[] types = ctor.getParameterTypes();
          Object[] args = new Object[types.length];
@@ -326,6 +339,7 @@ public final class NeoModManager {
       Registry<?> attachments = NeoForgeRegistries.ATTACHMENT_TYPES;
       postToAll(c -> new net.neoforged.neoforge.registries.NewRegistryEvent(), "criar registros");
       postToAll(c -> new net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry(), "criar registros de datapack");
+      postToAll(c -> new net.neoforged.neoforge.registries.ModifyRegistriesEvent(), "modificar registros");
 
       dev.neobridge.ext.StateCaches.hold();
       try {
@@ -335,7 +349,6 @@ public final class NeoModManager {
       }
 
       AttachmentBridge.registerAll();
-      postToAll(c -> new net.neoforged.neoforge.registries.ModifyRegistriesEvent(), "modificar registros");
       net.neoforged.neoforge.registries.RegistryBuilder.neobridge$bakeAll();
       net.neoforged.neoforge.registries.DeferredRegister.neobridge$reportMissingRegistries();
       NeoForgeRegistries.neobridge$bakeEntityDataSerializers();
