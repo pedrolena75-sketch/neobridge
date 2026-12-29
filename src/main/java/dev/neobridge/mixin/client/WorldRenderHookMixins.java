@@ -33,6 +33,7 @@ import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.PistonHeadRenderer;
 import net.minecraft.client.renderer.entity.FallingBlockRenderer;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
+import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
@@ -54,6 +55,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,6 +63,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.RenderTypeHelper;
@@ -216,6 +220,17 @@ public final class WorldRenderHookMixins {
       }
    }
 
+   @Mixin(ItemFrameRenderer.class)
+   public abstract static class FramedMaps {
+      @WrapOperation(
+         method = "extractRenderState(Lnet/minecraft/world/entity/decoration/ItemFrame;Lnet/minecraft/client/renderer/entity/state/ItemFrameRenderState;F)V",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getMapData(Lnet/minecraft/world/level/saveddata/maps/MapId;)Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;")
+      )
+      private MapItemSavedData neobridge$mapData(Level level, MapId id, Operation<MapItemSavedData> original, @Local ItemStack stack) {
+         return MapItem.getSavedData(stack, level);
+      }
+   }
+
    /** IClientItemExtensions.applyForgeHandTransform, e as bestas dos mods seguram-se como a da vanilla. */
    @Mixin(ItemInHandRenderer.class)
    public abstract static class Hands {
@@ -225,6 +240,23 @@ public final class WorldRenderHookMixins {
       @ModifyExpressionValue(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z"))
       private boolean neobridge$crossbow(boolean vanilla, @Local(argsOnly = true) ItemStack stack) {
          return vanilla || stack.getItem() instanceof CrossbowItem;
+      }
+
+      /** Um mapa ainda sem numero tambem se segura aberto, e nao como um item qualquer. */
+      @ModifyExpressionValue(
+         method = "renderArmWithItem",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;has(Lnet/minecraft/core/component/DataComponentType;)Z", ordinal = 0)
+      )
+      private boolean neobridge$map(boolean numbered, @Local(argsOnly = true) ItemStack stack) {
+         return stack.getItem() instanceof MapItem;
+      }
+
+      @WrapOperation(
+         method = "renderMap",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/MapItem;getSavedData(Lnet/minecraft/world/level/saveddata/maps/MapId;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/level/saveddata/maps/MapItemSavedData;")
+      )
+      private MapItemSavedData neobridge$mapData(MapId id, Level level, Operation<MapItemSavedData> original, @Local(argsOnly = true) ItemStack stack) {
+         return MapItem.getSavedData(stack, level);
       }
 
       @Inject(

@@ -6,11 +6,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,6 +24,12 @@ public abstract class GuiRenderMixin implements dev.neobridge.compat.client.HudH
    // altura ja ocupada a esquerda e a direita da hotbar: os mods desenham por cima disto e somam a sua parte
    public int leftHeight = 39;
    public int rightHeight = 39;
+
+   @Shadow
+   protected abstract LivingEntity getPlayerVehicleWithHealth();
+
+   @Shadow
+   protected abstract int getVehicleMaxHearts(LivingEntity vehicle);
 
    @Override
    public int neobridge$leftHeight() {
@@ -62,6 +71,7 @@ public abstract class GuiRenderMixin implements dev.neobridge.compat.client.HudH
       this.leftHeight = 39;
       this.rightHeight = 39;
       Minecraft minecraft = Minecraft.getInstance();
+      int vehicleRows = Mth.positiveCeilDiv(this.getVehicleMaxHearts(this.getPlayerVehicleWithHealth()), 10);
       if (minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer() && minecraft.getCameraEntity() instanceof Player player) {
          float maxHealth = Math.max((float)player.getAttributeValue(Attributes.MAX_HEALTH), player.getHealth());
          int rows = Mth.ceil((maxHealth + Mth.ceil(player.getAbsorptionAmount())) / 2.0F / 10.0F);
@@ -70,10 +80,12 @@ public abstract class GuiRenderMixin implements dev.neobridge.compat.client.HudH
             this.leftHeight += 10;
          }
 
-         this.rightHeight += 10;
-         if (player.getAirSupply() < player.getMaxAirSupply()) {
+         this.rightHeight += Math.max(vehicleRows, 1) * 10; // os coracoes da montada tomam o lugar da comida
+         if (player.isEyeInFluid(FluidTags.WATER) || player.getAirSupply() < player.getMaxAirSupply()) {
             this.rightHeight += 10;
          }
+      } else {
+         this.rightHeight += vehicleRows * 10;
       }
    }
 }

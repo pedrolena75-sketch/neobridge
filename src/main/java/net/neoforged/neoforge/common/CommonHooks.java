@@ -228,7 +228,12 @@ public final class CommonHooks {
    }
 
    public static boolean onPlayerAttackTarget(Player player, Entity target) {
-      return !NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, target)).isCanceled();
+      if (NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, target)).isCanceled()) {
+         return false;
+      }
+
+      ItemStack stack = player.getMainHandItem();
+      return stack.isEmpty() || !((net.neoforged.neoforge.common.extensions.IItemExtension)stack.getItem()).onLeftClickEntity(stack, player, target);
    }
 
    public static net.neoforged.neoforge.event.level.BlockEvent.BreakEvent fireBlockBreak(

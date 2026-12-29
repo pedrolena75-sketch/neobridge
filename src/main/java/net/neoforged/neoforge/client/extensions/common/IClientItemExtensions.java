@@ -39,14 +39,13 @@ import org.jetbrains.annotations.Nullable;
  */
 public interface IClientItemExtensions {
     IClientItemExtensions DEFAULT = new IClientItemExtensions() {};
-    java.util.Map<Item, IClientItemExtensions> NEOBRIDGE$BY_ITEM = new java.util.concurrent.ConcurrentHashMap<>();
 
     static IClientItemExtensions of(ItemStack stack) {
         return of(stack.getItem());
     }
 
     static IClientItemExtensions of(Item item) {
-        return NEOBRIDGE$BY_ITEM.getOrDefault(item, DEFAULT);
+        return ClientExtensionsManager.ITEM_EXTENSIONS.getOrDefault(item, DEFAULT);
     }
 
     /**

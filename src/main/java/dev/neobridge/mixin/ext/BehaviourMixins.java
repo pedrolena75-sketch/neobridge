@@ -2,10 +2,12 @@ package dev.neobridge.mixin.ext;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
@@ -82,7 +84,9 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.block.ChorusPlantBlock;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.EnchantingTableBlock;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.PowderSnowBlock;
 import net.minecraft.world.level.block.PumpkinBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -91,22 +95,27 @@ import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.TripWireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ConduitBlockEntity;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 import net.minecraft.world.level.lighting.BlockLightEngine;
 import net.minecraft.world.level.lighting.LightEngine;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.phys.AABB;
@@ -120,6 +129,7 @@ import net.neoforged.neoforge.common.extensions.IBlockEntityExtension;
 import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import net.neoforged.neoforge.common.extensions.IBlockStateExtension;
 import net.neoforged.neoforge.common.extensions.IEntityExtension;
+import net.neoforged.neoforge.common.extensions.IFluidStateExtension;
 import net.neoforged.neoforge.common.extensions.IItemExtension;
 import net.neoforged.neoforge.common.extensions.ILevelExtension;
 import net.neoforged.neoforge.common.util.TriState;
@@ -915,6 +925,111 @@ public final class BehaviourMixins {
                cir.setReturnValue(type);
             }
          }
+      }
+
+      /** Os liquidos dos mods dizem aos bichos o que sao; sem isto passavam por chao livre. */
+      @Inject(
+         method = "getPathTypeFromState",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z", ordinal = 0),
+         cancellable = true
+      )
+      private static void neobridge$fluidPath(BlockGetter level, BlockPos pos, CallbackInfoReturnable<PathType> cir, @Local FluidState fluid) {
+         PathType type = ((IFluidStateExtension)(Object)fluid).getBlockPathType(level, pos, null, false);
+         if (type != null) {
+            cir.setReturnValue(type);
+         }
+      }
+
+      @WrapOperation(
+         method = "checkNeighbourBlocks",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/pathfinder/PathfindingContext;getPathTypeFromState(III)Lnet/minecraft/world/level/pathfinder/PathType;")
+      )
+      private static PathType neobridge$beside(
+         PathfindingContext context, int x, int y, int z, Operation<PathType> original, @Share("vizinho") LocalRef<PathType> beside
+      ) {
+         PathType type = original.call(context, x, y, z);
+         if (BehaviourOverrides.anyAdjacentPath()) {
+            BlockPos pos = new BlockPos(x, y, z);
+            BlockState state = context.getBlockState(pos);
+            PathType found = BehaviourOverrides.ADJACENT_PATH_TYPE.in(state.getBlock())
+               ? ((IBlockStateExtension)state).getAdjacentBlockPathType(context.level(), pos, null, type)
+               : null;
+            beside.set(found != null ? found : ((IFluidStateExtension)(Object)state.getFluidState()).getAdjacentBlockPathType(context.level(), pos, null, type));
+         }
+
+         return type;
+      }
+
+      @Inject(
+         method = "checkNeighbourBlocks",
+         at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/pathfinder/PathType;DAMAGE_OTHER:Lnet/minecraft/world/level/pathfinder/PathType;", ordinal = 0),
+         cancellable = true
+      )
+      private static void neobridge$besideFound(CallbackInfoReturnable<PathType> cir, @Share("vizinho") LocalRef<PathType> beside) {
+         if (beside.get() != null) {
+            cir.setReturnValue(beside.get());
+         }
+      }
+   }
+
+   /** Terra de cultivo dos mods: conta como terra boa (e regada) para o que cresce em cima. */
+   @Mixin(CropBlock.class)
+   public abstract static class Crops {
+      @ModifyExpressionValue(method = "getGrowthSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;offset(III)Lnet/minecraft/core/BlockPos;"))
+      private static BlockPos neobridge$soilPos(BlockPos soil, @Share("terra") LocalRef<BlockPos> pos) {
+         pos.set(soil);
+         return soil;
+      }
+
+      @WrapOperation(
+         method = "getGrowthSpeed",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/world/level/block/Block;)Z", ordinal = 0)
+      )
+      private static boolean neobridge$soil(
+         BlockState soil, Block farmland, Operation<Boolean> original, @Local(argsOnly = true) Block crop, @Local(argsOnly = true) BlockGetter level, @Share("terra") LocalRef<BlockPos> pos
+      ) {
+         TriState sustains = ((IBlockStateExtension)soil).canSustainPlant(level, pos.get(), Direction.UP, crop.defaultBlockState());
+         return sustains.isDefault() ? original.call(soil, farmland) || soil.getBlock() instanceof FarmBlock : sustains.isTrue();
+      }
+
+      @WrapOperation(
+         method = "getGrowthSpeed",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;")
+      )
+      private static Comparable<?> neobridge$fertile(
+         BlockState soil, Property<?> moisture, Operation<Comparable<?>> original, @Local(argsOnly = true) BlockGetter level, @Share("terra") LocalRef<BlockPos> pos
+      ) {
+         return ((IBlockStateExtension)soil).isFertile(level, pos.get()) ? 1 : 0;
+      }
+   }
+
+   /** onDestroyedByPushReaction: o bloco de um mod decide o que fica quando um pistao o parte. */
+   @Mixin(PistonBaseBlock.class)
+   public abstract static class PistonBreaks {
+      @WrapOperation(
+         method = "moveBlocks",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z", ordinal = 1)
+      )
+      private boolean neobridge$break(
+         Level level, BlockPos pos, BlockState air, int flags, Operation<Boolean> original,
+         @Local(argsOnly = true) Direction facing, @Local(argsOnly = true) boolean extending, @Share("partido") LocalBooleanRef handled
+      ) {
+         BlockState state = level.getBlockState(pos);
+         handled.set(BehaviourOverrides.PUSH_DESTROYED.in(state.getBlock()));
+         if (!handled.get()) {
+            return original.call(level, pos, air, flags);
+         }
+
+         ((IBlockStateExtension)state).onDestroyedByPushReaction(level, pos, extending ? facing : facing.getOpposite(), level.getFluidState(pos));
+         return true;
+      }
+
+      @WrapWithCondition(
+         method = "moveBlocks",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V", ordinal = 0)
+      )
+      private boolean neobridge$breakEvent(Level level, Holder<GameEvent> event, BlockPos pos, GameEvent.Context context, @Share("partido") LocalBooleanRef handled) {
+         return !handled.get();
       }
    }
 

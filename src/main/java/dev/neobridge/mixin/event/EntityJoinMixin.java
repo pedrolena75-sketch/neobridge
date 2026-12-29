@@ -2,9 +2,13 @@ package dev.neobridge.mixin.event;
 
 import dev.neobridge.event.BridgeEventBus;
 import java.util.stream.Stream;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.IItemExtension;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +33,28 @@ public abstract class EntityJoinMixin {
 
    /** True se algum listener recusou a entrada desta entidade. */
    private static boolean neobridge$refused(Entity entity, ServerLevel level, boolean fromDisk) {
+      return neobridge$replaced(entity, level) || neobridge$cancelled(entity, level, fromDisk);
+   }
+
+   /** hasCustomEntity: o item largado no chao e uma entidade do mod em vez da do jogo. */
+   private static boolean neobridge$replaced(Entity entity, ServerLevel level) {
+      if (entity.getClass() != ItemEntity.class) {
+         return false;
+      }
+
+      ItemStack stack = ((ItemEntity)entity).getItem();
+      IItemExtension item = (IItemExtension)stack.getItem();
+      Entity custom = item.hasCustomEntity(stack) ? item.createEntity(level, entity, stack) : null;
+      if (custom == null) {
+         return false;
+      }
+
+      entity.discard();
+      level.getServer().schedule(new TickTask(0, () -> level.addFreshEntity(custom)));
+      return true;
+   }
+
+   private static boolean neobridge$cancelled(Entity entity, ServerLevel level, boolean fromDisk) {
       BridgeEventBus bus = neobridge$bus();
       return bus.hasListeners(EntityJoinLevelEvent.class) && bus.post(new EntityJoinLevelEvent(entity, level, fromDisk)).isCanceled();
    }
@@ -53,10 +79,6 @@ public abstract class EntityJoinMixin {
    }
 
    private Stream<Entity> neobridge$filter(Stream<Entity> entities, boolean fromDisk) {
-      if (!neobridge$bus().hasListeners(EntityJoinLevelEvent.class)) {
-         return entities;
-      }
-
       ServerLevel level = (ServerLevel)(Object)this;
       return entities.filter(entity -> !neobridge$refused(entity, level, fromDisk));
    }

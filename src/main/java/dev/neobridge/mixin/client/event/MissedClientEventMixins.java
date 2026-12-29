@@ -160,6 +160,29 @@ public final class MissedClientEventMixins {
       }
    }
 
+   /** A linha sai da mao que tem a cana, tambem com canas de mods que nao herdam da do jogo. */
+   @Mixin(net.minecraft.client.renderer.entity.FishingHookRenderer.class)
+   public abstract static class FishingLine {
+      @Inject(method = "getHoldingArm", at = @At("HEAD"), cancellable = true)
+      private static void neobridge$rod(net.minecraft.world.entity.player.Player player, CallbackInfoReturnable<net.minecraft.world.entity.HumanoidArm> cir) {
+         if (((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)player.getMainHandItem()).canPerformAction(net.neoforged.neoforge.common.ItemAbilities.FISHING_ROD_CAST)) {
+            cir.setReturnValue(player.getMainArm());
+         }
+      }
+   }
+
+   /** Uma caixa infinita esta sempre a vista; a conta do jogo com infinitos falha em certos angulos e o raio desaparecia. */
+   @Mixin(net.minecraft.client.renderer.culling.Frustum.class)
+   public abstract static class InfiniteBoxes {
+      @Inject(method = "isVisible", at = @At("HEAD"), cancellable = true)
+      private void neobridge$infinite(net.minecraft.world.phys.AABB box, CallbackInfoReturnable<Boolean> cir) {
+         if (Double.isInfinite(box.minX) && Double.isInfinite(box.minY) && Double.isInfinite(box.minZ)
+            && Double.isInfinite(box.maxX) && Double.isInfinite(box.maxY) && Double.isInfinite(box.maxZ)) {
+            cir.setReturnValue(true);
+         }
+      }
+   }
+
    @Mixin(SkullBlockRenderer.class)
    public abstract static class Skulls {
       @Inject(method = "createModel", at = @At("RETURN"), cancellable = true)

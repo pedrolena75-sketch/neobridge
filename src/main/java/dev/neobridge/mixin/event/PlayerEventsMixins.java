@@ -7,14 +7,18 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.datafixers.util.Either;
 import dev.neobridge.event.BridgeEventBus;
+import dev.neobridge.ext.BehaviourOverrides;
 import dev.neobridge.ext.GrindstoneExt;
 import dev.neobridge.ext.ItemEnchantmentsExt;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.io.File;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -56,6 +60,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -381,6 +386,27 @@ public final class PlayerEventsMixins {
       private List<EnchantmentInstance> neobridge$chosen(List<EnchantmentInstance> chosen, @Share("encantos") LocalRef<List<EnchantmentInstance>> enchantments) {
          enchantments.set(chosen);
          return chosen;
+      }
+
+      /** applyEnchantments: ha itens que se transformam ao serem encantados, como o livro do jogo. */
+      @WrapOperation(method = "method_17410", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/world/item/Item;)Z", ordinal = 0))
+      private boolean neobridge$transform(
+         ItemStack stack, Item book, Operation<Boolean> original, @Local(ordinal = 2) LocalRef<ItemStack> result,
+         @Share("encantos") LocalRef<List<EnchantmentInstance>> enchantments, @Share("encantado") LocalBooleanRef applied
+      ) {
+         applied.set(BehaviourOverrides.APPLY_ENCHANTMENTS.in(stack.getItem()));
+         if (!applied.get()) {
+            return original.call(stack, book);
+         }
+
+         result.set(((IItemExtension)stack.getItem()).applyEnchantments(stack, enchantments.get()));
+         this.enchantSlots.setItem(0, result.get());
+         return false;
+      }
+
+      @ModifyExpressionValue(method = "method_17410", at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;"))
+      private Iterator<EnchantmentInstance> neobridge$already(Iterator<EnchantmentInstance> each, @Share("encantado") LocalBooleanRef applied) {
+         return applied.get() ? Collections.emptyIterator() : each;
       }
 
       @Inject(

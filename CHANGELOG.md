@@ -77,6 +77,14 @@
 - Os bichos boiam nos fluidos dos mods, e o LivingChangeTargetEvent tambem sai para os que escolhem o alvo pelo cerebro (piglins, axolotes, wardens).
 - Os baus dos mods que mudam a textura com getMaterial aparecem com ela.
 - Um servidor dedicado aparece sozinho na lista de quem esta na mesma rede (advertiseDedicatedServerToLan), e removeErroringEntities e removeErroringBlockEntities passam a funcionar.
+- Os chapeus, capas e botas dos mods desenham-se com a forma deles. O chapeu de bruxa do Reliquary, por exemplo, saia com a forma de um capacete do jogo. Voltam tambem os tipos de letra, as poses de braco e as sobreposicoes de ecra que os itens dos mods registam.
+- A pesquisa do modo criativo volta a mostrar os livros encantados todos. Faltavam os de nivel maximo.
+- O raio do farol, e os raios e efeitos grandes dos mods, ja nao desaparecem em certos angulos da camara.
+- A mensagem de desmontar e o nome do item ja nao ficam por cima dos coracoes da montada.
+- O que um mod larga no chao pode ser uma entidade dele (hasCustomEntity): a mochila do Traveler's Backpack e a do Sophisticated Backpacks com o melhoramento eterno ficam outra vez protegidas.
+- Os itens que decidem o golpe (onLeftClickEntity), os que se transformam ao serem encantados, a terra de cultivo dos mods, os blocos partidos por pistoes e os liquidos e blocos que os bichos devem evitar passam a ser ouvidos.
+- Um golpe recusado por um mod no cliente chega na mesma ao servidor, como no NeoForge.
+- Um mapa ainda sem numero segura-se aberto na mao, e os mapas proprios dos mods dao os seus dados na mao e nas molduras.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

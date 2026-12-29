@@ -57,6 +57,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -250,9 +251,10 @@ public final class GameEventBridge {
       });
       AttackEntityCallback.EVENT
          .register(
-            (AttackEntityCallback)(player, level, hand, target, hit) -> bus.post(new AttackEntityEvent(player, target)).isCanceled()
-               ? InteractionResult.FAIL
-               : InteractionResult.PASS
+            // SUCCESS e nao FAIL: no NeoForge o servidor recebe o golpe mesmo quando o cliente o recusa, e e la que o mod faz o resto
+            (AttackEntityCallback)(player, level, hand, target, hit) -> CommonHooks.onPlayerAttackTarget(player, target)
+               ? InteractionResult.PASS
+               : InteractionResult.SUCCESS
          );
       ServerEntityEvents.ENTITY_LOAD.register((Load)(entity, level) -> {
          // as restantes entidades vao pelo EntityJoinMixin, antes de entrarem, para poderem ser recusadas; os

@@ -32,10 +32,13 @@ abstract class CreativeTabDuplicatesMixin {
          return;
       }
 
-      Set<ItemStack> seen = ItemStackLinkedSet.createTypeAndComponentsSet();
+      // os livros encantados vem duas vezes de proposito: uma so para o separador, outra so para a pesquisa
+      Set<ItemStack> shown = ItemStackLinkedSet.createTypeAndComponentsSet();
       original.call(generator, parameters, (CreativeModeTab.Output)(stack, visibility) -> {
-         if (seen.add(stack)) {
+         if (visibility == CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY || shown.add(stack)) {
             output.accept(stack, visibility);
+         } else if (visibility == CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS) {
+            output.accept(stack, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
          }
       });
    }
