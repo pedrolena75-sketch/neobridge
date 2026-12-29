@@ -68,6 +68,8 @@ public final class NeoBridgeInit implements ModInitializer {
          net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(
             context -> NeoModManager.postToAll(c -> new net.neoforged.neoforge.event.ModifyDefaultComponentsEvent(context), "modificar componentes dos itens")
          );
+         var addBlocks = new net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent();
+         NeoModManager.postToAll(c -> addBlocks, "juntar blocos aos block entities");
          NeoModManager.postToAll(c -> new EntityAttributeCreationEvent(), "registrar atributos");
          var addedAttributes = new java.util.HashMap<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>, net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder>();
          var attributeModification = new net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent(addedAttributes);

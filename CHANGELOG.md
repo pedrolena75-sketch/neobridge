@@ -57,6 +57,11 @@
 - Um tipo novo de livro de receitas guarda se esta aberto e filtrado, e as abas de procura dos mods estao sempre a vista.
 - Os mods podem ler o seu proprio neoforge.mods.toml (getConfig, propriedades, logotipo, pagina). Vinha tudo vazio.
 - O isRemotePresent dos canais do Forge diz a verdade. Respondia sempre que sim.
+- O dano passa pelos passos do NeoForge com um so contentor (escudo, armadura, resistencia, encantamentos, absorcao): os mods podem mexer em cada um. O LivingDamageEvent.Pre vinha antes da armadura.
+- Os escudos dos mods que so dizem que travam (ItemAbilities.SHIELD_BLOCK) travam mesmo.
+- Os mods podem juntar blocos a block entities do jogo (BlockEntityTypeAddBlocksEvent); as cabecas dos mods desenham-se.
+- Eventos que nunca disparavam: pistoes, avisos aos vizinhos, teleporte do enderman, do shulker e da perola, acabar de usar um item, item largado em cima de outro, chao das arvores grandes, fogo e pedra da lava, coracoes, distancia da camara, rato, pausa; e do Forge o LivingTickEvent e o LivingDamageEvent.
+- As funcoes de dificuldade e de mensagem de morte dos tipos de dano dos mods sao usadas.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

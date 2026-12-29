@@ -14,9 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.extensions.IEntityExtension;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -32,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Eventos de entidades vivas: drops, queda, empurrao, dano (pre), uso de itens e visibilidade. */
+/** Eventos de entidades vivas: drops, queda, empurrao, uso de itens e visibilidade. */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityEventsMixin {
    @Shadow
@@ -155,18 +153,6 @@ public abstract class LivingEntityEventsMixin {
       if (!event.isCanceled()) {
          original.call((double)event.getStrength(), event.getRatioX(), event.getRatioZ());
       }
-   }
-
-   @WrapMethod(method = "actuallyHurt")
-   private void neobridge$damagePre(ServerLevel level, DamageSource source, float amount, Operation<Void> original) {
-      if (!neobridge$bus().hasListeners(LivingDamageEvent.Pre.class)) {
-         original.call(level, source, amount);
-         return;
-      }
-
-      DamageContainer container = new DamageContainer(source, amount);
-      neobridge$bus().post(new LivingDamageEvent.Pre(this.neobridge$self(), container));
-      original.call(level, source, container.getNewDamage());
    }
 
    @Inject(method = "getVisibilityPercent", at = @At("RETURN"), cancellable = true)

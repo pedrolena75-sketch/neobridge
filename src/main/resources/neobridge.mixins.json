@@ -179,7 +179,6 @@
     "FarmBlockWaterMixin",
     "FuelValuesMixin",
     "IntrusiveHolderMixin",
-    "LivingEntityDamageMixin",
     "LivingJumpMixin",
     "LootTableMixin",
     "NaturalSpawnerMixin",
@@ -316,7 +315,22 @@
     "ext.InterfaceMixins$$SeagrassBlock",
     "ext.InterfaceMixins$$TallGrassBlock",
     "ext.InterfaceMixins$$VineBlock",
-    "ext.InterfaceMixins$$WebBlock"
+    "ext.InterfaceMixins$$WebBlock",
+    "event.DamageMixins$Living",
+    "event.DamageMixins$Players",
+    "event.MissedEventMixins$Piston",
+    "event.MissedEventMixins$Living",
+    "event.MissedEventMixins$Enderman",
+    "event.MissedEventMixins$ShulkerTeleport",
+    "event.MissedEventMixins$Pearl",
+    "event.MissedEventMixins$Menu",
+    "event.MissedEventMixins$AlterGround",
+    "event.MissedEventMixins$Lava",
+    "event.MissedEventMixins$Neighbors",
+    "event.MissedEventMixins$Diode",
+    "event.MissedEventMixins$Crafting",
+    "event.MissedEventMixins$Scaling",
+    "event.MissedEventMixins$DeathMessage"
   ],
   "client": [
     "client.ViewHookMixins$Self",
@@ -485,7 +499,14 @@
     "ext.client.ClientInterfaceMixins$$MenuProvider",
     "client.GuiLayersMixins$$Close",
     "client.GuiLayersMixins$$Game",
-    "client.GuiLayersMixins$$Render"
+    "client.GuiLayersMixins$$Render",
+    "client.event.MissedClientEventMixins$Hearts",
+    "client.event.MissedClientEventMixins$Distance",
+    "client.event.MissedClientEventMixins$Turn",
+    "client.event.MissedClientEventMixins$Pause",
+    "client.event.MissedClientEventMixins$Nameplate",
+    "client.event.MissedClientEventMixins$Outline",
+    "client.event.MissedClientEventMixins$Skulls"
   ],
   "injectors": {
     "defaultRequire": 1
