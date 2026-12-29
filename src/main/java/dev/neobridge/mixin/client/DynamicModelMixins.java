@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.neobridge.client.DynamicModels;
+import dev.neobridge.client.ModelRenderTypes;
 import dev.neobridge.compat.client.ModelExt;
 import dev.neobridge.compat.client.ModelParts;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -261,7 +263,7 @@ public final class DynamicModelMixins {
          ItemStackRenderState output, ItemStack stack, ItemModelResolver resolver, ItemDisplayContext context, @Nullable ClientLevel level, @Nullable LivingEntity entity,
          int seed, CallbackInfo ci
       ) {
-         if (!ModelExt.hasItemLayers(this.model)) {
+         if (!ModelExt.hasItemLayers(this.model) && !(stack.getItem() instanceof BlockItem block && ModelRenderTypes.inferred(block.getBlock()))) {
             return;
          }
 
@@ -280,6 +282,17 @@ public final class DynamicModelMixins {
          }
 
          ci.cancel();
+      }
+   }
+
+   @Mixin(ItemStackRenderState.class)
+   public abstract static class ItemParticle {
+      @WrapOperation(
+         method = "pickParticleIcon",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/BakedModel;getParticleIcon()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;")
+      )
+      private TextureAtlasSprite neobridge$icon(BakedModel model, Operation<TextureAtlasSprite> original) {
+         return ((IBakedModelExtension)model).getParticleIcon(ModelData.EMPTY);
       }
    }
 

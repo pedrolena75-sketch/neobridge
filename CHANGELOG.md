@@ -27,6 +27,20 @@
 - O UsernameCache guarda os nomes dos jogadores, e o FluidSpriteCache da as texturas dos fluidos em vez de null.
 - Os ficheiros de idioma com textos formatados sao lidos. Um so texto desses deitava fora o ficheiro inteiro.
 - Os mods traduzidos em disco sao refeitos sempre que o jar do NeoBridge muda, mesmo que a versao seja a mesma.
+- Caca aos defeitos visuais, com o NeoForge 21.4.157 verdadeiro ao lado: os mesmos 43 mods, todos os blocos, itens, criaturas e menus fotografados nos dois e comparados. Saiu dai:
+  - As pecas de modelos que os mods pedem a parte (RegisterAdditional) chegam-lhes no BakingCompleted. A Fabric API esvaziava essa lista um instante antes, e a ponta que mostra um cano do Pipez a extrair nao aparecia.
+  - As texturas dos mods deixam de ter costuras e manchas ao longe, e os modelos sem camada declarada usam a que o NeoForge lhes daria.
+  - Os liquidos semitransparentes dos mods desenham-se semitransparentes.
+  - O feixe do farol, o ceu, as nuvens e a chuva dos mods, os simbolos no mapa, os icones de efeitos, a altura das barras do ecra e o nome do item na mao seguem o que o mod pede.
+  - Os mods que precisam de stencil no ecra principal passam a te-lo.
+  - Com a camara noutra entidade (cameras de vigilancia) o jogador ve-se a si proprio.
+  - Por baixo dos itens do jogo aparece "Minecraft" e nao "minecraft", e as dicas mostram os atributos que o item define em codigo.
+- O leite como liquido existe quando um mod o pede.
+- O fogo pegava e queimava com os dois valores trocados nos blocos dos mods.
+- Mais de vinte ganchos de blocos e criaturas que ninguem chamava passam a contar: camas, escadas, carris, slime, redstone, terra lavrada, coral e betao, escudos, armaduras, renascimento, mo e reparacao.
+- As configs gravam-se quando o mod o pede, recarregam quando se mexe no ficheiro com o jogo aberto (ModConfigEvent.Reloading), e as de servidor sao enviadas a quem entra. Ao sair, os valores do servidor nao ficam para o mundo seguinte.
+- Os comandos /neoforge (tps, track, entity, generate, dimensions, mods, tags, dump, data_components) e /config showfile existem.
+- Um comando que comece por um nome de cliente mas seja do servidor segue para o servidor em vez de dar erro.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

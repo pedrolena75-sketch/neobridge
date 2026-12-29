@@ -6,10 +6,49 @@
 
 package net.neoforged.neoforge.server.command;
 
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.dimension.DimensionType;
+
 class DimensionsCommand {
-   DimensionsCommand() {
-   }
-   static com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?> register() {
-      return (com.mojang.brigadier.builder.ArgumentBuilder<net.minecraft.commands.CommandSourceStack, ?>)dev.neobridge.runtime.LateLink.stub(com.mojang.brigadier.builder.ArgumentBuilder.class, null, DimensionsCommand.class, "net/neoforged/neoforge/server/command/DimensionsCommand", "register");
-   }
+    static ArgumentBuilder<CommandSourceStack, ?> register() {
+        return Commands.literal("dimensions")
+                .requires(cs -> cs.hasPermission(0)) //permission
+                .executes(ctx -> {
+                    ctx.getSource().sendSuccess(() -> CommandUtils.makeTranslatableWithFallback("commands.neoforge.dimensions.list"), true);
+                    final Registry<DimensionType> reg = ctx.getSource().registryAccess().lookupOrThrow(Registries.DIMENSION_TYPE);
+
+                    Map<ResourceLocation, List<Component>> types = new HashMap<>();
+                    for (ServerLevel dim : ctx.getSource().getServer().getAllLevels()) {
+                        types.computeIfAbsent(reg.getKey(dim.dimensionType()), k -> new ArrayList<>()).add(((net.neoforged.neoforge.common.extensions.ILevelExtension) dim).getDescription());
+                    }
+
+                    types.keySet().stream().sorted().forEach(key -> {
+                        ctx.getSource().sendSuccess(() -> {
+                            var component = Component.literal(key + ": ");
+                            var components = types.get(key);
+
+                            for (int i = 0; i < components.size(); i++) {
+                                component.append(components.get(i));
+
+                                if (i + 1 < components.size())
+                                    component.append(", ");
+                            }
+
+                            return component;
+                        }, false);
+                    });
+                    return 0;
+                });
+    }
 }

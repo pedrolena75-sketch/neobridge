@@ -40,6 +40,9 @@ public final class MixinAudit {
             }
 
             NeoBridge.LOG.error("AUDIT {} -> {}", target, root.toString());
+            for (Throwable detail : root.getSuppressed()) { // o MixinExtras diz aqui que variavel local nao encontrou
+               NeoBridge.LOG.error("AUDIT   {} / {}", detail.getMessage(), detail.getCause());
+            }
          }
       }
 

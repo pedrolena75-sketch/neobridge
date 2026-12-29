@@ -30,6 +30,14 @@ public class ModConfigSpec implements IConfigSpec {
 
    private ModConfigSpec(List<ModConfigSpec.ConfigValue<?>> values) {
       this.values = values;
+      values.forEach(value -> value.owner = this);
+   }
+
+   /** O ficheiro a que esta config pertence; nulo enquanto o mod nao a registar. */
+   private net.neoforged.fml.config.ModConfig neobridge$config;
+
+   public void neobridge$config(net.neoforged.fml.config.ModConfig config) {
+      this.neobridge$config = config;
    }
 
    public List<ModConfigSpec.ConfigValue<?>> neobridge$values() {
@@ -45,6 +53,9 @@ public class ModConfigSpec implements IConfigSpec {
    }
 
    public void save() {
+      if (this.neobridge$config != null) {
+         this.neobridge$config.neobridge$save();
+      }
    }
 
    /** Le os valores de uma config NightConfig e repoe os que faltam ou sao invalidos. */
@@ -434,6 +445,7 @@ public class ModConfigSpec implements IConfigSpec {
 
    public static class ConfigValue<T> implements Supplier<T> {
       private final List<String> path;
+      private ModConfigSpec owner;
       private T defaultValue;
       /** Ha valores por omissao que usam itens do proprio mod: so se pedem quando a config for lida (Reliquary). */
       Supplier<? extends T> lazyDefault;
@@ -475,6 +487,13 @@ public class ModConfigSpec implements IConfigSpec {
       }
 
       public void save() {
+         if (this.owner != null) {
+            this.owner.save();
+         }
+      }
+
+      public void neobridge$reset() {
+         this.value = null;
       }
 
       public void clearCache() {

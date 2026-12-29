@@ -1,33 +1,38 @@
 /*
- * Copyright (c) NeoForged and contributors
+ * Copyright (c) Forge Development LLC and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  * Modified by the NeoBridge contributors (2026) to run on Fabric.
  */
 
 package net.neoforged.neoforge.network.configuration;
 
-public final class SyncConfig implements net.neoforged.neoforge.network.configuration.ICustomConfigurationTask {
-   private net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener listener;
-   private static final net.minecraft.resources.ResourceLocation ID = null;
-   public static net.minecraft.server.network.ConfigurationTask.Type TYPE;
-   public SyncConfig(net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener p0) {
-      this.listener = p0;
-   }
-   public void run(java.util.function.Consumer<net.minecraft.network.protocol.common.custom.CustomPacketPayload> p0) {
-   }
-   public net.minecraft.server.network.ConfigurationTask.Type type() {
-      return (net.minecraft.server.network.ConfigurationTask.Type)dev.neobridge.runtime.LateLink.stub(net.minecraft.server.network.ConfigurationTask.Type.class, this, SyncConfig.class, "net/neoforged/neoforge/network/configuration/SyncConfig", "type");
-   }
-   public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, SyncConfig.class, "net/neoforged/neoforge/network/configuration/SyncConfig", "toString");
-   }
-   public final int hashCode() {
-      return java.util.Objects.hash(this.listener);
-   }
-   public final boolean equals(java.lang.Object p0) {
-      return p0 instanceof SyncConfig other && java.util.Objects.equals(this.listener, other.listener);
-   }
-   public net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener listener() {
-      return (net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener.class, this, SyncConfig.class, "net/neoforged/neoforge/network/configuration/SyncConfig", "listener");
-   }
+import java.util.function.Consumer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion;
+import net.neoforged.neoforge.common.extensions.IServerConfigurationPacketListenerExtension;
+import net.neoforged.neoforge.network.ConfigSync;
+import org.jetbrains.annotations.ApiStatus;
+
+/**
+ * Configuration task that syncs the config files to the client
+ * 
+ * @param listener the listener to indicate to that the task is complete
+ */
+@ApiStatus.Internal
+public record SyncConfig(ServerConfigurationPacketListener listener) implements ICustomConfigurationTask {
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(NeoForgeVersion.MOD_ID, "sync_config");
+    public static Type TYPE = new Type(ID.toString());
+
+    @Override
+    public void run(Consumer<CustomPacketPayload> sender) {
+        ConfigSync.syncConfigs().forEach(sender);
+        ((IServerConfigurationPacketListenerExtension) listener()).finishCurrentTask(type());
+    }
+
+    @Override
+    public Type type() {
+        return TYPE;
+    }
 }

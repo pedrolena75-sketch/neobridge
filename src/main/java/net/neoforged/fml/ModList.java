@@ -25,7 +25,13 @@ public final class ModList {
    private List<ModFileScanData> scanData;
    private List<net.neoforged.fml.loading.moddiscovery.ModFileInfo> modFiles;
 
+   /** O jogo e o NeoForge acham-se pelo id (e daqui que sai o nome por baixo dos itens), mas nao entram nas listas:
+    * nao tem jar, e o owo pede o de todos os que la estao. */
+   private final Map<String, ModContainer> system = new LinkedHashMap<>();
+
    private ModList() {
+      this.system.put("minecraft", new ModContainer("minecraft", "Minecraft", net.minecraft.SharedConstants.VERSION_STRING, "Minecraft", null));
+      this.system.put("neoforge", new ModContainer("neoforge", "NeoForge", net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion.getVersion(), "NeoForge", null));
    }
 
    public static ModList get() {
@@ -39,11 +45,11 @@ public final class ModList {
    public boolean isLoaded(String modId) {
       // um mod que o NeoBridge desativou (falhou ao arrancar) nao conta: as compatibilidades dos outros mods
       // (receitas com condicao mod_loaded, integracoes) desligam-se em vez de partir
-      return this.containers.containsKey(modId) && !dev.neobridge.NeoModManager.isDisabled(modId) || "minecraft".equals(modId) || "neoforge".equals(modId);
+      return this.containers.containsKey(modId) && !dev.neobridge.NeoModManager.isDisabled(modId) || this.system.containsKey(modId);
    }
 
    public Optional<? extends ModContainer> getModContainerById(String modId) {
-      return Optional.ofNullable(this.containers.get(modId));
+      return Optional.ofNullable(this.containers.getOrDefault(modId, this.system.get(modId)));
    }
 
    public Collection<ModContainer> neobridge$containers() {
@@ -59,11 +65,19 @@ public final class ModList {
    }
 
    public void forEachModContainer(BiConsumer<String, ModContainer> action) {
-      this.containers.forEach(action);
+      this.containers.values().forEach(container -> action.accept(container.getModId(), container));
+   }
+
+   public <T> java.util.stream.Stream<T> applyForEachModContainer(java.util.function.Function<ModContainer, T> function) {
+      return this.containers.values().stream().map(function);
+   }
+
+   public <T> java.util.stream.Stream<T> applyForEachModFile(java.util.function.Function<net.neoforged.neoforgespi.locating.IModFile, T> function) {
+      return this.neobridge$modFiles().stream().map(file -> function.apply(file.getFile()));
    }
 
    public int size() {
-      return this.containers.size();
+      return this.containers.values().size();
    }
 
    public synchronized List<net.neoforged.fml.loading.moddiscovery.ModFileInfo> neobridge$modFiles() {

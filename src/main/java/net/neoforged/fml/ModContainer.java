@@ -7,7 +7,6 @@
 package net.neoforged.fml;
 
 import dev.neobridge.NeoBridge;
-import dev.neobridge.config.ConfigIO;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -77,9 +76,9 @@ public class ModContainer {
    }
 
    public void neobridge$load(ModConfig config) {
-      if (config.getSpec() instanceof ModConfigSpec spec) {
+      if (config.getSpec() instanceof ModConfigSpec) {
          try {
-            ConfigIO.loadOrCreate(spec, config.getFullPath());
+            config.neobridge$load(config.getFullPath());
          } catch (Exception e) {
             NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{config.getFileName(), this.modId, e});
          }

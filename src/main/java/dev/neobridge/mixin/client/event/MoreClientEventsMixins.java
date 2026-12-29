@@ -284,7 +284,7 @@ public final class MoreClientEventsMixins {
 
    @Mixin(ItemStack.class)
    public abstract static class AttributeTooltips {
-      /** Sem mods a escutar fica o texto do jogo; com eles, o do NeoForge, que junta os iguais e deixa esconder ou acrescentar. */
+      /** O texto do NeoForge: com percentagens, os atributos que o item so da em codigo (EvilCraft), e os mods a esconder ou acrescentar. */
       @WrapOperation(
          method = "getTooltipLines",
          at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;addAttributeTooltips(Ljava/util/function/Consumer;Lnet/minecraft/world/entity/player/Player;)V")
@@ -292,11 +292,7 @@ public final class MoreClientEventsMixins {
       private void neobridge$attributes(
          ItemStack self, Consumer<Component> lines, Player player, Operation<Void> original, @Local(argsOnly = true) Item.TooltipContext context, @Local(argsOnly = true) TooltipFlag flag
       ) {
-         if (BridgeEventBus.heard(GatherSkippedAttributeTooltipsEvent.class) || BridgeEventBus.heard(AddAttributeTooltipsEvent.class)) {
-            AttributeUtil.addAttributeTooltips(self, lines, AttributeTooltipContext.of(player, context, flag));
-         } else {
-            original.call(self, lines, player);
-         }
+         AttributeUtil.addAttributeTooltips(self, lines, AttributeTooltipContext.of(player, context, flag));
       }
    }
 }

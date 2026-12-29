@@ -137,7 +137,7 @@ public final class ModelExt {
    }
 
    public static ChunkRenderTypeSet getRenderLayers(BlockState state) {
-      return ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state));
+      return ChunkRenderTypeSet.of(dev.neobridge.client.ModelRenderTypes.inferred(state.getBlock()) ? RenderType.solid() : ItemBlockRenderTypes.getChunkRenderType(state));
    }
 
    public static TriState useAmbientOcclusion(BakedModel model, BlockState state, ModelData data, RenderType renderType) {
@@ -489,5 +489,27 @@ public final class ModelExt {
       } finally {
          tooltipStack = before;
       }
+   }
+
+   /** Um modelo com varias camadas desenha todas quando cai ou e empurrado; a vanilla so conhece uma por bloco. Falso se basta a vanilla. */
+   public static boolean tesselateLayers(
+      net.minecraft.client.renderer.block.ModelBlockRenderer renderer, net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.client.resources.model.BakedModel model,
+      net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos, com.mojang.blaze3d.vertex.PoseStack poseStack,
+      net.minecraft.client.renderer.MultiBufferSource buffers, boolean checkSides, net.minecraft.util.RandomSource random, long seed, int overlay
+   ) {
+      var data = net.neoforged.neoforge.client.model.data.ModelData.EMPTY;
+      var types = ((net.neoforged.neoforge.client.extensions.IBakedModelExtension)model).getRenderTypes(state, net.minecraft.util.RandomSource.create(seed), data).asList();
+      if (types.size() < 2) {
+         return false;
+      }
+
+      for (net.minecraft.client.renderer.RenderType type : types) {
+         tesselateBlock(
+            renderer, level, model, state, pos, poseStack, buffers.getBuffer(net.neoforged.neoforge.client.RenderTypeHelper.getMovingBlockRenderType(type)), checkSides, random, seed,
+            overlay, data, type
+         );
+      }
+
+      return true;
    }
 }

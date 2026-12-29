@@ -70,10 +70,20 @@ public final class ConfigurationBridge {
 
    /** Corre as tarefas dos mods quando um jogador esta a entrar. */
    public static void install() {
+      registerToClient(
+         net.neoforged.neoforge.network.payload.ConfigFilePayload.TYPE,
+         net.neoforged.neoforge.network.payload.ConfigFilePayload.STREAM_CODEC,
+         (payload, context) -> net.neoforged.neoforge.network.ConfigSync.receiveSyncedConfig(payload.contents(), payload.fileName())
+      );
       ServerConfigurationConnectionEvents.CONFIGURE.register((handler, server) -> {
          RegisterConfigurationTasksEvent event = new RegisterConfigurationTasksEvent(handler);
          dev.neobridge.NeoModManager.postToAll(c -> event, "registar tarefas de configuracao");
-         var tasks = event.getConfigurationTasks();
+         List<ConfigurationTask> tasks = new ArrayList<>();
+         if (!net.neoforged.neoforge.network.ConfigSync.syncConfigs().isEmpty()) {
+            tasks.add(new net.neoforged.neoforge.network.configuration.SyncConfig(handler));
+         }
+
+         tasks.addAll(event.getConfigurationTasks());
          if (tasks.isEmpty()) {
             return;
          }

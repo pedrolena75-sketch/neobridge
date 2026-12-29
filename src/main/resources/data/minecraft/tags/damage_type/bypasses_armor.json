@@ -1,6 +1,5 @@
 {
-  "replace": false,
   "values": [
-    "neoforge:poison"
+    "#neoforge:is_poison"
   ]
 }

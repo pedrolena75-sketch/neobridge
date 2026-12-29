@@ -15,6 +15,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.joml.Matrix4f;
 import dev.neobridge.ext.BehaviourOverrides;
@@ -112,7 +113,13 @@ public final class FluidOverlays {
       @Override
       public void renderFluid(BlockPos pos, BlockAndTintGetter view, VertexConsumer out, BlockState block, FluidState state) {
          if (!this.extensions.renderFluid(state, view, pos, out, block)) {
-            super.renderFluid(pos, view, out, block, state);
+            int alpha = ARGB.alpha(this.getFluidColor(view, pos, state)); // a vanilla e o Fabric so usam o RGB da cor
+            super.renderFluid(pos, view, alpha == 255 ? out : new VertexConsumerWrapper(out) {
+               @Override
+               public VertexConsumer setColor(int r, int g, int b, int a) {
+                  return super.setColor(r, g, b, alpha);
+               }
+            }, block, state);
          }
       }
    }

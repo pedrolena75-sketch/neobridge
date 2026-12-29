@@ -6,6 +6,10 @@
 
 package net.neoforged.neoforge.common;
 
+import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.neoforged.neoforge.server.command.EnumArgument;
+import net.neoforged.neoforge.server.command.ModIdArgument;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -42,16 +46,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.crafting.IngredientType;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Constantes do proprio NeoForge. Os atributos (voo criativo, velocidade de nado, distancia do nome) sao registrados
- * de verdade e aplicados ao jogador; o leite fluido nao existe no NeoBridge.
+ * de verdade e aplicados ao jogador; o leite fluido so se um mod o pedir.
  */
 public final class NeoForgeMod {
    public static final String MOD_ID = "neoforge";
@@ -62,9 +69,11 @@ public final class NeoForgeMod {
    public static final Holder<FluidType> EMPTY_TYPE = Holder.direct(FluidType.of(Fluids.EMPTY));
    public static final Holder<FluidType> WATER_TYPE = Holder.direct(FluidType.of(Fluids.WATER));
    public static final Holder<FluidType> LAVA_TYPE = Holder.direct(FluidType.of(Fluids.LAVA));
-   public static final DeferredHolder<FluidType, FluidType> MILK_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_TYPES, id("milk"));
-   public static final DeferredHolder<Fluid, Fluid> MILK = DeferredHolder.create(Registries.FLUID, id("milk"));
-   public static final DeferredHolder<Fluid, Fluid> FLOWING_MILK = DeferredHolder.create(Registries.FLUID, id("flowing_milk"));
+   public static final DeferredHolder<FluidType, FluidType> MILK_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_TYPES, ResourceLocation.withDefaultNamespace("milk"));
+   public static final DeferredHolder<Fluid, Fluid> MILK = DeferredHolder.create(Registries.FLUID, ResourceLocation.withDefaultNamespace("milk"));
+   public static final DeferredHolder<Fluid, Fluid> FLOWING_MILK = DeferredHolder.create(Registries.FLUID, ResourceLocation.withDefaultNamespace("flowing_milk"));
+   public static final DeferredHolder<SoundEvent, SoundEvent> BUCKET_EMPTY_MILK = DeferredHolder.create(Registries.SOUND_EVENT, ResourceLocation.withDefaultNamespace("item.bucket.empty_milk"));
+   public static final DeferredHolder<SoundEvent, SoundEvent> BUCKET_FILL_MILK = DeferredHolder.create(Registries.SOUND_EVENT, ResourceLocation.withDefaultNamespace("item.bucket.fill_milk"));
    public static final DeferredHolder<IngredientType<?>, IngredientType<?>> COMPOUND_INGREDIENT_TYPE = DeferredHolder.create(
       NeoForgeRegistries.Keys.INGREDIENT_TYPES, id("compound")
    );
@@ -190,6 +199,11 @@ public final class NeoForgeMod {
                     set -> set.size() == 1 ? Either.right(set.toArray(MobCategory[]::new)[0]) : Either.left(List.copyOf(set))).optionalFieldOf("categories", EnumSet.allOf(MobCategory.class)).forGetter(StructureModifiers.ClearSpawnsStructureModifier::categories))
             .apply(builder, StructureModifiers.ClearSpawnsStructureModifier::new)));
 
+   static {
+      ArgumentTypeRegistry.registerArgumentType(id("enum"), EnumArgument.class, new EnumArgument.Info());
+      ArgumentTypeRegistry.registerArgumentType(id("modid"), ModIdArgument.class, SingletonArgumentInfo.contextFree(ModIdArgument::modIdArgument));
+   }
+
    private NeoForgeMod() {
    }
 
@@ -198,7 +212,22 @@ public final class NeoForgeMod {
       return DeferredHolder.create(registry.key(), id(name));
    }
 
-   public static void enableMilkFluid() {
+   /** So existe se um mod o pedir no construtor (Reliquary, Traveler's Backpack). Os registos ainda estao abertos nessa altura. */
+   public static synchronized void enableMilkFluid() {
+      if (BuiltInRegistries.FLUID.containsKey(MILK.getId())) {
+         return;
+      }
+
+      for (DeferredHolder<SoundEvent, SoundEvent> sound : List.of(BUCKET_EMPTY_MILK, BUCKET_FILL_MILK)) {
+         Registry.register(BuiltInRegistries.SOUND_EVENT, sound.getId(), SoundEvent.createVariableRangeEvent(sound.getId()));
+      }
+
+      Registry.register(NeoForgeRegistries.FLUID_TYPES, MILK_TYPE.getId(), new FluidType(
+         FluidType.Properties.create().density(1024).viscosity(1024).sound(SoundActions.BUCKET_FILL, BUCKET_FILL_MILK.value()).sound(SoundActions.BUCKET_EMPTY, BUCKET_EMPTY_MILK.value())
+      ));
+      BaseFlowingFluid.Properties properties = new BaseFlowingFluid.Properties(MILK_TYPE::value, MILK::value, FLOWING_MILK::value).bucket(() -> Items.MILK_BUCKET);
+      Registry.register(BuiltInRegistries.FLUID, MILK.getId(), new BaseFlowingFluid.Source(properties));
+      Registry.register(BuiltInRegistries.FLUID, FLOWING_MILK.getId(), new BaseFlowingFluid.Flowing(properties));
    }
 
    public static void neobridge$init() {

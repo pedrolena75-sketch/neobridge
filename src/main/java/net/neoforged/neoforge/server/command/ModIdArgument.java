@@ -6,20 +6,39 @@
 
 package net.neoforged.neoforge.server.command;
 
-public class ModIdArgument implements com.mojang.brigadier.arguments.ArgumentType<java.lang.String> {
-   private static final java.util.List<java.lang.String> EXAMPLES = null;
-   public ModIdArgument() {
-   }
-   public static net.neoforged.neoforge.server.command.ModIdArgument modIdArgument() {
-      return (net.neoforged.neoforge.server.command.ModIdArgument)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.server.command.ModIdArgument.class, null, ModIdArgument.class, "net/neoforged/neoforge/server/command/ModIdArgument", "modIdArgument");
-   }
-   public java.lang.String parse(com.mojang.brigadier.StringReader p0) {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ModIdArgument.class, "net/neoforged/neoforge/server/command/ModIdArgument", "parse");
-   }
-   public <S> java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> listSuggestions(com.mojang.brigadier.context.CommandContext<S> p0, com.mojang.brigadier.suggestion.SuggestionsBuilder p1) {
-      return (java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, this, ModIdArgument.class, "net/neoforged/neoforge/server/command/ModIdArgument", "listSuggestions");
-   }
-   public java.util.Collection<java.lang.String> getExamples() {
-      return (java.util.Collection<java.lang.String>)dev.neobridge.runtime.LateLink.stub(java.util.Collection.class, this, ModIdArgument.class, "net/neoforged/neoforge/server/command/ModIdArgument", "getExamples");
-   }
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+
+public class ModIdArgument implements ArgumentType<String> {
+    private static final List<String> EXAMPLES = Arrays.asList("neoforge", "inventorysorter");
+
+    public static ModIdArgument modIdArgument() {
+        return new ModIdArgument();
+    }
+
+    @Override
+    public String parse(final StringReader reader) throws CommandSyntaxException {
+        return reader.readUnquotedString();
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(ModList.get().applyForEachModContainer(ModContainer::getModId), builder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
+    }
 }

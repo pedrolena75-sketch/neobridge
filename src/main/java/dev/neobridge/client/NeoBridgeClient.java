@@ -77,7 +77,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       net.neoforged.neoforge.client.ColorResolverManager.init();
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent(), "registrar decoracoes de itens");
       net.neoforged.neoforge.client.PresetEditorManager.init();
-      NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.gui.map.RegisterMapDecorationRenderersEvent(), "registrar decoracoes de mapa");
+      net.neoforged.neoforge.client.gui.map.MapDecorationRendererManager.init();
       net.neoforged.neoforge.client.DimensionTransitionScreenManager.init();
       net.neoforged.neoforge.client.entity.animation.json.AnimationTypeManager.init();
       NeoModManager.postToAll(FMLClientSetupEvent::new, "client setup");
@@ -272,6 +272,17 @@ public final class NeoBridgeClient implements ClientModInitializer {
    @SuppressWarnings({"unchecked", "rawtypes"})
    private static void registerClientExtensions() {
       net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event = new net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent();
+      net.neoforged.neoforge.common.NeoForgeMod.MILK_TYPE.asOptional().ifPresent(milk -> event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+         @Override
+         public net.minecraft.resources.ResourceLocation getStillTexture() {
+            return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neoforge", "block/milk_still");
+         }
+
+         @Override
+         public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+            return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neoforge", "block/milk_flowing");
+         }
+      }, milk));
       // por mod: um mod que falhe aqui (o Orespawn com itens por registar) fica desativado em vez de parar o jogo
       NeoModManager.postToAll(c -> event, "registrar extensoes do cliente");
       for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {

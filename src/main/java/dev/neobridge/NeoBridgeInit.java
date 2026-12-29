@@ -55,6 +55,10 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoForgeMod.neobridge$init();
          registerBuiltins();
          NeoModManager.constructAll();
+         if (client) {
+            NeoModManager.restoreGameLanguage();
+         }
+
          NeoModManager.runRegistration();
          NeoModManager.loadConfigs();
          net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(
@@ -70,6 +74,13 @@ public final class NeoBridgeInit implements ModInitializer {
          net.neoforged.neoforge.common.DeferredSpawnEggItem.registerDispenseBehavior();
          dev.neobridge.FireBridge.install();
          NeoModManager.postToAll(c -> new RegisterCapabilitiesEvent(), "registrar capabilities");
+         if (NeoForgeMod.MILK.isBound()) {
+            new RegisterCapabilitiesEvent().registerItem(
+               net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM,
+               (stack, context) -> new net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper(stack), net.minecraft.world.item.Items.MILK_BUCKET
+            );
+         }
+
          // as capabilities do Forge: o evento dele, e depois os blocos e itens dos mods Forge expostos as do NeoForge
          NeoModManager.postToAll(c -> new net.neoforged.neoforge.common.capabilities.RegisterCapabilitiesEvent(), "registrar capabilities (Forge)");
          dev.neobridge.capability.ForgeCapExports.install(new RegisterCapabilitiesEvent(), NeoModManager.forgeModIds());

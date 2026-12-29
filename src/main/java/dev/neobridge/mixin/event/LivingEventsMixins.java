@@ -56,6 +56,7 @@ import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.neoforged.neoforge.common.extensions.IBlockStateExtension;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
@@ -227,7 +228,9 @@ public final class LivingEventsMixins {
 
       @ModifyReturnValue(method = "checkBedExists", at = @At("RETURN"))
       private boolean neobridge$keepSleeping(boolean bed) {
-         return EventHooks.canEntityContinueSleeping((LivingEntity)(Object)this, bed ? null : Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
+         LivingEntity self = (LivingEntity)(Object)this;
+         bed = bed || self.getSleepingPos().map(pos -> ((IBlockStateExtension)self.level().getBlockState(pos)).isBed(self.level(), pos, self)).orElse(false);
+         return EventHooks.canEntityContinueSleeping(self, bed ? null : Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
       }
    }
 

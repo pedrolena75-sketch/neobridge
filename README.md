@@ -65,10 +65,9 @@ models, item transforms, creative tabs, key bindings, screens and resource packs
 
 - Forge networking (`SimpleChannel`, `EventNetworkChannel`) works, but `isRemotePresent` always
   says yes.
-- These load but have no effect yet: food effects added through NeoForge's food builder, colours of
-  modded spawn eggs, forced-chunk controllers, map decorations, recipe priorities, custom feature
-  flags, structure modifiers, and OBJ or other custom model geometry.
-- `MissingMappingsEvent`, `ModConfigEvent.Reloading` and data generation never run.
+- These load but have no effect yet: recipe priorities, custom feature flags and changing the length
+  of the day.
+- `MissingMappingsEvent` and data generation never run.
 - Capabilities attached to item stacks are not saved (entities and block entities are).
 - A mod made for another Minecraft version will not run. NeoBridge translates loaders, not
   versions.
@@ -143,11 +142,9 @@ ecrãs e resource packs.
 
 - A rede do Forge (`SimpleChannel`, `EventNetworkChannel`) funciona, mas o `isRemotePresent` responde
   sempre que sim.
-- Estas coisas carregam mas ainda não têm efeito: efeitos de comida postos pelo construtor de comida
-  do NeoForge, cores dos ovos de mods, controladores de chunks forçados, decorações de mapa,
-  prioridades de receitas, flags de funcionalidades próprias, modificadores de estruturas e modelos
-  OBJ ou com outra geometria própria.
-- O `MissingMappingsEvent`, o `ModConfigEvent.Reloading` e a geração de dados nunca correm.
+- Estas coisas carregam mas ainda não têm efeito: prioridades de receitas, flags de funcionalidades
+  próprias e mudar a duração do dia.
+- O `MissingMappingsEvent` e a geração de dados nunca correm.
 - As capabilities penduradas em ItemStack não se guardam (as das entidades e dos block entity
   guardam-se).
 - Um mod feito para outra versão do Minecraft não funciona. O NeoBridge traduz loaders, não

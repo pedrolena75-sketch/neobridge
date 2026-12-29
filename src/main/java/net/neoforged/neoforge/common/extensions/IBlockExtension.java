@@ -121,7 +121,7 @@ public interface IBlockExtension {
    }
 
    default int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-      return FlammableBlockRegistry.getDefaultInstance().get(this.self()).getBurnChance();
+      return FlammableBlockRegistry.getDefaultInstance().get(this.self()).getSpreadChance();
    }
 
    default boolean isFlammable(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
@@ -129,7 +129,7 @@ public interface IBlockExtension {
    }
 
    default int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-      return FlammableBlockRegistry.getDefaultInstance().get(this.self()).getSpreadChance();
+      return FlammableBlockRegistry.getDefaultInstance().get(this.self()).getBurnChance();
    }
 
    default void onCaughtFire(BlockState state, Level level, BlockPos pos, Direction direction, LivingEntity igniter) {

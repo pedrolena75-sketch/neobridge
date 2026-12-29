@@ -21,6 +21,9 @@ public final class ClientRenderBridge {
    /** Os modelos do RegisterAdditional desta volta (ver ModelBakeryRenderTypesMixin). */
    public static volatile Set<net.minecraft.resources.ResourceLocation> additionalModels = Set.of();
 
+   /** Esses modelos ja cozidos. A Fabric API tira-os do resultado antes do BakingCompleted, e o Pipez so os le ai. */
+   public static volatile java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.resources.model.BakedModel> standaloneModels = java.util.Map.of();
+
    /** Os modelos das cabecas dos mods, por tipo (ver SkullModels no RenderEventsMixins). */
    public static final java.util.Map<net.minecraft.world.level.block.SkullBlock.Type, java.util.function.Function<net.minecraft.client.model.geom.EntityModelSet, net.minecraft.client.model.SkullModelBase>> SKULLS = new java.util.HashMap<>();
 

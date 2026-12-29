@@ -1,5 +1,7 @@
 package dev.neobridge.mixin.client.event;
 
+import dev.neobridge.client.ClientRenderBridge;
+import net.fabricmc.fabric.impl.client.model.loading.BakedModelsHooks;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.neobridge.compat.client.ModelExt;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -47,6 +49,8 @@ public abstract class ModelManagerMixin {
       CallbackInfoReturnable<ModelManager.ReloadState> cir,
       @Local ModelBakery.BakingResult result
    ) {
+      Map<ResourceLocation, BakedModel> extra = ((BakedModelsHooks)(Object)result).fabric_getExtraModels();
+      ClientRenderBridge.standaloneModels = extra == null ? Map.of() : extra;
       ModLoader.postEvent(new ModelEvent.ModifyBakingResult(result, material -> {
          AtlasSet.StitchResult atlas = atlases.get(material.atlasLocation());
          TextureAtlasSprite sprite = atlas.getSprite(material.texture());

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.IItemExtension;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -57,6 +58,11 @@ public abstract class ItemAttributesMixin {
    }
 
    private ItemAttributeModifiers neobridge$changed(ItemAttributeModifiers modifiers) {
+      // todos os itens trazem o componente, vazio: os que dao os atributos em codigo (as macas do EvilCraft) respondem aqui
+      if (modifiers.modifiers().isEmpty()) {
+         modifiers = ((IItemExtension)((ItemStack)(Object)this).getItem()).getDefaultAttributeModifiers((ItemStack)(Object)this);
+      }
+
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       if (!bus.hasListeners(ItemAttributeModifierEvent.class)) {
          return modifiers;

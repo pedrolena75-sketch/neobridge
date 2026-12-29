@@ -18,9 +18,14 @@ public final class Toml {
    }
 
    public static Object get(Map<String, Object> root, String dottedPath) {
+      return get(root, List.of(dottedPath.split("\\.")));
+   }
+
+   /** Por partes, porque ha chaves com pontos la dentro. */
+   public static Object get(Map<String, Object> root, List<String> path) {
       Object cur = root;
 
-      for (String part : dottedPath.split("\\.")) {
+      for (String part : path) {
          if (cur instanceof List<?> list && !list.isEmpty()) {
             cur = list.get(list.size() - 1);
          }

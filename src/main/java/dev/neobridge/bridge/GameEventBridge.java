@@ -129,6 +129,7 @@ public final class GameEventBridge {
       ServerLifecycleEvents.SERVER_STOPPED.register((ServerStopped)server -> {
          bus.post(new ServerStoppedEvent(server));
          dev.neobridge.NeoModManager.unloadServerConfigs();
+         dev.neobridge.runtime.TickTimes.clear();
          WorldWorkerManager.clear();
          ServerLifecycleHooks.neobridge$setServer(null);
          if (server.isDedicatedServer()) {
@@ -210,7 +211,11 @@ public final class GameEventBridge {
          return event.isCanceled() ? cancelResult(event.getCancellationResult()) : InteractionResult.PASS;
       });
       CommandRegistrationCallback.EVENT
-         .register((CommandRegistrationCallback)(dispatcher, context, selection) -> bus.post(new RegisterCommandsEvent(dispatcher, selection, context)));
+         .register((CommandRegistrationCallback)(dispatcher, context, selection) -> {
+            net.neoforged.neoforge.server.command.NeoForgeCommand.register(dispatcher);
+            net.neoforged.neoforge.server.command.ConfigCommand.register(dispatcher);
+            bus.post(new RegisterCommandsEvent(dispatcher, selection, context));
+         });
       ServerTickEvents.START_SERVER_TICK.register((StartTick)server -> {
          WorldWorkerManager.tick(true);
          if (ticks.hasListeners(ServerTickEvent.Pre.class)) {

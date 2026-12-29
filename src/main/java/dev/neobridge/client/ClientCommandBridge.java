@@ -27,6 +27,7 @@ final class ClientCommandBridge {
    static void install() {
       ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
          CommandDispatcher<CommandSourceStack> d = new CommandDispatcher<>();
+         net.neoforged.neoforge.client.command.ClientConfigCommand.register(d);
          NeoForge.EVENT_BUS.post(new RegisterClientCommandsEvent(d, CommandBuildContext.simple(handler.registryAccess(), handler.enabledFeatures())));
          dispatcher = d.getRoot().getChildren().isEmpty() ? null : d;
       });
@@ -47,6 +48,12 @@ final class ClientCommandBridge {
          try {
             d.execute(parse);
          } catch (CommandSyntaxException e) {
+            // so o principio e que e de cliente (/config showfile): o resto pode ser um comando do servidor
+            if (e.getType() == CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand()
+               || e.getType() == CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument()) {
+               return true;
+            }
+
             player.displayClientMessage(Component.literal(e.getMessage()).withStyle(ChatFormatting.RED), false);
          } catch (RuntimeException e) {
             NeoBridge.LOG.error("Comando de cliente '{}' falhou", command, e);

@@ -23,7 +23,7 @@ public class NeoForgeCommand {
                         .then(ModListCommand.register())
                         .then(TagsCommand.register())
                         .then(DumpCommand.register())
-                        .then(TimeSpeedCommand.register())
+                        // shortcut: sem /neoforge day, que a duracao do dia ainda nao se muda (SmallExtensionMixins.Levels)
                         .then(DataComponentCommand.register()));
     }
 }

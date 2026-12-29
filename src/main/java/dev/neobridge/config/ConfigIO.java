@@ -29,7 +29,8 @@ public final class ConfigIO {
 
    public static void load(ModConfigSpec spec, Map<String, Object> toml) {
       for (ModConfigSpec.ConfigValue<?> value : spec.neobridge$values()) {
-         Object raw = Toml.get(toml, String.join(".", value.getPath()));
+         value.neobridge$reset(); // o que falta no ficheiro volta ao valor de origem, e nao ao do mundo ou servidor anterior
+         Object raw = Toml.get(toml, value.getPath());
          if (raw != null) {
             value.neobridge$load(raw);
          }

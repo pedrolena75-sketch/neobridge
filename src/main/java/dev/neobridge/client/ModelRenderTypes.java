@@ -9,6 +9,8 @@ import java.io.Reader;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -39,6 +41,7 @@ public final class ModelRenderTypes {
    /** Com modelos de varias camadas o bloco fica na mais permissiva: a translucida tambem desenha o que e recortado. */
    private static final List<String> ORDER = List.of("solid", "cutout_mipped", "cutout_mipped_all", "cutout", "tripwire", "translucent");
    private static volatile Map<Block, Integer> fromJson = Map.of();
+   private static final Set<Block> INFERRED = ConcurrentHashMap.newKeySet();
 
    private ModelRenderTypes() {
    }
@@ -101,6 +104,7 @@ public final class ModelRenderTypes {
 
          if (best > 0) {
             BlockRenderLayerMap.INSTANCE.putBlock(block, layer(best));
+            INFERRED.add(block);
             changed++;
          }
       }
@@ -108,6 +112,15 @@ public final class ModelRenderTypes {
       if (changed > 0) {
          NeoBridge.LOG.info("{} bloco(s) de mods NeoForge ficam na camada que os seus modelos pedem (recortada ou translucida)", changed);
       }
+   }
+
+   /**
+    * A camada deste bloco foi deduzida aqui. Para o NeoForge ele continua na solida, e um modelo sem camada propria
+    * (o item, ou o bloco por baixo de um disfarce) tem de responder isso: os cabos disfarcados do Tom's Storage so se
+    * desenham se a camada do modelo de baixo for a solida.
+    */
+   public static boolean inferred(Block block) {
+      return INFERRED.contains(block);
    }
 
    /** A camada mais permissiva que o modelo declara pelo getRenderTypes do NeoForge (0 se nao declara). */

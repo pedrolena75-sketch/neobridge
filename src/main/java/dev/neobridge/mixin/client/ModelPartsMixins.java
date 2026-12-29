@@ -364,7 +364,7 @@ public final class ModelPartsMixins {
       /** O componente que o NeoForge junta ao record: os modelos do RegisterAdditional, que aqui e a Fabric API que coze. */
       public Map<ResourceLocation, BakedModel> standaloneModels() {
          Map<ResourceLocation, BakedModel> extra = ((BakedModelsHooks)this).fabric_getExtraModels();
-         return extra == null ? Map.of() : extra;
+         return extra == null ? dev.neobridge.client.ClientRenderBridge.standaloneModels : extra;
       }
    }
 }

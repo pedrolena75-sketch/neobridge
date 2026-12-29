@@ -16,12 +16,88 @@ public class ModConfig {
    private final IConfigSpec spec;
    private final ModContainer container;
    private final String fileName;
+   /** Ficheiro de onde vieram os valores; nulo se ainda nao foram lidos ou se vieram de um servidor. */
+   private Path file;
+   private boolean loaded;
+   private String lastText;
 
    public ModConfig(ModConfig.Type type, IConfigSpec spec, ModContainer container, String fileName) {
       this.type = type;
       this.spec = spec;
       this.container = container;
       this.fileName = fileName;
+      if (spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
+         values.neobridge$config(this);
+      }
+   }
+
+   public synchronized void neobridge$load(Path from) throws java.io.IOException {
+      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
+         dev.neobridge.config.ConfigIO.loadOrCreate(values, from);
+         this.file = from;
+         this.loaded = true;
+         this.lastText = java.nio.file.Files.readString(from);
+         dev.neobridge.config.ConfigWatcher.watch(this, from);
+      }
+   }
+
+   /** Valores mandados pelo servidor: ficam so na memoria. */
+   public synchronized void neobridge$loadSynced(byte[] contents) {
+      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
+         dev.neobridge.config.ConfigIO.load(values, dev.neobridge.loader.Toml.parse(new String(contents, java.nio.charset.StandardCharsets.UTF_8)));
+         this.file = null;
+         this.loaded = true;
+      }
+   }
+
+   public boolean neobridge$synced() {
+      return this.loaded && this.file == null;
+   }
+
+   /** Grava os valores de agora e avisa o mod, como o LoadedConfig do NeoForge. */
+   public void neobridge$save() {
+      synchronized (this) {
+         if (!this.loaded) {
+            return;
+         }
+
+         if (this.file != null) {
+            try {
+               String text = dev.neobridge.config.ConfigIO.write((net.neoforged.neoforge.common.ModConfigSpec)this.spec);
+               this.lastText = text;
+               java.nio.file.Files.createDirectories(this.file.getParent());
+               java.nio.file.Files.writeString(this.file, text);
+            } catch (java.io.IOException e) {
+               dev.neobridge.NeoBridge.LOG.error("Nao consegui gravar a config {}", this.file, e);
+            }
+         }
+      }
+
+      dev.neobridge.NeoModManager.postConfig(this, new net.neoforged.fml.event.config.ModConfigEvent.Reloading(this));
+   }
+
+   /** Alguem mexeu no ficheiro com o jogo aberto. */
+   public void neobridge$fileChanged(Path changed) {
+      synchronized (this) {
+         try {
+            if (!changed.equals(this.file) || !java.nio.file.Files.exists(changed)) {
+               return;
+            }
+
+            String text = java.nio.file.Files.readString(changed);
+            if (text.isBlank() || text.equals(this.lastText)) {
+               return; // fomos nos a gravar, ou o editor ainda vai a meio
+            }
+
+            this.lastText = text;
+            dev.neobridge.config.ConfigIO.load((net.neoforged.neoforge.common.ModConfigSpec)this.spec, dev.neobridge.loader.Toml.parse(text));
+         } catch (java.io.IOException | RuntimeException e) {
+            dev.neobridge.NeoBridge.LOG.warn("A config {} mudou mas nao se consegue ler; ficam os valores de antes", changed, e);
+            return;
+         }
+      }
+
+      dev.neobridge.NeoModManager.postConfig(this, new net.neoforged.fml.event.config.ModConfigEvent.Reloading(this));
    }
 
    public ModConfig(ModConfig.Type type, IConfigSpec spec, ModContainer container) {

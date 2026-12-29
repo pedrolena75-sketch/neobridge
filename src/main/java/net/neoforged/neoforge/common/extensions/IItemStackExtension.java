@@ -107,8 +107,12 @@ public interface IItemStackExtension {
    }
 
    default ItemAttributeModifiers getAttributeModifiers() {
-      ItemAttributeModifiers modifiers = this.self().get(DataComponents.ATTRIBUTE_MODIFIERS);
-      return modifiers != null ? modifiers : this.item().getDefaultAttributeModifiers(this.self());
+      ItemAttributeModifiers modifiers = this.self().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+      if (modifiers.modifiers().isEmpty()) {
+         modifiers = this.item().getDefaultAttributeModifiers(this.self());
+      }
+
+      return net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.ItemAttributeModifierEvent(this.self(), modifiers)).build();
    }
 
    default FoodProperties getFoodProperties(LivingEntity entity) {

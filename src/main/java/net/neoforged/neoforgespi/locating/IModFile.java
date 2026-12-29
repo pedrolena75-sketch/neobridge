@@ -13,6 +13,11 @@ import net.neoforged.neoforgespi.language.IModInfo;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 
 public interface IModFile {
+    /** Quem encontrou e leu o ficheiro. */
+    default ModFileDiscoveryAttributes getDiscoveryAttributes() {
+        return ModFileDiscoveryAttributes.DEFAULT;
+    }
+
    Path findResource(String... pathName);
 
    Path getFilePath();

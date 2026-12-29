@@ -148,6 +148,8 @@ public final class NeoModManager {
     * construir. Ha mods que traduzem texto logo no arranque (o FPS Optimizer guarda assim a mensagem de inatividade) e
     * sem isto ficavam com a chave em vez do texto. O idioma escolhido no cliente substitui este quando os recursos carregam.
     */
+   private static net.minecraft.locale.Language gameLanguage;
+
    private static void loadBuiltinLanguages() {
       Map<String, String> extra = new java.util.HashMap<>();
       for (LoadedJar jar : NeoBridge.jars()) {
@@ -177,7 +179,7 @@ public final class NeoModManager {
       }
 
       net.minecraft.locale.Language base = net.minecraft.locale.Language.getInstance();
-      net.minecraft.locale.Language.inject(new net.minecraft.locale.Language() {
+      net.minecraft.locale.Language withMods = new net.minecraft.locale.Language() {
          @Override
          public String getOrDefault(String key, String fallback) {
             String value = extra.get(key);
@@ -198,7 +200,21 @@ public final class NeoModManager {
          public net.minecraft.util.FormattedCharSequence getVisualOrder(net.minecraft.network.chat.FormattedText text) {
             return base.getVisualOrder(text);
          }
-      });
+      };
+      net.minecraft.locale.Language.inject(withMods);
+      gameLanguage = base;
+   }
+
+   /**
+    * No cliente o idioma dos mods so serve para os construir: um texto traduzido depois disso, antes de os recursos
+    * carregarem, fica com a chave, como no NeoForge (o EvilCraft da assim o nome as teclas, e o menu e que o traduz).
+    */
+   static void restoreGameLanguage() {
+      if (gameLanguage != null) {
+         net.minecraft.locale.Language.inject(gameLanguage);
+         net.minecraft.client.resources.language.I18n.setLanguage(gameLanguage);
+         gameLanguage = null;
+      }
    }
 
    static void constructAll() {
@@ -376,14 +392,17 @@ public final class NeoModManager {
                      if (!java.nio.file.Files.exists(file)) {
                         java.nio.file.Path padrao = padroes.resolve(config.getFileName());
                         java.nio.file.Files.createDirectories(dir);
+                        if (!java.nio.file.Files.exists(padrao)) {
+                           // o NeoBridge tambem cria estas em config/: um mundo novo comeca com o que la estiver
+                           padrao = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve(config.getFileName());
+                        }
+
                         if (java.nio.file.Files.exists(padrao)) {
                            java.nio.file.Files.copy(padrao, file);
                         }
                      }
 
-                     if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
-                        dev.neobridge.config.ConfigIO.loadOrCreate(spec, file);
-                     }
+                     config.neobridge$load(file);
 
                      post(e, new ModConfigEvent.Loading(config), "carregar config do mundo");
                   } catch (Exception var9) {
@@ -395,12 +414,50 @@ public final class NeoModManager {
       }
    }
 
-   /** Cliente ligado a um servidor: ficam os valores do ficheiro local. */
-   public static void useLocalServerConfigs() {
+   /** Config de servidor recebida ao entrar: vale enquanto durar a ligacao. */
+   public static void acceptSyncedConfig(String fileName, byte[] contents) {
+      for (NeoModManager.Entry e : ENTRIES) {
+         if (!e.failed) {
+            for (ModConfig config : e.container.neobridge$configs()) {
+               if (config.getType() == ModConfig.Type.SERVER && config.getFileName().equals(fileName)) {
+                  config.neobridge$loadSynced(contents);
+                  post(e, new ModConfigEvent.Loading(config), "carregar config do servidor");
+               }
+            }
+         }
+      }
+   }
+
+   /** Saiu de um servidor: os valores dele nao podem ficar para o mundo seguinte. */
+   public static void dropSyncedConfigs() {
       for (NeoModManager.Entry e : ENTRIES) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER) {
+                  post(e, new ModConfigEvent.Unloading(config), "fechar config do servidor");
+                  if (config.neobridge$synced()) {
+                     e.container.neobridge$load(config);
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   public static void postConfig(ModConfig config, Event event) {
+      for (NeoModManager.Entry e : ENTRIES) {
+         if (!e.failed && e.container.neobridge$configs().contains(config)) {
+            post(e, event, "recarregar config");
+         }
+      }
+   }
+
+   /** Cliente ligado a um servidor que nao mandou configs: ficam os valores do ficheiro local. */
+   public static void useLocalServerConfigs() {
+      for (NeoModManager.Entry e : ENTRIES) {
+         if (!e.failed) {
+            for (ModConfig config : e.container.neobridge$configs()) {
+               if (config.getType() == ModConfig.Type.SERVER && !config.neobridge$synced()) {
                   post(e, new ModConfigEvent.Loading(config), "carregar config do servidor");
                }
             }
@@ -414,6 +471,7 @@ public final class NeoModManager {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER) {
                   post(e, new ModConfigEvent.Unloading(config), "fechar config do mundo");
+                  dev.neobridge.config.ConfigWatcher.forget(config);
                }
             }
          }

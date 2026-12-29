@@ -83,7 +83,7 @@ public interface IBakedModelExtension {
      * By default, defers query to {@link ItemBlockRenderTypes}.
      */
     default ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
-        return ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state));
+        return dev.neobridge.compat.client.ModelExt.getRenderLayers(state);
     }
 
     /**
