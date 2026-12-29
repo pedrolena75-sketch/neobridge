@@ -68,9 +68,16 @@ public final class ClientHooks {
    public static List<ClientTooltipComponent> gatherTooltipComponents(
       ItemStack stack, List<? extends FormattedText> textElements, Optional<TooltipComponent> itemComponent, int mouseX, int screenWidth, int screenHeight, Font fallbackFont
    ) {
+      List<ClientTooltipComponent> gathered = dev.neobridge.client.TooltipGather.gather(
+         stack, textElements, itemComponent, mouseX, screenWidth, screenHeight, fallbackFont
+      );
+      if (gathered != null) {
+         return gathered;
+      }
+
       List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>();
       textElements.forEach(t -> elements.add(Either.left(t)));
-      itemComponent.ifPresent(c -> elements.add(1, Either.right(c)));
+      itemComponent.ifPresent(c -> elements.add(Math.min(1, elements.size()), Either.right(c)));
       return elements.stream()
          .map(e -> e.map(text -> ClientTooltipComponent.create(net.minecraft.locale.Language.getInstance().getVisualOrder(text)), ClientTooltipComponent::create))
          .toList();

@@ -3,8 +3,8 @@ package net.neoforged.neoforge.client.event;
 public class GatherSkippedAttributeTooltipsEvent extends net.neoforged.bus.api.Event {
    protected net.minecraft.world.item.ItemStack stack;
    protected net.neoforged.neoforge.common.util.AttributeTooltipContext ctx;
-   private java.util.Set<net.minecraft.resources.ResourceLocation> skippedIds;
-   private java.util.Set<net.minecraft.world.entity.EquipmentSlotGroup> skippedGroups;
+   private java.util.Set<net.minecraft.resources.ResourceLocation> skippedIds = new java.util.HashSet<>();
+   private java.util.Set<net.minecraft.world.entity.EquipmentSlotGroup> skippedGroups = new java.util.HashSet<>();
    private boolean skipAll;
    public GatherSkippedAttributeTooltipsEvent(net.minecraft.world.item.ItemStack p0, net.neoforged.neoforge.common.util.AttributeTooltipContext p1) {
       this.stack = p0;

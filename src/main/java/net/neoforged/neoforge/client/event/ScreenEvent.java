@@ -1,5 +1,6 @@
 package net.neoforged.neoforge.client.event;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,7 +27,7 @@ public abstract class ScreenEvent extends Event {
 
       protected Init(Screen screen, List<GuiEventListener> listenerList, Consumer<GuiEventListener> add, Consumer<GuiEventListener> remove) {
          super(screen);
-         this.listenerList = listenerList;
+         this.listenerList = Collections.unmodifiableList(listenerList);
          this.add = add;
          this.remove = remove;
       }
@@ -185,14 +186,34 @@ public abstract class ScreenEvent extends Event {
 
       public static class Post extends ScreenEvent.MouseButtonPressed {
          private final boolean handled;
+         private Result result = Result.DEFAULT;
 
          public Post(Screen screen, double mouseX, double mouseY, int button, boolean handled) {
             super(screen, mouseX, mouseY, button);
             this.handled = handled;
          }
 
-         public boolean wasHandled() {
+         public boolean wasClickHandled() {
             return this.handled;
+         }
+
+         public Result getResult() {
+            return this.result;
+         }
+
+         public void setResult(Result result) {
+            this.result = result;
+         }
+
+         /** O que o jogo fica a saber: se este botao ja foi tratado. */
+         public boolean getClickResult() {
+            return this.result == Result.FORCE_HANDLED || this.result == Result.DEFAULT && this.handled;
+         }
+
+         public enum Result {
+            FORCE_HANDLED,
+            DEFAULT,
+            FORCE_UNHANDLED
          }
       }
    }
@@ -216,9 +237,154 @@ public abstract class ScreenEvent extends Event {
       }
 
       public static class Post extends ScreenEvent.MouseButtonReleased {
-         public Post(Screen screen, double mouseX, double mouseY, int button) {
+         private final boolean handled;
+         private Result result = Result.DEFAULT;
+
+         public Post(Screen screen, double mouseX, double mouseY, int button, boolean handled) {
             super(screen, mouseX, mouseY, button);
+            this.handled = handled;
          }
+
+         public boolean wasReleaseHandled() {
+            return this.handled;
+         }
+
+         public Result getResult() {
+            return this.result;
+         }
+
+         public void setResult(Result result) {
+            this.result = result;
+         }
+
+         /** O que o jogo fica a saber: se este botao ja foi tratado. */
+         public boolean getReleaseResult() {
+            return this.result == Result.FORCE_HANDLED || this.result == Result.DEFAULT && this.handled;
+         }
+
+         public enum Result {
+            FORCE_HANDLED,
+            DEFAULT,
+            FORCE_UNHANDLED
+         }
+      }
+   }
+
+   public abstract static class MouseDragged extends ScreenEvent.MouseInput {
+      private final int mouseButton;
+      private final double dragX;
+      private final double dragY;
+
+      protected MouseDragged(Screen screen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+         super(screen, mouseX, mouseY);
+         this.mouseButton = mouseButton;
+         this.dragX = dragX;
+         this.dragY = dragY;
+      }
+
+      public int getMouseButton() {
+         return this.mouseButton;
+      }
+
+      public double getDragX() {
+         return this.dragX;
+      }
+
+      public double getDragY() {
+         return this.dragY;
+      }
+
+      public static class Pre extends ScreenEvent.MouseDragged implements ICancellableEvent {
+         public Pre(Screen screen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+            super(screen, mouseX, mouseY, mouseButton, dragX, dragY);
+         }
+      }
+
+      public static class Post extends ScreenEvent.MouseDragged {
+         public Post(Screen screen, double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
+            super(screen, mouseX, mouseY, mouseButton, dragX, dragY);
+         }
+      }
+   }
+
+   public abstract static class CharacterTyped extends ScreenEvent {
+      private final char codePoint;
+      private final int modifiers;
+
+      protected CharacterTyped(Screen screen, char codePoint, int modifiers) {
+         super(screen);
+         this.codePoint = codePoint;
+         this.modifiers = modifiers;
+      }
+
+      public char getCodePoint() {
+         return this.codePoint;
+      }
+
+      public int getModifiers() {
+         return this.modifiers;
+      }
+
+      public static class Pre extends ScreenEvent.CharacterTyped implements ICancellableEvent {
+         public Pre(Screen screen, char codePoint, int modifiers) {
+            super(screen, codePoint, modifiers);
+         }
+      }
+
+      public static class Post extends ScreenEvent.CharacterTyped {
+         public Post(Screen screen, char codePoint, int modifiers) {
+            super(screen, codePoint, modifiers);
+         }
+      }
+   }
+
+   public static class BackgroundRendered extends ScreenEvent {
+      private final GuiGraphics guiGraphics;
+
+      public BackgroundRendered(Screen screen, GuiGraphics guiGraphics) {
+         super(screen);
+         this.guiGraphics = guiGraphics;
+      }
+
+      public GuiGraphics getGuiGraphics() {
+         return this.guiGraphics;
+      }
+   }
+
+   public static class RenderInventoryMobEffects extends ScreenEvent implements ICancellableEvent {
+      private final int availableSpace;
+      private boolean compact;
+      private int horizontalOffset;
+
+      public RenderInventoryMobEffects(Screen screen, int availableSpace, boolean compact, int horizontalOffset) {
+         super(screen);
+         this.availableSpace = availableSpace;
+         this.compact = compact;
+         this.horizontalOffset = horizontalOffset;
+      }
+
+      public int getAvailableSpace() {
+         return this.availableSpace;
+      }
+
+      public boolean isCompact() {
+         return this.compact;
+      }
+
+      public void setCompact(boolean compact) {
+         this.compact = compact;
+      }
+
+      public int getHorizontalOffset() {
+         return this.horizontalOffset;
+      }
+
+      public void setHorizontalOffset(int offset) {
+         this.horizontalOffset = offset;
+      }
+
+      public void addHorizontalOffset(int offset) {
+         this.horizontalOffset += offset;
       }
    }
 

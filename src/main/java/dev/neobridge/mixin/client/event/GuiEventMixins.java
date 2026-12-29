@@ -4,12 +4,15 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import dev.neobridge.client.TooltipContext;
+import dev.neobridge.client.TooltipGather;
 import dev.neobridge.event.BridgeEventBus;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,6 +26,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
@@ -68,6 +72,31 @@ public final class GuiEventMixins {
          } else {
             neobridge$draw(font, components, x, y, positioner, original);
          }
+      }
+
+      @WrapOperation(
+         method = "renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;II)V",
+         at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltipInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;)V"
+         )
+      )
+      private void neobridge$gather(
+         GuiGraphics self, Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, Operation<Void> original,
+         @Local(argsOnly = true) List<Component> text, @Local(argsOnly = true) Optional<TooltipComponent> image
+      ) {
+         List<ClientTooltipComponent> gathered = TooltipGather.gather(TooltipContext.stack(), text, image, x, self.guiWidth(), self.guiHeight(), font);
+         original.call(self, font, gathered == null ? components : gathered, x, y, positioner);
+      }
+
+      @WrapOperation(
+         method = "renderComponentTooltip",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V")
+      )
+      private void neobridge$gatherText(
+         GuiGraphics self, Font font, List<?> lines, int x, int y, Operation<Void> original, @Local(argsOnly = true) List<Component> text
+      ) {
+         self.renderTooltip(font, text, Optional.empty(), x, y);
       }
 
       @Unique

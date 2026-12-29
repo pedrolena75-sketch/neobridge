@@ -63,6 +63,9 @@ public final class NeoBridgeClient implements ClientModInitializer {
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent(), "registrar efeitos de dimensao");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent(), "registrar decoracoes de itens");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.gui.map.RegisterMapDecorationRenderersEvent(), "registrar decoracoes de mapa");
+      net.neoforged.neoforge.client.DimensionTransitionScreenManager.neobridge$init();
+      net.neoforged.neoforge.client.RecipeBookManager.init();
+      net.neoforged.neoforge.client.PresetEditorManager.neobridge$init();
       NeoModManager.postToAll(FMLClientSetupEvent::new, "client setup");
       NeoModManager.postToAll(FMLLoadCompleteEvent::new, "load complete");
    }

@@ -31,9 +31,18 @@ public final class ConfigIO {
       for (ModConfigSpec.ConfigValue<?> value : spec.neobridge$values()) {
          Object raw = Toml.get(toml, String.join(".", value.getPath()));
          if (raw != null) {
-            value.neobridge$load(raw);
+            value.neobridge$load(integers(raw));
          }
       }
+   }
+
+   /** Como o NightConfig do NeoForge: um numero que cabe num Integer e Integer, tambem dentro das listas. */
+   private static Object integers(Object raw) {
+      if (raw instanceof Long l && l == l.intValue()) {
+         return l.intValue();
+      }
+
+      return raw instanceof List<?> list ? list.stream().map(ConfigIO::integers).toList() : raw;
    }
 
    public static String write(ModConfigSpec spec) {
@@ -65,7 +74,7 @@ public final class ConfigIO {
             }
 
             List<String> path = value.getPath();
-            sb.append(key(path.get(path.size() - 1))).append(" = ").append(literal(value.get())).append('\n');
+            sb.append(key(path.get(path.size() - 1))).append(" = ").append(literal(value.getRaw())).append('\n');
          }
       }
 

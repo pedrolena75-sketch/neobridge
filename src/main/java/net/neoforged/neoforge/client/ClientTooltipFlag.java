@@ -29,7 +29,7 @@ public final class ClientTooltipFlag implements net.minecraft.world.item.Tooltip
       return this.altDown;
    }
    public static net.minecraft.world.item.TooltipFlag of(net.minecraft.world.item.TooltipFlag p0) {
-      return (net.minecraft.world.item.TooltipFlag)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.TooltipFlag.class, null, ClientTooltipFlag.class, "net/neoforged/neoforge/client/ClientTooltipFlag", "of");
+      return new ClientTooltipFlag(p0.isAdvanced(), p0.isCreative(), net.minecraft.client.gui.screens.Screen.hasShiftDown(), net.minecraft.client.gui.screens.Screen.hasControlDown(), net.minecraft.client.gui.screens.Screen.hasAltDown());
    }
    public final java.lang.String toString() {
       return "ClientTooltipFlag[advanced=" + this.advanced + ", creative=" + this.creative + ", shiftDown=" + this.shiftDown + ", controlDown=" + this.controlDown + ", altDown=" + this.altDown + "]";

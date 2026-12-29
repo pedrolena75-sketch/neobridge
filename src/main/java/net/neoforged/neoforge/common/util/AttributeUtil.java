@@ -12,8 +12,10 @@ public class AttributeUtil {
    public AttributeUtil() {
    }
    public static void addAttributeTooltips(net.minecraft.world.item.ItemStack p0, java.util.function.Consumer<net.minecraft.network.chat.Component> p1, net.neoforged.neoforge.common.util.AttributeTooltipContext p2) {
+      dev.neobridge.compat.AttributeTooltips.write(p0, p1, p2, () -> applyModifierTooltips(p0, p1, p2));
    }
    public static void applyModifierTooltips(net.minecraft.world.item.ItemStack p0, java.util.function.Consumer<net.minecraft.network.chat.Component> p1, net.neoforged.neoforge.common.util.AttributeTooltipContext p2) {
+      ((dev.neobridge.compat.AttributeTooltips.Lines)(Object)p0).neobridge$attributeLines(p1, p2.player());
    }
    public static void applyTextFor(net.minecraft.world.item.ItemStack p0, java.util.function.Consumer<net.minecraft.network.chat.Component> p1, com.google.common.collect.Multimap<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> p2, net.neoforged.neoforge.common.util.AttributeTooltipContext p3) {
    }

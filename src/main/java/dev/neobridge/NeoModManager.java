@@ -368,7 +368,11 @@ public final class NeoModManager {
       for (NeoModManager.Entry e : ENTRIES) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
-               if (config.getType() == ModConfig.Type.SERVER) {
+               if (config.getType() != ModConfig.Type.SERVER) {
+                  if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
+                     spec.resetCaches(net.neoforged.neoforge.common.ModConfigSpec.RestartType.WORLD);
+                  }
+               } else {
                   try {
                      java.nio.file.Path file = dir.resolve(config.getFileName());
                      if (!java.nio.file.Files.exists(file)) {
@@ -381,6 +385,8 @@ public final class NeoModManager {
 
                      if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
                         dev.neobridge.config.ConfigIO.loadOrCreate(spec, file);
+                        spec.resetCaches(net.neoforged.neoforge.common.ModConfigSpec.RestartType.WORLD);
+                        spec.resetCaches(net.neoforged.neoforge.common.ModConfigSpec.RestartType.GAME);
                         dev.neobridge.config.ConfigWatcher.watch(spec, file, () -> configReloaded(e.container, config));
                      }
 

@@ -1,15 +1,17 @@
 package net.neoforged.neoforge.client.event;
 
+import com.mojang.datafixers.util.Either;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
-// Classes completas; o NeoBridge ainda nao dispara estes eventos no tooltip vanilla.
 public abstract class RenderTooltipEvent extends Event {
    protected final ItemStack itemStack;
    protected final GuiGraphics graphics;
@@ -49,6 +51,48 @@ public abstract class RenderTooltipEvent extends Event {
 
    public Font getFont() {
       return this.font;
+   }
+
+   public static class GatherComponents extends Event implements ICancellableEvent {
+      private final ItemStack itemStack;
+      private final int screenWidth;
+      private final int screenHeight;
+      private final List<Either<FormattedText, TooltipComponent>> tooltipElements;
+      private int maxWidth;
+
+      public GatherComponents(
+         ItemStack itemStack, int screenWidth, int screenHeight, List<Either<FormattedText, TooltipComponent>> tooltipElements, int maxWidth
+      ) {
+         this.itemStack = itemStack;
+         this.screenWidth = screenWidth;
+         this.screenHeight = screenHeight;
+         this.tooltipElements = tooltipElements;
+         this.maxWidth = maxWidth;
+      }
+
+      public ItemStack getItemStack() {
+         return this.itemStack;
+      }
+
+      public int getScreenWidth() {
+         return this.screenWidth;
+      }
+
+      public int getScreenHeight() {
+         return this.screenHeight;
+      }
+
+      public List<Either<FormattedText, TooltipComponent>> getTooltipElements() {
+         return this.tooltipElements;
+      }
+
+      public int getMaxWidth() {
+         return this.maxWidth;
+      }
+
+      public void setMaxWidth(int maxWidth) {
+         this.maxWidth = maxWidth;
+      }
    }
 
    public static class Pre extends RenderTooltipEvent implements ICancellableEvent {
