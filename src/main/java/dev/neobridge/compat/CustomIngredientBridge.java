@@ -32,6 +32,10 @@ public final class CustomIngredientBridge {
 
    public static void registerBuiltins() {
       builtin("block_tag", BlockTagIngredient.TYPE);
+      builtin("compound", net.neoforged.neoforge.common.crafting.CompoundIngredient.TYPE);
+      builtin("components", net.neoforged.neoforge.common.crafting.DataComponentIngredient.TYPE);
+      builtin("difference", net.neoforged.neoforge.common.crafting.DifferenceIngredient.TYPE);
+      builtin("intersection", net.neoforged.neoforge.common.crafting.IntersectionIngredient.TYPE);
       builtin("custom_display", net.neoforged.neoforge.common.crafting.CustomDisplayIngredient.TYPE);
    }
 
@@ -62,7 +66,8 @@ public final class CustomIngredientBridge {
    }
 
    public static boolean isSimple(Ingredient ingredient) {
-      return ingredient.getCustomIngredient() == null;
+      ICustomIngredient custom = getCustomIngredient(ingredient);
+      return custom == null ? ingredient.getCustomIngredient() == null : custom.isSimple();
    }
 
    public static boolean isCustom(Ingredient ingredient) {

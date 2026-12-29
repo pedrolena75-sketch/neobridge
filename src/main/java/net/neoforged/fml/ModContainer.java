@@ -64,6 +64,13 @@ public class ModContainer {
 
    public void addConfig(ModConfig config) {
       this.configs.add(config);
+      // como no NeoForge: as outras so se leem depois do registo, que ha valores por omissao que usam itens do mod
+      if (config.getType() == ModConfig.Type.STARTUP) {
+         this.neobridge$load(config);
+      }
+   }
+
+   public void neobridge$load(ModConfig config) {
       if (config.getSpec() instanceof ModConfigSpec spec) {
          try {
             ConfigIO.loadOrCreate(spec, config.getFullPath());

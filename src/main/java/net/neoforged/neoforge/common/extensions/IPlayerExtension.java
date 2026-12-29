@@ -1,5 +1,8 @@
 package net.neoforged.neoforge.common.extensions;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import dev.neobridge.ext.MenuBridge;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
@@ -36,5 +39,12 @@ public interface IPlayerExtension {
 
    default boolean hasCorrectToolForDrops(BlockState state, net.minecraft.world.level.Level level, BlockPos pos) {
       return !state.requiresCorrectToolForDrops() || this.self().hasCorrectToolForDrops(state);
+   }
+
+   // do NeoForge 21.4 (LGPL 2.1), sem alteracoes
+   default boolean isCloseEnough(Entity entity, double dist) {
+      Vec3 eye = self().getEyePosition();
+      AABB aabb = entity.getBoundingBox().inflate(entity.getPickRadius());
+      return aabb.distanceToSqr(eye) < dist * dist;
    }
 }

@@ -1,13 +1,40 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.common.extensions;
 
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.LevelReader;
+
 public interface ILevelReaderExtension {
-   public default boolean isAreaLoaded(net.minecraft.core.BlockPos p0, int p1) {
-      return false;
-   }
-   public default <T> net.minecraft.core.Holder<T> holderOrThrow(net.minecraft.resources.ResourceKey<T> p0) {
-      return (net.minecraft.core.Holder<T>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.Holder.class, this, ILevelReaderExtension.class, "net/neoforged/neoforge/common/extensions/ILevelReaderExtension", "holderOrThrow");
-   }
-   public default <T> java.util.Optional<net.minecraft.core.Holder.Reference<T>> holder(net.minecraft.resources.ResourceKey<T> p0) {
-      return (java.util.Optional<net.minecraft.core.Holder.Reference<T>>)dev.neobridge.runtime.LateLink.stub(java.util.Optional.class, this, ILevelReaderExtension.class, "net/neoforged/neoforge/common/extensions/ILevelReaderExtension", "holder");
-   }
+    private LevelReader self() {
+        return (LevelReader) this;
+    }
+
+    default boolean isAreaLoaded(BlockPos center, int range) {
+        return self().hasChunksAt(center.offset(-range, -range, -range), center.offset(range, range, range));
+    }
+
+    /**
+     * Shortcut method to get a holder from a ResourceKey.
+     * see {@link IHolderLookupProviderExtension}
+     *
+     * @throws IllegalStateException if the registry or key is not found.
+     */
+    default <T> Holder<T> holderOrThrow(ResourceKey<T> key) {
+        return ((IHolderLookupProviderExtension) this.self().registryAccess()).holderOrThrow(key);
+    }
+
+    /**
+     * Shortcut method to get an optional holder from a ResourceKey.
+     * see {@link IHolderLookupProviderExtension}
+     */
+    default <T> Optional<Holder.Reference<T>> holder(ResourceKey<T> key) {
+        return ((IHolderLookupProviderExtension) this.self().registryAccess()).holder(key);
+    }
 }

@@ -5,5 +5,7 @@ public enum EventPriority {
    HIGH,
    NORMAL,
    LOW,
-   LOWEST;
+   LOWEST,
+   /** So o Forge a tem: corre depois de todas as outras, para quem so quer ver como o evento ficou. */
+   MONITOR;
 }

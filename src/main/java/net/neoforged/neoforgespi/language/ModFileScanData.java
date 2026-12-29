@@ -10,12 +10,12 @@ import org.objectweb.asm.Type;
 public class ModFileScanData {
    private final Set<ModFileScanData.AnnotationData> annotations;
    private final Set<ModFileScanData.ClassData> classes;
-   private final List<IModInfo> modInfos;
+   private final List<IModFileInfo> modFiles;
 
-   public ModFileScanData(Set<ModFileScanData.AnnotationData> annotations, Set<ModFileScanData.ClassData> classes, List<IModInfo> modInfos) {
+   public ModFileScanData(Set<ModFileScanData.AnnotationData> annotations, Set<ModFileScanData.ClassData> classes, List<IModFileInfo> modFiles) {
       this.annotations = annotations;
       this.classes = classes;
-      this.modInfos = modInfos;
+      this.modFiles = modFiles;
    }
 
    public Set<ModFileScanData.AnnotationData> getAnnotations() {
@@ -26,8 +26,8 @@ public class ModFileScanData {
       return Collections.unmodifiableSet(this.classes);
    }
 
-   public List<IModInfo> getIModInfoData() {
-      return this.modInfos;
+   public List<IModFileInfo> getIModInfoData() {
+      return this.modFiles;
    }
 
    public record AnnotationData(Type annotationType, ElementType targetType, Type clazz, String memberName, Map<String, Object> annotationData) {

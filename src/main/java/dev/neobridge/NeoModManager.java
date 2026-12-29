@@ -310,9 +310,7 @@ public final class NeoModManager {
       postToAll(c -> new net.neoforged.neoforge.registries.NewRegistryEvent(), "criar registros");
       postToAll(c -> new net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry(), "criar registros de datapack");
 
-      for (Registry<?> registry : registrationOrder()) {
-         postToAll(c -> new RegisterEvent(registry.key(), registry), "registrar " + registry.key().location());
-      }
+      net.neoforged.neoforge.registries.GameData.postRegisterEvents();
 
       AttachmentBridge.registerAll();
       postToAll(c -> new net.neoforged.neoforge.registries.ModifyRegistriesEvent(), "modificar registros");
@@ -323,17 +321,17 @@ public final class NeoModManager {
    }
 
    /**
-    * A ordem do NeoForge (GameData.getRegistrationOrder): atributos, componentes de dados e materiais de armadura
+    * A ordem do NeoForge (GameData.getRegistrationOrder): atributos, componentes de dados e particulas
     * primeiro, depois os registos do jogo pela ordem em que foram criados, e os outros pelo nome. Os mods contam com
     * ela: o More Armor+ (MCreator) guarda o material no RegisterEvent dos materiais e usa-o ao criar os itens. Pela ordem
     * do vanilla os itens vinham antes, as armaduras ficavam com material null e vesti-las crashava o jogo.
     */
-   private static List<Registry<?>> registrationOrder() {
+   public static List<Registry<?>> registrationOrder() {
       // um registro pode aparecer duas vezes (ex.: o Create regista-o a mao alem do RegistryBuilder); dois
       // RegisterEvent registariam tudo de novo
       Set<Registry<?>> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
       List<Registry<?>> order = new ArrayList<>();
-      for (Registry<?> first : List.of(BuiltInRegistries.ATTRIBUTE, BuiltInRegistries.DATA_COMPONENT_TYPE)) {
+      for (Registry<?> first : List.of(BuiltInRegistries.ATTRIBUTE, BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.PARTICLE_TYPE)) {
          if (seen.add(first)) {
             order.add(first);
          }
@@ -397,6 +395,19 @@ public final class NeoModManager {
       }
    }
 
+   /** Cliente ligado a um servidor: ficam os valores do ficheiro local. */
+   public static void useLocalServerConfigs() {
+      for (NeoModManager.Entry e : ENTRIES) {
+         if (!e.failed) {
+            for (ModConfig config : e.container.neobridge$configs()) {
+               if (config.getType() == ModConfig.Type.SERVER) {
+                  post(e, new ModConfigEvent.Loading(config), "carregar config do servidor");
+               }
+            }
+         }
+      }
+   }
+
    public static void unloadServerConfigs() {
       for (NeoModManager.Entry e : ENTRIES) {
          if (!e.failed) {
@@ -413,27 +424,74 @@ public final class NeoModManager {
       for (NeoModManager.Entry e : ENTRIES) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
-               post(e, new ModConfigEvent.Loading(config), "carregar config");
+               if (config.getType() == ModConfig.Type.CLIENT && !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
+                  continue;
+               }
+
+               if (config.getType() != ModConfig.Type.STARTUP) {
+                  e.container.neobridge$load(config);
+               }
+
+               // a de servidor so conta como carregada quando ha mundo (loadServerConfigs) ou ligacao a um servidor
+               if (config.getType() != ModConfig.Type.SERVER) {
+                  post(e, new ModConfigEvent.Loading(config), "carregar config");
+               }
             }
          }
       }
    }
 
    public static void postToAll(Function<ModContainer, ? extends Event> factory, String stage) {
-      for (NeoModManager.Entry e : ENTRIES) {
-         if (!e.failed) {
-            post(e, factory.apply(e.container), stage);
+      List<DeferredWork> previous = deferred;
+      List<DeferredWork> work = deferred = new ArrayList<>();
+      try {
+         for (NeoModManager.Entry e : ENTRIES) {
+            if (!e.failed) {
+               post(e, factory.apply(e.container), stage);
+            }
+         }
+      } finally {
+         deferred = previous;
+      }
+
+      for (DeferredWork w : work) {
+         if (!w.entry.failed) {
+            run(w.entry, w.task, stage + " (enqueueWork)");
          }
       }
    }
 
+   private record DeferredWork(NeoModManager.Entry entry, Runnable task) {
+   }
+
+   /** O enqueueWork do evento que esta a passar pelos mods, ou null se nao houver nenhum. So a thread do arranque lhe mexe. */
+   private static List<DeferredWork> deferred;
+
+   /** Guarda trabalho para quando o evento em curso acabar de passar por todos os mods. False: nao ha nenhum, corre-se ja. */
+   public static boolean defer(ModContainer container, Runnable task) {
+      if (deferred != null) {
+         for (NeoModManager.Entry e : ENTRIES) {
+            if (e.container == container) {
+               deferred.add(new DeferredWork(e, task));
+               return true;
+            }
+         }
+      }
+
+      return false;
+   }
+
    private static void post(NeoModManager.Entry e, Event event, String stage) {
+      run(e, () -> e.container.getEventBus().post(event), stage);
+   }
+
+   private static void run(NeoModManager.Entry e, Runnable task, String stage) {
       ModLoadingContext context = ModLoadingContext.get();
       ModContainer previous = context.neobridge$active();
       context.setActiveContainer(e.container);
 
       try {
-         e.container.getEventBus().post(event);
+         task.run();
       } catch (Throwable var9) {
          fail(e, stage, var9);
       } finally {

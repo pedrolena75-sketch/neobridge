@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import dev.neobridge.NeoBridge;
+import dev.neobridge.event.BridgeEventBus;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.Reader;
 import java.util.ArrayList;
@@ -30,6 +31,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootTableIdCondition;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 /**
  * Global Loot Modifiers do NeoForge: carregados de data/neoforge/loot_modifiers/global_loot_modifiers.json e
@@ -53,6 +56,15 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
       }
 
       ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new GlobalLootModifiers());
+      LootTableEvents.REPLACE.register((key, table, source, registries) -> {
+         if (!BridgeEventBus.heard(LootTableLoadEvent.class) || table == LootTable.EMPTY) {
+            return null;
+         }
+
+         // null aqui quer dizer "fica como esta"; um evento cancelado pede a tabela vazia
+         LootTable loaded = EventHooks.loadLootTable(registries, key.location(), table);
+         return loaded == null ? LootTable.EMPTY : loaded == table ? null : loaded;
+      });
       LootTableEvents.ALL_LOADED.register((resourceManager, registry) -> {
          Map<LootTable, ResourceLocation> ids = new IdentityHashMap<>();
          registry.listElements().forEach(h -> ids.put(h.value(), h.key().location()));

@@ -1,5 +1,84 @@
 package net.neoforged.neoforge.event;
 
+import com.mojang.datafixers.util.Either;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.function.Consumer;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.core.HolderLookup.RegistryLookup;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.stats.Stat;
+import net.minecraft.util.Unit;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player.BedSleepingProblem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.BaseSpawner;
+import net.minecraft.world.level.CustomSpawner;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.SpawnData;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.neoforged.neoforge.event.brewing.PlayerBrewedPotionEvent;
+import net.neoforged.neoforge.event.brewing.PotionBrewEvent;
+import net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent;
+import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityEvent;
+import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
+import net.neoforged.neoforge.event.entity.living.AnimalTameEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
+import net.neoforged.neoforge.event.entity.living.MobDespawnEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck;
+import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
+import net.neoforged.neoforge.event.entity.living.SpawnClusterSizeEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementEarnEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementProgressEvent.ProgressType;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent.AdvancementProgressEvent;
+import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
+import net.neoforged.neoforge.event.entity.player.ArrowNockEvent;
+import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerFlyableFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerHeartTypeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerSpawnPhantomsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
+import net.neoforged.neoforge.event.level.AlterGroundEvent.StateProvider;
+import net.neoforged.neoforge.event.level.AlterGroundEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.level.ModifyCustomSpawnersEvent;
+import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
+import net.neoforged.neoforge.event.level.block.CreateFluidSourceEvent;
+import java.util.EnumSet;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.entity.FuelValues;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent;
+import net.neoforged.neoforge.event.level.PistonEvent;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
@@ -67,6 +146,10 @@ public final class EventHooks {
       return NeoForge.EVENT_BUS.post(new PlayerEvent.HarvestCheck(player, state, level, pos, player.hasCorrectToolForDrops(state))).canHarvest();
    }
 
+   public static boolean onEntityDestroyBlock(net.minecraft.world.entity.LivingEntity entity, BlockPos pos, BlockState state) {
+      return !NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent(entity, pos, state)).isCanceled();
+   }
+
    public static boolean canEntityGrief(Level level, Entity entity) {
       return level instanceof net.minecraft.server.level.ServerLevel server && canEntityGrief(server, entity);
    }
@@ -115,22 +198,6 @@ public final class EventHooks {
 
    public static BonemealEvent fireBonemealEvent(Player player, Level level, BlockPos pos, BlockState state, ItemStack stack) {
       return NeoForge.EVENT_BUS.post(new BonemealEvent(player, level, pos, state, stack));
-   }
-
-   public static int onArrowLoose(ItemStack stack, Level level, Player player, int charge, boolean hasAmmo) {
-      return charge;
-   }
-
-   public static InteractionResult onArrowNock(ItemStack item, Level level, Player player, InteractionHand hand, boolean hasAmmo) {
-      return null;
-   }
-
-
-   public static void onExplosionDetonate(Level level, Explosion explosion, List<Entity> list, double diameter) {
-   }
-
-   public static boolean onExplosionStart(Level level, Explosion explosion) {
-      return false;
    }
 
    public static void onPlayerDestroyItem(Player player, ItemStack stack, InteractionHand hand) {
@@ -201,5 +268,365 @@ public final class EventHooks {
         ItemTooltipEvent event = new ItemTooltipEvent(itemStack, entityPlayer, list, flags, context);
         NeoForge.EVENT_BUS.post(event);
         return event;
+    }
+
+   // do NeoForge 21.4 (LGPL 2.1), sem alteracoes
+   public static BlockState fireFluidPlaceBlockEvent(LevelAccessor level, BlockPos pos, BlockPos liquidPos, BlockState state) {
+      BlockEvent.FluidPlaceBlockEvent event = new BlockEvent.FluidPlaceBlockEvent(level, pos, liquidPos, state);
+      NeoForge.EVENT_BUS.post(event);
+      return event.getNewState();
+   }
+
+   public static int getItemBurnTime(ItemStack itemStack, int burnTime, @Nullable RecipeType<?> recipeType, FuelValues fuelValues) {
+      FurnaceFuelBurnTimeEvent event = new FurnaceFuelBurnTimeEvent(itemStack, burnTime, recipeType, fuelValues);
+      NeoForge.EVENT_BUS.post(event);
+      return event.getBurnTime();
+   }
+
+   @ApiStatus.Internal
+   public static EntityTeleportEvent.EnderPearl onEnderPearlLand(ServerPlayer entity, double targetX, double targetY, double targetZ, ThrownEnderpearl pearlEntity, float attackDamage, HitResult hitResult) {
+      EntityTeleportEvent.EnderPearl event = new EntityTeleportEvent.EnderPearl(entity, targetX, targetY, targetZ, pearlEntity, attackDamage, hitResult);
+      NeoForge.EVENT_BUS.post(event);
+      return event;
+   }
+
+   public static EntityTeleportEvent.EnderEntity onEnderTeleport(LivingEntity entity, double targetX, double targetY, double targetZ) {
+      EntityTeleportEvent.EnderEntity event = new EntityTeleportEvent.EnderEntity(entity, targetX, targetY, targetZ);
+      NeoForge.EVENT_BUS.post(event);
+      return event;
+   }
+
+   public static ItemStack onItemUseFinish(LivingEntity entity, ItemStack item, int duration, ItemStack result) {
+      LivingEntityUseItemEvent.Finish event = new LivingEntityUseItemEvent.Finish(entity, item, duration, result);
+      NeoForge.EVENT_BUS.post(event);
+      return event.getResultStack();
+   }
+
+   public static int onItemUseTick(LivingEntity entity, ItemStack item, int duration) {
+      var event = new LivingEntityUseItemEvent.Tick(entity, item, duration);
+      return NeoForge.EVENT_BUS.post(event).isCanceled() ? -1 : event.getDuration();
+   }
+
+   public static NeighborNotifyEvent onNeighborNotify(Level level, BlockPos pos, BlockState state, EnumSet<Direction> notifiedSides, boolean forceRedstoneUpdate) {
+      NeighborNotifyEvent event = new NeighborNotifyEvent(level, pos, state, notifiedSides, forceRedstoneUpdate);
+      NeoForge.EVENT_BUS.post(event);
+      return event;
+   }
+
+   public static void onPistonMovePost(Level level, BlockPos pos, Direction direction, boolean extending) {
+      NeoForge.EVENT_BUS.post(new PistonEvent.Post(level, pos, direction, extending ? PistonEvent.PistonMoveType.EXTEND : PistonEvent.PistonMoveType.RETRACT));
+   }
+
+   public static boolean onPistonMovePre(Level level, BlockPos pos, Direction direction, boolean extending) {
+      return NeoForge.EVENT_BUS.post(new PistonEvent.Pre(level, pos, direction, extending ? PistonEvent.PistonMoveType.EXTEND : PistonEvent.PistonMoveType.RETRACT)).isCanceled();
+   }
+
+    // ---- do NeoForge 21.4 (LGPL 2.1), sem alteracoes de comportamento
+
+    public static void fireItemPickupPost(ItemEntity itemEntity, Player player, ItemStack copy) {
+        NeoForge.EVENT_BUS.post(new ItemEntityPickupEvent.Post(player, itemEntity, copy));
+    }
+
+    @ApiStatus.Internal
+    public static void onAdvancementEarnedEvent(Player player, AdvancementHolder earned) {
+        NeoForge.EVENT_BUS.post(new AdvancementEarnEvent(player, earned));
+    }
+
+    public static boolean onEntityStruckByLightning(Entity entity, LightningBolt bolt) {
+        return NeoForge.EVENT_BUS.post(new EntityStruckByLightningEvent(entity, bolt)).isCanceled();
+    }
+
+    public static void onExplosionDetonate(Level level, ServerExplosion explosion, List<Entity> entities, List<BlockPos> blocks) {
+        //Filter entities to only those who are effected, to prevent modders from seeing more then will be hurt.
+        /* Enable this if we get issues with modders looping to much.
+        Iterator<Entity> itr = list.iterator();
+        Vec3 p = explosion.getPosition();
+        while (itr.hasNext())
+        {
+            Entity e = itr.next();
+            double dist = e.getDistance(p.xCoord, p.yCoord, p.zCoord) / diameter;
+            if (e.isImmuneToExplosions() || dist > 1.0F) itr.remove();
+        }
+        */
+        NeoForge.EVENT_BUS.post(new ExplosionEvent.Detonate(level, explosion, entities, blocks));
+    }
+
+    public static void onPlayerWakeup(Player player, boolean wakeImmediately, boolean updateLevel) {
+        NeoForge.EVENT_BUS.post(new PlayerWakeUpEvent(player, wakeImmediately, updateLevel));
+    }
+
+    public static boolean onPlayerSpawnSet(Player player, ResourceKey<Level> levelKey, BlockPos pos, boolean forced) {
+        return NeoForge.EVENT_BUS.post(new PlayerSetSpawnEvent(player, levelKey, pos, forced)).isCanceled();
+    }
+
+    @ApiStatus.Internal
+    public static void onAdvancementProgressedEvent(Player player, AdvancementHolder progressed, AdvancementProgress advancementProgress, String criterion, ProgressType progressType) {
+        NeoForge.EVENT_BUS.post(new AdvancementProgressEvent(player, progressed, advancementProgress, criterion, progressType));
+    }
+
+    public static boolean checkSpawnPosition(Mob mob, ServerLevelAccessor level, EntitySpawnReason spawnType) {
+        var event = new PositionCheck(mob, level, spawnType, null);
+        NeoForge.EVENT_BUS.post(event);
+        if (event.getResult() == PositionCheck.Result.DEFAULT) {
+            return mob.checkSpawnRules(level, spawnType) && mob.checkSpawnObstruction(level);
+        }
+        return event.getResult() == PositionCheck.Result.SUCCEED;
+    }
+
+    public static boolean checkSpawnPositionSpawner(Mob mob, ServerLevelAccessor level, EntitySpawnReason spawnType, SpawnData spawnData, BaseSpawner spawner) {
+        var event = new PositionCheck(mob, level, spawnType, spawner);
+        NeoForge.EVENT_BUS.post(event);
+        if (event.getResult() == PositionCheck.Result.DEFAULT) {
+            // Spawners do not evaluate Mob#checkSpawnRules if any custom rules are present. This is despite the fact that these two methods do not check the same things.
+            return (spawnData.getCustomSpawnRules().isPresent() || mob.checkSpawnRules(level, spawnType)) && mob.checkSpawnObstruction(level);
+        }
+        return event.getResult() == PositionCheck.Result.SUCCEED;
+    }
+
+    public static boolean onEffectRemoved(LivingEntity entity, Holder<MobEffect> effect) {
+        return NeoForge.EVENT_BUS.post(new MobEffectEvent.Remove(entity, effect)).isCanceled();
+    }
+
+    public static boolean checkMobDespawn(Mob mob) {
+        MobDespawnEvent event = new MobDespawnEvent(mob, (ServerLevel) mob.level());
+        NeoForge.EVENT_BUS.post(event);
+
+        switch (event.getResult()) {
+            case ALLOW -> mob.discard();
+            case DEFAULT -> {}
+            case DENY -> mob.setNoActionTime(0);
+        }
+
+        return event.getResult() != MobDespawnEvent.Result.DEFAULT;
+    }
+
+    public static boolean canLivingConvert(LivingEntity entity, EntityType<? extends LivingEntity> outcome, Consumer<Integer> timer) {
+        return !NeoForge.EVENT_BUS.post(new LivingConversionEvent.Pre(entity, outcome, timer)).isCanceled();
+    }
+
+    public static void onLivingConvert(LivingEntity entity, LivingEntity outcome) {
+        NeoForge.EVENT_BUS.post(new LivingConversionEvent.Post(entity, outcome));
+    }
+
+    public static EntityTeleportEvent.TeleportCommand onEntityTeleportCommand(Entity entity, double targetX, double targetY, double targetZ) {
+        EntityTeleportEvent.TeleportCommand event = new EntityTeleportEvent.TeleportCommand(entity, targetX, targetY, targetZ);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    public static EntityTeleportEvent.SpreadPlayersCommand onEntityTeleportSpreadPlayersCommand(Entity entity, double targetX, double targetY, double targetZ) {
+        EntityTeleportEvent.SpreadPlayersCommand event = new EntityTeleportEvent.SpreadPlayersCommand(entity, targetX, targetY, targetZ);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    public static EntityTeleportEvent.ItemConsumption onItemConsumptionTeleport(LivingEntity entity, ItemStack itemStack, double targetX, double targetY, double targetZ) {
+        EntityTeleportEvent.ItemConsumption event = new EntityTeleportEvent.ItemConsumption(entity, itemStack, targetX, targetY, targetZ);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    @Nullable
+    @ApiStatus.Internal
+    public static LootTable loadLootTable(HolderLookup.Provider registries, ResourceLocation name, LootTable table) {
+        if (table == LootTable.EMPTY) // Empty table has a null name, and shouldn't be modified anyway.
+            return null;
+        LootTableLoadEvent event = new LootTableLoadEvent(registries, name, table);
+        if (NeoForge.EVENT_BUS.post(event).isCanceled() || event.getTable() == LootTable.EMPTY)
+            return null;
+        return event.getTable();
+    }
+
+    public static boolean canCreateFluidSource(ServerLevel level, BlockPos pos, BlockState state) {
+        return NeoForge.EVENT_BUS.post(new CreateFluidSourceEvent(level, pos, state)).canConvert();
+    }
+
+    public static long onSleepFinished(ServerLevel level, long newTime, long minTime) {
+        SleepFinishedTimeEvent event = new SleepFinishedTimeEvent(level, newTime, minTime);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getNewTime();
+    }
+
+    public static List<CustomSpawner> getCustomSpawners(ServerLevel serverLevel, List<CustomSpawner> customSpawners) {
+        ModifyCustomSpawnersEvent event = new ModifyCustomSpawnersEvent(serverLevel, new ArrayList<>(customSpawners));
+        NeoForge.EVENT_BUS.post(event);
+        return event.getCustomSpawners();
+    }
+
+    public static boolean onCreateWorldSpawn(Level level, ServerLevelData settings) {
+        return NeoForge.EVENT_BUS.post(new LevelEvent.CreateSpawnPosition(level, settings)).isCanceled();
+    }
+
+    public static Vec3 getExplosionKnockback(Level level, ServerExplosion explosion, Entity entity, Vec3 initialVelocity, List<BlockPos> blocks) {
+        ExplosionKnockbackEvent event = new ExplosionKnockbackEvent(level, explosion, entity, initialVelocity, blocks);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getKnockbackVelocity();
+    }
+
+    public static boolean onExplosionStart(Level level, ServerExplosion explosion) {
+        return NeoForge.EVENT_BUS.post(new ExplosionEvent.Start(level, explosion)).isCanceled();
+    }
+
+    public static StateProvider alterGround(TreeDecorator.Context ctx, List<BlockPos> positions, StateProvider provider) {
+        if (positions.isEmpty()) return provider; // I don't think this list is ever empty, but if it is, firing the event is pointless anyway.
+        AlterGroundEvent event = new AlterGroundEvent(ctx, positions, provider);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getStateProvider();
+    }
+
+    public static PlayerSpawnPhantomsEvent firePlayerSpawnPhantoms(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        Difficulty difficulty = level.getCurrentDifficultyAt(pos).getDifficulty();
+        var event = new PlayerSpawnPhantomsEvent(player, 1 + level.random.nextInt(difficulty.getId() + 1));
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    public static PlayerRespawnPositionEvent firePlayerRespawnPositionEvent(ServerPlayer player, TeleportTransition teleportTransition, boolean fromEndFight) {
+        return NeoForge.EVENT_BUS.post(new PlayerRespawnPositionEvent(player, teleportTransition, fromEndFight));
+    }
+
+    public static void onPlayerFall(Player player, float distance, float multiplier) {
+        NeoForge.EVENT_BUS.post(new PlayerFlyableFallEvent(player, distance, multiplier));
+    }
+
+    public static Component getPlayerTabListDisplayName(Player player) {
+        PlayerEvent.TabListNameFormat event = new PlayerEvent.TabListNameFormat(player);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getDisplayName();
+    }
+
+    public static void firePlayerSavingEvent(Player player, File playerDirectory, String uuidString) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.SaveToFile(player, playerDirectory, uuidString));
+    }
+
+    public static Component getPlayerDisplayName(Player player, Component username) {
+        PlayerEvent.NameFormat event = new PlayerEvent.NameFormat(player, username);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getDisplayname();
+    }
+
+    public static void firePlayerLoadingEvent(Player player, File playerDirectory, String uuidString) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.LoadFromFile(player, playerDirectory, uuidString));
+    }
+
+    public static Either<BedSleepingProblem, Unit> canPlayerStartSleeping(ServerPlayer player, BlockPos pos, Either<BedSleepingProblem, Unit> vanillaResult) {
+        CanPlayerSleepEvent event = new CanPlayerSleepEvent(player, pos, vanillaResult.left().orElse(null));
+        NeoForge.EVENT_BUS.post(event);
+        return event.getProblem() != null ? Either.left(event.getProblem()) : Either.right(Unit.INSTANCE);
+    }
+
+    public static boolean canEntityContinueSleeping(LivingEntity sleeper, @Nullable BedSleepingProblem problem) {
+        return NeoForge.EVENT_BUS.post(new CanContinueSleepingEvent(sleeper, problem)).mayContinueSleeping();
+    }
+
+    public static InteractionResult onArrowNock(ItemStack item, Level level, Player player, InteractionHand hand, boolean hasAmmo) {
+        ArrowNockEvent event = new ArrowNockEvent(player, item, hand, level, hasAmmo);
+        if (NeoForge.EVENT_BUS.post(event).isCanceled())
+            return InteractionResult.FAIL;
+        return event.getAction();
+    }
+
+    public static int onArrowLoose(ItemStack stack, Level level, Player player, int charge, boolean hasAmmo) {
+        ArrowLooseEvent event = new ArrowLooseEvent(player, stack, level, charge, hasAmmo);
+        if (NeoForge.EVENT_BUS.post(event).isCanceled())
+            return -1;
+        return event.getCharge();
+    }
+
+    public static int getMaxSpawnClusterSize(Mob entity) {
+        var event = new SpawnClusterSizeEvent(entity);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getSize();
+    }
+
+    public static MobSplitEvent onMobSplit(Mob parent, List<Mob> children) {
+        var event = new MobSplitEvent(parent, children);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    @ApiStatus.Internal
+    public static boolean checkSpawnPlacements(EntityType<?> entityType, ServerLevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource random, boolean defaultResult) {
+        var event = new SpawnPlacementCheck(entityType, level, spawnType, pos, random, defaultResult);
+        return NeoForge.EVENT_BUS.post(event).getPlacementCheckResult();
+    }
+
+    public static boolean onAnimalTame(Animal animal, Player tamer) {
+        return NeoForge.EVENT_BUS.post(new AnimalTameEvent(animal, tamer)).isCanceled();
+    }
+
+    public static EntityEvent.Size getEntitySizeForge(Entity entity, Pose pose, EntityDimensions size) {
+        EntityEvent.Size evt = new EntityEvent.Size(entity, pose, size);
+        NeoForge.EVENT_BUS.post(evt);
+        return evt;
+    }
+
+    public static EntityEvent.Size getEntitySizeForge(Entity entity, Pose pose, EntityDimensions oldSize, EntityDimensions newSize) {
+        EntityEvent.Size evt = new EntityEvent.Size(entity, pose, oldSize, newSize);
+        NeoForge.EVENT_BUS.post(evt);
+        return evt;
+    }
+
+    public static int onEnchantmentLevelSet(Level level, BlockPos pos, int enchantRow, int power, ItemStack itemStack, int enchantmentLevel) {
+        EnchantmentLevelSetEvent e = new EnchantmentLevelSetEvent(level, pos, enchantRow, power, itemStack, enchantmentLevel);
+        NeoForge.EVENT_BUS.post(e);
+        return e.getEnchantLevel();
+    }
+
+    public static boolean onPotionAttemptBrew(NonNullList<ItemStack> stacks) {
+        NonNullList<ItemStack> tmp = NonNullList.withSize(stacks.size(), ItemStack.EMPTY);
+        for (int x = 0; x < tmp.size(); x++)
+            tmp.set(x, stacks.get(x).copy());
+
+        PotionBrewEvent.Pre event = new PotionBrewEvent.Pre(tmp);
+        if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
+            boolean changed = false;
+            for (int x = 0; x < stacks.size(); x++) {
+                changed |= ItemStack.matches(tmp.get(x), stacks.get(x));
+                stacks.set(x, event.getItem(x));
+            }
+            if (changed)
+                onPotionBrewed(stacks);
+            return true;
+        }
+        return false;
+    }
+
+    public static void onPotionBrewed(NonNullList<ItemStack> brewingItemStacks) {
+        NeoForge.EVENT_BUS.post(new PotionBrewEvent.Post(brewingItemStacks));
+    }
+
+    public static void onPlayerBrewedPotion(Player player, ItemStack stack) {
+        NeoForge.EVENT_BUS.post(new PlayerBrewedPotionEvent(player, stack));
+    }
+
+    public static StatAwardEvent onStatAward(Player player, Stat<?> stat, int value) {
+        StatAwardEvent event = new StatAwardEvent(player, stat, value);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    public static Gui.HeartType firePlayerHeartTypeEvent(Player player, Gui.HeartType heartType) {
+        return NeoForge.EVENT_BUS.post(new PlayerHeartTypeEvent(player, heartType)).getType();
+    }
+
+    public static int getEnchantmentLevelSpecific(int level, ItemStack stack, Holder<Enchantment> ench) {
+        RegistryLookup<Enchantment> lookup = ((net.neoforged.neoforge.common.extensions.IHolderExtension<Enchantment>) ench).unwrapLookup();
+        if (lookup == null) { // Pretty sure this is never null, but I can't *prove* that it isn't.
+            return level;
+        }
+
+        var enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        enchantments.set(ench, level);
+        var event = new GetEnchantmentLevelEvent(stack, enchantments, ench, ((net.neoforged.neoforge.common.extensions.IHolderExtension<Enchantment>) ench).unwrapLookup());
+        NeoForge.EVENT_BUS.post(event);
+        return enchantments.getLevel(ench);
+    }
+
+    public static ItemEnchantments getAllEnchantmentLevels(ItemEnchantments enchantments, ItemStack stack, RegistryLookup<Enchantment> lookup) {
+        var mutableEnchantments = new ItemEnchantments.Mutable(enchantments);
+        var event = new GetEnchantmentLevelEvent(stack, mutableEnchantments, null, lookup);
+        NeoForge.EVENT_BUS.post(event);
+        return mutableEnchantments.toImmutable();
     }
 }

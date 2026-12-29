@@ -1,5 +1,20 @@
 package net.neoforged.neoforge.common.extensions;
 
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.SignalGetter;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.enums.BubbleColumnDirection;
+import net.neoforged.neoforge.common.util.TriState;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -132,5 +147,137 @@ public interface IBlockStateExtension {
 
    default boolean isConduitFrame(LevelReader level, BlockPos pos, BlockPos conduit) {
       return this.block().isConduitFrame(this.self(), level, pos, conduit);
+   }
+
+   // do NeoForge 21.4 (LGPL 2.1), sem alteracoes
+   default boolean hasDynamicLightEmission() {
+      return this.block().hasDynamicLightEmission(self());
+   }
+
+   default void onDestroyedByPushReaction(Level level, BlockPos pos, Direction pushDirection, FluidState fluid) {
+      this.block().onDestroyedByPushReaction(self(), level, pos, pushDirection, fluid);
+   }
+
+   default boolean isBed(BlockGetter level, BlockPos pos, LivingEntity sleeper) {
+      return this.block().isBed(self(), level, pos, sleeper);
+   }
+
+   default Optional<ServerPlayer.RespawnPosAngle> getRespawnPosition(EntityType<?> type, LevelReader level, BlockPos pos, float orientation) {
+      return this.block().getRespawnPosition(self(), type, level, pos, orientation);
+   }
+
+   default void setBedOccupied(Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
+      this.block().setBedOccupied(self(), level, pos, sleeper, occupied);
+   }
+
+   default Direction getBedDirection(LevelReader level, BlockPos pos) {
+      return this.block().getBedDirection(self(), level, pos);
+   }
+
+   default ItemStack getCloneItemStack(BlockPos pos, LevelReader level, boolean includeData, Player player) {
+      return this.block().getCloneItemStack(level, pos, self(), includeData, player);
+   }
+
+   default TriState canSustainPlant(BlockGetter level, BlockPos soilPosition, Direction facing, BlockState plant) {
+      return this.block().canSustainPlant(self(), level, soilPosition, facing, plant);
+   }
+
+   default boolean onTreeGrow(LevelReader level, BiConsumer<BlockPos, BlockState> placeFunction, RandomSource randomSource, BlockPos pos, TreeConfiguration config) {
+      return this.block().onTreeGrow(self(), level, placeFunction, randomSource, pos, config);
+   }
+
+   default boolean isFertile(BlockGetter level, BlockPos pos) {
+      return this.block().isFertile(self(), level, pos);
+   }
+
+   default boolean isPortalFrame(BlockGetter level, BlockPos pos) {
+      return this.block().isPortalFrame(self(), level, pos);
+   }
+
+   default int getExpDrop(LevelAccessor level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity breaker, ItemStack tool) {
+      return this.block().getExpDrop(self(), level, pos, blockEntity, breaker, tool);
+   }
+
+   default boolean shouldCheckWeakPower(SignalGetter level, BlockPos pos, Direction side) {
+      return this.block().shouldCheckWeakPower(self(), level, pos, side);
+   }
+
+   @Nullable
+   default Integer getBeaconColorMultiplier(LevelReader level, BlockPos pos, BlockPos beacon) {
+      return this.block().getBeaconColorMultiplier(self(), level, pos, beacon);
+   }
+
+   default BlockState getStateAtViewpoint(BlockGetter level, BlockPos pos, Vec3 viewpoint) {
+      return this.block().getStateAtViewpoint(self(), level, pos, viewpoint);
+   }
+
+   default boolean isSlimeBlock() {
+      return this.block().isSlimeBlock(self());
+   }
+
+   default boolean isStickyBlock() {
+      return this.block().isStickyBlock(self());
+   }
+
+   default boolean isFireSource(LevelReader level, BlockPos pos, Direction side) {
+      return this.block().isFireSource(self(), level, pos, side);
+   }
+
+   default boolean isBurning(BlockGetter level, BlockPos pos) {
+      return this.block().isBurning(self(), level, pos);
+   }
+
+   @Nullable
+   default PathType getBlockPathType(BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+      return this.block().getBlockPathType(self(), level, pos, mob);
+   }
+
+   @Nullable
+   default PathType getAdjacentBlockPathType(BlockGetter level, BlockPos pos, @Nullable Mob mob, PathType originalType) {
+      return this.block().getAdjacentBlockPathType(self(), level, pos, mob, originalType);
+   }
+
+   default void onBlockExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
+      this.block().onBlockExploded(self(), level, pos, explosion);
+   }
+
+   default boolean collisionExtendsVertically(BlockGetter level, BlockPos pos, Entity collidingEntity) {
+      return this.block().collisionExtendsVertically(self(), level, pos, collidingEntity);
+   }
+
+   default boolean shouldDisplayFluidOverlay(BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
+      return this.block().shouldDisplayFluidOverlay(self(), level, pos, fluidState);
+   }
+
+   default boolean isScaffolding(LivingEntity entity) {
+      return this.block().isScaffolding(self(), entity.level(), entity.blockPosition(), entity);
+   }
+
+   default boolean canRedstoneConnectTo(BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+      return this.block().canConnectRedstone(self(), level, pos, direction);
+   }
+
+   default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState) {
+      this.block().onBlockStateChange(level, pos, oldState, self());
+   }
+
+   default boolean canBeHydrated(BlockGetter getter, BlockPos pos, FluidState fluid, BlockPos fluidPos) {
+      return this.block().canBeHydrated(self(), getter, pos, fluid, fluidPos);
+   }
+
+   default BlockState getAppearance(BlockAndTintGetter level, BlockPos pos, Direction side, @Nullable BlockState queryState, @Nullable BlockPos queryPos) {
+      return this.block().getAppearance(self(), level, pos, side, queryState, queryPos);
+   }
+
+   default boolean isEmpty() {
+      return this.block().isEmpty(self());
+   }
+
+   default BubbleColumnDirection getBubbleColumnDirection() {
+      return this.block().getBubbleColumnDirection(self());
+   }
+
+   default boolean shouldHideAdjacentFluidFace(Direction selfFace, FluidState adjacentFluid) {
+      return this.block().shouldHideAdjacentFluidFace(self(), selfFace, adjacentFluid);
    }
 }

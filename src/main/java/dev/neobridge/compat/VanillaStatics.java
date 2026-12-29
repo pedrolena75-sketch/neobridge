@@ -147,7 +147,7 @@ public final class VanillaStatics {
    }
 
    public static Holder<?> holderDelegate(Holder<?> holder) {
-      return holder;
+      return holder instanceof net.neoforged.neoforge.registries.DeferredHolder<?, ?> deferred ? deferred.getDelegate() : holder;
    }
 
    public static <E> net.minecraft.core.NonNullList<E> nonNullListCopyOf(java.util.Collection<? extends E> collection) {
@@ -225,6 +225,17 @@ public final class VanillaStatics {
 
    public static void addBrewingRecipe(net.minecraft.world.item.alchemy.PotionBrewing.Builder builder, net.neoforged.neoforge.common.brewing.IBrewingRecipe recipe) {
       dev.neobridge.bridge.BrewingBridge.add(recipe);
+   }
+
+   public static void addBrewingRecipe(
+      net.minecraft.world.item.alchemy.PotionBrewing.Builder builder, net.minecraft.world.item.crafting.Ingredient input,
+      net.minecraft.world.item.crafting.Ingredient ingredient, net.minecraft.world.item.ItemStack output
+   ) {
+      addBrewingRecipe(builder, new net.neoforged.neoforge.common.brewing.BrewingRecipe(input, ingredient, output));
+   }
+
+   public static boolean isBrewingInput(net.minecraft.world.item.alchemy.PotionBrewing brewing, net.minecraft.world.item.ItemStack stack) {
+      return brewing.isContainer(stack) || dev.neobridge.bridge.BrewingBridge.recipes().stream().anyMatch(r -> r.isInput(stack));
    }
 
    public static java.util.List<net.neoforged.neoforge.common.brewing.IBrewingRecipe> brewingRecipes(net.minecraft.world.item.alchemy.PotionBrewing brewing) {
@@ -311,9 +322,9 @@ public final class VanillaStatics {
 
    /** BlockAndTintGetter.getModelData(pos): ModelData do block entity nessa posicao. */
    public static net.neoforged.neoforge.client.model.data.ModelData blockModelData(net.minecraft.world.level.BlockAndTintGetter level, net.minecraft.core.BlockPos pos) {
-      net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(pos);
-      return be instanceof net.neoforged.neoforge.common.extensions.IBlockEntityExtension ext
-         ? ext.getModelData()
+      // pela copia da Fabric API: serve tambem nos fios que redesenham o mundo
+      return ((net.fabricmc.fabric.api.blockview.v2.FabricBlockView)level).getBlockEntityRenderData(pos) instanceof net.neoforged.neoforge.client.model.data.ModelData data
+         ? data
          : net.neoforged.neoforge.client.model.data.ModelData.EMPTY;
    }
 
@@ -405,15 +416,46 @@ public final class VanillaStatics {
       return ((net.fabricmc.fabric.api.block.v1.FabricBlockState)state).getAppearance(level, pos, side, queryState, queryPos);
    }
 
-   /** SimpleJsonResourceReloadListener.makeConditionalOps(): JSON com condicoes NeoForge e os registos atuais. */
-   public static net.neoforged.neoforge.common.conditions.ConditionalOps<com.google.gson.JsonElement> conditionalOps(Object listener) {
-      net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-      net.minecraft.core.HolderLookup.Provider registries = server != null
-         ? server.registryAccess()
-         : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
-      return new net.neoforged.neoforge.common.conditions.ConditionalOps<>(
-         net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, registries),
-         net.neoforged.neoforge.common.conditions.ICondition.IContext.EMPTY
+   public static net.minecraft.util.context.ContextKeySet emptyContextKeySet() {
+      return new net.minecraft.util.context.ContextKeySet.Builder().build();
+   }
+
+   public static net.minecraft.util.context.ContextMap emptyContextMap() {
+      return new net.minecraft.util.context.ContextMap.Builder().create(emptyContextKeySet());
+   }
+
+   public static net.minecraft.resources.ResourceLocation queriedLootTableId(Object context) {
+      net.minecraft.resources.ResourceLocation id = dev.neobridge.loot.GlobalLootModifiers.currentTableId();
+      return id == null ? net.neoforged.neoforge.common.loot.LootTableIdCondition.UNKNOWN_LOOT_TABLE : id;
+   }
+
+   public static net.minecraft.server.network.CommonListenerCookie listenerCookie(
+      com.mojang.authlib.GameProfile profile, int latency, net.minecraft.server.level.ClientInformation info, boolean transferred,
+      net.neoforged.neoforge.network.connection.ConnectionType type
+   ) {
+      return new net.minecraft.server.network.CommonListenerCookie(profile, latency, info, transferred);
+   }
+
+   public static boolean shouldRenderFace(
+      net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+      net.minecraft.world.level.block.state.BlockState neighbor, net.minecraft.core.Direction side
+   ) {
+      if (((net.neoforged.neoforge.common.extensions.IBlockStateExtension)neighbor).hidesNeighborFace(level, pos.relative(side), state, side.getOpposite())
+         && ((net.neoforged.neoforge.common.extensions.IBlockStateExtension)state).supportsExternalFaceHiding()) {
+         return false;
+      }
+
+      return net.minecraft.world.level.block.Block.shouldRenderFace(state, neighbor, side);
+   }
+
+   // shortcut: uma entidade com inventario ganha a um bloco que so tenha IItemHandler; no NeoForge e ao contrario
+   public static net.neoforged.neoforge.items.ContainerOrHandler containerOrHandlerAt(
+      net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction side
+   ) {
+      net.minecraft.world.Container container = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(level, pos);
+      return new net.neoforged.neoforge.items.ContainerOrHandler(
+         container,
+         container != null ? null : ((net.neoforged.neoforge.common.extensions.ILevelExtension)level).getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, pos, side)
       );
    }
 

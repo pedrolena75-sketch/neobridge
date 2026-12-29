@@ -57,11 +57,14 @@ public final class DataMapLoader implements SimpleSynchronousResourceReloadListe
          register(NeoForgeDataMaps.FURNACE_FUELS);
          register(NeoForgeDataMaps.OXIDIZABLES);
          register(NeoForgeDataMaps.WAXABLES);
+         register(NeoForgeDataMaps.MONSTER_ROOM_MOBS);
          register(NeoForgeDataMaps.RAID_HERO_GIFTS);
          register(NeoForgeDataMaps.PARROT_IMITATIONS);
          ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new DataMapLoader());
          // data maps por tag so se resolvem depois das tags, tanto no servidor como ao entrar no mundo
          net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents.TAGS_LOADED.register(DataMapLoader::notifyUpdated);
+         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.common.DataMapHooks::onDataMapsUpdated);
+         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.common.MonsterRoomHooks::onDataMapsUpdated);
       }
    }
 

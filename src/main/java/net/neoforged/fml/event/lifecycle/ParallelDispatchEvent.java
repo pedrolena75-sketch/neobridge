@@ -10,19 +10,23 @@ public abstract class ParallelDispatchEvent extends ModLifecycleEvent {
    }
 
    /**
-    * O enqueueWork corre aqui mesmo, na thread do arranque, que e o que o NeoBridge pode garantir. O que mudou: se o
-    * trabalho rebentar, a excecao sobe. Antes ia para um CompletableFuture falhado que ninguem olhava (o padrao normal
-    * e chamar e esquecer), por isso o mod ficava meio registado, sem uma linha no log a dizer porque.
+    * Como no FML: o trabalho corre na thread do arranque, depois de todos os mods terem recebido este evento (o Xaero's
+    * Minimap conta com o XaeroLib ja pronto). Se rebentar, o mod fica desativado com o erro no log, em vez de ir para um
+    * CompletableFuture falhado que ninguem olha.
     */
    public CompletableFuture<Void> enqueueWork(Runnable work) {
-      this.<Void>enqueueWork(() -> {
+      return this.enqueueWork(() -> {
          work.run();
          return null;
       });
-      return CompletableFuture.completedFuture(null);
    }
 
    public <T> CompletableFuture<T> enqueueWork(Supplier<T> work) {
+      CompletableFuture<T> later = new CompletableFuture<>();
+      if (dev.neobridge.NeoModManager.defer(this.getContainer(), () -> later.complete(work.get()))) {
+         return later;
+      }
+
       try {
          return CompletableFuture.completedFuture(work.get());
       } catch (Throwable t) {

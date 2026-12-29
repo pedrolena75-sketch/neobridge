@@ -1,5 +1,15 @@
 package net.neoforged.neoforge.client.event;
 
+import java.util.Map;
+import java.util.function.Function;
+import net.minecraft.client.model.SkullModel;
+import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.level.block.SkullBlock;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.fml.LogicalSide;
+import org.jetbrains.annotations.ApiStatus;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -76,4 +86,63 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
          BlockEntityRenderers.register(type, provider);
       }
    }
+
+    /**
+     * Fired for registering additional {@linkplain net.minecraft.client.model.SkullModelBase skull models}.
+     *
+     * <p>This event is not {@linkplain ICancellableEvent cancellable}, and does not have a result.</p>
+     *
+     * <p>This event is fired on the mod-specific event bus,
+     * only on the {@linkplain LogicalSide#CLIENT logical client}.</p>
+     */
+    public static class CreateSkullModels extends EntityRenderersEvent {
+        private final Map<SkullBlock.Type, Function<EntityModelSet, SkullModelBase>> skullModels;
+
+        @ApiStatus.Internal
+        public CreateSkullModels(Map<SkullBlock.Type, Function<EntityModelSet, SkullModelBase>> skullModels) {
+            this.skullModels = skullModels;
+        }
+
+        /**
+         * Registers a {@link SkullModel} for a skull block with the given {@link SkullBlock.Type}.
+         *
+         * @param type          a unique skull type; an exception will be thrown if multiple mods register models
+         *                      for the same type or a mod tries to register a model for a vanilla type
+         * @param layerLocation the key that identifies the {@link LayerDefinition} used by the model
+         */
+        public void registerSkullModel(SkullBlock.Type type, ModelLayerLocation layerLocation) {
+            this.registerSkullModel(type, layerLocation, SkullModel::new);
+        }
+
+        /**
+         * Registers the entity model for a skull block with the given {@link SkullBlock.Type}.
+         *
+         * @param type          a unique skull type; an exception will be thrown if multiple mods register models
+         *                      for the same type or a mod tries to register a model for a vanilla type
+         * @param layerLocation the key that identifies the {@link LayerDefinition} used by the model
+         * @param factory       the factory to create the skull model instance, taking in the root {@link ModelPart} and
+         *                      returning the model.
+         */
+        public void registerSkullModel(SkullBlock.Type type, ModelLayerLocation layerLocation, Function<ModelPart, SkullModelBase> factory) {
+            this.registerSkullModel(type, modelSet -> factory.apply(modelSet.bakeLayer(layerLocation)));
+        }
+
+        /**
+         * Registers the entity model for a skull block with the given {@link SkullBlock.Type}.
+         *
+         * @param type    a unique skull type; an exception will be thrown if multiple mods register models for
+         *                the same type or a mod tries to register a model for a vanilla type
+         * @param factory the factory to create the skull model instance. A typical implementation will simply bake
+         *                a model using {@link EntityModelSet#bakeLayer(ModelLayerLocation)} and pass it to the
+         *                constructor for {@link SkullModel}
+         */
+        public void registerSkullModel(SkullBlock.Type type, Function<EntityModelSet, SkullModelBase> factory) {
+            if (type instanceof SkullBlock.Types) {
+                throw new IllegalArgumentException("Cannot register skull model for vanilla skull type: " + type.getSerializedName());
+            }
+            if (skullModels.putIfAbsent(type, factory) != null) {
+                throw new IllegalArgumentException("Factory already registered for provided skull type: " + type.getSerializedName());
+            }
+        }
+    }
 }

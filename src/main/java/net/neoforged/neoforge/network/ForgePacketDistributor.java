@@ -82,6 +82,11 @@ public class ForgePacketDistributor<T> {
 
    /** O jogador desta ligacao, ou nulo se for a do cliente. A lista de jogadores e curta; nao vale a pena um indice. */
    public static ServerPlayer playerFor(Connection connection) {
+      // o jogador que ainda esta a entrar ja tem ligacao, mas so mais tarde aparece na lista do servidor
+      if (connection != null && connection.getPacketListener() instanceof net.minecraft.server.network.ServerGamePacketListenerImpl game) {
+         return game.player;
+      }
+
       MinecraftServer server = NetworkBridge.server();
       if (server != null && connection != null) {
          for (ServerPlayer player : server.getPlayerList().getPlayers()) {

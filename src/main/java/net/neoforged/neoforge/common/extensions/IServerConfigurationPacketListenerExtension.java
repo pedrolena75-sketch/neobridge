@@ -19,5 +19,7 @@ public interface IServerConfigurationPacketListenerExtension extends IServerComm
      * @param task The task that was finished
      * @implNote This forces the normally private method implementation in {@link ServerConfigurationPacketListenerImpl#finishCurrentTask(ConfigurationTask.Type)} to become public, and adds this to the signature of {@link ServerConfigurationPacketListener}
      */
-    void finishCurrentTask(ConfigurationTask.Type task);
+    default void finishCurrentTask(ConfigurationTask.Type task) {
+        ((net.minecraft.server.network.ServerConfigurationPacketListenerImpl) (Object) this).finishCurrentTask(task);
+    }
 }

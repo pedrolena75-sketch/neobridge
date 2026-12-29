@@ -17,7 +17,13 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** RenderLevelStageEvent e RenderHighlightEvent a partir dos WorldRenderEvents do Fabric; modelos extra via ModelLoadingPlugin. */
-final class ClientRenderBridge {
+public final class ClientRenderBridge {
+   /** Os modelos do RegisterAdditional desta volta (ver ModelBakeryRenderTypesMixin). */
+   public static volatile Set<net.minecraft.resources.ResourceLocation> additionalModels = Set.of();
+
+   /** Os modelos das cabecas dos mods, por tipo (ver SkullModels no RenderEventsMixins). */
+   public static final java.util.Map<net.minecraft.world.level.block.SkullBlock.Type, java.util.function.Function<net.minecraft.client.model.geom.EntityModelSet, net.minecraft.client.model.SkullModelBase>> SKULLS = new java.util.HashMap<>();
+
    private ClientRenderBridge() {
    }
 
@@ -50,6 +56,7 @@ final class ClientRenderBridge {
       ModelLoadingPlugin.register(pluginContext -> {
          Set<net.minecraft.resources.ResourceLocation> extra = new HashSet<>();
          ModLoader.postEvent(new ModelEvent.RegisterAdditional(extra::add));
+         additionalModels = extra;
          pluginContext.addModels(extra);
       });
    }

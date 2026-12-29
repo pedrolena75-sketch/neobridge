@@ -66,10 +66,15 @@ public final class ExtensionBridgePlugin implements IMixinConfigPlugin {
     */
    @Override
    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+      if (mixinClassName.endsWith(".ContextAwareListenerMixin")) {
+         changeSuperclass(targetClass, Relocation.relocate("net/neoforged/neoforge/resource/ContextAwareReloadListener"));
+      }
+
       if (this.widened.containsKey(targetClass.name)) {
          return;
       }
 
+      EnumExtender.transform(targetClass);
       ClassInfo info = ClassInfo.forName(targetClass.name);
       Map<MethodNode, Integer> saved = new HashMap<>();
       if (info != null) {
@@ -85,6 +90,20 @@ public final class ExtensionBridgePlugin implements IMixinConfigPlugin {
       }
 
       this.widened.put(targetClass.name, saved);
+   }
+
+   private static void changeSuperclass(ClassNode target, String parent) {
+      for (MethodNode m : target.methods) {
+         if (m.name.equals("<init>")) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+               if (insn instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL && call.name.equals("<init>") && call.owner.equals(target.superName)) {
+                  call.owner = parent;
+               }
+            }
+         }
+      }
+
+      target.superName = parent;
    }
 
    private void restoreWidened(ClassNode targetClass) {

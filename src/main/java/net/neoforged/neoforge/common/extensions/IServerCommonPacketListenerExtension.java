@@ -29,7 +29,39 @@ public interface IServerCommonPacketListenerExtension extends ICommonPacketListe
      *
      * @param listener An optional callback for when the payload is sent
      */
-    void send(Packet<?> packet, @Nullable PacketSendListener listener);
+    // no NeoForge estes sao abstratos e o jogo cumpre-os; aqui o jogo a serio tem outros nomes, por isso encaminham
+    private net.minecraft.server.network.ServerCommonPacketListenerImpl impl() {
+        return (net.minecraft.server.network.ServerCommonPacketListenerImpl) (Object) this;
+    }
+
+    @Override
+    default void send(Packet<?> packet) {
+        impl().send(packet);
+    }
+
+    default void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+        impl().send(packet, listener);
+    }
+
+    @Override
+    default void disconnect(net.minecraft.network.chat.Component reason) {
+        impl().disconnect(reason);
+    }
+
+    @Override
+    default net.minecraft.network.Connection getConnection() {
+        return impl().connection;
+    }
+
+    @Override
+    default net.minecraft.util.thread.ReentrantBlockableEventLoop<?> getMainThreadEventLoop() {
+        return impl().server;
+    }
+
+    @Override
+    default net.neoforged.neoforge.network.connection.ConnectionType getConnectionType() {
+        return net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE;
+    }
 
     /**
      * Sends a payload to the client of this listener.

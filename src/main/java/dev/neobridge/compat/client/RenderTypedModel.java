@@ -21,9 +21,19 @@ public final class RenderTypedModel extends DelegateBakedModel {
    }
 
    public static BakedModel of(BakedModel model, RenderTypeGroup group) {
-      return group == null || group.isEmpty() ? model : new RenderTypedModel(model, ChunkRenderTypeSet.of(group.block()));
+      if (group == null || group.isEmpty()) {
+         return model;
+      }
+
+      if (model instanceof ModelParts.Baked simple) {
+         simple.neobridge$setRenderTypes(group);
+         return model;
+      }
+
+      return new RenderTypedModel(model, ChunkRenderTypeSet.of(group.block()));
    }
 
+   /** Do IBakedModelExtension, que so chega ao BakedModel com o jogo a correr. */
    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
       return this.types;
    }

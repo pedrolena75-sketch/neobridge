@@ -41,7 +41,7 @@ public final class ConfigurationBridge {
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       if (REGISTERED.add("S2C:" + type.id())) {
-         PayloadTypeRegistry.configurationS2C().register(type, codec);
+         PayloadTypeRegistry.configurationS2C().register(type, net.neoforged.neoforge.network.registration.NetworkRegistry.neobridge$register(net.minecraft.network.ConnectionProtocol.CONFIGURATION, net.minecraft.network.protocol.PacketFlow.CLIENTBOUND, type.id(), codec));
       }
 
       ClientHandler<T> entry = new ClientHandler<>(type, handler);
@@ -56,9 +56,9 @@ public final class ConfigurationBridge {
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       if (REGISTERED.add("C2S:" + type.id())) {
-         PayloadTypeRegistry.configurationC2S().register(type, codec);
+         PayloadTypeRegistry.configurationC2S().register(type, net.neoforged.neoforge.network.registration.NetworkRegistry.neobridge$register(net.minecraft.network.ConnectionProtocol.CONFIGURATION, net.minecraft.network.protocol.PacketFlow.SERVERBOUND, type.id(), codec));
          ServerConfigurationNetworking.registerGlobalReceiver(
-            type, (payload, context) -> handler.handle((T)payload, new ConfigurationPayloadContext(context.networkHandler()))
+            type, (payload, context) -> NetworkBridge.handle(handler, (T)payload, new net.neoforged.neoforge.network.handling.ServerPayloadContext((net.neoforged.neoforge.common.extensions.ICommonPacketListener)context.networkHandler(), type.id()))
          );
       }
    }

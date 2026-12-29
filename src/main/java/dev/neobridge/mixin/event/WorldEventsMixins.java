@@ -216,6 +216,15 @@ public final class WorldEventsMixins {
             ci.cancel();
          }
       }
+
+      /** No fim, como no NeoForge: o JOIN do Fabric vem antes de o jogador estar na lista e no mundo. */
+      @Inject(method = "placeNewPlayer", at = @At("TAIL"))
+      private void neobridge$loggedIn(
+         net.minecraft.network.Connection connection, net.minecraft.server.level.ServerPlayer player, net.minecraft.server.network.CommonListenerCookie cookie, CallbackInfo ci
+      ) {
+         net.neoforged.neoforge.common.UsernameCache.setUsername(player.getUUID(), player.getGameProfile().getName());
+         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(player));
+      }
    }
 
    @Mixin(AxeItem.class)

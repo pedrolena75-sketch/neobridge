@@ -13,8 +13,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 /**
  * Receitas NeoForge escrevem ingredientes customizados com {@code "neoforge:ingredient_type"} (ate ao 1.21.1 era
  * {@code "type"}); a API do Fabric le {@code "fabric:type"}.
- * Os tipos que o Fabric ja tem (compound, intersection, difference, components) passam para o formato Fabric; os
- * restantes (registados por mods) ganham {@code "fabric:type"}, que o CustomIngredientBridge serve.
+ * Cada um ganha {@code "fabric:type"}, que o CustomIngredientBridge serve.
  */
 public final class NeoIngredientJson {
    private static final String FABRIC_TYPE = "fabric:type";
@@ -55,47 +54,18 @@ public final class NeoIngredientJson {
    }
 
    private static boolean translate(JsonObject object, String type) {
-      switch (type) {
-         case "neoforge:compound", "neoforge:intersection" -> {
-            JsonElement children = object.has("children") ? object.get("children") : object.get("ingredients");
-            if (children == null || isFluidList(children)) {
-               return false; // ingrediente de fluido: o FluidIngredient trata
-            }
-
-            object.remove(NEO_TYPE);
-            object.remove("children");
-            object.addProperty(FABRIC_TYPE, type.equals("neoforge:compound") ? "fabric:any" : "fabric:all");
-            object.add("ingredients", children);
-            return true;
-         }
-         case "neoforge:difference" -> {
-            object.remove(NEO_TYPE);
-            object.addProperty(FABRIC_TYPE, "fabric:difference");
-            return true;
-         }
-         case "neoforge:components" -> {
-            JsonElement items = object.get("items");
-            if (items == null) {
-               return false; // {"fluids": ...}: ingrediente de fluido
-            }
-
-            object.remove(NEO_TYPE);
-            object.remove("items");
-            object.remove("strict");
-            object.addProperty(FABRIC_TYPE, "fabric:components");
-            object.add("base", items); // no 1.21.4 o ingrediente vanilla escreve-se como o "items" deles
-            return true;
-         }
-         default -> {
-            ResourceLocation id = ResourceLocation.tryParse(type);
-            if (id != null && NeoForgeRegistries.INGREDIENT_TYPES.containsKey(id)) {
-               object.addProperty(FABRIC_TYPE, type);
-               return true;
-            }
-
-            return false;
-         }
+      boolean fluid = switch (type) {
+         case "neoforge:compound", "neoforge:intersection" -> isFluidList(object.has("children") ? object.get("children") : object.get("ingredients"));
+         case "neoforge:components" -> !object.has("items");
+         default -> false;
+      };
+      ResourceLocation id = ResourceLocation.tryParse(type);
+      if (fluid || id == null || !NeoForgeRegistries.INGREDIENT_TYPES.containsKey(id)) {
+         return false; // de fluido: o FluidIngredient trata
       }
+
+      object.addProperty(FABRIC_TYPE, type);
+      return true;
    }
 
    private static boolean isFluidList(JsonElement children) {

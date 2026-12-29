@@ -8,6 +8,14 @@ public final class GameData {
    private GameData() {
    }
 
+   /** Ha mods que se metem aqui para saber quando cada registo acabou (o SuperMartijn642's Core Lib). */
+   public static void postRegisterEvents() {
+      for (net.minecraft.core.Registry<?> registry : dev.neobridge.NeoModManager.registrationOrder()) {
+         RegisterEvent registerEvent = new RegisterEvent(registry.key(), registry);
+         net.neoforged.fml.ModLoader.postEventWrapContainerInModOrder(registerEvent);
+      }
+   }
+
    public static IdMapper<BlockState> getBlockStateIDMap() {
       return Block.BLOCK_STATE_REGISTRY;
    }

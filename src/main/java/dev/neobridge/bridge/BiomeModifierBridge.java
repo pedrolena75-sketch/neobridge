@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import dev.neobridge.NeoBridge;
 import dev.neobridge.NeoModManager;
 import dev.neobridge.loader.LoadedJar;
@@ -25,6 +26,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
 /**
  * Le os biome modifiers (data/&lt;ns&gt;/neoforge/biome_modifier/*.json) dos mods NeoForge e cria as modificacoes
@@ -35,6 +38,15 @@ public final class BiomeModifierBridge {
    }
 
    public static void install() {
+      int count = scan("biome_modifier", BiomeModifierBridge::apply);
+      if (count > 0) {
+         NeoBridge.LOG.info("{} biome modifier(s) do NeoForge traduzido(s) para a API de biomas do Fabric", count);
+      }
+
+      scan("structure_modifier", (id, json) -> WorldModifiers.STRUCTURES.put(id, json) == null);
+   }
+
+   private static int scan(String folder, java.util.function.BiPredicate<ResourceLocation, JsonObject> use) {
       int count = 0;
       for (LoadedJar jar : NeoBridge.jars()) {
          if (!jar.scanned().hasResources() || jar.scanned().mods().stream().allMatch(m -> NeoModManager.isDisabled(m.modId()))) {
@@ -49,7 +61,7 @@ public final class BiomeModifierBridge {
 
             try (Stream<Path> namespaces = Files.list(data)) {
                for (Path ns : namespaces.toList()) {
-                  Path dir = ns.resolve("neoforge").resolve("biome_modifier");
+                  Path dir = ns.resolve("neoforge").resolve(folder);
                   if (!Files.isDirectory(dir)) {
                      continue;
                   }
@@ -59,24 +71,29 @@ public final class BiomeModifierBridge {
                         String rel = dir.relativize(file).toString().replace('\\', '/').replaceAll("\\.json$", "");
                         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns.getFileName().toString().replace("/", ""), rel);
                         try (Reader reader = Files.newBufferedReader(file)) {
-                           if (apply(id, JsonParser.parseReader(reader).getAsJsonObject())) {
+                           JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+                           if (conditionsMet(json) && use.test(id, json)) {
                               count++;
                            }
                         } catch (Exception e) {
-                           NeoBridge.LOG.warn("Biome modifier {} ignorado: {}", id, e.toString());
+                           NeoBridge.LOG.warn("{} {} ignorado: {}", folder, id, e.toString());
                         }
                      }
                   }
                }
             }
          } catch (Exception e) {
-            NeoBridge.LOG.error("Falha ao ler biome modifiers de {}", jar.runtimeJar().getFileName(), e);
+            NeoBridge.LOG.error("Falha ao ler os {} de {}", folder, jar.runtimeJar().getFileName(), e);
          }
       }
 
-      if (count > 0) {
-         NeoBridge.LOG.info("{} biome modifier(s) do NeoForge traduzido(s) para a API de biomas do Fabric", count);
-      }
+      return count;
+   }
+
+   private static boolean conditionsMet(JsonObject json) {
+      JsonElement conditions = json.get(ConditionalOps.DEFAULT_CONDITIONS_KEY);
+      return conditions == null
+         || ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, conditions).getOrThrow().stream().allMatch(c -> c.test(GameEventBridge.reloadConditions));
    }
 
    private static boolean apply(ResourceLocation id, JsonObject json) {
@@ -158,7 +175,7 @@ public final class BiomeModifierBridge {
             return false;
          }
          default -> {
-            NeoBridge.LOG.warn("Biome modifier {} usa o tipo {}, que o NeoBridge nao traduz", id, type);
+            WorldModifiers.BIOMES.put(id, json);
             return false;
          }
       }

@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
-/** Aqui os mods arrancam um de cada vez na thread principal: o trabalho nao precisa de esperar, corre logo. */
+/** O trabalho adiado corre quando o evento em curso acaba de passar por todos os mods (ver ParallelDispatchEvent). */
 public class DeferredWorkQueue {
    public DeferredWorkQueue(ModLoadingStage stage) {
    }

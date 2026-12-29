@@ -32,7 +32,7 @@ import org.objectweb.asm.tree.TypeInsnNode;
  * Alvos dos mixins de mods NeoForge. O NeoForge recompila o Minecraft a partir do codigo descompilado e patcheado, por
  * isso os lambdas tem outra numeracao: o {@code lambda$new$8} do NeoForge e o {@code lambda$new$6} da Mojang
  * ({@code method_53522} no Fabric). Os seletores passam para o nome da Mojang (o remapeador trata do resto); a tabela
- * {@code neoforge-lambdas.tsv} vem da comparacao do Minecraft do NeoForge 21.1 com o vanilla.
+ * {@code neoforge-lambdas.tsv} vem da comparacao do Minecraft do NeoForge 21.4 com o vanilla.
  *
  * <p>Uma injecao cujo alvo nao existe sem o NeoForge (metodo, lambda ou chamada acrescentados por ele) deixa de ser
  * obrigatoria: com {@code require = 0} o Mixin salta-a em vez de parar o jogo, e fica um aviso no log.
@@ -55,7 +55,8 @@ final class MixinTargets {
       "Lcom/llamalad7/mixinextras/injector/wrapmethod/WrapMethod;"
    );
    private static final String INJECT = "Lorg/spongepowered/asm/mixin/injection/Inject;";
-   private static final String CALLBACK_INFO = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;";
+   /** CallbackInfo e CallbackInfoReturnable. */
+   private static final String CALLBACK = "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo";
    private static final String SHADOW = "Lorg/spongepowered/asm/mixin/Shadow;";
    private static final String ACCESSOR = "Lorg/spongepowered/asm/mixin/gen/Accessor;";
    private static final String INVOKER = "Lorg/spongepowered/asm/mixin/gen/Invoker;";
@@ -67,12 +68,12 @@ final class MixinTargets {
       "net/minecraft/client/particle/ParticleEngine.providers:Ljava/util/Map;", "neobridge$providersByKey"
    );
    /**
-    * Construtores que o NeoForge acrescenta e para onde muda o corpo do construtor vanilla: os mixins dos mods apontam
-    * para eles, mas no vanilla o codigo esta no outro (o CodeChickenLib desvia aqui o getOrCreate dos seus shaders).
+    * Metodos (e construtores) a que o NeoForge junta argumentos e para onde muda o corpo: os mixins dos mods apontam para
+    * eles, mas no vanilla o codigo esta no que tem menos argumentos. As lambdas nesse caso descobrem-se sozinhas.
     */
-   private static final Map<String, String> CONSTRUCTOR_ALIASES = Map.of(
-      "net/minecraft/client/renderer/ShaderInstance(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;Lcom/mojang/blaze3d/vertex/VertexFormat;)V",
-      "(Lnet/minecraft/server/packs/resources/ResourceProvider;Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;)V"
+   private static final Map<String, String> WIDENED = Map.of(
+      "net/minecraft/server/packs/repository/Pack.<init>(Lnet/minecraft/server/packs/PackLocationInfo;Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;Lnet/minecraft/server/packs/repository/Pack$Metadata;Lnet/minecraft/server/packs/PackSelectionConfig;Ljava/util/List;)V",
+      "(Lnet/minecraft/server/packs/PackLocationInfo;Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;Lnet/minecraft/server/packs/repository/Pack$Metadata;Lnet/minecraft/server/packs/PackSelectionConfig;)V"
    );
    /** dono + "." + lambda NeoForge -> lambda Mojang, ou "-" se so existe no NeoForge. */
    private static volatile Map<String, String> lambdas;
@@ -104,6 +105,7 @@ final class MixinTargets {
       }
 
       boolean changed = renamedTarget[0];
+      changed |= fixSuperclass(node, targets);
       changed |= fixOuterShadow(node, targets);
       Map<String, String> ownMethods = new HashMap<>();
       changed |= ownMissingShadows(node, targets, ownMethods);
@@ -114,9 +116,10 @@ final class MixinTargets {
                for (AnnotationNode a : List.copyOf(list)) {
                   if (INJECTORS.contains(a.desc)) {
                      changed |= fixInjector(node, handler, a, targets);
-                     MethodNode bridge = constructorBridge(node, handler, a, list, targets);
+                     MethodNode bridge = argumentBridge(node, handler, a, list, targets);
                      if (bridge != null) {
                         bridges.add(bridge);
+                        RELAXED.get().removeIf(warning -> warning.startsWith(node.name.replace('/', '.') + "." + handler.name + ":"));
                         changed = true;
                      }
 
@@ -148,6 +151,29 @@ final class MixinTargets {
          }
       }));
       return writer.toByteArray();
+   }
+
+   /**
+    * No NeoForge ha classes do jogo com outra mae (o MappedRegistry estende o BaseMappedRegistry) e o mixin estende-a para
+    * lhe ver os membros. Aqui essa mae nao esta na hierarquia e o Mixin recusava-o: passa a ter a mae que o alvo tem.
+    */
+   private static boolean fixSuperclass(ClassNode mixin, List<String> targets) {
+      ClassNode target = mixin.superName != null && mixin.superName.startsWith(Relocation.NEOFORGE) ? vanilla(targets.get(0)) : null;
+      if (target == null) {
+         return false;
+      }
+
+      for (MethodNode m : mixin.methods) {
+         for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+            if (insn.getOpcode() == Opcodes.INVOKESPECIAL && insn instanceof org.objectweb.asm.tree.MethodInsnNode call && call.owner.equals(mixin.superName)) {
+               call.owner = target.superName;
+            }
+         }
+      }
+
+      mixin.superName = target.superName;
+      mixin.signature = null;
+      return true;
    }
 
    /**
@@ -219,7 +245,8 @@ final class MixinTargets {
 
    private static boolean shadowExists(AnnotationNode shadow, String name, String desc, Set<String> members) {
       return members.contains(name.substring(shadowPrefix(shadow, name).length()) + desc)
-         || value(shadow, "aliases") instanceof List<?> aliases && aliases.stream().anyMatch(a -> members.contains(a + desc));
+         // o this$0 nao vem na lista de membros: quem o encontra e o fixOuterShadow
+         || value(shadow, "aliases") instanceof List<?> aliases && aliases.stream().anyMatch(a -> "this$0".equals(a) || members.contains(a + desc));
    }
 
    private static void dropShadow(List<AnnotationNode> visible, List<AnnotationNode> invisible) {
@@ -244,13 +271,24 @@ final class MixinTargets {
 
       boolean changed = false;
       for (FieldNode field : mixin.fields) {
-         if (!"this$0".equals(field.name)) {
+         AnnotationNode shadow = annotation(SHADOW, field.visibleAnnotations, field.invisibleAnnotations);
+         // ha quem lhe de outro nome no mixin e ponha o this$0 como alias (o SuperMartijn642's Core Lib)
+         if (shadow == null || !"this$0".equals(field.name) && !(value(shadow, "aliases") instanceof List<?> names && names.contains("this$0"))) {
             continue;
          }
 
-         AnnotationNode shadow = annotation(SHADOW, field.visibleAnnotations, field.invisibleAnnotations);
-         if (shadow == null) {
-            continue;
+         if (!"this$0".equals(field.name)) {
+            // o remapeador so traduz o nome do campo, nao os alias: passa a chamar-se como o verdadeiro
+            for (MethodNode m : mixin.methods) {
+               for (AbstractInsnNode insn : m.instructions) {
+                  if (insn instanceof FieldInsnNode use && use.owner.equals(mixin.name) && use.name.equals(field.name) && use.desc.equals(field.desc)) {
+                     use.name = "this$0";
+                  }
+               }
+            }
+
+            field.name = "this$0";
+            changed = true;
          }
 
          String real = outerField(targets);
@@ -398,15 +436,8 @@ final class MixinTargets {
             String owner = sel.owner() != null ? sel.owner() : target;
             String renamed = sel.name().startsWith("lambda$") && isVanilla(owner) ? lambda(owner, sel.name()) : null;
             if (renamed != null && !renamed.equals("-") && !renamed.equals(sel.name())) {
-               sel = new Selector(sel.owner(), renamed, sel.desc());
-               RENAMED.get()[0]++;
-               changed = true;
-               break;
-            }
-
-            String ctor = "<init>".equals(sel.name()) && sel.desc() != null ? CONSTRUCTOR_ALIASES.get(owner + sel.desc()) : null;
-            if (ctor != null) {
-               sel = new Selector(sel.owner(), sel.name(), ctor);
+               String desc = sel.desc() != null && takesNoTargetArgs(handler, a) ? narrowedDesc(owner, renamed, sel.desc()) : null;
+               sel = new Selector(sel.owner(), renamed, desc != null ? desc : sel.desc());
                RENAMED.get()[0]++;
                changed = true;
                break;
@@ -444,6 +475,11 @@ final class MixinTargets {
          }
       } else if (!found.isEmpty()) {
          String at = missingInjectionPoint(a, found);
+         if (at != null && moveInjectionPoint(a, at) && missingInjectionPoint(a, found) == null) {
+            at = null;
+            changed = true;
+         }
+
          if (at != null) {
             reason = "a chamada/campo " + at + " nao aparece em " + found.get(0).name + " no Minecraft sem NeoForge";
          }
@@ -458,87 +494,127 @@ final class MixinTargets {
       return changed;
    }
 
-   /**
-    * @Inject num construtor que o NeoForge acrescenta, com um handler que recebe os argumentos desse construtor: o ARLib
-    * usa "<init>*" no ShaderInstance com (ResourceProvider, ResourceLocation, VertexFormat). No vanilla so ha o construtor
-    * com o nome em texto e o Mixin recusava o handler ("Invalid descriptor"), o que parava o jogo ao carregar os shaders.
-    * A anotacao passa para um handler-ponte com os argumentos do vanilla, que converte (texto para ResourceLocation) e
-    * chama o original. Devolve a ponte para juntar a classe, ou null se nao for este caso.
-    */
-   private static MethodNode constructorBridge(ClassNode mixin, MethodNode handler, AnnotationNode a, List<AnnotationNode> list, List<String> targets) {
-      if (!INJECT.equals(a.desc) || targets.size() != 1 || (handler.access & Opcodes.ACC_STATIC) != 0 || !(value(a, "method") instanceof List<?> selectors)) {
-         return null;
+   /** Descritor vanilla de um metodo a que o NeoForge so juntou argumentos, ou null se nao for esse o caso. */
+   private static String narrowedDesc(String owner, String name, String neoDesc) {
+      String known = WIDENED.get(owner + "." + name + neoDesc);
+      ClassNode cls = known == null && name.startsWith("lambda$") && isVanilla(owner) ? vanilla(owner) : null;
+      if (cls == null) {
+         return known;
       }
 
-      String owner = targets.get(0);
-      String neoDesc = null;
-      String vanillaDesc = null;
-      for (Map.Entry<String, String> alias : CONSTRUCTOR_ALIASES.entrySet()) {
-         if (alias.getKey().startsWith(owner + "(")) {
-            neoDesc = alias.getKey().substring(owner.length());
-            vanillaDesc = alias.getValue();
+      for (MethodNode m : cls.methods) {
+         if (m.name.equals(name)) {
+            List<Type> extra = new ArrayList<>(List.of(Type.getArgumentTypes(neoDesc)));
+            boolean subset = !m.desc.equals(neoDesc) && Type.getReturnType(m.desc).equals(Type.getReturnType(neoDesc));
+            for (Type t : Type.getArgumentTypes(m.desc)) {
+               subset &= extra.remove(t);
+            }
+
+            return subset ? m.desc : null;
          }
       }
 
-      if (neoDesc == null || selectors.isEmpty()) {
-         return null;
-      }
+      return null;
+   }
 
-      for (Object o : selectors) {
-         String s = String.valueOf(o);
-         if (!s.equals("<init>") && !s.equals("<init>*") && !s.equals("<init>" + neoDesc) && !s.equals("<init>" + vanillaDesc)) {
-            return null;
-         }
-      }
-
-      Type[] neo = Type.getArgumentTypes(neoDesc);
-      Type[] vanilla = Type.getArgumentTypes(vanillaDesc);
+   /** O handler nao recebe os argumentos do metodo alvo, por isso serve-lhe qualquer descritor. */
+   private static boolean takesNoTargetArgs(MethodNode handler, AnnotationNode a) {
       Type[] args = Type.getArgumentTypes(handler.desc);
-      if (args.length != neo.length + 1 || !CALLBACK_INFO.equals(args[neo.length].getDescriptor())) {
+      return INJECT.equals(a.desc) ? args.length > 0 && args[0].getDescriptor().startsWith(CALLBACK)
+         : a.desc.endsWith("/ModifyArg;") ? args.length == 1
+         : a.desc.endsWith("/WrapOperation;") && targetArgsAfterOperation(handler, args) == 0;
+   }
+
+   /** Argumentos sem anotacao (@Local e afins) a seguir ao Operation: sao os do metodo alvo. */
+   private static int targetArgsAfterOperation(MethodNode handler, Type[] args) {
+      int n = -1;
+      for (int i = 0; i < args.length; i++) {
+         if (n >= 0 && !annotated(handler.visibleParameterAnnotations, i) && !annotated(handler.invisibleParameterAnnotations, i)) {
+            n++;
+         } else if (args[i].getDescriptor().endsWith("/wrapoperation/Operation;")) {
+            n = 0;
+         }
+      }
+
+      return n;
+   }
+
+   private static boolean annotated(List<AnnotationNode>[] parameters, int i) {
+      return parameters != null && i < parameters.length && parameters[i] != null && !parameters[i].isEmpty();
+   }
+
+   /**
+    * @Inject num metodo a que o NeoForge juntou argumentos, com um handler que os recebe (o Fusion na lambda que le as
+    * texturas): o Mixin recusava-o. A anotacao passa para uma ponte com os argumentos do vanilla, que chama o original
+    * com os que faltam vazios. Devolve a ponte para juntar a classe, ou null se nao for este caso.
+    */
+   private static MethodNode argumentBridge(ClassNode mixin, MethodNode handler, AnnotationNode a, List<AnnotationNode> list, List<String> targets) {
+      if (!INJECT.equals(a.desc) || targets.size() != 1 || !(value(a, "method") instanceof List<?> selectors) || selectors.size() != 1
+         || handler.visibleParameterAnnotations != null || handler.invisibleParameterAnnotations != null) {
          return null;
       }
 
-      for (int i = 0; i < neo.length; i++) {
-         if (!args[i].equals(neo[i])) {
-            return null;
-         }
+      Selector sel = Selector.parse(String.valueOf(selectors.get(0)));
+      String vanillaDesc = sel == null || sel.desc() == null ? null : narrowedDesc(targets.get(0), sel.name(), sel.desc());
+      if (vanillaDesc == null) {
+         return null;
+      }
+
+      Type[] neo = Type.getArgumentTypes(sel.desc());
+      List<Type> vanilla = List.of(Type.getArgumentTypes(vanillaDesc));
+      List<Type> args = List.of(Type.getArgumentTypes(handler.desc));
+      if (args.size() <= neo.length || !args.subList(0, neo.length).equals(List.of(neo)) || !args.get(neo.length).getDescriptor().startsWith(CALLBACK)) {
+         return null;
+      }
+
+      List<Type> given = new ArrayList<>(vanilla);
+      given.addAll(args.subList(neo.length, args.size()));
+      boolean isStatic = (handler.access & Opcodes.ACC_STATIC) != 0;
+      int[] slots = new int[given.size()];
+      int local = isStatic ? 0 : 1;
+      for (int i = 0; i < slots.length; i++) {
+         slots[i] = local;
+         local += given.get(i).getSize();
       }
 
       org.objectweb.asm.tree.InsnList code = new org.objectweb.asm.tree.InsnList();
-      code.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
-      int local = 1;
-      for (int i = 0; i < vanilla.length; i++) {
-         code.add(new org.objectweb.asm.tree.VarInsnNode(vanilla[i].getOpcode(Opcodes.ILOAD), local));
-         local += vanilla[i].getSize();
-         if (vanilla[i].equals(neo[i])) {
-            continue;
-         }
-
-         if (!vanilla[i].getDescriptor().equals("Ljava/lang/String;") || !neo[i].getDescriptor().equals("Lnet/minecraft/resources/ResourceLocation;")) {
-            return null;
-         }
-
-         // "rendertype_entity_solid" -> minecraft:rendertype_entity_solid, "codechickenlib:foo" fica como esta
-         code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/resources/ResourceLocation", "tryParse", "(Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation;", false));
+      if (!isStatic) {
+         code.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
       }
 
-      code.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, local));
-      local++;
-      boolean isPrivate = (handler.access & Opcodes.ACC_PRIVATE) != 0;
-      code.add(new MethodInsnNode(isPrivate ? Opcodes.INVOKESPECIAL : Opcodes.INVOKEVIRTUAL, mixin.name, handler.name, handler.desc, false));
+      boolean[] used = new boolean[given.size()];
+      for (int i = 0; i < args.size(); i++) {
+         Type t = args.get(i);
+         int from = i < neo.length ? 0 : vanilla.size() + i - neo.length;
+         while (i < neo.length && from < vanilla.size() && (used[from] || !given.get(from).equals(t))) {
+            from++;
+         }
+
+         if (i < neo.length && from == vanilla.size()) {
+            code.add(switch (t.getSort()) {
+               case Type.LONG -> new org.objectweb.asm.tree.InsnNode(Opcodes.LCONST_0);
+               case Type.FLOAT -> new org.objectweb.asm.tree.InsnNode(Opcodes.FCONST_0);
+               case Type.DOUBLE -> new org.objectweb.asm.tree.InsnNode(Opcodes.DCONST_0);
+               case Type.OBJECT, Type.ARRAY -> new org.objectweb.asm.tree.InsnNode(Opcodes.ACONST_NULL);
+               default -> new org.objectweb.asm.tree.InsnNode(Opcodes.ICONST_0);
+            });
+         } else {
+            used[from] = true;
+            code.add(new org.objectweb.asm.tree.VarInsnNode(t.getOpcode(Opcodes.ILOAD), slots[from]));
+         }
+      }
+
+      int call = isStatic ? Opcodes.INVOKESTATIC : (handler.access & Opcodes.ACC_PRIVATE) != 0 ? Opcodes.INVOKESPECIAL : Opcodes.INVOKEVIRTUAL;
+      code.add(new MethodInsnNode(call, mixin.name, handler.name, handler.desc, (mixin.access & Opcodes.ACC_INTERFACE) != 0));
       code.add(new org.objectweb.asm.tree.InsnNode(Opcodes.RETURN));
-
-      StringBuilder desc = new StringBuilder("(");
-      for (Type t : vanilla) {
-         desc.append(t.getDescriptor());
-      }
-
-      MethodNode bridge = new MethodNode(Opcodes.ACC_PRIVATE, "neobridge$" + handler.name, desc.append(CALLBACK_INFO).append(")V").toString(), null, null);
+      MethodNode bridge = new MethodNode(
+         Opcodes.ACC_PRIVATE | handler.access & Opcodes.ACC_STATIC, "neobridge$" + handler.name, Type.getMethodDescriptor(Type.VOID_TYPE, given.toArray(Type[]::new)), null, null
+      );
       bridge.instructions = code;
       bridge.maxLocals = local;
-      bridge.maxStack = local;
+      bridge.maxStack = local + 2 * neo.length;
       list.remove(a);
-      set(a, "method", new ArrayList<>(List.of("<init>" + vanillaDesc)));
+      set(a, "method", new ArrayList<>(List.of(new Selector(sel.owner(), sel.name(), vanillaDesc).format())));
       if (list == handler.visibleAnnotations) {
          bridge.visibleAnnotations = new ArrayList<>(List.of(a));
       } else {
@@ -546,7 +622,6 @@ final class MixinTargets {
       }
 
       RENAMED.get()[0]++;
-      RELAXED.get().add(mixin.name.replace('/', '.') + "." + handler.name + ": recebe os argumentos do construtor do NeoForge; passa por uma ponte para o construtor vanilla");
       return bridge;
    }
 
@@ -742,6 +817,31 @@ final class MixinTargets {
       }
 
       return result;
+   }
+
+   /** Chamadas que so existem no jogo do NeoForge, e a chamada da vanilla que esta no mesmo sitio. */
+   private static final Map<String, String> INJECTION_POINTS = Map.of(
+      // no construtor do Minecraft os mods carregam-se logo antes de se escolherem os pacotes de recursos
+      "ClientBootstrap;bootstrap", "Lnet/minecraft/client/Options;loadSelectedResourcePacks(Lnet/minecraft/server/packs/repository/PackRepository;)V",
+      "UnbakedModelParser;parse(Ljava/io/Reader;)", "Lnet/minecraft/client/renderer/block/model/BlockModel;fromStream(Ljava/io/Reader;)Lnet/minecraft/client/renderer/block/model/BlockModel;",
+      // o NeoForge so lhe junta o isHidden no fim
+      "Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;", "Lnet/minecraft/server/packs/repository/Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;)V"
+   );
+
+   private static boolean moveInjectionPoint(AnnotationNode injector, String missing) {
+      for (Map.Entry<String, String> point : INJECTION_POINTS.entrySet()) {
+         if (missing.contains(point.getKey())) {
+            Object at = value(injector, "at");
+            for (Object o : at instanceof List<?> list ? list : List.of(at)) {
+               if (missing.equals(value((AnnotationNode)o, "target"))) {
+                  set((AnnotationNode)o, "target", point.getValue());
+                  return true;
+               }
+            }
+         }
+      }
+
+      return false;
    }
 
    /** Primeiro @At (INVOKE, FIELD, NEW) que nao aparece em nenhum dos metodos alvo, ou null se esta tudo bem. */

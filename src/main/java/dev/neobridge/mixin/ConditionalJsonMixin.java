@@ -79,7 +79,7 @@ public abstract class ConditionalJsonMixin {
    private static boolean neobridge$conditionsMet(JsonObject json) {
       try {
          for (ICondition condition : ICondition.LIST_CODEC.parse(JsonOps.INSTANCE, json.get(ConditionalOps.DEFAULT_CONDITIONS_KEY)).getOrThrow()) {
-            if (!condition.test(ICondition.IContext.EMPTY)) {
+            if (!condition.test(dev.neobridge.bridge.GameEventBridge.reloadConditions)) {
                return false;
             }
          }

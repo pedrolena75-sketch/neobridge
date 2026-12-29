@@ -44,7 +44,7 @@ public class AddServerReloadListenersEvent extends SortedReloadListenerEvent {
      * @return The condition context for the currently active reload.
      */
     public ICondition.IContext getConditionContext() {
-        return ICondition.IContext.EMPTY;
+        return ((dev.neobridge.compat.ReloadContextExt)serverResources).getConditionContext();
     }
 
     /**

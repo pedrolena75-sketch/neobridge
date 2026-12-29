@@ -25,7 +25,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 public class UnbakedModelParser {
-    private static ImmutableMap<ResourceLocation, UnbakedModelLoader<?>> LOADERS;
+    private static volatile ImmutableMap<ResourceLocation, UnbakedModelLoader<?>> LOADERS = ImmutableMap.of();
 
     @Nullable
     public static UnbakedModelLoader<?> get(ResourceLocation name) {
@@ -35,6 +35,12 @@ public class UnbakedModelParser {
     @ApiStatus.Internal
     public static void init() {
         var loaders = new HashMap<ResourceLocation, UnbakedModelLoader<?>>();
+        // os que o proprio NeoForge regista (ClientNeoForgeMod); com o nome do Forge para os mods que vieram de la
+        for (String namespace : new String[] { "neoforge", "forge" }) {
+            loaders.put(ResourceLocation.fromNamespaceAndPath(namespace, "empty"), EmptyModel.LOADER);
+            loaders.put(ResourceLocation.fromNamespaceAndPath(namespace, "obj"), net.neoforged.neoforge.client.model.obj.ObjLoader.INSTANCE);
+            loaders.put(ResourceLocation.fromNamespaceAndPath(namespace, "composite"), UnbakedCompositeModel.Loader.INSTANCE);
+        }
         dev.neobridge.NeoModManager.postToAll(c -> new ModelEvent.RegisterLoaders(loaders), "registrar leitores de modelos");
         LOADERS = ImmutableMap.copyOf(loaders);
     }
@@ -68,9 +74,14 @@ public class UnbakedModelParser {
                     if (loaderInstance != null) {
                         return loaderInstance.read(jsonObject, jsonDeserializationContext);
                     }
-                    if (!optional) {
+                    // ha mods Fabric com o loader do NeoForge no mesmo ficheiro: a vanilla ignora-o, e aqui tambem
+                    if (!optional && dev.neobridge.NeoModManager.isNeoForgeMod(loader.getNamespace())) {
                         throw new JsonParseException("Unknown loader: " + loader + " (did you forget to register it?) Available loaders: " + LOADERS.keySet().stream().map(ResourceLocation::toString).collect(Collectors.joining(", ")));
                     }
+                }
+
+                if (jsonObject.has("fabric:type")) {
+                    return new net.fabricmc.fabric.impl.client.model.loading.UnbakedModelJsonDeserializer().deserialize(jsonElement, type, jsonDeserializationContext);
                 }
 
                 return jsonDeserializationContext.deserialize(jsonObject, BlockModel.class);

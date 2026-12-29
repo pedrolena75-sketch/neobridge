@@ -28,7 +28,10 @@ public interface IModelBakerExtension {
      * @return The unbaked model, or null if not found
      */
     @Nullable
-    UnbakedModel getModel(ResourceLocation location);
+    default UnbakedModel getModel(ResourceLocation location) {
+        // abstrato no NeoForge; o jogo a serio da-lhe outro nome, por isso encaminha
+        return ((net.minecraft.client.resources.model.ModelBakery.ModelBakerImpl) (Object) this).getModel(location);
+    }
 
     /**
      * Finds a sprite for the given slot name.

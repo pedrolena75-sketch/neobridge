@@ -13,6 +13,10 @@ public abstract class ItemPropertiesMixin {
    }
 
    // so afeta a reparacao na grelha de crafting; o resto do jogo nao olha para isto
+   public Item.Properties setNoCombineRepair() {
+      return (Item.Properties)(Object)this;
+   }
+
    public Item.Properties setNoRepair() {
       return (Item.Properties)(Object)this;
    }

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,14 +30,13 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.extensions.IBakedModelExtension;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.util.TriState;
 
@@ -48,247 +48,104 @@ import net.neoforged.neoforge.common.util.TriState;
 public final class ModelExt {
    private static final MethodHandles.Lookup LOOKUP = MethodHandles.publicLookup();
    private static final String FABRIC_STANDALONE_VARIANT = "fabric_resource";
-   private static final Hook GET_QUADS = new Hook(
-      "getQuads", MethodType.methodType(List.class, BlockState.class, Direction.class, RandomSource.class, ModelData.class, RenderType.class)
-   );
-   private static final Hook GET_MODEL_DATA = new Hook(
-      "getModelData", MethodType.methodType(ModelData.class, BlockAndTintGetter.class, BlockPos.class, BlockState.class, ModelData.class)
-   );
-   private static final Hook GET_RENDER_TYPES = new Hook(
-      "getRenderTypes", MethodType.methodType(ChunkRenderTypeSet.class, BlockState.class, RandomSource.class, ModelData.class)
-   );
-   private static final Hook GET_ITEM_RENDER_TYPES = new Hook("getRenderTypes", MethodType.methodType(List.class, ItemStack.class, boolean.class));
-   private static final Hook GET_RENDER_PASSES = new Hook("getRenderPasses", MethodType.methodType(List.class, ItemStack.class, boolean.class));
-   private static final Hook APPLY_TRANSFORM = new Hook(
-      "applyTransform", MethodType.methodType(BakedModel.class, ItemDisplayContext.class, PoseStack.class, boolean.class)
-   );
-   private static final Hook GET_PARTICLE_ICON = new Hook("getParticleIcon", MethodType.methodType(TextureAtlasSprite.class, ModelData.class));
-   private static final Hook USE_AMBIENT_OCCLUSION = new Hook(
-      "useAmbientOcclusion", MethodType.methodType(TriState.class, BlockState.class, ModelData.class, RenderType.class)
-   );
-   private static final Hook GET_RENDER_BOUNDING_BOX = new Hook("getRenderBoundingBox", MethodType.methodType(AABB.class, BlockEntity.class));
 
    private ModelExt() {
    }
 
-   /**
-    * Um metodo que o NeoForge acrescenta e que os modelos dos mods podem implementar, procurado uma vez por classe.
-    * Antes cada chamada criava o MethodType e uma chave de texto: dezenas de MB de lixo por minuto ao desenhar itens.
-    */
-   private static final class Hook {
-      private final ClassValue<MethodHandle> byClass;
-      /** O objeto a quem este fio esta a entregar a chamada (ver of). */
-      private final ThreadLocal<Object> active = new ThreadLocal<>();
+   private static final VarHandle PARTIAL_TICK = partialTickField();
 
-      Hook(String name, MethodType type) {
-         this.byClass = new ClassValue<>() {
-            @Override
-            protected MethodHandle computeValue(Class<?> cls) {
-               for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
-                  if (c.getName().startsWith("net.minecraft.") || c.getName().startsWith("dev.neobridge.")) {
-                     continue;
-                  }
-
-                  try {
-                     var m = c.getDeclaredMethod(name, type.parameterArray());
-                     if (m.getReturnType() == type.returnType() && java.lang.reflect.Modifier.isPublic(m.getModifiers())) {
-                        // O metodo e publico mas a classe do mod muitas vezes nao e (quase todos os modelos do AE2), e
-                        // ai o publicLookup recusa-se a liga-lo. Com o setAccessible o unreflect nao faz essa conta.
-                        m.setAccessible(true);
-                        return LOOKUP.unreflect(m);
-                     }
-                  } catch (ReflectiveOperationException | RuntimeException ignored) {
-                  }
-               }
-
-               for (Class<?> itf : cls.getInterfaces()) {
-                  try {
-                     var m = itf.getMethod(name, type.parameterArray());
-                     if (m.isDefault() && !itf.getName().startsWith("dev.neobridge.")) {
-                        // pelo mesmo motivo do ciclo de cima: a interface do mod pode nao ser publica
-                        m.setAccessible(true);
-                        return LOOKUP.unreflect(m);
-                     }
-                  } catch (ReflectiveOperationException | RuntimeException ignored) {
-                  }
-               }
-
-               return null;
-            }
-         };
-      }
-
-      /**
-       * MethodHandle do metodo declarado pela classe do objeto (ou superclasse de mod), ou null. Tambem null quando a
-       * chamada vem de dentro desse metodo para o mesmo objeto: e o "super" do mod (o padrao do NeoForge, que o
-       * NeoBridge redireciona para aqui) e recebe o padrao. Sem isto entrava em ciclo (o renderer do triturador do
-       * Draconic fechava o jogo com StackOverflowError).
-       */
-      MethodHandle of(Object receiver) {
-         MethodHandle h = this.byClass.get(receiver.getClass());
-         return h != null && this.active.get() != receiver ? h : null;
-      }
-
-      Object call(MethodHandle h, Object receiver, Object... args) {
-         Object previous = this.active.get();
-         this.active.set(receiver);
-         try {
-            return ModelExt.call(h, receiver, args);
-         } finally {
-            this.active.set(previous);
-         }
-      }
-   }
-
-   private static Object call(MethodHandle handle, Object receiver, Object... args) {
+   private static VarHandle partialTickField() {
       try {
-         Object[] all = new Object[args.length + 1];
-         all[0] = receiver;
-         System.arraycopy(args, 0, all, 1, args.length);
-         return handle.invokeWithArguments(all);
-      } catch (RuntimeException | Error e) {
-         throw e;
-      } catch (Throwable t) {
-         throw new RuntimeException(t);
+         return MethodHandles.lookup().findVarHandle(net.minecraft.client.renderer.entity.state.EntityRenderState.class, "partialTick", float.class);
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException("falta o mixin do EntityRenderState", e);
       }
    }
 
-   @SuppressWarnings("unchecked")
-   public static List<BakedQuad> getQuads(Object receiver, BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType) {
-      BakedModel model = (BakedModel)receiver;
-      MethodHandle h = GET_QUADS.of(model);
-      return h != null ? (List<BakedQuad>)GET_QUADS.call(h, model, state, side, rand, data, renderType) : model.getQuads(state, side, rand);
+   /** Campo publico que so existe com o jogo a correr (ClientMembersMixins). */
+   public static void setPartialTick(net.minecraft.client.renderer.entity.state.EntityRenderState state, float value) {
+      PARTIAL_TICK.set(state, value);
    }
 
-   public static ModelData getModelData(Object receiver, BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-      BakedModel model = (BakedModel)receiver;
-      MethodHandle h = GET_MODEL_DATA.of(model);
-      return h != null ? (ModelData)GET_MODEL_DATA.call(h, model, level, pos, state, data) : data;
-   }
-
-   /**
-    * As camadas que o modelo de um mod declara (getRenderTypes do NeoForge, ex.: o vidro de quartzo do AE2), ou null se
-    * nao declara: os modelos JSON dizem-no pelo "render_type" (ver ModelRenderTypes).
-    */
-   @org.jetbrains.annotations.Nullable
-   public static ChunkRenderTypeSet declaredRenderTypes(BakedModel model, BlockState state, RandomSource rand) {
-      // modelo do proprio NeoBridge (o Hook so procura em classes de mods)
-      if (model instanceof net.neoforged.neoforge.client.model.UnbakedCompositeModel.Baked composite) {
-         ChunkRenderTypeSet types = composite.getRenderTypes(state, rand, ModelData.EMPTY);
-         return types == null || types.isEmpty() ? null : types;
-      }
-
-      MethodHandle h = GET_RENDER_TYPES.of(model);
-      return h != null ? (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, ModelData.EMPTY) : null;
-   }
-
-   public static ChunkRenderTypeSet getRenderTypes(Object receiver, BlockState state, RandomSource rand, ModelData data) {
-      BakedModel model = (BakedModel)receiver;
-      MethodHandle h = GET_RENDER_TYPES.of(model);
-      if (h != null) {
-         return (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, data);
-      }
-
-      ChunkRenderTypeSet declared = declaredRenderTypes(model, state, rand);
-      return declared != null ? declared : ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state));
-   }
-
-   @SuppressWarnings("unchecked")
-   public static List<RenderType> getRenderTypes(Object receiver, ItemStack stack, boolean fabulous) {
-      BakedModel model = (BakedModel)receiver;
-      MethodHandle h = GET_ITEM_RENDER_TYPES.of(model);
-      return h != null ? (List<RenderType>)GET_ITEM_RENDER_TYPES.call(h, model, stack, fabulous) : List.of(ItemBlockRenderTypes.getRenderType(stack));
-   }
-
-   @SuppressWarnings("unchecked")
-   public static List<BakedModel> getRenderPasses(Object receiver, ItemStack stack, boolean fabulous) {
-      BakedModel model = (BakedModel)receiver;
-      MethodHandle h = GET_RENDER_PASSES.of(model);
-      return h != null ? (List<BakedModel>)GET_RENDER_PASSES.call(h, model, stack, fabulous) : List.of(model);
-   }
-
-   public static BakedModel applyTransform(Object receiver, ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
-      BakedModel model = (BakedModel)receiver;
-      // o SeparateTransformsModel, que se tratava aqui a parte, ja nao existe no NeoForge do 1.21.4
-      MethodHandle h = APPLY_TRANSFORM.of(model);
-      if (h != null) {
-         return (BakedModel)APPLY_TRANSFORM.call(h, model, context, poseStack, leftHand);
-      }
-
-      // um mod Fabric embrulhou o modelo NeoForge (ex.: o EmissiveBakedModel do Continuity): quem posiciona e o de dentro
-      BakedModel inner = neoForgeInsideFabricWrapper(model);
-      if (inner != null) {
-         BakedModel result = applyTransform((Object)inner, context, poseStack, leftHand);
-         return result == inner ? model : result;
-      }
-
-      if (!LACKS_TRANSFORMS.get(model.getClass())) {
-         model.getTransforms().getTransform(context).apply(leftHand, poseStack);
-      }
-
-      return model;
-   }
-
-   /**
-    * Modelos de mods que se posicionam pelo applyTransform do NeoForge, ou que nem tem getTransforms (no NeoForge o
-    * BakedModel da-lhe um valor por omissao; no vanilla e abstrato e dava AbstractMethodError). O ItemRenderer passa
-    * estes pelo applyTransform, como o NeoForge (ItemRendererTransformMixin).
-    */
-   public static boolean usesNeoForgeTransform(BakedModel model) {
-      return LACKS_TRANSFORMS.get(model.getClass())
-         || APPLY_TRANSFORM.of(model) != null
-         || neoForgeInsideFabricWrapper(model) != null;
-   }
-
-   /** O modelo dentro de um wrapper da Fabric API, se esse modelo se posiciona pelo applyTransform do NeoForge. */
-   @org.jetbrains.annotations.Nullable
-   private static BakedModel neoForgeInsideFabricWrapper(BakedModel model) {
-      if (model instanceof net.fabricmc.fabric.api.client.model.loading.v1.UnwrappableBakedModel wrapper) {
-         BakedModel inner = wrapper.getWrappedModel();
-         if (inner != null && inner != model && usesNeoForgeTransform(inner)) {
-            return inner;
-         }
-      }
-
-      return null;
-   }
-
-   /**
-    * BakedModel.getTransforms pela assinatura (o unico metodo sem argumentos que devolve ItemTransforms). Pelo nome
-    * Mojang carregava-se a arvore de mapeamentos inteira ao desenhar o primeiro item (um soluco e dezenas de MB).
-    */
-   private static final String GET_TRANSFORMS = java.util.Arrays.stream(BakedModel.class.getMethods())
-      .filter(m -> m.getParameterCount() == 0 && m.getReturnType() == net.minecraft.client.renderer.block.model.ItemTransforms.class)
-      .map(java.lang.reflect.Method::getName)
-      .findFirst()
-      .orElse(null);
-
-   private static final ClassValue<Boolean> LACKS_TRANSFORMS = new ClassValue<>() {
+   private static final ClassValue<Boolean> SLOT_CONTENTS = new ClassValue<>() {
       @Override
       protected Boolean computeValue(Class<?> cls) {
-         try {
-            return GET_TRANSFORMS != null && java.lang.reflect.Modifier.isAbstract(cls.getMethod(GET_TRANSFORMS).getModifiers());
-         } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
+         for (Class<?> c = cls; c != null && !c.getName().startsWith("net.minecraft."); c = c.getSuperclass()) {
+            try {
+               c.getDeclaredMethod("renderSlotContents", GuiGraphics.class, ItemStack.class, net.minecraft.world.inventory.Slot.class, String.class);
+               return true;
+            } catch (NoSuchMethodException | LinkageError ignored) {
+            }
          }
+
+         return false;
       }
    };
 
-   public static TextureAtlasSprite getParticleIcon(Object receiver, ModelData data) {
-      BakedModel model = (BakedModel)receiver;
-      MethodHandle h = GET_PARTICLE_ICON.of(model);
-      return h != null ? (TextureAtlasSprite)GET_PARTICLE_ICON.call(h, model, data) : model.getParticleIcon();
+   public static boolean drawsSlotContents(Class<?> screen) {
+      return SLOT_CONTENTS.get(screen);
    }
 
-   public static TriState useAmbientOcclusion(Object receiver, BlockState state, ModelData data, RenderType renderType) {
-      BakedModel model = (BakedModel)receiver;
-      MethodHandle h = USE_AMBIENT_OCCLUSION.of(model);
-      return h != null ? (TriState)USE_AMBIENT_OCCLUSION.call(h, model, state, data, renderType) : (model.useAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE);
+   /** Modelos de mods com metodos que o NeoForge chama e o desenho normal do jogo nao. */
+   private static final ClassValue<Boolean> DYNAMIC = new ClassValue<>() {
+      @Override
+      protected Boolean computeValue(Class<?> cls) {
+         return overrides(cls, "getQuads", BlockState.class, Direction.class, RandomSource.class, ModelData.class, RenderType.class)
+            || overrides(cls, "getModelData", BlockAndTintGetter.class, BlockPos.class, BlockState.class, ModelData.class)
+            || overrides(cls, "getRenderTypes", BlockState.class, RandomSource.class, ModelData.class)
+            || overrides(cls, "useAmbientOcclusion", BlockState.class, ModelData.class, RenderType.class);
+      }
+   };
+
+   private static final ClassValue<Boolean> ITEM_LAYERS = new ClassValue<>() {
+      @Override
+      protected Boolean computeValue(Class<?> cls) {
+         return overrides(cls, "getRenderPasses", ItemStack.class) || overrides(cls, "getRenderType", ItemStack.class);
+      }
+   };
+
+   private static boolean overrides(Class<?> cls, String name, Class<?>... parameters) {
+      try {
+         Class<?> owner = cls.getMethod(name, parameters).getDeclaringClass();
+         return owner != IBakedModelExtension.class && !owner.getName().startsWith("net.minecraft.");
+      } catch (NoSuchMethodException | LinkageError e) {
+         return false;
+      }
+   }
+
+   public static boolean isDynamic(BakedModel model) {
+      return DYNAMIC.get(model.getClass());
+   }
+
+   /** Itens que o NeoForge desenha em varias passagens, ou numa camada que o modelo escolhe. */
+   public static boolean hasItemLayers(BakedModel model) {
+      return ITEM_LAYERS.get(model.getClass())
+         || model instanceof ModelParts.Baked simple && !simple.neobridge$renderTypes().isEmpty()
+         || model instanceof net.minecraft.client.resources.model.DelegateBakedModel delegate && hasItemLayers(delegate.parent);
+   }
+
+   public static List<BakedQuad> getQuads(BakedModel model, BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType) {
+      return ((IBakedModelExtension)model).getQuads(state, side, rand, data, renderType);
+   }
+
+   public static ModelData getModelData(BakedModel model, BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
+      return ((IBakedModelExtension)model).getModelData(level, pos, state, data);
+   }
+
+   public static ChunkRenderTypeSet getRenderTypes(BakedModel model, BlockState state, RandomSource rand, ModelData data) {
+      return ((IBakedModelExtension)model).getRenderTypes(state, rand, data);
+   }
+
+   public static ChunkRenderTypeSet getRenderLayers(BlockState state) {
+      return ChunkRenderTypeSet.of(ItemBlockRenderTypes.getChunkRenderType(state));
+   }
+
+   public static TriState useAmbientOcclusion(BakedModel model, BlockState state, ModelData data, RenderType renderType) {
+      return ((IBakedModelExtension)model).useAmbientOcclusion(state, data, renderType);
    }
 
    public static ModelData levelModelData(BlockAndTintGetter level, BlockPos pos) {
-      BlockEntity be = level.getBlockEntity(pos);
-      return be == null ? ModelData.EMPTY : blockEntityModelData(be);
+      return dev.neobridge.compat.VanillaStatics.blockModelData(level, pos);
    }
 
    public static ModelData blockEntityModelData(BlockEntity be) {
@@ -296,12 +153,6 @@ public final class ModelExt {
    }
 
    public static void requestModelDataUpdate(BlockEntity be) {
-   }
-
-   /** A caixa que o renderer do mod diz ocupar (getRenderBoundingBox do NeoForge), ou o bloco. */
-   public static AABB renderBoundingBox(Object renderer, BlockEntity be) {
-      MethodHandle h = GET_RENDER_BOUNDING_BOX.of(renderer);
-      return h != null ? (AABB)GET_RENDER_BOUNDING_BOX.call(h, renderer, be) : new AABB(be.getBlockPos());
    }
 
    /**
@@ -351,6 +202,7 @@ public final class ModelExt {
       // do Create e do Flywheel so aceitam quads inteiros (putBulkData) e o jogo fechava ("only supports putBulkData").
       net.minecraft.world.phys.Vec3 offset = state.getOffset(pos);
       poseStack.translate(offset.x, offset.y, offset.z);
+      model = dev.neobridge.client.DynamicModels.with(model, data, renderType);
       try {
          if (ao) {
             renderer.tesselateWithAO(level, model, state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay);
@@ -380,7 +232,9 @@ public final class ModelExt {
       ModelData data,
       RenderType renderType
    ) {
-      renderer.renderModel(pose, consumer, state, model, red, green, blue, light, overlay);
+      // um modelo com desenho proprio da Fabric API (ex.: o Continuity) segue inteiro
+      boolean plain = model.isVanillaAdapter() || isDynamic(model);
+      renderer.renderModel(pose, consumer, state, plain ? dev.neobridge.client.DynamicModels.with(model, data, renderType) : model, red, green, blue, light, overlay);
    }
 
    public static void renderSingleBlock(
@@ -393,7 +247,70 @@ public final class ModelExt {
       ModelData data,
       RenderType renderType
    ) {
-      dispatcher.renderSingleBlock(state, poseStack, buffers, light, overlay);
+      if (state.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL || !isDynamic(dispatcher.getBlockModel(state))) {
+         dispatcher.renderSingleBlock(state, poseStack, buffers, light, overlay);
+         return;
+      }
+
+      BakedModel model = dispatcher.getBlockModel(state);
+      int color = Minecraft.getInstance().getBlockColors().getColor(state, null, null, 0);
+      float red = (color >> 16 & 0xFF) / 255.0F;
+      float green = (color >> 8 & 0xFF) / 255.0F;
+      float blue = (color & 0xFF) / 255.0F;
+      for (RenderType type : getRenderTypes(model, state, RandomSource.create(42L), data)) {
+         VertexConsumer consumer = buffers.getBuffer(renderType != null ? renderType : net.neoforged.neoforge.client.RenderTypeHelper.getEntityRenderType(type));
+         renderModel(dispatcher.getModelRenderer(), poseStack.last(), consumer, state, model, red, green, blue, light, overlay, data, type);
+      }
+   }
+
+   public static void renderBatched(
+      net.minecraft.client.renderer.block.BlockRenderDispatcher dispatcher,
+      BlockState state,
+      BlockPos pos,
+      BlockAndTintGetter level,
+      PoseStack poseStack,
+      VertexConsumer consumer,
+      boolean checkSides,
+      RandomSource random,
+      ModelData data,
+      RenderType renderType
+   ) {
+      tesselateBlock(
+         dispatcher.getModelRenderer(), level, dispatcher.getBlockModel(state), state, pos, poseStack, consumer, checkSides, random, state.getSeed(pos),
+         net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, data, renderType
+      );
+   }
+
+   public static void renderBreakingTexture(
+      net.minecraft.client.renderer.block.BlockRenderDispatcher dispatcher,
+      BlockState state,
+      BlockPos pos,
+      BlockAndTintGetter level,
+      PoseStack poseStack,
+      VertexConsumer consumer,
+      ModelData data
+   ) {
+      if (state.getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL) {
+         renderBatched(dispatcher, state, pos, level, poseStack, consumer, true, RandomSource.create(), getModelData(dispatcher.getBlockModel(state), level, pos, state, data), null);
+      }
+   }
+
+   public static net.minecraft.client.renderer.block.LiquidBlockRenderer getLiquidBlockRenderer(net.minecraft.client.renderer.block.BlockRenderDispatcher dispatcher) {
+      return dispatcher.liquidBlockRenderer;
+   }
+
+   public static void tesselateWithAO(
+      ModelBlockRenderer renderer, BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos, PoseStack poseStack, VertexConsumer consumer,
+      boolean checkSides, RandomSource random, long seed, int packedOverlay, ModelData data, RenderType renderType
+   ) {
+      renderer.tesselateWithAO(level, dev.neobridge.client.DynamicModels.with(model, data, renderType), state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay);
+   }
+
+   public static void tesselateWithoutAO(
+      ModelBlockRenderer renderer, BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos, PoseStack poseStack, VertexConsumer consumer,
+      boolean checkSides, RandomSource random, long seed, int packedOverlay, ModelData data, RenderType renderType
+   ) {
+      renderer.tesselateWithoutAO(level, dev.neobridge.client.DynamicModels.with(model, data, renderType), state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay);
    }
 
    public static void putBulkData(
@@ -403,17 +320,27 @@ public final class ModelExt {
    }
 
    public static boolean hasAmbientOcclusion(BakedQuad quad) {
-      return true;
+      return ((ModelParts.Quad)quad).hasAmbientOcclusion();
    }
 
    public static BakedQuad newBakedQuad(
       int[] vertices, int tintIndex, Direction direction, TextureAtlasSprite sprite, boolean shade, int lightEmission, boolean hasAmbientOcclusion
    ) {
-      return new BakedQuad(vertices, tintIndex, direction, sprite, shade, lightEmission);
+      BakedQuad quad = new BakedQuad(vertices, tintIndex, direction, sprite, shade, lightEmission);
+      ((ModelParts.Quad)quad).neobridge$setAmbientOcclusion(hasAmbientOcclusion);
+      return quad;
    }
 
    public static BakedModel bake(Object receiver, ResourceLocation location, ModelState state, java.util.function.Function<?, ?> sprites) {
       return ((ModelBaker)receiver).bake(location, state);
+   }
+
+   public static BakedModel bakeElements(
+      List<net.minecraft.client.renderer.block.model.BlockElement> elements, net.minecraft.client.renderer.block.model.TextureSlots slots,
+      net.minecraft.client.resources.model.SpriteGetter sprites, ModelState state, boolean ambientOcclusion, boolean blockLight, boolean gui3d,
+      net.minecraft.client.renderer.block.model.ItemTransforms transforms, com.mojang.math.Transformation root, net.neoforged.neoforge.client.RenderTypeGroup group
+   ) {
+      return ModelParts.bakeElements(elements, slots, sprites, state, ambientOcclusion, blockLight, gui3d, transforms, root, group);
    }
 
    /** ModelResourceLocation.standalone(id) do NeoForge = modelo extra; no Fabric esses usam a variante "fabric_resource". */
@@ -507,6 +434,12 @@ public final class ModelExt {
    }
 
    public static net.minecraft.client.particle.TerrainParticle updateSprite(net.minecraft.client.particle.TerrainParticle particle, BlockState state, BlockPos pos) {
+      BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+      BlockAndTintGetter level = Minecraft.getInstance().level;
+      if (pos != null && level != null && isDynamic(model)) {
+         particle.setSprite(((IBakedModelExtension)model).getParticleIcon(getModelData(model, level, pos, state, levelModelData(level, pos))));
+      }
+
       return particle;
    }
 
@@ -522,14 +455,6 @@ public final class ModelExt {
       net.minecraft.client.multiplayer.ClientPacketListener listener, net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type<?> type
    ) {
       return net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(type);
-   }
-
-   public static void applyTransform(BakedModel model, ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
-      model.getTransforms().getTransform(context).apply(leftHand, poseStack);
-   }
-
-   public static List<BakedModel> getRenderPasses(BakedModel model, ItemStack stack) {
-      return List.of(model);
    }
 
    public static void renderComponentTooltipFromElements(

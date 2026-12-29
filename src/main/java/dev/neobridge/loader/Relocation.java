@@ -166,7 +166,7 @@ public final class Relocation {
       }
 
       Path tmp = jar.resolveSibling(jar.getFileName() + ".tmp");
-      try (JarFile in = new JarFile(jar.toFile()); OutputStream fileOut = Files.newOutputStream(tmp); JarOutputStream out = new JarOutputStream(fileOut)) {
+      try (JarFile in = new JarFile(jar.toFile()); OutputStream fileOut = new java.io.BufferedOutputStream(Files.newOutputStream(tmp), 1 << 16); JarOutputStream out = new JarOutputStream(fileOut)) {
          for (Enumeration<JarEntry> e = in.entries(); e.hasMoreElements(); ) {
             JarEntry entry = e.nextElement();
             byte[] bytes;

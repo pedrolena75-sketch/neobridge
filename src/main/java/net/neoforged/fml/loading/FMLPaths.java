@@ -15,16 +15,18 @@ public enum FMLPaths {
    public Path get() {
       FabricLoader fabric = FabricLoader.getInstance();
 
-      return switch (this) {
+      Path path = switch (this) {
          case GAMEDIR -> fabric.getGameDir();
          case MODSDIR -> fabric.getGameDir().resolve("neoforge-mods");
          case CONFIGDIR -> fabric.getConfigDir();
          case FMLCONFIG -> fabric.getConfigDir().resolve("fml.toml");
       };
+      // como no FML: sempre absolutos (o Fabric pode dar um relativo e outro nao, e entre eles nao ha relativize)
+      return path.toAbsolutePath().normalize();
    }
 
    public Path relative() {
-      return FabricLoader.getInstance().getGameDir().relativize(this.get());
+      return GAMEDIR.get().relativize(this.get());
    }
 
    public static Path getOrCreateGameRelativePath(Path path) {

@@ -16,6 +16,26 @@ import net.minecraft.util.thread.ReentrantBlockableEventLoop;
  * Extension interface for {@link ClientCommonPacketListener}
  */
 public interface IClientCommonPacketListenerExtension extends ICommonPacketListener {
+    // no NeoForge estes sao abstratos e o jogo cumpre-os; aqui o jogo a serio tem outros nomes, por isso encaminham
+    private net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl impl() {
+        return (net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl) (Object) this;
+    }
+
+    @Override
+    default void send(net.minecraft.network.protocol.Packet<?> packet) {
+        impl().send(packet);
+    }
+
+    @Override
+    default net.minecraft.network.Connection getConnection() {
+        return impl().connection;
+    }
+
+    @Override
+    default net.neoforged.neoforge.network.connection.ConnectionType getConnectionType() {
+        return net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE;
+    }
+
     /**
      * {@inheritDoc}
      */

@@ -37,9 +37,17 @@ public class FluidType {
    private final boolean canExtinguish;
    private final boolean canHydrate;
    private final boolean supportsBoating;
+   private final boolean canPushEntity;
+   private final boolean canConvertToSource;
+   private final float fallDistanceModifier;
+   private final net.minecraft.world.level.pathfinder.PathType pathType;
+   private final net.minecraft.world.level.pathfinder.PathType adjacentPathType;
+
+   private static volatile boolean anyOwn;
 
    public FluidType(FluidType.Properties properties) {
       this.derivedFrom = null;
+      anyOwn = true;
       this.descriptionId = properties.descriptionId;
       this.lightLevel = properties.lightLevel;
       this.density = properties.density;
@@ -53,6 +61,11 @@ public class FluidType {
       this.canExtinguish = properties.canExtinguish;
       this.canHydrate = properties.canHydrate;
       this.supportsBoating = properties.supportsBoating;
+      this.canPushEntity = properties.canPushEntity;
+      this.canConvertToSource = properties.canConvertToSource;
+      this.fallDistanceModifier = properties.fallDistanceModifier;
+      this.pathType = properties.pathType;
+      this.adjacentPathType = properties.adjacentPathType;
    }
 
    private FluidType(Fluid fluid) {
@@ -74,6 +87,12 @@ public class FluidType {
       this.canExtinguish = fluid.isSame(Fluids.WATER);
       this.canHydrate = fluid.isSame(Fluids.WATER);
       this.supportsBoating = fluid.isSame(Fluids.WATER);
+      this.canPushEntity = true;
+      this.canConvertToSource = fluid.isSame(Fluids.WATER);
+      this.fallDistanceModifier = fluid.isSame(Fluids.WATER) ? 0.0F : 0.5F;
+      // null: o caminho dos mobs fica o do jogo
+      this.pathType = null;
+      this.adjacentPathType = null;
    }
 
    public static FluidType of(Fluid fluid) {
@@ -148,6 +167,45 @@ public class FluidType {
       return this.density <= 0;
    }
 
+   /** Criado por um mod, e nao deduzido de um fluido que ja existe no jogo. */
+   public boolean neobridge$isOwn() {
+      return this.derivedFrom == null;
+   }
+
+   /** Falso enquanto nenhum mod trouxer fluidos proprios: poupa procura-los a volta de cada entidade. */
+   public static boolean neobridge$anyOwn() {
+      return anyOwn;
+   }
+
+   public final boolean isVanilla() {
+      return this == of(Fluids.WATER) || this == of(Fluids.LAVA);
+   }
+
+   public void setItemMovement(net.minecraft.world.entity.item.ItemEntity entity) {
+      net.minecraft.world.phys.Vec3 v = entity.getDeltaMovement();
+      entity.setDeltaMovement(v.x * 0.99F, v.y + (v.y < 0.06F ? 5.0E-4F : 0.0F), v.z * 0.99F);
+   }
+
+   public boolean canRideVehicleUnder(Entity vehicle, Entity rider) {
+      return this != of(Fluids.WATER) || !vehicle.dismountsUnderwater();
+   }
+
+   public int getLightLevel(net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos) {
+      return this.getLightLevel();
+   }
+
+   public int getDensity(net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos) {
+      return this.getDensity();
+   }
+
+   public int getTemperature(net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos) {
+      return this.getTemperature();
+   }
+
+   public int getViscosity(net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos) {
+      return this.getViscosity();
+   }
+
    public boolean isAir() {
       return this.derivedFrom == Fluids.EMPTY;
    }
@@ -170,6 +228,46 @@ public class FluidType {
 
    public boolean canHydrate(Entity entity) {
       return this.canHydrate;
+   }
+
+   public boolean canPushEntity(Entity entity) {
+      return this.canPushEntity;
+   }
+
+   public float getFallDistanceModifier(Entity entity) {
+      return this.fallDistanceModifier;
+   }
+
+   public boolean move(net.minecraft.world.level.material.FluidState state, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.phys.Vec3 movementVector, double gravity) {
+      return false;
+   }
+
+   public boolean canConvertToSource(net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.LevelReader reader, net.minecraft.core.BlockPos pos) {
+      return this.canConvertToSource;
+   }
+
+   public boolean canConvertToSource(FluidStack stack) {
+      return this.canConvertToSource;
+   }
+
+   public boolean canHydrate(
+      net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockGetter getter, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState source, net.minecraft.core.BlockPos sourcePos
+   ) {
+      return this.canHydrate;
+   }
+
+   public boolean canHydrate(FluidStack stack) {
+      return this.canHydrate;
+   }
+
+   public boolean canExtinguish(net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockGetter getter, net.minecraft.core.BlockPos pos) {
+      return this.canExtinguish;
+   }
+
+   public net.minecraft.world.level.pathfinder.PathType getAdjacentBlockPathType(
+      net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Mob mob, net.minecraft.world.level.pathfinder.PathType originalType
+   ) {
+      return this.adjacentPathType;
    }
 
    public boolean supportsBoating(net.minecraft.world.entity.vehicle.AbstractBoat boat) {
@@ -199,6 +297,12 @@ public class FluidType {
 
    public final boolean canBePlacedInLevel(net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos, net.minecraft.world.level.material.FluidState state) {
       return !state.createLegacyBlock().isAir();
+   }
+
+   public net.minecraft.world.level.block.state.BlockState getBlockForFluidState(
+      net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos, net.minecraft.world.level.material.FluidState state
+   ) {
+      return state.createLegacyBlock();
    }
 
    public final boolean canBePlacedInLevel(net.minecraft.world.level.BlockAndTintGetter getter, net.minecraft.core.BlockPos pos, FluidStack stack) {
@@ -244,6 +348,11 @@ public class FluidType {
       private boolean canDrown = true;
       private boolean canExtinguish = false;
       private boolean canHydrate = false;
+      private boolean canPushEntity = true;
+      private boolean canConvertToSource = false;
+      private float fallDistanceModifier = 0.5F;
+      private net.minecraft.world.level.pathfinder.PathType pathType = net.minecraft.world.level.pathfinder.PathType.WATER;
+      private net.minecraft.world.level.pathfinder.PathType adjacentPathType = net.minecraft.world.level.pathfinder.PathType.WATER_BORDER;
       private final Map<SoundAction, SoundEvent> sounds = new HashMap<>();
 
       private Properties() {
@@ -264,6 +373,7 @@ public class FluidType {
       }
 
       public FluidType.Properties canPushEntity(boolean canPushEntity) {
+         this.canPushEntity = canPushEntity;
          return this;
       }
 
@@ -278,6 +388,7 @@ public class FluidType {
       }
 
       public FluidType.Properties fallDistanceModifier(float fallDistanceModifier) {
+         this.fallDistanceModifier = fallDistanceModifier;
          return this;
       }
 
@@ -287,6 +398,7 @@ public class FluidType {
       }
 
       public FluidType.Properties canConvertToSource(boolean canConvertToSource) {
+         this.canConvertToSource = canConvertToSource;
          return this;
       }
 
@@ -298,10 +410,12 @@ public class FluidType {
       }
 
       public FluidType.Properties pathType(net.minecraft.world.level.pathfinder.PathType pathType) {
+         this.pathType = pathType;
          return this;
       }
 
       public FluidType.Properties adjacentPathType(net.minecraft.world.level.pathfinder.PathType adjacentPathType) {
+         this.adjacentPathType = adjacentPathType;
          return this;
       }
 
@@ -341,10 +455,9 @@ public class FluidType {
       }
    }
 
-   /** Null: o caminho dos mobs fica o do jogo. */
    public net.minecraft.world.level.pathfinder.PathType getBlockPathType(
       net.minecraft.world.level.material.FluidState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Mob mob, boolean canFluidLog
    ) {
-      return null;
+      return this.pathType;
    }
 }

@@ -8,11 +8,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Atributos que o NeoForge da a todos os jogadores (voo criativo, velocidade de nado, distancia do nome). */
+/** O voo criativo; os atributos que o NeoForge da a todas as criaturas estao no FluidMixins (createLivingAttributes). */
 @Mixin(Player.class)
 public abstract class PlayerAttributesMixin {
    @Inject(method = "createAttributes", at = @At("RETURN"))
    private static void neobridge$neoforgeAttributes(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
-      cir.getReturnValue().add(NeoForgeMod.SWIM_SPEED).add(NeoForgeMod.NAMETAG_DISTANCE).add(NeoForgeMod.CREATIVE_FLIGHT);
+      cir.getReturnValue().add(NeoForgeMod.CREATIVE_FLIGHT);
    }
 }

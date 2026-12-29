@@ -1,5 +1,14 @@
 package net.neoforged.neoforge.common.extensions;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -155,4 +164,74 @@ public interface IItemStackExtension {
     default float getXpRepairRatio() {
         return ((IItemExtension)self().getItem()).getXpRepairRatio(self());
     }
+
+   // do NeoForge 21.4 (LGPL 2.1), sem alteracoes
+   default boolean shouldCauseBlockBreakReset(ItemStack newStack) {
+      return ((IItemExtension)self().getItem()).shouldCauseBlockBreakReset(self(), newStack);
+   }
+
+   @Nullable
+   default EquipmentSlot getEquipmentSlot() {
+      return ((IItemExtension)self().getItem()).getEquipmentSlot(self());
+   }
+
+   default boolean canDisableShield(ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+      return ((IItemExtension)self().getItem()).canDisableShield(self(), shield, entity, attacker);
+   }
+
+   default boolean onEntitySwing(LivingEntity entity, InteractionHand hand) {
+      return ((IItemExtension)self().getItem()).onEntitySwing(self(), entity, hand);
+   }
+
+   default void onStopUsing(LivingEntity entity, int count) {
+      ((IItemExtension)self().getItem()).onStopUsing(self(), entity, count);
+   }
+
+   default boolean onEntityItemUpdate(ItemEntity entity) {
+      return ((IItemExtension)self().getItem()).onEntityItemUpdate(self(), entity);
+   }
+
+   default void onAnimalArmorTick(Level level, Mob horse) {
+      ((IItemExtension)self().getItem()).onAnimalArmorTick(self(), level, horse);
+   }
+
+   default boolean onDroppedByPlayer(Player player) {
+      return ((IItemExtension)self().getItem()).onDroppedByPlayer(self(), player);
+   }
+
+   default Component getHighlightTip(Component displayName) {
+      return ((IItemExtension)self().getItem()).getHighlightTip(self(), displayName);
+   }
+
+   default boolean isCombineRepairable() {
+      return ((IItemExtension)self().getItem()).isCombineRepairable(self());
+   }
+
+   default boolean makesPiglinsNeutral(LivingEntity wearer) {
+      return ((IItemExtension)self().getItem()).makesPiglinsNeutral(self(), wearer);
+   }
+
+   default boolean isGazeDisguise(Player player, @Nullable LivingEntity entity) {
+      return ((IItemExtension)self().getItem()).isGazeDisguise(self(), player, entity);
+   }
+
+   default boolean canWalkOnPowderedSnow(LivingEntity wearer) {
+      return ((IItemExtension)self().getItem()).canWalkOnPowderedSnow(self(), wearer);
+   }
+
+   default AABB getSweepHitBox(Player player, Entity target) {
+      return ((IItemExtension)self().getItem()).getSweepHitBox(self(), player, target);
+   }
+
+   default void onDestroyed(ItemEntity itemEntity, DamageSource damageSource) {
+      ((IItemExtension)self().getItem()).onDestroyed(itemEntity, damageSource);
+   }
+
+   default boolean isNotReplaceableByPickAction(Player player, int inventorySlot) {
+      return ((IItemExtension)self().getItem()).isNotReplaceableByPickAction(self(), player, inventorySlot);
+   }
+
+   default boolean canGrindstoneRepair() {
+      return ((IItemExtension)self().getItem()).canGrindstoneRepair(self());
+   }
 }

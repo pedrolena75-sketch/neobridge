@@ -27,6 +27,11 @@ public abstract class AttachmentHolderMixin implements IAttachmentHolder {
    }
 
    @Override
+   public <T> java.util.Optional<T> getExistingData(AttachmentType<T> type) {
+      return this.hasData(type) ? java.util.Optional.of(this.getData(type)) : java.util.Optional.empty();
+   }
+
+   @Override
    public <T> T setData(AttachmentType<T> type, T data) {
       return AttachmentBridge.setData(this, type, data);
    }

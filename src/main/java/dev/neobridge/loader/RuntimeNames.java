@@ -65,6 +65,22 @@ public final class RuntimeNames {
       return cached;
    }
 
+   /** A classe, as maes dela e as interfaces todas, da mais proxima para a mais distante. */
+   private static java.util.Set<Class<?>> supertypes(Class<?> start) {
+      java.util.Set<Class<?>> out = new java.util.LinkedHashSet<>();
+      for (Class<?> c = start; c != null; c = c.getSuperclass()) {
+         out.add(c);
+      }
+
+      for (Class<?> c = start; c != null; c = c.getSuperclass()) {
+         for (Class<?> itf : c.getInterfaces()) {
+            out.addAll(supertypes(itf));
+         }
+      }
+
+      return out;
+   }
+
    private static String lookupField(Class<?> owner, String mojName) {
       MappingTree t = tree();
       if (t == null) {
@@ -73,11 +89,11 @@ public final class RuntimeNames {
 
       int src = t.getNamespaceId(Mappings.INTERMEDIARY);
       int dst = t.getNamespaceId(Mappings.MOJMAP);
-      for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
+      for (Class<?> c : supertypes(owner)) {
          MappingTree.ClassMapping cls = t.getClass(c.getName().replace('.', '/'), src);
          if (cls != null) {
             for (MappingTree.FieldMapping f : cls.getFields()) {
-               if (mojName.equals(f.getName(dst))) {
+               if (mojName.equals(f.getName(dst)) && f.getName(src) != null) {
                   return f.getName(src);
                }
             }
@@ -168,12 +184,13 @@ public final class RuntimeNames {
       int src = t.getNamespaceId(Mappings.INTERMEDIARY);
       int dst = t.getNamespaceId(Mappings.MOJMAP);
       String argDesc = "(" + String.join("", Arrays.stream(params).map(Type::getDescriptor).toList()) + ")";
-      for (Class<?> c = owner; c != null; c = c.getSuperclass()) {
+      for (Class<?> c : supertypes(owner)) {
          MappingTree.ClassMapping cls = t.getClass(c.getName().replace('.', '/'), src);
          if (cls != null) {
             for (MappingTree.MethodMapping m : cls.getMethods()) {
                String desc = m.getDesc(src);
-               if (mojName.equals(m.getName(dst)) && desc != null && desc.startsWith(argDesc)) {
+               // sem nome intermediario: e uma sobreposicao, o nome esta na classe que declarou o metodo primeiro
+               if (mojName.equals(m.getName(dst)) && m.getName(src) != null && desc != null && desc.startsWith(argDesc)) {
                   return m.getName(src);
                }
             }

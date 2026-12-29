@@ -126,6 +126,10 @@ def relocateNeoForge(File jarFile) {
 }
 
 remapJar {
+    // o Loom escreve por cima do jar que la estiver, e na relocacao ganhavam as classes ja relocadas do build anterior
+    doFirst {
+        archiveFile.get().asFile.delete()
+    }
     doLast {
         relocateNeoForge(archiveFile.get().asFile)
     }

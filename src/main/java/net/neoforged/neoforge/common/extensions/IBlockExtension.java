@@ -1,5 +1,34 @@
 package net.neoforged.neoforge.common.extensions;
 
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.BeaconBeamBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.ObserverBlock;
+import net.minecraft.world.level.block.RepeaterBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.enums.BubbleColumnDirection;
+import net.neoforged.neoforge.common.util.TriState;
+import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -57,7 +86,7 @@ public interface IBlockExtension {
          return !state.is(BlockTags.DRAGON_IMMUNE);
       }
 
-      return entity instanceof WitherBoss ? WitherBoss.canDestroy(state) : true;
+      return !(entity instanceof WitherBoss || entity instanceof net.minecraft.world.entity.projectile.WitherSkull) || WitherBoss.canDestroy(state);
    }
 
    default boolean canHarvestBlock(BlockState state, BlockGetter level, BlockPos pos, Player player) {
@@ -160,5 +189,159 @@ public interface IBlockExtension {
 
    default boolean isConduitFrame(BlockState state, LevelReader level, BlockPos pos, BlockPos conduit) {
       return state.is(Blocks.PRISMARINE) || state.is(Blocks.PRISMARINE_BRICKS) || state.is(Blocks.SEA_LANTERN) || state.is(Blocks.DARK_PRISMARINE);
+   }
+
+   // do NeoForge 21.4 (LGPL 2.1), sem alteracoes
+   default boolean hasDynamicLightEmission(BlockState state) {
+      return false;
+   }
+
+   default boolean makesOpenTrapdoorAboveClimbable(BlockState state, LevelReader level, BlockPos pos, BlockState trapdoorState) {
+      return state.getBlock() instanceof LadderBlock && state.getValue(LadderBlock.FACING) == trapdoorState.getValue(TrapDoorBlock.FACING);
+   }
+
+   default boolean isBurning(BlockState state, BlockGetter level, BlockPos pos) {
+      return this == Blocks.FIRE || this == Blocks.LAVA;
+   }
+
+   default void onDestroyedByPushReaction(BlockState state, Level level, BlockPos pos, Direction pushDirection, FluidState fluid) {
+      level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
+      level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(state));
+   }
+
+   default boolean isBed(BlockState state, BlockGetter level, BlockPos pos, LivingEntity sleeper) {
+      return self() instanceof BedBlock;
+   }
+
+   default Optional<ServerPlayer.RespawnPosAngle> getRespawnPosition(BlockState state, EntityType<?> type, LevelReader levelReader, BlockPos pos, float orientation) {
+      return Optional.empty();
+   }
+
+   default void setBedOccupied(BlockState state, Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
+      level.setBlock(pos, state.setValue(BedBlock.OCCUPIED, occupied), 3);
+   }
+
+   default Direction getBedDirection(BlockState state, LevelReader level, BlockPos pos) {
+      return state.getValue(HorizontalDirectionalBlock.FACING);
+   }
+
+   default TriState canSustainPlant(BlockState state, BlockGetter level, BlockPos soilPosition, Direction facing, BlockState plant) {
+      return TriState.DEFAULT;
+   }
+
+   default boolean onTreeGrow(BlockState state, LevelReader level, BiConsumer<BlockPos, BlockState> placeFunction, RandomSource randomSource, BlockPos pos, TreeConfiguration config) {
+      return false;
+   }
+
+   default boolean isFertile(BlockState state, BlockGetter level, BlockPos pos) {
+      if (state.getBlock() instanceof FarmBlock)
+         return state.getValue(FarmBlock.MOISTURE) > 0;
+
+      return false;
+   }
+
+   default boolean isPortalFrame(BlockState state, BlockGetter level, BlockPos pos) {
+      return state.is(Blocks.OBSIDIAN);
+   }
+
+   default int getExpDrop(BlockState state, LevelAccessor level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity breaker, ItemStack tool) {
+      return 0;
+   }
+
+   @Nullable
+   default Integer getBeaconColorMultiplier(BlockState state, LevelReader level, BlockPos pos, BlockPos beaconPos) {
+      if (self() instanceof BeaconBeamBlock)
+         return ((BeaconBeamBlock) self()).getColor().getTextureDiffuseColor();
+      return null;
+   }
+
+   default BlockState getStateAtViewpoint(BlockState state, BlockGetter level, BlockPos pos, Vec3 viewpoint) {
+      return state;
+   }
+
+   @Nullable
+   default PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob) {
+      return state.getBlock() == Blocks.LAVA ? PathType.LAVA : ((IBlockStateExtension)state).isBurning(level, pos) ? PathType.DAMAGE_FIRE : null;
+   }
+
+   @Nullable
+   default PathType getAdjacentBlockPathType(BlockState state, BlockGetter level, BlockPos pos, @Nullable Mob mob, PathType originalType) {
+      if (state.is(Blocks.SWEET_BERRY_BUSH)) return PathType.DANGER_OTHER;
+      else if (WalkNodeEvaluator.isBurningBlock(state)) return PathType.DANGER_FIRE;
+      else return null;
+   }
+
+   default boolean isSlimeBlock(BlockState state) {
+      return state.getBlock() == Blocks.SLIME_BLOCK;
+   }
+
+   default boolean isStickyBlock(BlockState state) {
+      return state.getBlock() == Blocks.SLIME_BLOCK || state.getBlock() == Blocks.HONEY_BLOCK;
+   }
+
+   default boolean isFireSource(BlockState state, LevelReader level, BlockPos pos, Direction direction) {
+      return state.is(level.dimensionType().infiniburn());
+   }
+
+   default boolean collisionExtendsVertically(BlockState state, BlockGetter level, BlockPos pos, Entity collidingEntity) {
+      return state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS) || self() instanceof FenceGateBlock;
+   }
+
+   default boolean shouldDisplayFluidOverlay(BlockState state, BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
+      return state.getBlock() instanceof HalfTransparentBlock || state.getBlock() instanceof LeavesBlock;
+   }
+
+   default boolean isScaffolding(BlockState state, LevelReader level, BlockPos pos, LivingEntity entity) {
+      return state.is(Blocks.SCAFFOLDING);
+   }
+
+   default boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+      if (state.is(Blocks.REDSTONE_WIRE)) {
+         return true;
+      } else if (state.is(Blocks.REPEATER)) {
+         Direction facing = state.getValue(RepeaterBlock.FACING);
+         return facing == direction || facing.getOpposite() == direction;
+      } else if (state.is(Blocks.OBSERVER)) {
+         return direction == state.getValue(ObserverBlock.FACING);
+      } else {
+         return state.isSignalSource() && direction != null;
+      }
+   }
+
+   default void onBlockStateChange(LevelReader level, BlockPos pos, BlockState oldState, BlockState newState) {}
+
+   default boolean canBeHydrated(BlockState state, BlockGetter getter, BlockPos pos, FluidState fluid, BlockPos fluidPos) {
+      return ((IFluidStateExtension)(Object)fluid).canHydrate(getter, fluidPos, state, pos);
+   }
+
+   default MapColor getMapColor(BlockState state, BlockGetter level, BlockPos pos, MapColor defaultColor) {
+      return defaultColor;
+   }
+
+   default BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side, @Nullable BlockState queryState, @Nullable BlockPos queryPos) {
+      return state;
+   }
+
+   @Nullable
+   default PushReaction getPistonPushReaction(BlockState state) {
+      return null;
+   }
+
+   default boolean isEmpty(BlockState state) {
+      return state.is(Blocks.AIR) || state.is(Blocks.CAVE_AIR) || state.is(Blocks.VOID_AIR);
+   }
+
+   default BubbleColumnDirection getBubbleColumnDirection(BlockState state) {
+      if (state.is(Blocks.SOUL_SAND)) {
+         return BubbleColumnDirection.UPWARD;
+      } else if (state.is(Blocks.MAGMA_BLOCK)) {
+         return BubbleColumnDirection.DOWNWARD;
+      } else {
+         return BubbleColumnDirection.NONE;
+      }
+   }
+
+   default boolean shouldHideAdjacentFluidFace(BlockState state, Direction selfFace, FluidState adjacentFluid) {
+      return state.getFluidState().getType().isSame(adjacentFluid.getType());
    }
 }

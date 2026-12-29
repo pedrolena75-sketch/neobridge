@@ -59,16 +59,44 @@ public final class NeoBridgeClient implements ClientModInitializer {
       NeoModManager.postToAll(c -> new RegisterMenuScreensEvent(), "registrar telas de menu");
       NeoModManager.postToAll(c -> new RegisterClientReloadListenersEvent(), "registrar reload listeners do cliente");
       registerItemModelTypes();
+      registerSpriteSources();
       registerSortedReloadListeners();
       NeoModManager.postToAll(c -> new EntityRenderersEvent.RegisterLayerDefinitions(), "registrar camadas de modelo");
       NeoModManager.postToAll(c -> new EntityRenderersEvent.RegisterRenderers(), "registrar renderers");
-      NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent(), "registrar tooltips");
+      NeoModManager.postToAll(c -> new EntityRenderersEvent.CreateSkullModels(ClientRenderBridge.SKULLS), "registrar cabecas");
+      NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent(), "registrar estados de desenho");
+      net.neoforged.neoforge.client.gui.ClientTooltipComponentManager.init();
+      net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback.EVENT
+         .register(net.neoforged.neoforge.client.gui.ClientTooltipComponentManager::createClientTooltipComponent);
+      net.neoforged.neoforge.client.EntitySpectatorShaderManager.init();
+      registerKeys(Minecraft.getInstance().options);
+      net.neoforged.neoforge.client.RecipeBookManager.init();
       NeoModManager.postToAll(c -> new RegisterGuiLayersEvent(), "registrar camadas de HUD");
-      NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent(), "registrar efeitos de dimensao");
+      net.neoforged.neoforge.client.DimensionSpecialEffectsManager.init();
+      net.neoforged.neoforge.client.NamedRenderTypeManager.init();
+      net.neoforged.neoforge.client.ColorResolverManager.init();
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent(), "registrar decoracoes de itens");
+      net.neoforged.neoforge.client.PresetEditorManager.init();
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.gui.map.RegisterMapDecorationRenderersEvent(), "registrar decoracoes de mapa");
+      net.neoforged.neoforge.client.DimensionTransitionScreenManager.init();
+      net.neoforged.neoforge.client.entity.animation.json.AnimationTypeManager.init();
       NeoModManager.postToAll(FMLClientSetupEvent::new, "client setup");
       NeoModManager.postToAll(FMLLoadCompleteEvent::new, "load complete");
+   }
+
+   /** As teclas dos mods entram nas opcoes ja criadas, e as opcoes leem-se outra vez para lhes dar o que o jogador gravou. */
+   private static void registerKeys(net.minecraft.client.Options options) {
+      net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event = new net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent(options);
+      NeoModManager.postToAll(c -> event, "registrar teclas");
+      options.load();
+   }
+
+   /** Tipos de fonte de texturas para os atlas: o jogo le este mapa a cada carregamento de recursos. */
+   private static void registerSpriteSources() {
+      var types = net.minecraft.client.renderer.texture.atlas.SpriteSources.TYPES;
+      types.put(net.neoforged.neoforge.client.textures.NamespacedDirectoryLister.ID, net.neoforged.neoforge.client.textures.NamespacedDirectoryLister.TYPE);
+      var event = new net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent(types);
+      NeoModManager.postToAll(c -> event, "registrar fontes de texturas");
    }
 
    /** O lado do cliente do AdvancedAddEntityPayload: a entidade acabou de chegar no mesmo bundle e recebe os dados. */
@@ -92,6 +120,13 @@ public final class NeoBridgeClient implements ClientModInitializer {
 
    /** Tipos dos modelos de item do 1.21.4: a vanilla le estes mapas a cada carregamento, por isso ainda se vai a tempo. */
    private static void registerItemModelTypes() {
+      net.minecraft.client.color.item.ItemTintSources.ID_MAPPER
+         .put(neoforge("fluid_contents_tint"), net.neoforged.neoforge.client.color.item.FluidContentsTint.MAP_CODEC);
+      net.minecraft.client.renderer.item.ItemModels.ID_MAPPER
+         .put(
+            neoforge("fluid_container"),
+            net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel.Unbaked.MAP_CODEC
+         );
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.ItemTintSources(net.minecraft.client.color.item.ItemTintSources.ID_MAPPER), "registrar cores de itens");
       NeoModManager.postToAll(
          c -> new net.neoforged.neoforge.client.event.RegisterItemModelsEvent(net.minecraft.client.renderer.item.ItemModels.ID_MAPPER), "registrar tipos de modelo de item"
@@ -129,15 +164,22 @@ public final class NeoBridgeClient implements ClientModInitializer {
       }
    }
 
+   private static net.minecraft.resources.ResourceLocation neoforge(String path) {
+      return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("neoforge", path);
+   }
+
    private static void registerSortedReloadListeners() {
       if (Minecraft.getInstance().getResourceManager() instanceof net.minecraft.server.packs.resources.ReloadableResourceManager manager) {
          var event = new net.neoforged.neoforge.client.event.AddClientReloadListenersEvent(manager);
+         event.addListener(neoforge("obj_loader"), net.neoforged.neoforge.client.model.obj.ObjLoader.INSTANCE);
+         event.addListener(neoforge("entity_animations"), net.neoforged.neoforge.client.entity.animation.json.AnimationLoader.INSTANCE);
          NeoModManager.postToAll(c -> event, "ordenar reload listeners do cliente");
          manager.listeners = new java.util.ArrayList<>(net.neoforged.neoforge.resource.ReloadListenerSort.sort(event));
       }
    }
 
    public void onInitializeClient() {
+      net.neoforged.neoforge.common.util.LogicalSidedProvider.setClient(Minecraft::getInstance);
       ClientPlayNetworking.registerGlobalReceiver(
          net.neoforged.neoforge.network.payload.RecipeContentPayload.TYPE,
          (payload, context) -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
@@ -152,6 +194,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       ClientPlayNetworking.registerGlobalReceiver(dev.neobridge.ext.MenuBridge.MenuData.TYPE, (payload, context) -> dev.neobridge.ext.MenuBridge.receive(payload.data()));
       if (NeoModManager.hasMods() || !dev.neobridge.loader.NeoBridgeLoader.leftOut().isEmpty()) {
          ModMenuBridge.install();
+         FluidOverlays.install();
       }
 
       if (NeoModManager.hasMods()) {
@@ -161,14 +204,23 @@ public final class NeoBridgeClient implements ClientModInitializer {
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class);
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted.class);
          NetworkBridge.attachClient(NeoBridgeClient::registerClientHandler, ClientPlayNetworking::send);
+         NetworkBridge.attachClientChannels(id -> {
+            if (Minecraft.getInstance().getConnection() != null) {
+               return ClientPlayNetworking.canSend(id);
+            }
+
+            try {
+               return net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking.canSend(id);
+            } catch (IllegalStateException e) {
+               return false; // nem a configurar nem a jogar
+            }
+         });
          // so o cliente sabe os registos quando nao ha servidor nesta maquina (ver NetworkBridge.registries)
          NetworkBridge.attachClientRegistries(() -> {
             net.minecraft.client.multiplayer.ClientPacketListener handler = Minecraft.getInstance().getConnection();
             return handler == null ? null : handler.registryAccess();
          });
          dev.neobridge.network.ConfigurationBridge.attachClient(NeoBridgeClient::registerConfigHandler);
-         // as teclas sim, ja aqui: a Fabric API so as junta as Options se forem registadas antes de estas existirem
-         NeoModManager.postToAll(c -> new RegisterKeyMappingsEvent(Minecraft.getInstance().options), "registrar teclas");
          ClientEventBridge.install();
          dev.neobridge.event.ForgeTickBridge.installClient();
          ClientRenderBridge.install();
@@ -239,18 +291,27 @@ public final class NeoBridgeClient implements ClientModInitializer {
             dev.neobridge.NeoBridge.LOG.warn("initializeClient de {} falhou", item, e);
          }
       }
+
+      for (net.minecraft.world.level.material.Fluid fluid : net.minecraft.core.registries.BuiltInRegistries.FLUID) {
+         if (event.isFluidTypeRegistered(((net.neoforged.neoforge.common.extensions.IFluidExtension)fluid).getFluidType())) {
+            var extensions = net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid);
+            net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.neobridge$registerRenderer(fluid, extensions);
+         }
+      }
    }
 
    /** O mesmo, para os pacotes da fase de configuracao (antes de o mundo aparecer). */
    @SuppressWarnings("unchecked")
    private static <T extends CustomPacketPayload> void registerConfigHandler(dev.neobridge.network.ConfigurationBridge.ClientHandler<T> h) {
       net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking.registerGlobalReceiver(
-         h.type(), (payload, context) -> h.handler().handle((T)payload, ClientPayloadContext.INSTANCE)
+         h.type(), (payload, context) -> NetworkBridge.handle(h.handler(), (T)payload, new net.neoforged.neoforge.network.handling.ClientPayloadContext((net.neoforged.neoforge.common.extensions.ICommonPacketListener)context.networkHandler(), h.type().id()))
       );
    }
 
    private static <T extends CustomPacketPayload> void registerClientHandler(NetworkBridge.ClientHandler<T> h) {
-      ClientPlayNetworking.registerGlobalReceiver(h.type(), (payload, context) -> h.handler().handle((T)payload, ClientPayloadContext.INSTANCE));
+      ClientPlayNetworking.registerGlobalReceiver(
+         h.type(), (payload, context) -> NetworkBridge.handle(h.handler(), (T)payload, new net.neoforged.neoforge.network.handling.ClientPayloadContext((net.neoforged.neoforge.common.extensions.ICommonPacketListener)context.player().connection, h.type().id()))
+      );
    }
 
    /**

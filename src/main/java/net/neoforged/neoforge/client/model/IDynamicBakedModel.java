@@ -1,3 +1,8 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client.model;
 
 import java.util.List;
@@ -7,17 +12,20 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.extensions.IBakedModelExtension;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Modelo que gera quads a partir de ModelData. O caminho vanilla (sem ModelData) delega para a versao estendida
- * com ModelData.EMPTY, que e como o NeoForge se comporta fora do renderizador de chunks.
+ * Convenience interface with default implementation of {@link IBakedModelExtension#getQuads(BlockState, Direction, RandomSource, ModelData, RenderType)}.
  */
-public interface IDynamicBakedModel extends BakedModel {
-   @Override
-   default List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand) {
-      return this.getQuads(state, side, rand, ModelData.EMPTY, null);
-   }
+public interface IDynamicBakedModel extends BakedModel, net.neoforged.neoforge.client.extensions.IBakedModelExtension {
+    @Override
+    default List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand) {
+        return getQuads(state, side, rand, ModelData.EMPTY, null);
+    }
 
-   List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType);
+    // Force this to be overriden otherwise this introduces a default cycle between the two overloads.
+    @Override
+    List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData extraData, @Nullable RenderType renderType);
 }

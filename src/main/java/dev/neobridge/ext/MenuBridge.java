@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Menus com dados extra: no NeoForge os bytes vao no pacote de abrir o menu. Aqui vao num pacote proprio, mesmo antes do
- * pacote vanilla, e o IContainerFactory do cliente recolhe-os. Assim serve para qualquer MenuType, tambem para as
+ * pacote vanilla, e o LanguageAndMenuMixins$MenuData recolhe-os. Assim serve para qualquer MenuType, tambem para as
  * subclasses dos mods (o Mekanism tem as suas e o ExtendedScreenHandlerType do Fabric recusava-as).
  */
 public final class MenuBridge {

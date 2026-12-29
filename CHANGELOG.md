@@ -9,6 +9,23 @@
 - O ServerStartingEvent dispara com os mundos ja carregados, como no NeoForge. Saia antes, e um mod que olhasse para o mundo nessa altura deitava o servidor abaixo.
 - Os mods Forge que dizem ser so de cliente ficam de fora num servidor dedicado, como no Forge.
 - Os access transformers dos mods Forge com nomes SRG passam a valer. Sem isso o Biomes O' Plenty deitava o servidor abaixo a gerar a primeira arvore.
+- Mods muito maiores a correr ao mesmo tempo, no servidor e no cliente: EvilCraft, Integrated Dynamics e Tunnels, Alex's Mobs, Energized Power, Sophisticated Storage e Backpacks, Modular Routers, Tom's Storage, Reliquary, Accessories, Curios, Better Combat, Traveler's Backpack, Simple Voice Chat, Rechiseled, Moving Elevators, Oh The Biomes We've Gone, Storage Drawers, Colossal Chests, Pipez, Modonomicon, Jade, JEI e outros, mais de quarenta de uma vez.
+- Cerca de cem eventos do NeoForge que ninguem disparava passam a disparar, e perto de quarenta e cinco interfaces de extensao passam a estar ligadas as classes do jogo.
+- Os menus que levam dados do servidor para o cliente recebem-nos sempre. Abrir o livro do EvilCraft desligava o jogador.
+- Os cabos, os blocos disfarcados, os armarios e os barris desenham-se com os dados do proprio bloco e nas camadas que o mod pede; as texturas ligadas do Fusion juntam-se bem.
+- Um modelo com render_type que herda tudo de outro deixa de ficar invisivel (as folhas do Oh The Biomes We've Gone).
+- As condicoes dos ficheiros de dados sao avaliadas com as etiquetas verdadeiras: tag_empty respondia sempre "vazia" e apagava receitas que deviam existir.
+- Os fluidos dos mods tem fisica propria, e a velocidade de nado do NeoForge conta para todas as criaturas.
+- Os mods que mantem chunks carregados passam a consegui-lo, e a conta fica gravada no mundo.
+- Os modificadores de bioma e de estrutura de tipos proprios dos mods aplicam-se, com as suas condicoes.
+- O getExistingData funciona nas entidades, nos mundos e nos chunks. Dava AbstractMethodError a quem lhe tocasse.
+- Uma classe que seja ao mesmo tempo inventario e entrada de receita funciona. Os dois getItem tem nomes diferentes no Fabric e um deles ficava por fazer (Environmental Accumulator do EvilCraft).
+- Um metodo de um mod que nao e publico e coincide com um das interfaces do NeoForge ja nao para o servidor (as criaturas a procurar caminho junto dos arbustos do Oh The Biomes We've Gone).
+- As criaturas que calculam o caminho a parte (Alex's Mobs, por via do Citadel) voltam a andar. O LogicalSidedProvider nunca sabia qual era o servidor.
+- As condicoes de receitas dos mods Forge (Balm) sao avaliadas. Davam AbstractMethodError por o Forge as chamar com mais um argumento.
+- O UsernameCache guarda os nomes dos jogadores, e o FluidSpriteCache da as texturas dos fluidos em vez de null.
+- Os ficheiros de idioma com textos formatados sao lidos. Um so texto desses deitava fora o ficheiro inteiro.
+- Os mods traduzidos em disco sao refeitos sempre que o jar do NeoBridge muda, mesmo que a versao seja a mesma.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

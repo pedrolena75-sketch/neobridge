@@ -22,6 +22,9 @@ public interface IBlockEntityExtension {
    }
 
    default void invalidateCapabilities() {
+      if (this.self().getLevel() != null) {
+         ((ILevelExtension)this.self().getLevel()).invalidateCapabilities(this.self().getBlockPos());
+      }
    }
 
    default boolean hasCustomOutlineRendering(net.minecraft.world.entity.player.Player player) {

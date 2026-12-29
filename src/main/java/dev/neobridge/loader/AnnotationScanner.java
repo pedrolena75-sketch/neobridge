@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import net.neoforged.fml.loading.modscan.ModAnnotation;
-import net.neoforged.neoforgespi.language.IModInfo;
+import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.ModFileScanData;
 import org.objectweb.asm.AnnotationVisitor;
 import org.objectweb.asm.ClassReader;
@@ -30,7 +30,7 @@ public final class AnnotationScanner {
    private AnnotationScanner() {
    }
 
-   public static ModFileScanData scan(LoadedJar jar, List<IModInfo> mods) {
+   public static ModFileScanData scan(LoadedJar jar, List<IModFileInfo> files) {
       List<ModFileScanData.AnnotationData> annotations = new ArrayList<>();
       Set<ModFileScanData.ClassData> classes = new LinkedHashSet<>();
 
@@ -50,7 +50,7 @@ public final class AnnotationScanner {
       }
 
       // o Set so e montado no fim: os mapas de valores das anotacoes mudam o hashCode enquanto sao preenchidos
-      return new ModFileScanData(new LinkedHashSet<>(annotations), classes, mods);
+      return new ModFileScanData(new LinkedHashSet<>(annotations), classes, files);
    }
 
    private static void scanClass(ClassReader reader, List<ModFileScanData.AnnotationData> out, Set<ModFileScanData.ClassData> classes) {

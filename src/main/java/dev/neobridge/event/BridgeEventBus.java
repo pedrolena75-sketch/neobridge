@@ -62,6 +62,11 @@ public final class BridgeEventBus implements IEventBus {
       }
    }
 
+   /** Ha alguem a ouvir este evento no bus do jogo? (para os mixins nao criarem eventos a toa) */
+   public static boolean heard(Class<? extends Event> eventClass) {
+      return ((BridgeEventBus)net.neoforged.neoforge.common.NeoForge.EVENT_BUS).hasListeners(eventClass);
+   }
+
    public boolean hasListeners(Class<? extends Event> eventClass) {
       return this.listenersFor(eventClass).length > 0;
    }
@@ -76,6 +81,13 @@ public final class BridgeEventBus implements IEventBus {
     * mod e o do jogo conforme o evento e IModBusEvent).
     */
    public void register(Object target, java.util.function.Predicate<Class<?>> eventFilter, boolean requireAny) {
+      // como nos buses do Forge e do NeoForge: o mesmo objeto registado outra vez nao conta (o Balm regista a dobrar)
+      synchronized (this) {
+         if (this.listeners.stream().anyMatch(l -> l.owner == target)) {
+            return;
+         }
+      }
+
       boolean isStatic = target instanceof Class;
       Class<?> cls = isStatic ? (Class)target : target.getClass();
       boolean found = false;
@@ -267,7 +279,7 @@ public final class BridgeEventBus implements IEventBus {
                      : dev.neobridge.NeoModManager.modIdOf(l.owner instanceof Class<?> c ? c : (l.owner != null ? l.owner.getClass() : null));
                   dev.neobridge.NeoModManager.noteMissingClass(modId, missing);
                } else {
-                  NeoBridge.LOG.error("Listener de {} em {} desligado: {}", eventClass.getSimpleName(), owner, dev.neobridge.loader.RuntimeNames.readable(e.toString()));
+                  NeoBridge.LOG.error("Listener de {} em {} desligado: {}", eventClass.getSimpleName(), owner, dev.neobridge.loader.RuntimeNames.readable(e.toString()), e);
                }
             }
          }

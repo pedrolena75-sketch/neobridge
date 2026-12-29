@@ -82,8 +82,9 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
    }
 
    public Holder<R> getDelegate() {
-      this.bind(true);
-      return this.holder;
+      // antes do registo e ele proprio: ha mods que o poem numa lista enquanto o jogo ainda arranca (SecurityCraft)
+      this.bind(false);
+      return this.holder != null ? this.holder : this;
    }
 
    public Optional<T> asOptional() {

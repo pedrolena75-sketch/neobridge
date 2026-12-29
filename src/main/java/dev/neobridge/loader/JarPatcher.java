@@ -30,6 +30,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FrameNode;
@@ -76,15 +77,14 @@ public final class JarPatcher {
       new JarPatcher.Target("dev/neobridge/compat/KeyMappingCompat", "create", null),
       new JarPatcher.Target("net/minecraft/world/level/saveddata/SavedData$Factory", "<init>", "(Ljava/util/function/Supplier;Ljava/util/function/BiFunction;)V"),
       new JarPatcher.Target("dev/neobridge/compat/VanillaStatics", "savedDataFactory", null),
-      new JarPatcher.Target(
-         "net/minecraft/client/renderer/block/model/BakedQuad",
-         "<init>",
-         "([IILnet/minecraft/core/Direction;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZIZ)V"
-      ),
-      new JarPatcher.Target("dev/neobridge/compat/client/ModelExt", "newBakedQuad", null),
       // o ShaderInstance deixou de existir no 1.21.4: nao ha construtor a desviar
       new JarPatcher.Target("net/minecraft/server/packs/metadata/pack/PackMetadataSection", "<init>", "(Lnet/minecraft/network/chat/Component;I)V"),
-      new JarPatcher.Target("dev/neobridge/compat/VanillaStatics", "packMetadata", null)
+      new JarPatcher.Target("dev/neobridge/compat/VanillaStatics", "packMetadata", null),
+      new JarPatcher.Target("net/minecraft/world/item/crafting/Ingredient", "<init>", "(Lnet/neoforged/neoforge/common/crafting/ICustomIngredient;)V"),
+      new JarPatcher.Target("dev/neobridge/compat/CustomIngredientBridge", "toVanilla", null),
+      new JarPatcher.Target("net/minecraft/server/network/CommonListenerCookie", "<init>",
+         "(Lcom/mojang/authlib/GameProfile;ILnet/minecraft/server/level/ClientInformation;ZLnet/neoforged/neoforge/network/connection/ConnectionType;)V"),
+      new JarPatcher.Target("dev/neobridge/compat/VanillaStatics", "listenerCookie", null)
    );
    static final Map<JarPatcher.Target, JarPatcher.Target> KEY_MAPPING_REDIRECTS = Map.of(
       new JarPatcher.Target("net/minecraft/client/KeyMapping", "isActiveAndMatches", "(Lcom/mojang/blaze3d/platform/InputConstants$Key;)Z"),
@@ -208,8 +208,6 @@ public final class JarPatcher {
       String cbk = "Lnet/neoforged/neoforge/registries/callback/RegistryCallback;";
       put(m, "net/minecraft/core/Registry", "addCallback", "(" + cbk + ")V", rb, "neobridge$addCallback", "(Lnet/minecraft/core/Registry;" + cbk + ")V");
       put(m, "net/minecraft/core/Registry", "addCallback", "(Ljava/lang/Class;" + cbk + ")V", rb, "neobridge$addCallback", "(Lnet/minecraft/core/Registry;Ljava/lang/Class;" + cbk + ")V");
-      put(m, "net/minecraft/server/packs/resources/SimpleJsonResourceReloadListener", "makeConditionalOps", "()Lnet/neoforged/neoforge/common/conditions/ConditionalOps;",
-         STATICS, "conditionalOps", "(Ljava/lang/Object;)Lnet/neoforged/neoforge/common/conditions/ConditionalOps;");
       put(m, "net/minecraft/server/packs/repository/BuiltInPackSource", "fromName", "(Ljava/util/function/Function;)Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;",
          STATICS, "packFromName", null);
       // os que o Forge acrescenta ao jogo
@@ -377,6 +375,15 @@ public final class JarPatcher {
       put(m, "net/minecraft/world/item/crafting/Ingredient", "isCustom", "()Z", ci, "isCustom", null);
       put(m, "net/minecraft/world/item/crafting/Ingredient", "hasNoItems", "()Z", ci, "hasNoItems", null);
       put(m, "net/minecraft/world/item/crafting/ShapedRecipePattern", "setCraftingSize", "(II)V", STATICS, "setCraftingSize", null);
+      put(m, "net/minecraft/world/item/crafting/ShapedRecipePattern", "getMaxWidth", "()I", STATICS, "craftingSize", null);
+      put(m, "net/minecraft/world/item/crafting/ShapedRecipePattern", "getMaxHeight", "()I", STATICS, "craftingSize", null);
+      put(m, "net/minecraft/world/level/storage/loot/LootContext", "getQueriedLootTableId", "()Lnet/minecraft/resources/ResourceLocation;", STATICS, "queriedLootTableId", "(Ljava/lang/Object;)Lnet/minecraft/resources/ResourceLocation;");
+      put(m, "net/minecraft/world/level/block/Block", "shouldRenderFace",
+         "(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z",
+         STATICS, "shouldRenderFace", null);
+      put(m, "net/minecraft/world/level/block/entity/HopperBlockEntity", "getContainerOrHandlerAt",
+         "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/neoforged/neoforge/items/ContainerOrHandler;",
+         STATICS, "containerOrHandlerAt", null);
       put(
          m,
          "net/minecraft/world/item/alchemy/PotionBrewing$Builder",
@@ -387,6 +394,10 @@ public final class JarPatcher {
          null
       );
       put(m, "net/minecraft/world/item/alchemy/PotionBrewing", "getRecipes", "()Ljava/util/List;", STATICS, "brewingRecipes", null);
+      put(m, "net/minecraft/world/item/alchemy/PotionBrewing", "isInput", "(Lnet/minecraft/world/item/ItemStack;)Z", STATICS, "isBrewingInput", null);
+      put(m, "net/minecraft/world/item/alchemy/PotionBrewing$Builder", "addRecipe",
+         "(Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/ItemStack;)V",
+         STATICS, "addBrewingRecipe", null);
       put(
          m,
          "net/minecraft/world/item/AxeItem",
@@ -465,38 +476,14 @@ public final class JarPatcher {
       String me = "dev/neobridge/compat/client/ModelExt";
       put(m, "net/minecraft/client/multiplayer/ClientPacketListener", "hasChannel",
          "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload$Type;)Z", me, "hasChannel", null);
-      for (String model : List.of("net/minecraft/client/resources/model/BakedModel", "net/minecraft/client/resources/model/DelegateBakedModel")) {
-         put(m, model, "applyTransform", "(Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)V",
-            me, "applyTransform", "(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)V");
-         put(m, model, "getRenderPasses", "(Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;",
-            me, "getRenderPasses", "(Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;");
-      }
-
       put(m, "net/minecraft/client/gui/GuiGraphics", "renderComponentTooltipFromElements",
          "(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/world/item/ItemStack;)V", me, "renderComponentTooltipFromElements", null);
       put(m, "net/minecraft/client/resources/model/ModelManager", "getModelBakery", "()Lnet/minecraft/client/resources/model/ModelBakery;", me, "getModelBakery", null);
       // o getTopLevelModel(ModelResourceLocation) saiu da API do NeoForge no 1.21.4
       put(m, "net/minecraft/client/renderer/ItemBlockRenderTypes", "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V", me, "setRenderLayer", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/RenderType;)V");
-      String bm = "net/minecraft/client/resources/model/BakedModel";
       String md = "Lnet/neoforged/neoforge/client/model/data/ModelData;";
       String rt = "Lnet/minecraft/client/renderer/RenderType;";
       String state = "Lnet/minecraft/world/level/block/state/BlockState;";
-      put(m, bm, "getQuads", "(" + state + "Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;" + md + rt + ")Ljava/util/List;", me, "getQuads", obj("(" + state + "Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;" + md + rt + ")Ljava/util/List;"));
-      put(m, bm, "getModelData", "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;" + state + md + ")" + md, me, "getModelData", obj("(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;" + state + md + ")" + md));
-      put(m, bm, "getRenderTypes", "(" + state + "Lnet/minecraft/util/RandomSource;" + md + ")Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;", me, "getRenderTypes", obj("(" + state + "Lnet/minecraft/util/RandomSource;" + md + ")Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;"));
-      put(m, bm, "getRenderTypes", "(Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;", me, "getRenderTypes", obj("(Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;"));
-      put(m, bm, "getRenderPasses", "(Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;", me, "getRenderPasses", obj("(Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;"));
-      put(
-         m,
-         bm,
-         "applyTransform",
-         "(Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)Lnet/minecraft/client/resources/model/BakedModel;",
-         me,
-         "applyTransform",
-         obj("(Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Z)Lnet/minecraft/client/resources/model/BakedModel;")
-      );
-      put(m, bm, "getParticleIcon", "(" + md + ")Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;", me, "getParticleIcon", obj("(" + md + ")Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"));
-      put(m, bm, "useAmbientOcclusion", "(" + state + md + rt + ")Lnet/neoforged/neoforge/common/util/TriState;", me, "useAmbientOcclusion", obj("(" + state + md + rt + ")Lnet/neoforged/neoforge/common/util/TriState;"));
       // getModelData nao se poe aqui: ja esta no commonExtensions a apontar ao VanillaStatics, que faz o mesmo (e com
       // instanceof em vez de cast). Punha-lo outra vez mandava-o para o ModelExt, e como esta tabela e a mesma nos dois
       // lados um level.getModelData(pos) do lado do servidor (getAppearance do AE2 e do Create) ia carregar o ModelExt,
@@ -516,6 +503,15 @@ public final class JarPatcher {
          "tesselateBlock",
          null
       );
+      String block = "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;" + state
+         + "Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI" + md + rt + ")V";
+      String dispatcher = "net/minecraft/client/renderer/block/BlockRenderDispatcher";
+      String at = "(" + state + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/BlockAndTintGetter;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;";
+      put(m, "net/minecraft/client/renderer/block/ModelBlockRenderer", "tesselateWithAO", block, me, "tesselateWithAO", null);
+      put(m, "net/minecraft/client/renderer/block/ModelBlockRenderer", "tesselateWithoutAO", block, me, "tesselateWithoutAO", null);
+      put(m, dispatcher, "renderBatched", at + "ZLnet/minecraft/util/RandomSource;" + md + rt + ")V", me, "renderBatched", null);
+      put(m, dispatcher, "renderBreakingTexture", at + md + ")V", me, "renderBreakingTexture", null);
+      put(m, dispatcher, "getLiquidBlockRenderer", "()Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;", me, "getLiquidBlockRenderer", null);
       put(
          m,
          "net/minecraft/client/renderer/block/ModelBlockRenderer",
@@ -608,6 +604,8 @@ public final class JarPatcher {
          put(m, owner, "enableStencil", "()V", me, "enableStencil", "(Ljava/lang/Object;)V");
       }
 
+      put(m, "net/minecraft/client/resources/model/SimpleBakedModel", "bakeElements", "(Ljava/util/List;Lnet/minecraft/client/renderer/block/model/TextureSlots;Lnet/minecraft/client/resources/model/SpriteGetter;Lnet/minecraft/client/resources/model/ModelState;ZZZLnet/minecraft/client/renderer/block/model/ItemTransforms;Lcom/mojang/math/Transformation;Lnet/neoforged/neoforge/client/RenderTypeGroup;)Lnet/minecraft/client/resources/model/BakedModel;", me, "bakeElements", null);
+      put(m, "net/minecraft/client/renderer/ItemBlockRenderTypes", "getRenderLayers", "(" + state + ")Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;", me, "getRenderLayers", "(" + state + ")Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;");
       put(m, "net/minecraft/client/KeyMapping", "isConflictContextAndModifierActive", "()Z", me, "isConflictContextAndModifierActive", "(Ljava/lang/Object;)Z");
       put(
          m,
@@ -617,15 +615,6 @@ public final class JarPatcher {
          me,
          "updateSprite",
          null
-      );
-      put(
-         m,
-         "net/minecraft/client/renderer/blockentity/BlockEntityRenderer",
-         "getRenderBoundingBox",
-         "(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;",
-         me,
-         "renderBoundingBox",
-         "(Ljava/lang/Object;Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;"
       );
    }
 
@@ -639,7 +628,35 @@ public final class JarPatcher {
     * owner+desc do construtor NeoForge -&gt; {helperOwner, helper, helperDesc, desc vanilla}. O helper consome os ultimos
     * argumentos da pilha e deixa os que o construtor vanilla espera.
     */
-   static final Map<String, String[]> CTOR_ARG_ADAPTERS = Map.of(
+   /** owner+desc -> classe do ajudante, nome, descritor, construtor vanilla e, se ele pede mais argumentos, mais pares nome/descritor. */
+   private static final String MODEL_PARTS = "dev/neobridge/compat/client/ModelParts";
+   private static final Map<String, String[]> MODEL_CTOR_ADAPTERS = Map.of(
+      "net/minecraft/client/renderer/block/model/BakedQuad([IILnet/minecraft/core/Direction;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZIZ)V",
+      new String[]{MODEL_PARTS, "quad", "(IZ)I", "([IILnet/minecraft/core/Direction;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZI)V"},
+      "net/minecraft/client/renderer/block/model/BlockModel(Lnet/minecraft/resources/ResourceLocation;Ljava/util/List;Lnet/minecraft/client/renderer/block/model/TextureSlots$Data;Ljava/lang/Boolean;Lnet/minecraft/client/resources/model/UnbakedModel$GuiLight;Lnet/minecraft/client/renderer/block/model/ItemTransforms;Lcom/mojang/math/Transformation;Lnet/neoforged/neoforge/client/RenderTypeGroup;Ljava/util/Map;)V",
+      new String[]{MODEL_PARTS, "block", "(Lnet/minecraft/client/renderer/block/model/ItemTransforms;Lcom/mojang/math/Transformation;Lnet/neoforged/neoforge/client/RenderTypeGroup;Ljava/util/Map;)Lnet/minecraft/client/renderer/block/model/ItemTransforms;", "(Lnet/minecraft/resources/ResourceLocation;Ljava/util/List;Lnet/minecraft/client/renderer/block/model/TextureSlots$Data;Ljava/lang/Boolean;Lnet/minecraft/client/resources/model/UnbakedModel$GuiLight;Lnet/minecraft/client/renderer/block/model/ItemTransforms;)V"},
+      "net/minecraft/client/resources/model/SimpleBakedModel(Ljava/util/List;Ljava/util/Map;ZZZLnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/client/renderer/block/model/ItemTransforms;Lnet/neoforged/neoforge/client/RenderTypeGroup;)V",
+      new String[]{MODEL_PARTS, "baked", "(Lnet/minecraft/client/renderer/block/model/ItemTransforms;Lnet/neoforged/neoforge/client/RenderTypeGroup;)Lnet/minecraft/client/renderer/block/model/ItemTransforms;", "(Ljava/util/List;Ljava/util/Map;ZZZLnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lnet/minecraft/client/renderer/block/model/ItemTransforms;)V"},
+      "net/minecraft/client/renderer/block/model/BlockElement(Lorg/joml/Vector3f;Lorg/joml/Vector3f;Ljava/util/Map;Lnet/minecraft/client/renderer/block/model/BlockElementRotation;ZILnet/neoforged/neoforge/client/model/ExtraFaceData;)V",
+      new String[]{MODEL_PARTS, "element", "(ILnet/neoforged/neoforge/client/model/ExtraFaceData;)I", "(Lorg/joml/Vector3f;Lorg/joml/Vector3f;Ljava/util/Map;Lnet/minecraft/client/renderer/block/model/BlockElementRotation;ZI)V"},
+      "net/minecraft/client/renderer/block/model/BlockElementFace(Lnet/minecraft/core/Direction;ILjava/lang/String;Lnet/minecraft/client/renderer/block/model/BlockFaceUV;Lnet/neoforged/neoforge/client/model/ExtraFaceData;Lorg/apache/commons/lang3/mutable/MutableObject;)V",
+      new String[]{MODEL_PARTS, "face", "(Lnet/minecraft/client/renderer/block/model/BlockFaceUV;Lnet/neoforged/neoforge/client/model/ExtraFaceData;Lorg/apache/commons/lang3/mutable/MutableObject;)Lnet/minecraft/client/renderer/block/model/BlockFaceUV;", "(Lnet/minecraft/core/Direction;ILjava/lang/String;Lnet/minecraft/client/renderer/block/model/BlockFaceUV;)V"},
+      "net/minecraft/client/renderer/block/model/ItemTransform(Lorg/joml/Vector3f;Lorg/joml/Vector3f;Lorg/joml/Vector3f;Lorg/joml/Vector3f;)V",
+      new String[]{MODEL_PARTS, "display", "(Lorg/joml/Vector3f;Lorg/joml/Vector3f;)Lorg/joml/Vector3f;", "(Lorg/joml/Vector3f;Lorg/joml/Vector3f;Lorg/joml/Vector3f;)V"}
+   );
+   static final Map<String, String[]> CTOR_ARG_ADAPTERS = join(MODEL_CTOR_ADAPTERS, Map.of(
+      "net/minecraft/world/level/block/FlowerPotBlock(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V",
+      new String[]{"dev/neobridge/compat/FlowerPotExt", "flower", "(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;", "(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", "properties", "()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;"},
+      "net/minecraft/world/level/block/FenceGateBlock(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundEvent;)V",
+      new String[]{"dev/neobridge/compat/FenceGateExt", "woodType", "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundEvent;)Lnet/minecraft/world/level/block/state/properties/WoodType;", "(Lnet/minecraft/world/level/block/state/properties/WoodType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", "properties", "()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;"},
+      // o NeoForge junta ao record as posicoes para os contextos de desenho dos mods
+      "net/minecraft/client/renderer/block/model/ItemTransforms(Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lcom/google/common/collect/ImmutableMap;)V",
+      new String[]{
+         "dev/neobridge/compat/client/ModdedTransforms",
+         "pending",
+         "(Lnet/minecraft/client/renderer/block/model/ItemTransform;Lcom/google/common/collect/ImmutableMap;)Lnet/minecraft/client/renderer/block/model/ItemTransform;",
+         "(Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;Lnet/minecraft/client/renderer/block/model/ItemTransform;)V"
+      },
       // o NeoForge aceita os blocos soltos; o vanilla so um Set
       "net/minecraft/world/level/block/entity/BlockEntityType(Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;[Lnet/minecraft/world/level/block/Block;)V",
       new String[]{
@@ -663,7 +680,13 @@ public final class JarPatcher {
          "(Lnet/minecraft/world/item/Item$Properties;Lnet/minecraft/world/item/component/Tool;)Lnet/minecraft/world/item/Item$Properties;",
          "(Lnet/minecraft/world/item/Tier;Lnet/minecraft/world/item/Item$Properties;)V"
       }
-   );
+   ));
+
+   private static <K, V> Map<K, V> join(Map<K, V> first, Map<K, V> second) {
+      Map<K, V> all = new HashMap<>(first);
+      all.putAll(second);
+      return Map.copyOf(all);
+   }
 
    /** Construtores NeoForge traduzidos por passagens proprias (adaptCreativeTabConstructor), owner+desc. */
    static final Set<String> SPECIAL_CTOR_ADAPTERS = Set.of(
@@ -689,6 +712,8 @@ public final class JarPatcher {
          m.put(new JarPatcher.Target("net/neoforged/neoforge/common/NeoForgeMod", type, "Lnet/neoforged/neoforge/registries/DeferredHolder;"), new String[]{STATICS, type, null});
       }
 
+      m.put(new JarPatcher.Target("net/minecraft/util/context/ContextMap", "EMPTY", "Lnet/minecraft/util/context/ContextMap;"), new String[]{STATICS, "emptyContextMap", null});
+      m.put(new JarPatcher.Target("net/minecraft/util/context/ContextKeySet", "EMPTY", "Lnet/minecraft/util/context/ContextKeySet;"), new String[]{STATICS, "emptyContextKeySet", null});
       return Map.copyOf(m);
    }
    private static final String EVENT_BUS = "net/neoforged/bus/api/IEventBus";
@@ -867,7 +892,7 @@ public final class JarPatcher {
    public static void patch(Path input, Path output, Set<String> mixinConfigs) throws IOException {
       try (
          JarFile jar = new JarFile(input.toFile());
-         OutputStream fileOut = Files.newOutputStream(output);
+         OutputStream fileOut = new java.io.BufferedOutputStream(Files.newOutputStream(output), 1 << 16);
          JarOutputStream out = new JarOutputStream(fileOut);
       ) {
          Map<String, String[]> jarParents = JAR_PARENTS.get();
@@ -1061,6 +1086,13 @@ public final class JarPatcher {
          }
 
          public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+            // chamado pela interface de extensao, um metodo que nao e publico da IllegalAccessError (no NeoForge a chamada
+            // passa pela classe Block e funciona): getBlockPathType dos arbustos do Oh The Biomes We've Gone
+            if ((access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC)) == 0 && ApiIndex.isExtensionMethod(name + descriptor)) {
+               access = access & ~Opcodes.ACC_PROTECTED | Opcodes.ACC_PUBLIC;
+               changed[0] = true;
+            }
+
             return new JarPatcher.PatchingMethodVisitor(super.visitMethod(access, name, descriptor, signature, exceptions), changed, context);
          }
 
@@ -1284,7 +1316,14 @@ public final class JarPatcher {
       org.objectweb.asm.tree.InsnList after = new org.objectweb.asm.tree.InsnList();
       after.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
       after.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, slots[1]));
-      after.add(new MethodInsnNode(Opcodes.INVOKESTATIC, KEY_COMPAT, "setKeyConflictContext", "(Lnet/minecraft/client/KeyMapping;Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;)V", false));
+      String modifier = "net/neoforged/neoforge/client/settings/KeyModifier";
+      if (args[2].getDescriptor().equals("L" + modifier + ";")) {
+         after.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, slots[2]));
+      } else {
+         after.add(new FieldInsnNode(Opcodes.GETSTATIC, modifier, "NONE", "L" + modifier + ";"));
+      }
+
+      after.add(new MethodInsnNode(Opcodes.INVOKESTATIC, KEY_COMPAT, "init", "(Lnet/minecraft/client/KeyMapping;Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;L" + modifier + ";)V", false));
       method.instructions.insert(call, after);
       method.maxLocals = next;
    }
@@ -1474,7 +1513,12 @@ public final class JarPatcher {
             // construtor extra do NeoForge (tambem em super(...)): um helper junta os argumentos a mais e chama-se o vanilla
             String[] a = JarPatcher.CTOR_ARG_ADAPTERS.get(owner + mDesc);
             this.changed[0] = true;
-            super.visitMethodInsn(Opcodes.INVOKESTATIC, a[0], a[1], a[2], false);
+            boolean itf = !JarPatcher.STATICS.equals(a[0]); // os outros ajudantes vivem na interface do proprio mixin
+            super.visitMethodInsn(Opcodes.INVOKESTATIC, a[0], a[1], a[2], itf);
+            for (int i = 4; i < a.length; i += 2) {
+               super.visitMethodInsn(Opcodes.INVOKESTATIC, a[0], a[i], a[i + 1], itf);
+            }
+
             super.visitMethodInsn(Opcodes.INVOKESPECIAL, owner, mName, a[3], false);
          } else if (opcode == Opcodes.INVOKESPECIAL && JarPatcher.specialPrefix(owner, mName, mDesc) instanceof String prefix) {
             // construtor/super.metodo() que o NeoForge alargou com argumentos no fim: descarta-os e chama a versao vanilla
@@ -1543,6 +1587,12 @@ public final class JarPatcher {
 
       public void visitTypeInsn(int opcode, String type) {
          this.pendingEventType = null;
+         if (opcode == Opcodes.INSTANCEOF && "cpw/mods/modlauncher/TransformingClassLoader".equals(type)) {
+            // e assim que os mods do Cyclops sabem se estao num jogo com mods ou nos testes deles
+            type = "java/lang/ClassLoader";
+            this.changed[0] = true;
+         }
+
          super.visitTypeInsn(opcode, type);
       }
 

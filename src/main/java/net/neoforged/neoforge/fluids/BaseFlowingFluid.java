@@ -33,8 +33,8 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
 
    protected BaseFlowingFluid(BaseFlowingFluid.Properties properties) {
       this.fluidType = properties.fluidType;
-      this.flowing = properties.flowingFluid;
-      this.still = properties.stillFluid;
+      this.flowing = properties.flowing;
+      this.still = properties.still;
       this.canMultiply = properties.canMultiply;
       this.bucket = properties.bucket;
       this.block = properties.block;
@@ -163,8 +163,8 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
 
    public static class Properties {
       private final Supplier<? extends FluidType> fluidType;
-      private final Supplier<? extends Fluid> stillFluid;
-      private final Supplier<? extends Fluid> flowingFluid;
+      private final Supplier<? extends Fluid> still; // o Cyclops Core le estes dois por reflexao
+      private final Supplier<? extends Fluid> flowing;
       private boolean canMultiply;
       private Supplier<? extends Item> bucket;
       private Supplier<? extends LiquidBlock> block;
@@ -175,8 +175,8 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
 
       public Properties(Supplier<? extends FluidType> fluidType, Supplier<? extends Fluid> still, Supplier<? extends Fluid> flowing) {
          this.fluidType = fluidType;
-         this.stillFluid = still;
-         this.flowingFluid = flowing;
+         this.still = still;
+         this.flowing = flowing;
       }
 
       public BaseFlowingFluid.Properties canMultiply() {

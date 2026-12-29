@@ -128,19 +128,18 @@ public class UnbakedCompositeModel extends AbstractUnbakedModel {
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData data, @Nullable RenderType renderType) {
             List<List<BakedQuad>> quadLists = new ArrayList<>();
             for (Map.Entry<String, BakedModel> entry : children.entrySet()) {
-                if (renderType == null || (state != null && dev.neobridge.compat.client.ModelExt.getRenderTypes(entry.getValue(), state, rand, Data.resolve(data, entry.getKey())).contains(renderType))) {
-                    quadLists.add(dev.neobridge.compat.client.ModelExt.getQuads(entry.getValue(), state, side, rand, Data.resolve(data, entry.getKey()), renderType));
+                if (renderType == null || (state != null && ((net.neoforged.neoforge.client.extensions.IBakedModelExtension) entry.getValue()).getRenderTypes(state, rand, Data.resolve(data, entry.getKey())).contains(renderType))) {
+                    quadLists.add(((net.neoforged.neoforge.client.extensions.IBakedModelExtension) entry.getValue()).getQuads(state, side, rand, Data.resolve(data, entry.getKey()), renderType));
                 }
             }
             return ConcatenatedListView.of(quadLists);
         }
 
-        // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
-        // Fica como metodo proprio, para o nome nao sair da API.
+        @Override
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData) {
             var builder = Data.builder();
             for (var entry : children.entrySet())
-                builder.with(entry.getKey(), dev.neobridge.compat.client.ModelExt.getModelData(entry.getValue(), level, pos, state, Data.resolve(modelData, entry.getKey())));
+                builder.with(entry.getKey(), ((net.neoforged.neoforge.client.extensions.IBakedModelExtension) entry.getValue()).getModelData(level, pos, state, Data.resolve(modelData, entry.getKey())));
             return modelData.derive().with(Data.PROPERTY, builder.build()).build();
         }
 
@@ -169,17 +168,15 @@ public class UnbakedCompositeModel extends AbstractUnbakedModel {
             return transforms;
         }
 
-        // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
-        // Fica como metodo proprio, para o nome nao sair da API.
+        @Override
         public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
             var sets = new ArrayList<ChunkRenderTypeSet>();
             for (Map.Entry<String, BakedModel> entry : children.entrySet())
-                sets.add(dev.neobridge.compat.client.ModelExt.getRenderTypes(entry.getValue(), state, rand, Data.resolve(data, entry.getKey())));
+                sets.add(((net.neoforged.neoforge.client.extensions.IBakedModelExtension) entry.getValue()).getRenderTypes(state, rand, Data.resolve(data, entry.getKey())));
             return ChunkRenderTypeSet.union(sets);
         }
 
-        // Sem @Override no 1.21.4: a assinatura mudou no supertipo.
-        // Fica como metodo proprio, para o nome nao sair da API.
+        @Override
         public List<BakedModel> getRenderPasses(ItemStack itemStack) {
             return itemPasses;
         }

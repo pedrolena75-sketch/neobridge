@@ -10,6 +10,6 @@ public interface IContainerFactory<T extends AbstractContainerMenu> extends Menu
 
    @Override
    default T create(int windowId, Inventory inv) {
-      return this.create(windowId, inv, dev.neobridge.ext.MenuBridge.takeData(inv));
+      return this.create(windowId, inv, null);
    }
 }

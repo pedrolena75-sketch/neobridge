@@ -113,7 +113,7 @@ public final class ModelRenderTypes {
    /** A camada mais permissiva que o modelo declara pelo getRenderTypes do NeoForge (0 se nao declara). */
    private static int declared(BakedModel model, BlockState state, RandomSource random) {
       try {
-         ChunkRenderTypeSet types = ModelExt.declaredRenderTypes(model, state, random);
+         ChunkRenderTypeSet types = ModelExt.getRenderTypes(model, state, random, net.neoforged.neoforge.client.model.data.ModelData.EMPTY);
          int best = 0;
          if (types != null) {
             for (RenderType type : types) {

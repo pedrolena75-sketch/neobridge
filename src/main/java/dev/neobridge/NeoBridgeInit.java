@@ -21,7 +21,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.conditions.NeoForgeConditions;
-import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
+import net.neoforged.neoforge.common.world.chunk.ForcedChunkManager;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -46,11 +46,17 @@ public final class NeoBridgeInit implements ModInitializer {
       net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT
          .register((dispatcher, context, selection) -> dev.neobridge.command.NeoBridgeCommand.register(dispatcher));
       if (NeoModManager.hasMods()) {
+         boolean client = net.neoforged.fml.loading.FMLEnvironment.dist.isClient();
+         if (client) {
+            dev.neobridge.client.EarlyOptions.show();
+         }
+
          PersistentData.init();
          NeoForgeMod.neobridge$init();
          registerBuiltins();
          NeoModManager.constructAll();
          NeoModManager.runRegistration();
+         NeoModManager.loadConfigs();
          net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(
             context -> NeoModManager.postToAll(c -> new net.neoforged.neoforge.event.ModifyDefaultComponentsEvent(context), "modificar componentes dos itens")
          );
@@ -60,7 +66,6 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoModManager.postToAll(c -> attributeModification, "juntar atributos");
          net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent.apply(addedAttributes);
          NeoModManager.postToAll(c -> new RegisterSpawnPlacementsEvent(), "registrar spawn placements");
-         NeoModManager.loadConfigs();
          NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
          net.neoforged.neoforge.common.DeferredSpawnEggItem.registerDispenseBehavior();
          dev.neobridge.FireBridge.install();
@@ -70,15 +75,26 @@ public final class NeoBridgeInit implements ModInitializer {
          dev.neobridge.capability.ForgeCapExports.install(new RegisterCapabilitiesEvent(), NeoModManager.forgeModIds());
          dev.neobridge.capability.FabricExports.install();
          NeoModManager.postToAll(c -> new RegisterDataMapTypesEvent(), "registrar data maps");
-         NeoModManager.postToAll(c -> new RegisterTicketControllersEvent(), "registrar controladores de chunks");
+         ForcedChunkManager.init();
          NeoModManager.postToAll(InterModEnqueueEvent::new, "enviar IMC");
          NeoModManager.postToAll(InterModProcessEvent::new, "processar IMC");
+         if (client) {
+            dev.neobridge.client.EarlyOptions.hide();
+         }
+
          NetworkBridge.install();
          dev.neobridge.network.ConfigurationBridge.install();
          NeoModManager.postToAll(c -> new RegisterPayloadHandlersEvent(), "registrar pacotes de rede");
          GameEventBridge.install();
          dev.neobridge.event.ForgeTickBridge.install();
          net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+               var forced = level.getDataStorage().get(net.minecraft.world.level.ForcedChunksSavedData.factory(), "chunks");
+               if (forced != null) {
+                  ForcedChunkManager.reinstatePersistentChunks(level, forced);
+               }
+            }
+
             int[] links = dev.neobridge.runtime.LateLink.stats();
             if (links[0] + links[1] > 0) {
                NeoBridge.LOG.info(

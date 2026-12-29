@@ -1,21 +1,58 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client;
 
-public class DimensionTransitionScreenManager {
-   private static final java.util.Map<com.mojang.datafixers.util.Pair<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>>, net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory> conditionalDimensionEffects = null;
-   private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory> toDimensionTransitions = null;
-   private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory> fromDimensionTransitions = null;
-   public DimensionTransitionScreenManager() {
-   }
-   static void init() {
-   }
-   public static net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory getScreenFromLevel(net.minecraft.world.level.Level p0, net.minecraft.world.level.Level p1) {
-      return (net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory.class, null, DimensionTransitionScreenManager.class, "net/neoforged/neoforge/client/DimensionTransitionScreenManager", "getScreenFromLevel");
-   }
-   public static net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory getScreen(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p0, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> p1) {
-      return (net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.DimensionTransitionScreenManager.ReceivingLevelScreenFactory.class, null, DimensionTransitionScreenManager.class, "net/neoforged/neoforge/client/DimensionTransitionScreenManager", "getScreen");
-   }
+import com.mojang.datafixers.util.Pair;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.neoforged.fml.ModLoader;
+import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
-   public interface ReceivingLevelScreenFactory {
-      public abstract net.minecraft.client.gui.screens.ReceivingLevelScreen create(java.util.function.BooleanSupplier p0, net.minecraft.client.gui.screens.ReceivingLevelScreen.Reason p1);
-   }
+public class DimensionTransitionScreenManager {
+    private static final Map<Pair<ResourceKey<Level>, ResourceKey<Level>>, ReceivingLevelScreenFactory> conditionalDimensionEffects = new HashMap<>();
+    private static final Map<ResourceKey<Level>, ReceivingLevelScreenFactory> toDimensionTransitions = new HashMap<>();
+    private static final Map<ResourceKey<Level>, ReceivingLevelScreenFactory> fromDimensionTransitions = new HashMap<>();
+
+    @ApiStatus.Internal
+    public static void init() {
+        ModLoader.postEventWrapContainerInModOrder(new RegisterDimensionTransitionScreenEvent(conditionalDimensionEffects, toDimensionTransitions, fromDimensionTransitions));
+    }
+
+    public static ReceivingLevelScreenFactory getScreenFromLevel(@Nullable Level target, @Nullable Level source) {
+        if (source == null) { //source level is null on login: transition screen should not appear in this case
+            return getScreen(null, null);
+        } else if (target == null) { //the target level shouldn't ever be null, but anyone could call Minecraft.setLevel and pass null in
+            return getScreen(null, source.dimension());
+        }
+        return getScreen(target.dimension(), source.dimension());
+    }
+
+    public static ReceivingLevelScreenFactory getScreen(@Nullable ResourceKey<Level> toDimension, @Nullable ResourceKey<Level> fromDimension) {
+        var conditionalScreen = conditionalDimensionEffects.get(Pair.of(toDimension, fromDimension));
+        if (conditionalScreen != null) {
+            return conditionalScreen;
+        }
+        var toDim = toDimensionTransitions.get(toDimension);
+        if (toDim != null) {
+            return toDim;
+        }
+        var fromDim = fromDimensionTransitions.get(fromDimension);
+        if (fromDim != null) {
+            return fromDim;
+        }
+        return ReceivingLevelScreen::new;
+    }
+
+    public interface ReceivingLevelScreenFactory {
+        ReceivingLevelScreen create(BooleanSupplier supplier, ReceivingLevelScreen.Reason reason);
+    }
 }

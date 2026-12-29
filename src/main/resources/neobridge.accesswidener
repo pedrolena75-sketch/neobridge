@@ -1,5 +1,7 @@
 accessWidener	v2	named
 mutable	field	net/minecraft/client/Options	keyMappings	[Lnet/minecraft/client/KeyMapping;
+mutable	field	net/minecraft/client/Minecraft	options	Lnet/minecraft/client/Options;
+accessible	field	net/minecraft/client/KeyMapping	CATEGORY_SORT_ORDER	Ljava/util/Map;
 accessible	class	net/minecraft/client/Options$FieldAccess
 accessible	field	net/minecraft/client/OptionInstance	caption	Lnet/minecraft/network/chat/Component;
 accessible	field	net/minecraft/client/OptionInstance	toString	Ljava/util/function/Function;
@@ -1256,3 +1258,37 @@ extendable	class	net/minecraft/world/item/crafting/Ingredient
 extendable	method	net/minecraft/world/item/crafting/Ingredient	<init>	(Lnet/minecraft/core/HolderSet;)V
 accessible	method	net/minecraft/world/level/chunk/status/ChunkStatus	<init>	(Lnet/minecraft/world/level/chunk/status/ChunkStatus;Ljava/util/EnumSet;Lnet/minecraft/world/level/chunk/status/ChunkType;)V
 accessible	method	net/minecraft/client/gui/GuiGraphics	renderTooltipInternal	(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/ResourceLocation;)V
+accessible	field	net/minecraft/server/network/ServerCommonPacketListenerImpl	server	Lnet/minecraft/server/MinecraftServer;
+accessible	method	net/minecraft/world/entity/Entity	unsetRemoved	()V
+accessible	field	net/minecraft/world/entity/player/Player	sleepCounter	I
+accessible	method	net/minecraft/world/entity/LivingEntity	decreaseAirSupply	(I)I
+accessible	method	net/minecraft/world/entity/LivingEntity	increaseAirSupply	(I)I
+accessible	method	net/minecraft/world/item/alchemy/PotionBrewing	isContainer	(Lnet/minecraft/world/item/ItemStack;)Z
+accessible	method	net/minecraft/world/entity/LivingEntity	getEffectiveGravity	()D
+accessible	field	net/minecraft/client/renderer/texture/atlas/SpriteSources	TYPES	Lcom/google/common/collect/BiMap;
+accessible	field	net/minecraft/util/context/ContextMap	params	Ljava/util/Map;
+accessible	field	net/minecraft/world/level/biome/Biome	climateSettings	Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
+mutable	field	net/minecraft/world/level/biome/Biome	climateSettings	Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
+accessible	field	net/minecraft/world/level/biome/Biome	generationSettings	Lnet/minecraft/world/level/biome/BiomeGenerationSettings;
+mutable	field	net/minecraft/world/level/biome/Biome	generationSettings	Lnet/minecraft/world/level/biome/BiomeGenerationSettings;
+accessible	field	net/minecraft/world/level/biome/Biome	mobSettings	Lnet/minecraft/world/level/biome/MobSpawnSettings;
+mutable	field	net/minecraft/world/level/biome/Biome	mobSettings	Lnet/minecraft/world/level/biome/MobSpawnSettings;
+accessible	field	net/minecraft/world/level/biome/Biome	specialEffects	Lnet/minecraft/world/level/biome/BiomeSpecialEffects;
+mutable	field	net/minecraft/world/level/biome/Biome	specialEffects	Lnet/minecraft/world/level/biome/BiomeSpecialEffects;
+accessible	field	net/minecraft/world/level/levelgen/structure/Structure	settings	Lnet/minecraft/world/level/levelgen/structure/Structure$StructureSettings;
+mutable	field	net/minecraft/world/level/levelgen/structure/Structure	settings	Lnet/minecraft/world/level/levelgen/structure/Structure$StructureSettings;
+accessible	field	net/minecraft/world/level/chunk/ChunkGenerator	featuresPerStep	Ljava/util/function/Supplier;
+mutable	field	net/minecraft/world/level/chunk/ChunkGenerator	featuresPerStep	Ljava/util/function/Supplier;
+accessible	field	net/minecraft/core/MappedRegistry	registrationInfos	Ljava/util/Map;
+accessible	field	net/minecraft/world/level/biome/MobSpawnSettings	spawners	Ljava/util/Map;
+accessible	field	net/minecraft/world/level/biome/MobSpawnSettings	mobSpawnCosts	Ljava/util/Map;
+mutable	field	net/minecraft/world/level/block/entity/BlockEntityType	validBlocks	Ljava/util/Set;
+accessible	field	net/minecraft/client/renderer/texture/TextureAtlas	texturesByName	Ljava/util/Map;
+accessible	field	net/minecraft/client/renderer/block/BlockRenderDispatcher	liquidBlockRenderer	Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;
+accessible	field	net/minecraft/client/resources/model/DelegateBakedModel	parent	Lnet/minecraft/client/resources/model/BakedModel;
+accessible	method	net/minecraft/client/particle/TextureSheetParticle	setSprite	(Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V
+accessible	field	net/minecraft/client/renderer/item/ItemStackRenderState	displayContext	Lnet/minecraft/world/item/ItemDisplayContext;
+accessible	class	net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture
+accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;
+accessible	method	net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture	getFrameX	(I)I
+accessible	method	net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture	getFrameY	(I)I

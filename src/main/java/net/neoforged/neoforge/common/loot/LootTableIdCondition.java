@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 
 public class LootTableIdCondition implements LootItemCondition {
+   public static final ResourceLocation UNKNOWN_LOOT_TABLE = ResourceLocation.fromNamespaceAndPath("neoforge", "unknown_loot_table");
    public static final MapCodec<LootTableIdCondition> CODEC = ResourceLocation.CODEC.fieldOf("loot_table_id").xmap(LootTableIdCondition::new, c -> c.targetLootTableId);
    public static final LootItemConditionType LOOT_TABLE_ID = new LootItemConditionType(CODEC);
    private final ResourceLocation targetLootTableId;

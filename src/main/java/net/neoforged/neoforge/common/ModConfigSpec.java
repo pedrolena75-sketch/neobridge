@@ -205,7 +205,27 @@ public class ModConfigSpec implements IConfigSpec {
       }
 
       public <T> ModConfigSpec.ConfigValue<T> define(String path, Supplier<T> defaultSupplier, Predicate<Object> validator) {
-         return this.define(path, defaultSupplier.get(), validator);
+         ModConfigSpec.ConfigValue<T>[] made = new ModConfigSpec.ConfigValue[1];
+         made[0] = new ModConfigSpec.ConfigValue<>(
+            this.fullPath(path), null, this.comment(), raw -> validator.test(raw) ? convertLike(raw, made[0].getDefault()) : null
+         );
+         made[0].lazyDefault = defaultSupplier;
+         return this.add(made[0]);
+      }
+
+      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(String path, V defaultValue, V min, V max, Class<V> clazz) {
+         return this.defineInRange(path, (Supplier<V>)() -> defaultValue, min, max, clazz);
+      }
+
+      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(String path, Supplier<V> defaultSupplier, V min, V max, Class<V> clazz) {
+         ModConfigSpec.Range<V> range = new ModConfigSpec.Range<>(clazz, min, max);
+         ModConfigSpec.ConfigValue<V> made = new ModConfigSpec.ConfigValue<>(this.fullPath(path), null, ModConfigSpec.rangeComment(this.comment(), min, max), raw -> {
+            V value = convertLike(raw, min);
+            return value != null && range.test(value) ? value : null;
+         });
+         made.lazyDefault = defaultSupplier;
+         made.range = range;
+         return this.add(made);
       }
 
       public ModConfigSpec.BooleanValue define(String path, boolean defaultValue) {
@@ -281,25 +301,25 @@ public class ModConfigSpec implements IConfigSpec {
       public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
          String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator
       ) {
-         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+         return this.lazyList(path, defaultSupplier, elementValidator);
       }
 
       public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
          String path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
       ) {
-         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+         return this.lazyList(path, defaultSupplier, elementValidator);
       }
 
       public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
          String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator
       ) {
-         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+         return this.lazyList(path, defaultSupplier, elementValidator);
       }
 
       public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
          String path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
       ) {
-         return this.defineListAllowEmpty(path, defaultSupplier.get(), elementValidator);
+         return this.lazyList(path, defaultSupplier, elementValidator);
       }
 
       public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(String path, List<? extends T> defaultValue, Predicate<Object> elementValidator) {
@@ -335,6 +355,12 @@ public class ModConfigSpec implements IConfigSpec {
             }
          };
          return this.add(new ModConfigSpec.ConfigValue<>(this.fullPath(path), defaultValue, this.comment(), converter));
+      }
+
+      private <T> ModConfigSpec.ConfigValue<List<? extends T>> lazyList(String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator) {
+         ModConfigSpec.ConfigValue<List<? extends T>> value = this.defineListAllowEmpty(path, (List<? extends T>)null, elementValidator);
+         value.lazyDefault = defaultSupplier;
+         return value;
       }
 
       public ModConfigSpec build() {
@@ -402,7 +428,9 @@ public class ModConfigSpec implements IConfigSpec {
 
    public static class ConfigValue<T> implements Supplier<T> {
       private final List<String> path;
-      private final T defaultValue;
+      private T defaultValue;
+      /** Ha valores por omissao que usam itens do proprio mod: so se pedem quando a config for lida (Reliquary). */
+      Supplier<? extends T> lazyDefault;
       private final String comment;
       private final Function<Object, T> converter;
       private T value;
@@ -421,7 +449,7 @@ public class ModConfigSpec implements IConfigSpec {
 
       @Override
       public T get() {
-         return this.value != null ? this.value : this.defaultValue;
+         return this.value != null ? this.value : this.getDefault();
       }
 
       public T getRaw() {
@@ -429,6 +457,10 @@ public class ModConfigSpec implements IConfigSpec {
       }
 
       public T getDefault() {
+         if (this.defaultValue == null && this.lazyDefault != null) {
+            this.defaultValue = this.lazyDefault.get();
+         }
+
          return this.defaultValue;
       }
 

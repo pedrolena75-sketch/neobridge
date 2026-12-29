@@ -12,6 +12,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LootTable.class)
 public abstract class LootTableMixin {
+   @org.spongepowered.asm.mixin.Shadow
+   @org.spongepowered.asm.mixin.Final
+   @org.spongepowered.asm.mixin.Mutable
+   private java.util.List<net.minecraft.world.level.storage.loot.LootPool> pools;
+
+   public void addPool(net.minecraft.world.level.storage.loot.LootPool pool) {
+      java.util.List<net.minecraft.world.level.storage.loot.LootPool> all = new java.util.ArrayList<>(this.pools);
+      all.add(pool);
+      this.pools = all;
+   }
+
    @Inject(
       method = "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;",
       at = @At("RETURN"),

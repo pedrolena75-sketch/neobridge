@@ -1,5 +1,16 @@
 package net.neoforged.neoforge.common.extensions;
 
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.neoforge.common.CommonHooks;
 import java.util.function.Consumer;
 import net.minecraft.world.level.block.entity.FuelValues;
@@ -67,6 +78,10 @@ public interface IItemExtension {
       return this.getCraftingRemainingItem(itemStack);
    }
 
+   default boolean isCombineRepairable(ItemStack stack) {
+      return stack.isDamageableItem();
+   }
+
    default boolean isRepairable(ItemStack stack) {
       return stack.isDamageableItem();
    }
@@ -130,7 +145,8 @@ public interface IItemExtension {
    }
 
    default int getEnchantmentLevel(ItemStack stack, Holder<Enchantment> enchantment) {
-      return EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack);
+      // sem passar pelo EnchantmentHelper, que e quem nos chama
+      return stack.getEnchantments().getLevel(enchantment);
    }
 
    default boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
@@ -175,4 +191,92 @@ public interface IItemExtension {
     default float getXpRepairRatio(ItemStack stack) {
         return 1f;
     }
+
+   // do NeoForge 21.4 (LGPL 2.1), sem alteracoes
+   default boolean onDroppedByPlayer(ItemStack item, Player player) {
+      return true;
+   }
+
+   default Component getHighlightTip(ItemStack item, Component displayName) {
+      return displayName;
+   }
+
+   default boolean hasCustomEntity(ItemStack stack) {
+      return false;
+   }
+
+   @Nullable
+   default Entity createEntity(Level level, Entity location, ItemStack stack) {
+      return null;
+   }
+
+   default int getDamage(ItemStack stack) {
+      return Mth.clamp(stack.getOrDefault(DataComponents.DAMAGE, 0), 0, stack.getMaxDamage());
+   }
+
+   default int getMaxDamage(ItemStack stack) {
+      return stack.getOrDefault(DataComponents.MAX_DAMAGE, 0);
+   }
+
+   default boolean isDamaged(ItemStack stack) {
+      return stack.getDamageValue() > 0;
+   }
+
+   default void setDamage(ItemStack stack, int damage) {
+      stack.set(DataComponents.DAMAGE, Mth.clamp(damage, 0, stack.getMaxDamage()));
+   }
+
+   default boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
+      if (oldStack == newStack) {
+         return true;
+      } else {
+         return !oldStack.isEmpty() && !newStack.isEmpty() && ItemStack.isSameItem(newStack, oldStack);
+      }
+   }
+
+   default boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+      return this instanceof AxeItem;
+   }
+
+   default void onAnimalArmorTick(ItemStack stack, Level level, Mob horse) {}
+
+   default <T extends LivingEntity> int damageItem(ItemStack stack, int amount, @Nullable T entity, Consumer<Item> onBroken) {
+      return amount;
+   }
+
+   default void onDestroyed(ItemEntity itemEntity, DamageSource damageSource) {
+      self().onDestroyed(itemEntity);
+   }
+
+   default boolean isGazeDisguise(ItemStack stack, Player player, @Nullable LivingEntity entity) {
+      return stack.is(ItemTags.GAZE_DISGUISE_EQUIPMENT);
+   }
+
+   default boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
+      return stack.is(Items.LEATHER_BOOTS);
+   }
+
+   default boolean isDamageable(ItemStack stack) {
+      return stack.has(DataComponents.MAX_DAMAGE);
+   }
+
+   default AABB getSweepHitBox(ItemStack stack, Player player, Entity target) {
+      return target.getBoundingBox().inflate(1.0D, 0.25D, 1.0D);
+   }
+
+   default boolean canGrindstoneRepair(ItemStack stack) {
+      return false;
+   }
+
+   default ItemStack applyEnchantments(ItemStack stack, List<EnchantmentInstance> enchantments) {
+      if (stack.is(Items.BOOK)) {
+         stack = stack.transmuteCopy(Items.ENCHANTED_BOOK);
+      }
+
+      for (EnchantmentInstance inst : enchantments) {
+         stack.enchant(inst.enchantment, inst.level);
+      }
+
+      return stack;
+   }
 }

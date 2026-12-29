@@ -50,7 +50,9 @@ public final class UnbakedElementsHelper {
     public static List<BlockElement> createUnbakedItemElements(int layerIndex, TextureAtlasSprite sprite, @Nullable ExtraFaceData faceData) {
         var elements = ITEM_MODEL_GENERATOR.processFrames(layerIndex, "layer" + layerIndex, sprite.contents());
         ClientHooks.fixItemModelSeams(elements, sprite);
-        // shortcut: a cor e a luz por face (faceData) sao do patch do NeoForge; o BlockElement da vanilla nao as leva
+        if (faceData != null) {
+            elements.forEach(element -> ((dev.neobridge.compat.client.ModelParts.Element) element).setFaceData(faceData));
+        }
         return elements;
     }
 

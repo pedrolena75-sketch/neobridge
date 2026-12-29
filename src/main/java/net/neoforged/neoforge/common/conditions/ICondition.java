@@ -72,7 +72,14 @@ public interface ICondition {
         }
     }
 
-    boolean test(IContext context);
+    // NeoBridge: no Forge so existe a forma com DynamicOps; cada mod implementa uma das duas e a outra vai la ter
+    default boolean test(IContext context) {
+        return test(context, JsonOps.INSTANCE);
+    }
+
+    default boolean test(IContext context, DynamicOps<?> ops) {
+        return test(context);
+    }
 
     MapCodec<? extends ICondition> codec();
 

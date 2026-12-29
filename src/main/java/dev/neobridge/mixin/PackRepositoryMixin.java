@@ -22,6 +22,10 @@ public abstract class PackRepositoryMixin {
    @Mutable
    private Set<RepositorySource> sources;
 
+   public synchronized void addPackFinder(RepositorySource packFinder) {
+      this.sources.add(packFinder);
+   }
+
    @Inject(
       method = {"<init>"},
       at = {@At("RETURN")}

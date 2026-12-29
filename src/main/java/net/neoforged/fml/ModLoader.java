@@ -14,6 +14,14 @@ public final class ModLoader {
       }
    }
 
+   /** O mesmo evento a todos os mods, por ordem, cada um como mod ativo; quem rebentar fica desativado. */
+   public static <T extends Event & IModBusEvent> void postEventWrapContainerInModOrder(T event) {
+      String stage = event instanceof net.neoforged.neoforge.registries.RegisterEvent r
+         ? "registrar " + r.getRegistryKey().location()
+         : event.getClass().getSimpleName();
+      dev.neobridge.NeoModManager.postToAll(c -> event, stage);
+   }
+
    public static <T extends Event & IModBusEvent> T postEventWithReturn(T event) {
       postEvent(event);
       return event;

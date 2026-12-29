@@ -66,7 +66,7 @@ public final class EventStubs {
 
       Set<String> interfaces = findInterfaceUsage(stubs::contains, modJars);
       Map<String, Usage> usage = findSpecialUsage(stubs, modJars);
-      try (OutputStream fileOut = Files.newOutputStream(output); JarOutputStream out = new JarOutputStream(fileOut)) {
+      try (OutputStream fileOut = new java.io.BufferedOutputStream(Files.newOutputStream(output), 1 << 16); JarOutputStream out = new JarOutputStream(fileOut)) {
          for (String name : stubs) {
             boolean isInterface = interfaces.contains(name);
             Usage used = usage.getOrDefault(name, new Usage());
@@ -132,7 +132,7 @@ public final class EventStubs {
          return found;
       }
 
-      try (OutputStream fileOut = Files.newOutputStream(output); JarOutputStream out = new JarOutputStream(fileOut)) {
+      try (OutputStream fileOut = new java.io.BufferedOutputStream(Files.newOutputStream(output), 1 << 16); JarOutputStream out = new JarOutputStream(fileOut)) {
          for (String name : found) {
             int access = Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT;
             ClassWriter cw = new ClassWriter(0);

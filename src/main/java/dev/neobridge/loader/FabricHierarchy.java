@@ -54,7 +54,7 @@ final class FabricHierarchy {
       Path out = cacheDir.resolve("fabric-hierarchy-mojmap.jar");
       Set<String> done = new HashSet<>();
       ArrayDeque<String> queue = new ArrayDeque<>(roots);
-      try (OutputStream fo = Files.newOutputStream(out); JarOutputStream jar = new JarOutputStream(fo)) {
+      try (OutputStream fo = new java.io.BufferedOutputStream(Files.newOutputStream(out), 1 << 16); JarOutputStream jar = new JarOutputStream(fo)) {
          while (!queue.isEmpty()) {
             String name = queue.poll();
             if (!done.add(name)) {

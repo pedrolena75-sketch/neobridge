@@ -26,6 +26,14 @@ public abstract class FogMixin {
       float partialTick,
       CallbackInfoReturnable<FogParameters> cir
    ) {
+      net.minecraft.world.level.material.FluidState fluid = camera.getEntity().level().getFluidState(camera.getBlockPosition());
+      if (cir.getReturnValue() != null && !fluid.isEmpty()
+         && camera.getPosition().y < camera.getBlockPosition().getY() + fluid.getHeight(camera.getEntity().level(), camera.getBlockPosition())) {
+         cir.setReturnValue(
+            net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid).modifyFogRender(camera, mode, renderDistance, partialTick, cir.getReturnValue())
+         );
+      }
+
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       if (bus.hasListeners(ViewportEvent.RenderFog.class)) {
          FogParameters fog = cir.getReturnValue();

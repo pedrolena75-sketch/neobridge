@@ -1,84 +1,69 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.common.world.chunk;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 import java.util.UUID;
-import java.util.WeakHashMap;
-import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Carregamento forcado de chunks: usa o setChunkForced vanilla (o mesmo do comando /forceload).
+ * A class used to manage chunk loading tickets associated with a specific ID.
+ * <p>
+ * Controllers must be registered via {@link RegisterTicketControllersEvent}. A controller that isn't registered will have all of its tickets discarded when the world is loaded, and any attempts at force-loading a chunk through it will result in an {@link IllegalArgumentException}.
  *
- * <p>O vanilla so sabe "forcado ou nao" e nao conta quem o pediu, por isso os donos contam-se aqui: o chunk so se
- * desforca quando o ultimo dono larga. Sem isto, tirar um dos dois chunk loaders de um chunk descarregava-o debaixo do
- * outro.
- *
- * <p>A conta e por mundo e por chunk, num conjunto so para todos os controladores, mas cada pedido guarda o controlador
- * que o fez. Se cada controlador tivesse a sua propria conta, o primeiro a largar desforcava o chunk debaixo dos
- * outros; e se os pedidos nao trouxessem o controlador, dois controladores com o mesmo dono contavam como um e largar
- * um deles desforcava na mesma. E o mundo e a chave de um mapa fraco, para a conta de um mundo que se fechou se ir
- * embora com ele (senao, ao entrar noutro mundo, um dono igual ao de la encontrava-se a si proprio e o chunk nem
- * chegava a ser forcado).
- *
- * <p>shortcut: so se sabe dos donos desta sessao. Um chunk forcado numa sessao anterior nao tem donos conhecidos, por
- * isso o primeiro a larga-lo desforca-o, que e o que acontecia antes de haver esta conta; e um chunk posto a mao com
- * /forceload tambem se desforca se um mod pedir e largar o mesmo chunk. Subir para SavedData se isto vier a incomodar.
- *
- * <p>shortcut: o LoadingValidationCallback nunca e chamado, subir se algum mod precisar de validar os seus tickets ao
- * carregar o mundo.
+ * @param id       the ID of this controller
+ * @param callback a callback to be called when the tickets are loaded, in order to validate whether they're still active or not. {@code null} should be used when a callback needn't be provided
  */
-public record TicketController(ResourceLocation id, LoadingValidationCallback callback) {
-   /** Quem pediu cada chunk, por mundo: o mapa de fora e fraco, o de dentro tem o chunk por chave. */
-   private static final Map<ServerLevel, Map<Long, Set<TicketController.Owner>>> OWNERS = Collections.synchronizedMap(new WeakHashMap<>());
-   /** Dono nulo, para contar como um dono so e nao se confundir com nenhum objeto do mod. */
-   private static final Object ANONYMOUS = new Object();
+@ParametersAreNonnullByDefault
+public record TicketController(ResourceLocation id, @Nullable LoadingValidationCallback callback) {
+    public TicketController {
+        Objects.requireNonNull(id, "id must not be null");
+    }
 
-   /** Um pedido: que controlador o fez e por conta de quem. */
-   private record Owner(ResourceLocation controller, Object who) {
-   }
+    /**
+     * Creates a ticket controller without a validation callback.
+     *
+     * @param id the ID of the controller
+     */
+    public TicketController(ResourceLocation id) {
+        this(id, null);
+    }
 
-   public TicketController(ResourceLocation id) {
-      this(id, null);
-   }
+    /**
+     * Forces a chunk to be loaded with the "owner" of the ticket being a given block position.
+     *
+     * @param add     {@code true} to force the chunk, {@code false} to unforce the chunk.
+     * @param ticking {@code true} to make the chunk receive full chunk ticks even if there is no player nearby.
+     */
+    public boolean forceChunk(ServerLevel level, BlockPos owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
+        return ForcedChunkManager.forceChunk(level, id, owner, chunkX, chunkZ, add, ticking, ticking ? ForcedChunkManager.BLOCK_TICKING : ForcedChunkManager.BLOCK, data -> ((dev.neobridge.compat.ForcedChunks.Saved) data).getBlockForcedChunks());
+    }
 
-   public boolean forceChunk(ServerLevel level, BlockPos owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
-      // immutable: um MutableBlockPos mudado depois disto nunca mais se encontrava para ser removido
-      return this.force(level, owner == null ? null : owner.immutable(), chunkX, chunkZ, add);
-   }
+    /**
+     * Forces a chunk to be loaded with the "owner" of the ticket being the UUID of the given entity.
+     *
+     * @param add     {@code true} to force the chunk, {@code false} to unforce the chunk.
+     * @param ticking {@code true} to make the chunk receive full chunk ticks even if there is no player nearby.
+     */
+    public boolean forceChunk(ServerLevel level, Entity owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
+        return forceChunk(level, owner.getUUID(), chunkX, chunkZ, add, ticking);
+    }
 
-   public boolean forceChunk(ServerLevel level, Entity owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
-      // pelo UUID: a mesma entidade relida do save e outro objeto
-      return this.force(level, owner == null ? null : owner.getUUID(), chunkX, chunkZ, add);
-   }
-
-   public boolean forceChunk(ServerLevel level, UUID owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
-      return this.force(level, owner, chunkX, chunkZ, add);
-   }
-
-   /** O conjunto e de todos os controladores, mas cada pedido traz o seu: ver o javadoc da classe. */
-   private boolean force(ServerLevel level, Object owner, int chunkX, int chunkZ, boolean add) {
-      Map<Long, Set<TicketController.Owner>> byChunk = OWNERS.computeIfAbsent(level, l -> new ConcurrentHashMap<>());
-      long packed = ChunkPos.asLong(chunkX, chunkZ);
-      Set<TicketController.Owner> owners = byChunk.computeIfAbsent(packed, k -> ConcurrentHashMap.newKeySet());
-      TicketController.Owner who = new TicketController.Owner(this.id, owner == null ? ANONYMOUS : owner);
-      if (add) {
-         owners.add(who);
-         return level.setChunkForced(chunkX, chunkZ, true);
-      }
-
-      owners.remove(who);
-      // vazio tambem quando este dono nao era conhecido (sessao anterior): ai desforca-se, como o codigo antigo fazia
-      if (!owners.isEmpty()) {
-         return false;
-      }
-
-      byChunk.remove(packed);
-      return level.setChunkForced(chunkX, chunkZ, false);
-   }
+    /**
+     * Forces a chunk to be loaded with the "owner" of the ticket being a given UUID.
+     *
+     * @param add     {@code true} to force the chunk, {@code false} to unforce the chunk.
+     * @param ticking {@code true} to make the chunk receive full chunk ticks even if there is no player nearby.
+     */
+    public boolean forceChunk(ServerLevel level, UUID owner, int chunkX, int chunkZ, boolean add, boolean ticking) {
+        return ForcedChunkManager.forceChunk(level, id(), owner, chunkX, chunkZ, add, ticking, ticking ? ForcedChunkManager.ENTITY_TICKING : ForcedChunkManager.ENTITY, data -> ((dev.neobridge.compat.ForcedChunks.Saved) data).getEntityForcedChunks());
+    }
 }

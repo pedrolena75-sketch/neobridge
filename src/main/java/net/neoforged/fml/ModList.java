@@ -2,14 +2,12 @@ package net.neoforged.fml;
 
 import dev.neobridge.NeoBridge;
 import dev.neobridge.loader.AnnotationScanner;
-import dev.neobridge.loader.LoadedJar;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.neoforged.neoforgespi.language.IModInfo;
@@ -70,6 +68,10 @@ public final class ModList {
       return this.modFiles;
    }
 
+   public void forEachModFile(java.util.function.Consumer<net.neoforged.neoforgespi.locating.IModFile> action) {
+      this.neobridge$modFiles().forEach(file -> action.accept(file.getFile()));
+   }
+
    public List<net.neoforged.neoforgespi.language.IModFileInfo> getModFiles() {
       return List.copyOf(this.neobridge$modFiles());
    }
@@ -88,17 +90,8 @@ public final class ModList {
       if (this.scanData == null) {
          List<ModFileScanData> out = new ArrayList<>();
 
-         for (LoadedJar jar : NeoBridge.jars()) {
-            if (!jar.scanned().mods().isEmpty()) {
-               List<IModInfo> infos = jar.scanned()
-                  .mods()
-                  .stream()
-                  .map(m -> this.containers.get(m.modId()))
-                  .filter(Objects::nonNull)
-                  .map(ModContainer::getModInfo)
-                  .toList();
-               out.add(AnnotationScanner.scan(jar, infos));
-            }
+         for (net.neoforged.fml.loading.moddiscovery.ModFileInfo file : this.neobridge$modFiles()) {
+            out.add(AnnotationScanner.scan(file.neobridge$jar(), List.of(file)));
          }
 
          this.scanData = List.copyOf(out);

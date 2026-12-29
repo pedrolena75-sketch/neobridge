@@ -48,12 +48,19 @@ final class AtOverrides {
       Map<IMappingProvider.Member, String> out = new HashMap<>();
       Map<String, Set<String>> widened = widenedMethods(atJars);
       Map<String, ClassNode> modClasses = new HashMap<>();
+      Map<Path, List<String>> byJar = new HashMap<>();
       for (Path jar : modJars) {
+         Set<String> before = new HashSet<>(modClasses.keySet());
          readClasses(jar, modClasses);
+         byJar.put(jar, modClasses.keySet().stream().filter(c -> !before.contains(c)).toList());
       }
 
       try (GameClasses game = new GameClasses(gameJars)) {
          interfacesImplementedByGame(modClasses, game, tree, runtimeNs, out);
+         for (Map.Entry<Path, List<String>> jar : byJar.entrySet()) {
+            bridgeSplitNames(jar.getKey(), jar.getValue(), modClasses, game, tree, runtimeNs, out);
+         }
+
          for (ClassNode cls : modClasses.values()) {
             for (MethodNode m : cls.methods) {
                if ((m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != 0 || m.name.startsWith("<")) {
@@ -129,6 +136,124 @@ final class AtOverrides {
             }
          }
       }
+   }
+
+   /**
+    * Metodos com o mesmo nome Mojang em tipos do jogo sem relacao entre si tem nomes de execucao diferentes: o getItem(int) do
+    * Container e o do RecipeInput. Uma classe de um mod que herda um do SimpleContainer e implementa o outro ficava sem ele
+    * (AbstractMethodError ao procurar a receita: Environmental Accumulator do EvilCraft). Ganha um metodo que chama o herdado.
+    * shortcut: se a propria classe do mod declarar o metodo o tiny-remapper escolhe um dos nomes; acrescentar quando aparecer um caso.
+    */
+   private static void bridgeSplitNames(
+      Path jar, List<String> names, Map<String, ClassNode> modClasses, GameClasses game, MappingTree tree, String runtimeNs,
+      Map<IMappingProvider.Member, String> out
+   ) throws IOException {
+      Map<String, Map<String, MethodNode>> bridges = new HashMap<>();
+      for (String name : names) {
+         ClassNode cls = modClasses.get(name);
+         if ((cls.access & Opcodes.ACC_INTERFACE) != 0 || cls.interfaces.isEmpty() || "java/lang/Object".equals(cls.superName)) {
+            continue;
+         }
+
+         Set<String> inherited = supertypes(cls.superName, modClasses, game);
+         for (String itf : supertypes(cls.interfaces, modClasses, game)) {
+            ClassNode node = inherited.contains(itf) || modClasses.containsKey(itf) ? null : game.get(itf);
+            if (node == null) {
+               continue;
+            }
+
+            for (MethodNode m : node.methods) {
+               if ((m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != 0 || declares(cls, m) || !concrete(cls.superName, m, modClasses, game)) {
+                  continue;
+               }
+
+               String[] wanted = AccessTransformerBridge.mapMethod(tree, itf, m.name, m.desc, runtimeNs);
+               String own = null;
+               for (String type : inherited) {
+                  ClassNode t = own != null || modClasses.containsKey(type) ? null : game.get(type);
+                  String[] mapped = t == null || !declares(t, m) ? null : AccessTransformerBridge.mapMethod(tree, type, m.name, m.desc, runtimeNs);
+                  own = mapped == null ? own : mapped[0];
+               }
+
+               if (wanted != null && own != null && !wanted[0].equals(own)) {
+                  bridges.computeIfAbsent(name, k -> new HashMap<>()).put(wanted[0], m);
+                  out.put(new IMappingProvider.Member(name, "neobridge$" + wanted[0], m.desc), wanted[0]);
+               }
+            }
+         }
+      }
+
+      if (bridges.isEmpty()) {
+         return;
+      }
+
+      try (java.nio.file.FileSystem zip = java.nio.file.FileSystems.newFileSystem(jar)) {
+         for (Map.Entry<String, Map<String, MethodNode>> e : bridges.entrySet()) {
+            Path file = zip.getPath(e.getKey() + ".class");
+            ClassReader reader = new ClassReader(java.nio.file.Files.readAllBytes(file));
+            org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(reader, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+            reader.accept(writer, 0);
+            e.getValue().forEach((runtimeName, m) -> {
+               org.objectweb.asm.commons.GeneratorAdapter g = new org.objectweb.asm.commons.GeneratorAdapter(
+                  writer.visitMethod(Opcodes.ACC_PUBLIC, "neobridge$" + runtimeName, m.desc, null, null), Opcodes.ACC_PUBLIC, "neobridge$" + runtimeName, m.desc
+               );
+               g.loadThis();
+               g.loadArgs();
+               g.visitMethodInsn(Opcodes.INVOKEVIRTUAL, reader.getSuperName(), m.name, m.desc, false);
+               g.returnValue();
+               g.endMethod();
+            });
+            writer.visitEnd();
+            java.nio.file.Files.write(file, writer.toByteArray());
+         }
+      }
+   }
+
+   private static Set<String> supertypes(String name, Map<String, ClassNode> modClasses, GameClasses game) {
+      return supertypes(List.of(name), modClasses, game);
+   }
+
+   /** Os tipos dados e todos os que estao acima deles, das classes para as interfaces. */
+   private static Set<String> supertypes(List<String> names, Map<String, ClassNode> modClasses, GameClasses game) {
+      Set<String> seen = new java.util.LinkedHashSet<>();
+      java.util.ArrayDeque<String> queue = new java.util.ArrayDeque<>(names);
+      while (!queue.isEmpty()) {
+         String name = queue.poll();
+         ClassNode node = !seen.add(name) ? null : modClasses.containsKey(name) ? modClasses.get(name) : game.get(name);
+         if (node != null) {
+            if (node.superName != null) {
+               queue.addFirst(node.superName);
+            }
+
+            queue.addAll(node.interfaces);
+         }
+      }
+
+      return seen;
+   }
+
+   private static boolean declares(ClassNode cls, MethodNode method) {
+      return cls.methods.stream().anyMatch(m -> m.name.equals(method.name) && m.desc.equals(method.desc));
+   }
+
+   /** Alguma classe (nao interface), de name para cima, tem o metodo com codigo e herdavel? */
+   private static boolean concrete(String name, MethodNode method, Map<String, ClassNode> modClasses, GameClasses game) {
+      for (String c = name; c != null; ) {
+         ClassNode node = modClasses.containsKey(c) ? modClasses.get(c) : game.get(c);
+         if (node == null) {
+            return false;
+         }
+
+         for (MethodNode m : node.methods) {
+            if (m.name.equals(method.name) && m.desc.equals(method.desc)) {
+               return (m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) == 0;
+            }
+         }
+
+         c = node.superName;
+      }
+
+      return false;
    }
 
    /** dono -> nome+descritor dos metodos que algum AT torna public/protected (os construtores nao se sobrepoem). */

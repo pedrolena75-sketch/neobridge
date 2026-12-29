@@ -1,5 +1,15 @@
 package net.neoforged.neoforge.client.extensions.common;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector4f;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -14,10 +24,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 public interface IClientFluidTypeExtensions {
    IClientFluidTypeExtensions DEFAULT = new IClientFluidTypeExtensions() {
    };
-   java.util.Map<net.neoforged.neoforge.fluids.FluidType, IClientFluidTypeExtensions> NEOBRIDGE$BY_TYPE = new java.util.IdentityHashMap<>();
 
    static IClientFluidTypeExtensions of(net.neoforged.neoforge.fluids.FluidType type) {
-      return NEOBRIDGE$BY_TYPE.getOrDefault(type, DEFAULT);
+      return ClientExtensionsManager.FLUID_TYPE_EXTENSIONS.getOrDefault(type, DEFAULT);
    }
 
    /** Os fluidos de um mod com as texturas das extensoes dele, se nao tiverem ja quem os desenhe. */
@@ -26,7 +35,7 @@ public interface IClientFluidTypeExtensions {
       ResourceLocation flowing = extensions.getFlowingTexture();
       if (still != null && flowing != null && FluidRenderHandlerRegistry.INSTANCE.get(fluid) == null) {
          FluidRenderHandlerRegistry.INSTANCE.register(
-            fluid, new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(still, flowing, extensions.getOverlayTexture(), extensions.getTintColor())
+            fluid, new dev.neobridge.client.FluidOverlays.Handler(extensions, still, flowing, extensions.getOverlayTexture(), extensions.getTintColor())
          );
       }
    }
@@ -36,7 +45,7 @@ public interface IClientFluidTypeExtensions {
    }
 
    static IClientFluidTypeExtensions of(Fluid fluid) {
-      IClientFluidTypeExtensions registered = NEOBRIDGE$BY_TYPE.get(((net.neoforged.neoforge.common.extensions.IFluidExtension)fluid).getFluidType());
+      IClientFluidTypeExtensions registered = ClientExtensionsManager.FLUID_TYPE_EXTENSIONS.get(((net.neoforged.neoforge.common.extensions.IFluidExtension)fluid).getFluidType());
       if (registered != null) {
          return registered;
       }
@@ -117,4 +126,38 @@ public interface IClientFluidTypeExtensions {
    default ResourceLocation getRenderOverlayTexture(net.minecraft.client.Minecraft mc) {
       return null;
    }
+
+    default void renderOverlay(Minecraft mc, PoseStack poseStack, MultiBufferSource buffers) {
+        ResourceLocation texture = this.getRenderOverlayTexture(mc);
+        if (texture != null)
+            dev.neobridge.client.FluidOverlays.renderOverlay(mc, poseStack, buffers, texture);
+    }
+
+    default Vector4f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector4f fluidFogColor) {
+        return fluidFogColor;
+    }
+
+    default FogParameters modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance, float partialTick, FogParameters fogParameters) {
+        return fogParameters;
+    }
+
+    default ResourceLocation getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        return this.getStillTexture();
+    }
+
+    default ResourceLocation getFlowingTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        return this.getFlowingTexture();
+    }
+
+    default ResourceLocation getOverlayTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        return this.getOverlayTexture();
+    }
+
+    default ResourceLocation getOverlayTexture(FluidStack stack) {
+        return this.getOverlayTexture();
+    }
+
+    default boolean renderFluid(FluidState fluidState, BlockAndTintGetter getter, BlockPos pos, VertexConsumer vertexConsumer, BlockState blockState) {
+        return false;
+    }
 }

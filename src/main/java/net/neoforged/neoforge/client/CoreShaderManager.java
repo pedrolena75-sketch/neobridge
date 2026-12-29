@@ -22,6 +22,7 @@ public final class CoreShaderManager {
 
     public static void init() {
         List<ShaderProgram> programs = new ArrayList<>(CoreShaders.getProgramsToPreload());
+        programs.add(ClientHooks.ClientEvents.RENDERTYPE_ENTITY_TRANSLUCENT_UNLIT_SHADER);
         ModLoader.postEvent(new RegisterShadersEvent(programs));
         shaderPrograms = List.copyOf(programs);
     }

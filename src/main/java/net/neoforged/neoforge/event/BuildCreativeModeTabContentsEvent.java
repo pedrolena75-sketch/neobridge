@@ -43,6 +43,20 @@ public final class BuildCreativeModeTabContentsEvent extends Event implements IM
       return this.entries.shouldShowOpRestrictedItems();
    }
 
+   public it.unimi.dsi.fastutil.objects.ObjectSortedSet<ItemStack> getParentEntries() {
+      return copy(this.entries.getDisplayStacks());
+   }
+
+   public it.unimi.dsi.fastutil.objects.ObjectSortedSet<ItemStack> getSearchEntries() {
+      return copy(this.entries.getSearchTabStacks());
+   }
+
+   private static it.unimi.dsi.fastutil.objects.ObjectSortedSet<ItemStack> copy(List<ItemStack> stacks) {
+      var set = (it.unimi.dsi.fastutil.objects.ObjectSortedSet<ItemStack>)net.minecraft.world.item.ItemStackLinkedSet.createTypeAndComponentsSet();
+      set.addAll(stacks);
+      return it.unimi.dsi.fastutil.objects.ObjectSortedSets.unmodifiable(set);
+   }
+
    public void accept(ItemStack stack, TabVisibility visibility) {
       this.entries.accept(stack, visibility);
    }

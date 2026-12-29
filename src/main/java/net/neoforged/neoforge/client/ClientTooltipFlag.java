@@ -1,58 +1,46 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client;
 
-public final class ClientTooltipFlag implements net.minecraft.world.item.TooltipFlag {
-   private boolean advanced;
-   private boolean creative;
-   private boolean shiftDown;
-   private boolean controlDown;
-   private boolean altDown;
-   public ClientTooltipFlag(boolean p0, boolean p1, boolean p2, boolean p3, boolean p4) {
-      this.advanced = p0;
-      this.creative = p1;
-      this.shiftDown = p2;
-      this.controlDown = p3;
-      this.altDown = p4;
-   }
-   public boolean isAdvanced() {
-      return this.advanced;
-   }
-   public boolean isCreative() {
-      return this.creative;
-   }
-   public boolean hasControlDown() {
-      return this.controlDown;
-   }
-   public boolean hasShiftDown() {
-      return this.shiftDown;
-   }
-   public boolean hasAltDown() {
-      return this.altDown;
-   }
-   public static net.minecraft.world.item.TooltipFlag of(net.minecraft.world.item.TooltipFlag p0) {
-      return (net.minecraft.world.item.TooltipFlag)dev.neobridge.runtime.LateLink.stub(net.minecraft.world.item.TooltipFlag.class, null, ClientTooltipFlag.class, "net/neoforged/neoforge/client/ClientTooltipFlag", "of");
-   }
-   public final java.lang.String toString() {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, ClientTooltipFlag.class, "net/neoforged/neoforge/client/ClientTooltipFlag", "toString");
-   }
-   public final int hashCode() {
-      return java.util.Objects.hash(this.advanced, this.creative, this.shiftDown, this.controlDown, this.altDown);
-   }
-   public final boolean equals(java.lang.Object p0) {
-      return p0 instanceof ClientTooltipFlag other && java.util.Objects.equals(this.advanced, other.advanced) && java.util.Objects.equals(this.creative, other.creative) && java.util.Objects.equals(this.shiftDown, other.shiftDown) && java.util.Objects.equals(this.controlDown, other.controlDown) && java.util.Objects.equals(this.altDown, other.altDown);
-   }
-   public boolean advanced() {
-      return this.advanced;
-   }
-   public boolean creative() {
-      return this.creative;
-   }
-   public boolean shiftDown() {
-      return this.shiftDown;
-   }
-   public boolean controlDown() {
-      return this.controlDown;
-   }
-   public boolean altDown() {
-      return this.altDown;
-   }
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.item.TooltipFlag;
+import org.jetbrains.annotations.ApiStatus;
+
+/**
+ * A version of {@link TooltipFlag} that knows about Screen and can provide modifier key states. It is patched into all vanilla uses of TooltipFlags in client classes.
+ * <p>
+ * When calling any tooltip method that needs a TooltipFlag yourself, use either this (by calling {@link #of(TooltipFlag)}) or {@link TooltipFlag.Default} depending on the <em>logical</em> side you're on.
+ */
+public record ClientTooltipFlag(boolean advanced, boolean creative, boolean shiftDown, boolean controlDown, boolean altDown) implements TooltipFlag {
+    @ApiStatus.Internal
+    public ClientTooltipFlag {}
+
+    @Override
+    public boolean isAdvanced() {
+        return this.advanced;
+    }
+
+    @Override
+    public boolean isCreative() {
+        return this.creative;
+    }
+
+    public boolean hasControlDown() {
+        return controlDown;
+    }
+
+    public boolean hasShiftDown() {
+        return shiftDown;
+    }
+
+    public boolean hasAltDown() {
+        return altDown;
+    }
+
+    public static TooltipFlag of(TooltipFlag other) {
+        return new ClientTooltipFlag(other.isAdvanced(), other.isCreative(), Screen.hasShiftDown(), Screen.hasControlDown(), Screen.hasAltDown());
+    }
 }

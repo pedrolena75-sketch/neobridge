@@ -6,7 +6,8 @@ import net.neoforged.api.distmarker.Dist;
 
 public final class FMLEnvironment {
    public static final Dist dist = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT ? Dist.CLIENT : Dist.DEDICATED_SERVER;
-   public static final boolean production = !FabricLoader.getInstance().isDevelopmentEnvironment();
+   /** Sempre: os mods NeoForge chegam ca em jar acabado, e com false ha os que param o jogo por uma traducao em falta (Jade). */
+   public static final boolean production = true;
 
    private FMLEnvironment() {
    }

@@ -22,6 +22,10 @@ public abstract class ChunkEvent extends LevelEvent {
    public static class Load extends ChunkEvent {
       private final boolean newChunk;
 
+      public Load(net.minecraft.world.level.chunk.LevelChunk chunk, boolean newChunk) {
+         this((ChunkAccess)chunk, newChunk);
+      }
+
       public Load(ChunkAccess chunk, boolean newChunk) {
          super(chunk);
          this.newChunk = newChunk;
@@ -33,6 +37,10 @@ public abstract class ChunkEvent extends LevelEvent {
    }
 
    public static class Unload extends ChunkEvent {
+      public Unload(net.minecraft.world.level.chunk.LevelChunk chunk) {
+         this((ChunkAccess)chunk);
+      }
+
       public Unload(ChunkAccess chunk) {
          super(chunk);
       }

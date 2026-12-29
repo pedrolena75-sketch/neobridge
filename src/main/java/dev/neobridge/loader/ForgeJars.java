@@ -155,7 +155,7 @@ public final class ForgeJars {
 
    private static void write(Path source, Path target) throws IOException {
       try (JarFile in = new JarFile(source.toFile());
-           OutputStream fileOut = Files.newOutputStream(target);
+           OutputStream fileOut = new java.io.BufferedOutputStream(Files.newOutputStream(target), 1 << 16);
            JarOutputStream out = new JarOutputStream(fileOut)) {
          for (Enumeration<JarEntry> e = in.entries(); e.hasMoreElements(); ) {
             JarEntry entry = e.nextElement();

@@ -19,8 +19,9 @@ public class LogicalSidedProvider<T> {
     public static final LogicalSidedProvider<BlockableEventLoop<? super TickTask>> WORKQUEUE = new LogicalSidedProvider<>(Supplier::get, Supplier::get);
     public static final LogicalSidedProvider<Optional<Level>> CLIENTWORLD = new LogicalSidedProvider<>((c) -> Optional.of(c.get().level), (s) -> Optional.empty());
 
+    // NeoBridge: posto pelo NeoBridgeClient; um valor aqui carregava a classe Minecraft no servidor dedicado
     private static Supplier<Minecraft> client;
-    private static Supplier<MinecraftServer> server;
+    private static Supplier<MinecraftServer> server = net.neoforged.neoforge.server.ServerLifecycleHooks::getCurrentServer;
 
     // INTERNAL, DO  NOT CALL
     public static void setClient(Supplier<Minecraft> client) {

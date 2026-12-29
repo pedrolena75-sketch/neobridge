@@ -1,14 +1,72 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.common.crafting;
 
-import net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients;
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 
-/** Equivalente ao "any" da API de ingredientes do Fabric. */
-public final class CompoundIngredient {
-   private CompoundIngredient() {
-   }
+/** Ingredient that matches if any of the child ingredients match */
+public record CompoundIngredient(List<Ingredient> children) implements ICustomIngredient {
 
-   public static Ingredient of(Ingredient... children) {
-      return children.length == 1 ? children[0] : DefaultCustomIngredients.any(children);
-   }
+    public CompoundIngredient {
+        if (children.isEmpty()) {
+            // Empty ingredients are always represented as Ingredient.EMPTY.
+            throw new IllegalArgumentException("Compound ingredient must have at least one child.");
+        }
+    }
+    public static final MapCodec<CompoundIngredient> CODEC = NeoForgeExtraCodecs.aliasedFieldOf(Ingredient.CODEC.listOf(1, Integer.MAX_VALUE), "children", "ingredients").xmap(CompoundIngredient::new, CompoundIngredient::children);
+    public static final IngredientType<CompoundIngredient> TYPE = new IngredientType<>(CODEC);
+
+    /** Creates a compound ingredient from the given list of ingredients */
+    public static Ingredient of(Ingredient... children) {
+        if (children.length == 1)
+            return children[0];
+
+        return new CompoundIngredient(List.of(children)).toVanilla();
+    }
+
+    @Override
+    public Stream<Holder<Item>> items() {
+        return children.stream().flatMap(Ingredient::items);
+    }
+
+    @Override
+    public boolean test(ItemStack stack) {
+        for (var child : children) {
+            if (child.test(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean isSimple() {
+        for (var child : children) {
+            if (!dev.neobridge.compat.CustomIngredientBridge.isSimple(child)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public IngredientType<?> getType() {
+        return TYPE;
+    }
+
+    @Override
+    public SlotDisplay display() {
+        return new SlotDisplay.Composite(children.stream().map(Ingredient::display).toList());
+    }
 }

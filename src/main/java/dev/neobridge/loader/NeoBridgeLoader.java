@@ -60,7 +60,7 @@ public final class NeoBridgeLoader {
          + ":"
          + fabric.getModContainer("neobridge").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?")
          + ":"
-         + patcherFingerprint()
+         + patcherFingerprint(fabric)
          // jars traduzidos com as classes NeoForge relocadas sao outro formato: nao se reaproveitam os antigos
          + (Relocation.ACTIVE ? ":nf2" : "");
       boolean trustScanCache = !fabric.isDevelopmentEnvironment();
@@ -216,7 +216,11 @@ public final class NeoBridgeLoader {
             report(jarx, missingx, stubbedx);
             Path runtimeJar = outputs.get(jarx);
             FabricLauncherBase.getLauncher().addToClassPath(runtimeJar, new String[0]);
+            NeoBridge.addJar(new LoadedJar(jarx, runtimeJar, missingx));
+         }
 
+         // so depois de todos conhecidos: o plugin de mixins de um mod pode logo perguntar pela lista de mods
+         for (ScannedJar jarx : scanned) {
             for (String mixinConfig : jarx.mixinConfigs()) {
                try {
                   Mixins.addConfiguration(mixinConfig);
@@ -226,8 +230,6 @@ public final class NeoBridgeLoader {
                   NeoBridge.LOG.error("Falha ao registrar mixin config {}", mixinConfig, var22);
                }
             }
-
-            NeoBridge.addJar(new LoadedJar(jarx, runtimeJar, missingx));
          }
       }
    }
@@ -255,21 +257,30 @@ public final class NeoBridgeLoader {
    }
 
    private static void applyAccessTransformers(List<ScannedJar> scanned, boolean remap, String runtimeNs, Path cacheDir, FabricLoader fabric) {
-      MemoryMappingTree tree = null;
-
+      java.util.function.Supplier<net.fabricmc.mappingio.tree.MappingTree> mappings = com.google.common.base.Suppliers.memoize(() -> {
+         try {
+            return remap ? Mappings.load(cacheDir, fabric.getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString()) : null;
+         } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+         }
+      });
       for (ScannedJar jar : scanned) {
+         try (ZipFile zip = new ZipFile(jar.source().toFile())) {
+            java.util.zip.ZipEntry toml = zip.getEntry(NeoModScanner.MODS_TOML);
+            if (toml != null) {
+               EnumExtender.read(zip, Toml.tables(Toml.parse(new String(zip.getInputStream(toml).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)), "mods"), mappings, runtimeNs);
+            }
+         } catch (Exception | LinkageError e) {
+            NeoBridge.LOG.error("  [{}] falha ao ler as constantes para enums do jogo", jar.source().getFileName(), e);
+         }
+
          if (jar.hasAccessTransformer() && !jar.mods().isEmpty()) {
             String ids = String.join(", ", jar.mods().stream().map(ScannedJar.ModInfo::modId).toList());
 
             try (ZipFile zip = new ZipFile(jar.source().toFile())) {
                List<String> lines = AccessTransformerBridge.read(zip);
                if (!lines.isEmpty()) {
-                  if (remap && tree == null) {
-                     String mcVersion = ((ModContainer)fabric.getModContainer("minecraft").orElseThrow()).getMetadata().getVersion().getFriendlyString();
-                     tree = Mappings.load(cacheDir, mcVersion);
-                  }
-
-                  AccessTransformerBridge.apply(ids, lines, tree, runtimeNs);
+                  AccessTransformerBridge.apply(ids, lines, mappings.get(), runtimeNs);
                }
             } catch (Exception | LinkageError e) {
                // so os AT deste mod ficam sem efeito; os outros mods NeoForge continuam
@@ -631,7 +642,7 @@ public final class NeoBridgeLoader {
          List<Path> atJars = pending.keySet().stream().map(ScannedJar::source).toList();
          Map<net.fabricmc.tinyremapper.IMappingProvider.Member, String> overrides = AtOverrides.find(atJars, patchedToFinal.keySet(), gameJars, tree, Mappings.INTERMEDIARY);
          if (!overrides.isEmpty()) {
-            NeoBridge.LOG.info("{} metodo(s) de mods sobrepoem metodos privados do jogo que os access transformers alargam", overrides.size());
+            NeoBridge.LOG.info("{} metodo(s) de mods ligados a metodos do jogo que so em nomes Mojang coincidiam", overrides.size());
          }
 
          JarRemapper.remap(tree, "mojmap", "intermediary", classpath, tmpOutputs, Relocation.mappingsFor(relocationSources, List.of()), overrides);
@@ -714,7 +725,13 @@ public final class NeoBridgeLoader {
       }
    }
 
-   private static String patcherFingerprint() {
+   /** Muda sempre que o NeoBridge muda, mesmo com a mesma versao: jars traduzidos por outro codigo nao se reaproveitam. */
+   private static String patcherFingerprint(FabricLoader fabric) throws IOException {
+      Path self = fabric.getModContainer("neobridge").orElseThrow().getOrigin().getPaths().get(0);
+      if (Files.isRegularFile(self)) {
+         return hash(self, "neobridge");
+      }
+
       try {
          String var1;
          try (InputStream in = JarPatcher.class.getResourceAsStream("JarPatcher.class")) {

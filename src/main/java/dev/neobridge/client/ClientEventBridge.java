@@ -30,7 +30,13 @@ final class ClientEventBridge {
    static void install() {
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       ClientPlayConnectionEvents.JOIN
-         .register((Join)(handler, sender, client) -> bus.post(new ClientPlayerNetworkEvent.LoggingIn(client.gameMode, client.player, handler.getConnection())));
+         .register((Join)(handler, sender, client) -> {
+            if (!client.hasSingleplayerServer()) {
+               dev.neobridge.NeoModManager.useLocalServerConfigs();
+            }
+
+            bus.post(new ClientPlayerNetworkEvent.LoggingIn(client.gameMode, client.player, handler.getConnection()));
+         });
       ClientPlayConnectionEvents.DISCONNECT
          .register((Disconnect)(handler, client) -> bus.post(new ClientPlayerNetworkEvent.LoggingOut(client.gameMode, client.player, handler.getConnection())));
       ClientEntityEvents.ENTITY_UNLOAD.register((Unload)(entity, level) -> {

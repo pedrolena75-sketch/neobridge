@@ -3,9 +3,11 @@ package dev.neobridge.bridge;
 import java.util.ArrayList;
 import java.util.List;
 import dev.neobridge.event.BridgeEventBus;
+import dev.neobridge.ext.CapabilityListeners;
 import dev.neobridge.ext.PersistentData;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.neoforged.neoforge.common.extensions.ILevelExtension;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
@@ -47,14 +49,12 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.StartTick;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.StartWorldTick;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.Before;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents.AllowChatMessage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Disconnect;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -87,6 +87,17 @@ public final class GameEventBridge {
    /** Contexto do reload de datapacks, posto pelo ReloadableServerResourcesMixin para o AddReloadListenerEvent. */
    private static volatile net.minecraft.core.RegistryAccess reloadRegistries;
    private static volatile net.minecraft.server.ReloadableServerResources reloadResources;
+
+   /** As condicoes dos JSON (tag_empty, registered...) veem as etiquetas e os registos deste reload. */
+   public static volatile net.neoforged.neoforge.common.conditions.ICondition.IContext reloadConditions = net.neoforged.neoforge.common.conditions.ICondition.IContext.EMPTY;
+
+   public static void giveContext(List<net.minecraft.server.packs.resources.PreparableReloadListener> listeners, dev.neobridge.compat.ReloadContextExt resources) {
+      for (Object listener : listeners) {
+         if (listener instanceof net.neoforged.neoforge.resource.ContextAwareReloadListener aware) {
+            aware.injectContext(resources.getConditionContext(), resources.getRegistryLookup());
+         }
+      }
+   }
 
    private GameEventBridge() {
    }
@@ -223,17 +234,15 @@ public final class GameEventBridge {
             bus.post(new LevelTickEvent.Post(ALWAYS, level));
          }
       });
-      ServerPlayConnectionEvents.JOIN.register((Join)(handler, sender, server) -> bus.post(new PlayerEvent.PlayerLoggedInEvent(handler.player)));
       ServerPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, server) -> bus.post(new PlayerEvent.PlayerLoggedOutEvent(handler.player)));
       PlayerBlockBreakEvents.BEFORE
          .register((Before)(level, player, pos, state, blockEntity) -> !bus.post(new BlockEvent.BreakEvent(level, pos, state, player)).isCanceled());
       // o LivingDeathEvent passou para o LivingEntityEventsMixin, que o posta dentro do die, depois do totem da
       // imortalidade: o ALLOW_DEATH do Fabric corre antes do totem e dava a entidade como morta quando ela se safava
-      UseBlockCallback.EVENT.register((UseBlockCallback)(player, level, hand, hit) -> {
-         PlayerInteractEvent.RightClickBlock event = bus.post(new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
-         boolean blocked = event.isCanceled() || event.getUseBlock().isFalse() && event.getUseItem().isFalse();
-         return !blocked ? InteractionResult.PASS : cancelResult(event.getCancellationResult());
-      });
+      // o clique direito num bloco esta nos BehaviourMixins, pela ordem do NeoForge
+      ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> ((ILevelExtension)level).invalidateCapabilities(chunk.getPos()));
+      ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> ((ILevelExtension)level).invalidateCapabilities(chunk.getPos()));
+      ServerTickEvents.END_WORLD_TICK.register(level -> ((CapabilityListeners)level).cleanCapabilityListenerReferences());
       UseItemCallback.EVENT.register((UseItemCallback)(player, level, hand) -> {
          PlayerInteractEvent.RightClickItem event = bus.post(new PlayerInteractEvent.RightClickItem(player, hand));
          return !event.isCanceled() ? InteractionResult.PASS : cancelResult(event.getCancellationResult());
@@ -299,6 +308,7 @@ public final class GameEventBridge {
       );
       sorted.removeAll(reloadResources.listeners());
       all.addAll(sorted);
+      giveContext(all, (dev.neobridge.compat.ReloadContextExt)reloadResources);
       return all;
    }
 

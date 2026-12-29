@@ -1,96 +1,176 @@
+/*
+ * Copyright (c) NeoForged and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.common.world;
 
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.neoforged.neoforge.common.NeoForgeMod;
+
 public final class StructureModifiers {
-   private StructureModifiers() {
-   }
+    private StructureModifiers() {} // Utility class.
 
-   public final static class AddSpawnsStructureModifier implements net.neoforged.neoforge.common.world.StructureModifier {
-      private net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures;
-      private java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> spawners;
-      public AddSpawnsStructureModifier(net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> p0, java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> p1) {
-         this.structures = p0;
-         this.spawners = p1;
-      }
-      public static net.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier singleSpawn(net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> p0, net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData p1) {
-         return (net.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier.class, null, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "singleSpawn");
-      }
-      public void modify(net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> p0, net.neoforged.neoforge.common.world.StructureModifier.Phase p1, net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder p2) {
-      }
-      public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier> codec() {
-         return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "codec");
-      }
-      public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "toString");
-      }
-      public final int hashCode() {
-         return java.util.Objects.hash(this.structures, this.spawners);
-      }
-      public final boolean equals(java.lang.Object p0) {
-         return p0 instanceof AddSpawnsStructureModifier other && java.util.Objects.equals(this.structures, other.structures) && java.util.Objects.equals(this.spawners, other.spawners);
-      }
-      public net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures() {
-         return (net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "structures");
-      }
-      public java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData> spawners() {
-         return (java.util.List<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, StructureModifiers.AddSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$AddSpawnsStructureModifier", "spawners");
-      }
-   }
+    /**
+     * <p>Stock structure modifier that adds a mob spawn override to a structure.
+     * If a structure has mob spawn overrides, random mob spawning will use the structure's spawns instead of the local biome's spawns.
+     * Has the following json format:</p>
+     * 
+     * <pre>
+     * {
+     *   "type": "neoforge:add_spawns", // Required
+     *   "structures": "#namespace:structure_tag", // Accepts a structure id, [list of structure ids], or #namespace:structure_tag
+     *   "spawners":
+     *   {
+     *     "type": "namespace:entity_type", // Type of mob to spawn
+     *     "weight": 100, // int, spawn weighting
+     *     "minCount": 1, // int, minimum pack size
+     *     "maxCount": 4, // int, maximum pack size
+     *   }
+     * }
+     * </pre>
+     * 
+     * <p>Optionally accepts a list of spawner objects instead of a single spawner:</p>
+     * 
+     * <pre>
+     * {
+     *   "type": "neoforge:add_spawns", // Required
+     *   "structure": "#namespace:structure_tag", // Accepts a structure id, [list of structure ids], or #namespace:structure_tag
+     *   "spawners":
+     *   [
+     *     {
+     *       "type": "namespace:entity_type", // Type of mob to spawn
+     *       "weight": 100, // int, spawn weighting
+     *       "minCount": 1, // int, minimum pack size
+     *       "maxCount": 4, // int, maximum pack size
+     *     },
+     *     {
+     *       // additional spawner object
+     *     }
+     *   ]
+     * }
+     * </pre>
+     *
+     * @param structures Structures to add mob spawns to.
+     * @param spawners   List of SpawnerDatas specifying EntityType, weight, and pack size.
+     */
+    public record AddSpawnsStructureModifier(HolderSet<Structure> structures,
+            List<SpawnerData> spawners) implements StructureModifier {
+        /**
+         * Convenience method for using a single {@link SpawnerData}.
+         *
+         * @param structures Structures to add mob spawns to.
+         * @param spawner    SpawnerData specifying EntityTYpe, weight, and pack size.
+         * @return AddSpawnsStructureModifier that adds a single spawn entry to the specified biomes.
+         */
+        public static AddSpawnsStructureModifier singleSpawn(HolderSet<Structure> structures, SpawnerData spawner) {
+            return new AddSpawnsStructureModifier(structures, List.of(spawner));
+        }
 
-   public final static class ClearSpawnsStructureModifier implements net.neoforged.neoforge.common.world.StructureModifier {
-      private net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures;
-      private java.util.Set<net.minecraft.world.entity.MobCategory> categories;
-      public ClearSpawnsStructureModifier(net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> p0, java.util.Set<net.minecraft.world.entity.MobCategory> p1) {
-         this.structures = p0;
-         this.categories = p1;
-      }
-      public void modify(net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> p0, net.neoforged.neoforge.common.world.StructureModifier.Phase p1, net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder p2) {
-      }
-      public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier> codec() {
-         return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "codec");
-      }
-      public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "toString");
-      }
-      public final int hashCode() {
-         return 0;
-      }
-      public final boolean equals(java.lang.Object p0) {
-         return false;
-      }
-      public net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures() {
-         return (net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "structures");
-      }
-      public java.util.Set<net.minecraft.world.entity.MobCategory> categories() {
-         return (java.util.Set<net.minecraft.world.entity.MobCategory>)dev.neobridge.runtime.LateLink.stub(java.util.Set.class, this, StructureModifiers.ClearSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$ClearSpawnsStructureModifier", "categories");
-      }
-   }
+        @Override
+        public void modify(Holder<Structure> structure, Phase phase, ModifiableStructureInfo.StructureInfo.Builder builder) {
+            if (phase == Phase.ADD && this.structures.contains(structure)) {
+                StructureSettingsBuilder settingsBuilder = builder.getStructureSettings();
+                for (SpawnerData spawner : this.spawners) {
+                    EntityType<?> type = spawner.type;
+                    settingsBuilder.getOrAddSpawnOverrides(type.getCategory()).addSpawn(spawner);
+                }
+            }
+        }
 
-   public final static class RemoveSpawnsStructureModifier implements net.neoforged.neoforge.common.world.StructureModifier {
-      private net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures;
-      private net.minecraft.core.HolderSet<net.minecraft.world.entity.EntityType<?>> entityTypes;
-      public RemoveSpawnsStructureModifier(net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> p0, net.minecraft.core.HolderSet<net.minecraft.world.entity.EntityType<?>> p1) {
-         this.structures = p0;
-         this.entityTypes = p1;
-      }
-      public void modify(net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure> p0, net.neoforged.neoforge.common.world.StructureModifier.Phase p1, net.neoforged.neoforge.common.world.ModifiableStructureInfo.StructureInfo.Builder p2) {
-      }
-      public com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier> codec() {
-         return (com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.StructureModifier>)dev.neobridge.runtime.LateLink.stub(com.mojang.serialization.MapCodec.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "codec");
-      }
-      public final java.lang.String toString() {
-         return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "toString");
-      }
-      public final int hashCode() {
-         return 0;
-      }
-      public final boolean equals(java.lang.Object p0) {
-         return false;
-      }
-      public net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure> structures() {
-         return (net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.structure.Structure>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "structures");
-      }
-      public net.minecraft.core.HolderSet<net.minecraft.world.entity.EntityType<?>> entityTypes() {
-         return (net.minecraft.core.HolderSet<net.minecraft.world.entity.EntityType<?>>)dev.neobridge.runtime.LateLink.stub(net.minecraft.core.HolderSet.class, this, StructureModifiers.RemoveSpawnsStructureModifier.class, "net/neoforged/neoforge/common/world/StructureModifiers$RemoveSpawnsStructureModifier", "entityTypes");
-      }
-   }
+        @Override
+        public MapCodec<? extends StructureModifier> codec() {
+            return NeoForgeMod.ADD_SPAWNS_STRUCTURE_MODIFIER_TYPE.get();
+        }
+    }
+
+    /**
+     * <p>Stock structure modifier that removes mob spawns from a structure.
+     * Does not remove the override list itself;
+     * see {@link ClearSpawnsStructureModifier} to remove override lists completely.
+     * </p>
+     * Has the following json format:</p>
+     * 
+     * <pre>
+     * {
+     *   "type": "neoforge:remove_spawns", // Required
+     *   "structures": "#namespace:structure_tag", // Accepts a structure id, [list of structure ids], or #namespace:structure_tag
+     *   "entity_types": #namespace:entitytype_tag // Accepts an entity type, [list of entity types], or #namespace:entitytype_tag
+     * }
+     * </pre>
+     *
+     * @param structures  Biomes to remove mob spawns from.
+     * @param entityTypes EntityTypes to remove from spawn lists.
+     */
+    public record RemoveSpawnsStructureModifier(HolderSet<Structure> structures,
+            HolderSet<EntityType<?>> entityTypes) implements StructureModifier {
+        @Override
+        public void modify(Holder<Structure> structure, Phase phase, ModifiableStructureInfo.StructureInfo.Builder builder) {
+            if (phase == Phase.REMOVE && this.structures.contains(structure)) {
+                StructureSettingsBuilder settingsBuilder = builder.getStructureSettings();
+                for (MobCategory category : MobCategory.values()) {
+                    var overrides = settingsBuilder.getSpawnOverrides(category);
+                    if (overrides == null || overrides.getSpawns().isEmpty())
+                        continue;
+                    overrides.removeSpawns(spawnerData -> {
+                        ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(spawnerData.type);
+                        return this.entityTypes.contains(BuiltInRegistries.ENTITY_TYPE.getOrThrow(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+                    });
+                }
+            }
+        }
+
+        @Override
+        public MapCodec<? extends StructureModifier> codec() {
+            return NeoForgeMod.REMOVE_SPAWNS_STRUCTURE_MODIFIER_TYPE.get();
+        }
+    }
+
+    /**
+     * <p>Stock biome modifier that removes mob spawns from a structure modifier.
+     * Does not remove the override list itself;
+     * see {@link ClearSpawnsStructureModifier} to remove override lists completely.
+     * </p>
+     * Has the following json format:</p>
+     * 
+     * <pre>
+     * {
+     *   "type": "neoforge:clear_spawns", // Required
+     *   "structures": "#namespace:structure_tag", // Accepts a structure id, [list of structure ids], or #namespace:structure_tag
+     *   "categories": "monster" OR ["monster", "creature"] // Optional, one or more {@link MobCategory}; defaults to all categories if not specified.
+     * }
+     * </pre>
+     *
+     * @param structures Structures to remove mob spawn overrides from.
+     * @param categories Set of mob categories to remove spawn overrides for.
+     */
+    public record ClearSpawnsStructureModifier(HolderSet<Structure> structures,
+            Set<MobCategory> categories) implements StructureModifier {
+        @Override
+        public void modify(Holder<Structure> structure, Phase phase, ModifiableStructureInfo.StructureInfo.Builder builder) {
+            if (phase == Phase.REMOVE && this.structures.contains(structure)) {
+                StructureSettingsBuilder settingsBuilder = builder.getStructureSettings();
+                for (MobCategory category : this.categories) {
+                    settingsBuilder.removeSpawnOverrides(category);
+                }
+            }
+        }
+
+        @Override
+        public MapCodec<? extends StructureModifier> codec() {
+            return NeoForgeMod.CLEAR_SPAWNS_STRUCTURE_MODIFIER_TYPE.get();
+        }
+    }
 }

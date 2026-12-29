@@ -50,8 +50,7 @@ public class ModFile implements IModFile {
 
    @Override
    public ModFileScanData getScanResult() {
-      String id = this.info.moduleName();
-      return ModList.get().getAllScanData().stream().filter(d -> d.getIModInfoData().stream().anyMatch(m -> m.getModId().equals(id))).findFirst().orElse(null);
+      return ModList.get().getAllScanData().stream().filter(d -> d.getIModInfoData().contains(this.info)).findFirst().orElse(null);
    }
 
    @Override

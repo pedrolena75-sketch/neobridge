@@ -27,6 +27,7 @@ public final class NetworkBridge {
    private static Consumer<NetworkBridge.ClientHandler<?>> clientRegistrar;
    private static Consumer<CustomPacketPayload> clientSender;
    private static java.util.function.Supplier<net.minecraft.core.RegistryAccess> clientRegistries;
+   private static java.util.function.Predicate<ResourceLocation> clientChannels;
    private static MinecraftServer server;
 
    private NetworkBridge() {
@@ -41,7 +42,7 @@ public final class NetworkBridge {
       Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       if (TO_CLIENT.add(type.id())) {
-         PayloadTypeRegistry.playS2C().register(type, codec);
+         PayloadTypeRegistry.playS2C().register(type, net.neoforged.neoforge.network.registration.NetworkRegistry.neobridge$register(net.minecraft.network.ConnectionProtocol.PLAY, net.minecraft.network.protocol.PacketFlow.CLIENTBOUND, type.id(), codec));
       }
 
       NetworkBridge.ClientHandler<T> entry = new NetworkBridge.ClientHandler<>(type, handler);
@@ -55,10 +56,10 @@ public final class NetworkBridge {
       Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       if (TO_SERVER.add(type.id())) {
-         PayloadTypeRegistry.playC2S().register(type, codec);
+         PayloadTypeRegistry.playC2S().register(type, net.neoforged.neoforge.network.registration.NetworkRegistry.neobridge$register(net.minecraft.network.ConnectionProtocol.PLAY, net.minecraft.network.protocol.PacketFlow.SERVERBOUND, type.id(), codec));
       }
 
-      ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.handle((T)payload, new ServerPayloadContext(context.player())));
+      ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handle(handler, (T)payload, new net.neoforged.neoforge.network.handling.ServerPayloadContext((net.neoforged.neoforge.common.extensions.ICommonPacketListener)context.player().connection, type.id())));
    }
 
    public static void attachClient(Consumer<NetworkBridge.ClientHandler<?>> registrar, Consumer<CustomPacketPayload> sender) {
@@ -88,6 +89,21 @@ public final class NetworkBridge {
 
    public static MinecraftServer server() {
       return server;
+   }
+
+   public static void attachClientChannels(java.util.function.Predicate<ResourceLocation> channels) {
+      clientChannels = channels;
+   }
+
+   /** Se o outro lado desta ligacao disse que recebe este pacote. */
+   public static boolean hasChannel(net.minecraft.network.Connection connection, ResourceLocation id) {
+      return switch (connection.getPacketListener()) {
+         case net.minecraft.server.network.ServerGamePacketListenerImpl game -> ServerPlayNetworking.canSend(game, id);
+         case net.minecraft.server.network.ServerConfigurationPacketListenerImpl config ->
+            net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking.canSend(config, id);
+         case null -> false;
+         default -> clientChannels != null && clientChannels.test(id);
+      };
    }
 
    /** Quem sabe os registos do lado do cliente (so o cliente os tem quando nao ha servidor nesta maquina). */
@@ -124,5 +140,14 @@ public final class NetworkBridge {
    }
 
    public record ClientHandler<T extends CustomPacketPayload>(Type<T> type, IPayloadHandler<T> handler) {
+   }
+
+   /** Corre o handler de um mod. Como no NeoForge, um erro dele fica no log em vez de fechar o jogo. */
+   public static <T extends CustomPacketPayload> void handle(IPayloadHandler<T> handler, T payload, net.neoforged.neoforge.network.handling.IPayloadContext context) {
+      try {
+         handler.handle(payload, context);
+      } catch (RuntimeException | LinkageError e) {
+         dev.neobridge.NeoBridge.LOG.error("Falhou o trabalho do pacote de mod {}", payload.type().id(), e);
+      }
    }
 }

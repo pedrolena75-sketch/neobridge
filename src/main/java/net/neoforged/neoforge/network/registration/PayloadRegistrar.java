@@ -10,9 +10,20 @@ import net.neoforged.neoforge.network.handling.IPayloadHandler;
 
 public class PayloadRegistrar {
    private final String version;
+   private final HandlerThread thread;
 
    public PayloadRegistrar(String version) {
+      this(version, HandlerThread.MAIN);
+   }
+
+   private PayloadRegistrar(String version, HandlerThread thread) {
       this.version = version;
+      this.thread = thread;
+   }
+
+   /** Na fase de configuracao a Fabric API entrega os pacotes no fio da rede; na de jogo ja vem no principal. */
+   private <T extends CustomPacketPayload> IPayloadHandler<T> on(IPayloadHandler<T> handler) {
+      return this.thread == HandlerThread.MAIN ? new net.neoforged.neoforge.network.handling.MainThreadPayloadHandler<>(handler) : handler;
    }
 
    public <T extends CustomPacketPayload> PayloadRegistrar playToClient(
@@ -40,22 +51,22 @@ public class PayloadRegistrar {
    public <T extends CustomPacketPayload> PayloadRegistrar configurationToClient(
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
-      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, this.on(handler));
       return this;
    }
 
    public <T extends CustomPacketPayload> PayloadRegistrar configurationToServer(
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
-      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, this.on(handler));
       return this;
    }
 
    public <T extends CustomPacketPayload> PayloadRegistrar configurationBidirectional(
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
-      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, handler);
-      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, this.on(handler));
+      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, this.on(handler));
       return this;
    }
 
@@ -63,6 +74,7 @@ public class PayloadRegistrar {
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       NetworkBridge.registerToClient(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, this.on(handler));
       return this;
    }
 
@@ -70,6 +82,7 @@ public class PayloadRegistrar {
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       NetworkBridge.registerToServer(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, this.on(handler));
       return this;
    }
 
@@ -78,15 +91,17 @@ public class PayloadRegistrar {
    ) {
       NetworkBridge.registerToClient(type, codec, handler);
       NetworkBridge.registerToServer(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, this.on(handler));
+      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, this.on(handler));
       return this;
    }
 
    public PayloadRegistrar executesOn(HandlerThread thread) {
-      return this;
+      return new PayloadRegistrar(this.version, thread);
    }
 
    public PayloadRegistrar versioned(String version) {
-      return new PayloadRegistrar(version);
+      return new PayloadRegistrar(version, this.thread);
    }
 
    public PayloadRegistrar optional() {

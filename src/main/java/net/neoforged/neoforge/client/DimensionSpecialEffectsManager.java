@@ -1,16 +1,36 @@
+/*
+ * Copyright (c) Forge Development LLC and contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+
 package net.neoforged.neoforge.client;
 
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.neoforged.fml.ModLoader;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import org.jetbrains.annotations.ApiStatus;
+
+/**
+ * Manager for {@link DimensionSpecialEffects} instances.
+ * <p>
+ * Provides a lookup by dimension type.
+ */
 public final class DimensionSpecialEffectsManager {
-   private static com.google.common.collect.ImmutableMap<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.DimensionSpecialEffects> EFFECTS;
-   private static net.minecraft.client.renderer.DimensionSpecialEffects DEFAULT_EFFECTS;
-   private DimensionSpecialEffectsManager() {
-   }
-   public static net.minecraft.client.renderer.DimensionSpecialEffects getForType(net.minecraft.resources.ResourceLocation p0) {
-      return (net.minecraft.client.renderer.DimensionSpecialEffects)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.DimensionSpecialEffects.class, null, DimensionSpecialEffectsManager.class, "net/neoforged/neoforge/client/DimensionSpecialEffectsManager", "getForType");
-   }
-   public static void init() {
-   }
-   private static net.minecraft.client.renderer.DimensionSpecialEffects preRegisterVanillaEffects(java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.DimensionSpecialEffects> p0) {
-      return (net.minecraft.client.renderer.DimensionSpecialEffects)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.renderer.DimensionSpecialEffects.class, null, DimensionSpecialEffectsManager.class, "net/neoforged/neoforge/client/DimensionSpecialEffectsManager", "preRegisterVanillaEffects");
-   }
+
+    /**
+     * Finds the {@link DimensionSpecialEffects} for a given dimension type, or the default if none is registered.
+     */
+    public static DimensionSpecialEffects getForType(ResourceLocation type) {
+        return DimensionSpecialEffects.EFFECTS.getOrDefault(type, DimensionSpecialEffects.EFFECTS.get(BuiltinDimensionTypes.OVERWORLD_EFFECTS));
+    }
+
+    /** O evento escreve direto no mapa da vanilla, que e o que o jogo consulta. */
+    @ApiStatus.Internal
+    public static void init() {
+        ModLoader.postEventWrapContainerInModOrder(new RegisterDimensionSpecialEffectsEvent());
+    }
+
+    private DimensionSpecialEffectsManager() {}
 }

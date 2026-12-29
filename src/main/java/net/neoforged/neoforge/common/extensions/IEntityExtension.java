@@ -1,6 +1,17 @@
 package net.neoforged.neoforge.common.extensions;
 
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.material.FluidState;
+import net.neoforged.neoforge.attachment.AttachmentInternals;
+import net.neoforged.neoforge.common.SoundAction;
+import org.jetbrains.annotations.Nullable;
 import dev.neobridge.ext.PersistentData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.EventHooks;
 import java.util.Collection;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -31,6 +42,11 @@ public interface IEntityExtension {
 
    /** Fluido em que a entidade esta mais funda (so agua e lava: no Fabric nao ha alturas por tipo de fluido). */
    default FluidType getMaxHeightFluidType() {
+      var own = ((dev.neobridge.ext.FluidPhysics.Holder)this).neobridge$fluids();
+      if (!own.isEmpty()) {
+         return own.object2DoubleEntrySet().stream().max(java.util.Comparator.comparingDouble(e -> e.getDoubleValue())).orElseThrow().getKey();
+      }
+
       Entity entity = this.self();
       if (entity.getFluidHeight(FluidTags.LAVA) > entity.getFluidHeight(FluidTags.WATER)) {
          return FluidType.of(Fluids.LAVA);
@@ -99,7 +115,7 @@ public interface IEntityExtension {
    }
 
    default boolean canBeRiddenUnderFluidType(FluidType type, Entity rider) {
-      return true;
+      return type.canRideVehicleUnder(this.self(), rider);
    }
 
    default MobCategory getClassification(boolean forSpawnCount) {
@@ -134,7 +150,16 @@ public interface IEntityExtension {
          return FluidType.of(Fluids.WATER);
       }
 
-      return this.self().isEyeInFluid(FluidTags.LAVA) ? FluidType.of(Fluids.LAVA) : FluidType.of(Fluids.EMPTY);
+      if (this.self().isEyeInFluid(FluidTags.LAVA)) {
+         return FluidType.of(Fluids.LAVA);
+      }
+
+      // um fluido de um mod, que o jogo nao conhece por etiqueta
+      net.minecraft.core.BlockPos eyes = net.minecraft.core.BlockPos.containing(this.self().getX(), this.self().getEyeY(), this.self().getZ());
+      net.minecraft.world.level.material.FluidState fluid = this.self().level().getFluidState(eyes);
+      return !fluid.isEmpty() && this.self().getEyeY() < eyes.getY() + fluid.getHeight(this.self().level(), eyes)
+         ? ((IFluidStateExtension)(Object)fluid).getFluidType()
+         : FluidType.of(Fluids.EMPTY);
    }
 
    default boolean isEyeInFluidType(FluidType type) {
@@ -147,6 +172,12 @@ public interface IEntityExtension {
 
    default boolean isInFluidType(BiPredicate<FluidType, Double> predicate) {
       Entity self = this.self();
+      for (var e : ((dev.neobridge.ext.FluidPhysics.Holder)this).neobridge$fluids().object2DoubleEntrySet()) {
+         if (predicate.test(e.getKey(), e.getDoubleValue())) {
+            return true;
+         }
+      }
+
       if (self.isInWater() && predicate.test(FluidType.of(Fluids.WATER), self.getFluidHeight(FluidTags.WATER))) {
          return true;
       }
@@ -155,19 +186,19 @@ public interface IEntityExtension {
    }
 
    default boolean isInFluidType() {
-      return this.self().isInWater() || this.self().isInLava();
+      return this.self().isInWater() || this.self().isInLava() || !((dev.neobridge.ext.FluidPhysics.Holder)this).neobridge$fluids().isEmpty();
    }
 
    default boolean canSwimInFluidType(FluidType type) {
-      return type == FluidType.of(Fluids.WATER);
+      return type.canSwim(this.self());
    }
 
    default boolean canHydrateInFluidType(FluidType type) {
-      return type == FluidType.of(Fluids.WATER);
+      return type.canHydrate(this.self());
    }
 
    default boolean isPushedByFluid(FluidType type) {
-      return this.self().isPushedByFluid();
+      return this.self().isPushedByFluid() && type.canPushEntity(this.self());
    }
 
    default double getFluidTypeHeight(FluidType type) {
@@ -175,6 +206,54 @@ public interface IEntityExtension {
          return this.self().getFluidHeight(FluidTags.WATER);
       }
 
-      return type == FluidType.of(Fluids.LAVA) ? this.self().getFluidHeight(FluidTags.LAVA) : 0.0;
+      return type == FluidType.of(Fluids.LAVA)
+         ? this.self().getFluidHeight(FluidTags.LAVA)
+         : ((dev.neobridge.ext.FluidPhysics.Holder)this).neobridge$fluids().getDouble(type);
    }
+
+   // do NeoForge 21.4 (LGPL 2.1), sem alteracoes
+   default boolean isInFluidType(FluidState state) {
+      return this.isInFluidType(((IFluidStateExtension)(Object)state).getFluidType());
+   }
+
+   default boolean canStartSwimming() {
+      return !this.getEyeInFluidType().isAir() && this.canSwimInFluidType(this.getEyeInFluidType()) && this.canSwimInFluidType(((IFluidStateExtension)(Object)this.self().level().getFluidState(this.self().blockPosition())).getFluidType());
+   }
+
+   default double getFluidMotionScale(FluidType type) {
+      return type.motionScale(self());
+   }
+
+   default boolean canFluidExtinguish(FluidType type) {
+      return type.canExtinguish(self());
+   }
+
+   default float getFluidFallDistanceModifier(FluidType type) {
+      return type.getFallDistanceModifier(self());
+   }
+
+   @Nullable
+   default SoundEvent getSoundFromFluidType(FluidType type, SoundAction action) {
+      return type.getSound(self(), action);
+   }
+
+   default boolean hasCustomOutlineRendering(Player player) {
+      return false;
+   }
+
+   default void copyAttachmentsFrom(Entity other, boolean isDeath) {
+      AttachmentInternals.copyEntityAttachments(other, self(), isDeath);
+   }
+
+    default boolean canTrample(ServerLevel level, BlockState state, BlockPos pos, float fallDistance) {
+        Entity self = (Entity) this;
+        return level.random.nextFloat() < fallDistance - 0.5F
+                && self instanceof LivingEntity
+                && (self instanceof Player || EventHooks.canEntityGrief(level, self))
+                && self.getBbWidth() * self.getBbWidth() * self.getBbHeight() > 0.512F;
+    }
+
+    default void revive() {
+        ((Entity) this).unsetRemoved();
+    }
 }

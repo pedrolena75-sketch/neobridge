@@ -105,6 +105,10 @@ public final class NeoForgeConditions {
       reg("mod_loaded", ModLoadedCondition.CODEC);
       reg("item_exists", ItemExistsCondition.CODEC);
       reg("tag_empty", TagEmptyCondition.CODEC);
+      reg("always", AlwaysCondition.CODEC);
+      reg("never", NeverCondition.CODEC);
+      reg("registered", RegisteredCondition.CODEC);
+      reg("feature_flags_enabled", FeatureFlagsEnabledCondition.CODEC);
    }
 
    private static void reg(String name, MapCodec<? extends ICondition> codec) {
