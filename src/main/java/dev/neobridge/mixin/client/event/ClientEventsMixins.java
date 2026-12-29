@@ -9,6 +9,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import dev.neobridge.compat.client.ModelExt;
+import dev.neobridge.compat.client.TooltipStackHolder;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.Util;
@@ -246,10 +247,23 @@ public final class ClientEventsMixins {
    }
 
    @Mixin(GuiGraphics.class)
-   public abstract static class Tooltips {
+   public abstract static class Tooltips implements TooltipStackHolder {
+      // com o nome do NeoForge: ha mods que lhe chegam por reflexao (o Iceberg)
+      private ItemStack tooltipStack = ItemStack.EMPTY;
+
+      @Override
+      public ItemStack neobridge$tooltipStack() {
+         return this.tooltipStack;
+      }
+
+      @Override
+      public void neobridge$setTooltipStack(ItemStack stack) {
+         this.tooltipStack = stack;
+      }
+
       @WrapMethod(method = "renderTooltip(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V")
       private void neobridge$itemTooltip(Font font, ItemStack stack, int x, int y, Operation<Void> original) {
-         ModelExt.withTooltipStack(stack, () -> original.call(font, stack, x, y));
+         ModelExt.withTooltipStack((GuiGraphics)(Object)this, stack, () -> original.call(font, stack, x, y));
       }
 
       @ModifyArg(
@@ -265,7 +279,7 @@ public final class ClientEventsMixins {
          @Local(argsOnly = true) Font font, @Local(argsOnly = true) List<Component> lines, @Local(argsOnly = true) Optional<TooltipComponent> image, @Local(argsOnly = true, ordinal = 0) int x
       ) {
          GuiGraphics self = (GuiGraphics)(Object)this;
-         return ClientHooks.gatherTooltipComponents(ModelExt.tooltipStack, lines, image, x, self.guiWidth(), self.guiHeight(), font);
+         return ClientHooks.gatherTooltipComponents(this.tooltipStack, lines, image, x, self.guiWidth(), self.guiHeight(), font);
       }
 
       @WrapMethod(method = "renderTooltipInternal")
@@ -274,7 +288,7 @@ public final class ClientEventsMixins {
       ) {
          if (!components.isEmpty()) {
             GuiGraphics self = (GuiGraphics)(Object)this;
-            var event = ClientHooks.onRenderTooltipPre(ModelExt.tooltipStack, self, x, y, self.guiWidth(), self.guiHeight(), components, font, positioner);
+            var event = ClientHooks.onRenderTooltipPre(this.tooltipStack, self, x, y, self.guiWidth(), self.guiHeight(), components, font, positioner);
             if (!event.isCanceled()) {
                original.call(event.getFont(), components, event.getX(), event.getY(), positioner, texture);
             }
@@ -292,7 +306,7 @@ public final class ClientEventsMixins {
          GuiGraphics graphics, int x, int y, int width, int height, int z, ResourceLocation texture, Operation<Void> original,
          @Local(argsOnly = true) Font font, @Local(argsOnly = true) List<ClientTooltipComponent> components
       ) {
-         var event = ClientHooks.onRenderTooltipTexture(ModelExt.tooltipStack, graphics, x, y, font, components, texture);
+         var event = ClientHooks.onRenderTooltipTexture(this.tooltipStack, graphics, x, y, font, components, texture);
          original.call(graphics, x, y, width, height, z, event.getTexture());
       }
    }
@@ -309,7 +323,16 @@ public final class ClientEventsMixins {
       private void neobridge$stack(
          GuiGraphics graphics, Font font, List<Component> lines, Optional<TooltipComponent> image, int x, int y, ResourceLocation texture, Operation<Void> original, @Local ItemStack stack
       ) {
-         ModelExt.withTooltipStack(stack, () -> original.call(graphics, font, lines, image, x, y, texture));
+         ModelExt.slotTooltip = () -> ModelExt.withTooltipStack(graphics, stack, () -> original.call(graphics, font, lines, image, x, y, texture));
+         this.neobridge$slotTooltip(graphics, font, lines, image, stack, x, y, texture);
+      }
+
+      /** No NeoForge esta chamada leva o item; os mods que a trocam (ShulkerBoxTooltip) injetam aqui (ver MixinTargets). */
+      @Unique
+      private void neobridge$slotTooltip(
+         GuiGraphics graphics, Font font, List<Component> lines, Optional<TooltipComponent> image, ItemStack stack, int x, int y, ResourceLocation texture
+      ) {
+         ModelExt.slotTooltip(graphics, font, lines, image, stack, x, y, texture);
       }
    }
 

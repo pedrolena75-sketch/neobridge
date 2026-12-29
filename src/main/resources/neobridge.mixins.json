@@ -1,10 +1,12 @@
 {
   "required": true,
   "minVersion": "0.8",
+  "mixinPriority": 999,
   "package": "dev.neobridge.mixin",
   "plugin": "dev.neobridge.loader.ExtensionBridgePlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ext.StateCacheMixin",
     "ext.MissingMemberMixins$FloatAnywhere",
     "ext.MissingMemberMixins$SwimAnywhere",
     "ext.MissingMemberMixins$BrainTarget",
@@ -595,7 +597,9 @@
     "client.MinecraftInitMixin",
     "client.ModelBakeryRenderTypesMixin",
     "client.MouseHandlerMixin",
+    "client.BlockColorsByBlockMixin",
     "client.ParticleEngineProvidersMixin",
+    "client.HudLevelsMixin",
     "client.RenderSystemMixin",
     "client.SectionRenderMixins$Compile",
     "client.SectionRenderMixins$Gather",

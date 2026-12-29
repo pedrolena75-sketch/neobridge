@@ -65,7 +65,8 @@ final class MixinTargets {
     * devolve o tipo do NeoForge (ex.: ParticleEngine.providers e Int2ObjectMap no vanilla, Map por id no NeoForge).
     */
    private static final Map<String, String> ADAPTERS = Map.of(
-      "net/minecraft/client/particle/ParticleEngine.providers:Ljava/util/Map;", "neobridge$providersByKey"
+      "net/minecraft/client/particle/ParticleEngine.providers:Ljava/util/Map;", "neobridge$providersByKey",
+      "net/minecraft/client/color/block/BlockColors.blockColors:Ljava/util/Map;", "neobridge$colorsByBlock"
    );
    /**
     * Metodos (e construtores) a que o NeoForge junta argumentos e para onde muda o corpo: os mixins dos mods apontam para
@@ -117,6 +118,7 @@ final class MixinTargets {
                   if (INJECTORS.contains(a.desc)) {
                      changed |= fixInjector(node, handler, a, targets);
                      MethodNode bridge = argumentBridge(node, handler, a, list, targets);
+                     bridge = bridge != null ? bridge : localsBridge(node, handler, a, list, targets);
                      if (bridge != null) {
                         bridges.add(bridge);
                         RELAXED.get().removeIf(warning -> warning.startsWith(node.name.replace('/', '.') + "." + handler.name + ":"));
@@ -442,6 +444,13 @@ final class MixinTargets {
                changed = true;
                break;
             }
+
+            String narrowed = sel.desc() != null && takesNoTargetArgs(handler, a) ? narrowedDesc(owner, sel.name(), sel.desc()) : null;
+            if (narrowed != null) {
+               sel = new Selector(sel.owner(), sel.name(), narrowed);
+               changed = true;
+               break;
+            }
          }
 
          selectors.add(sel.format());
@@ -480,9 +489,18 @@ final class MixinTargets {
             changed = true;
          }
 
+         if (at != null && moveBody(a, targets, found.get(0).name, at)) {
+            at = null;
+            changed = true;
+         }
+
          if (at != null) {
             reason = "a chamada/campo " + at + " nao aparece em " + found.get(0).name + " no Minecraft sem NeoForge";
          }
+      }
+
+      if (reason == null && targets.stream().anyMatch(t -> t.startsWith("net/neoforged/"))) {
+         reason = "o alvo e uma classe do NeoForge, que aqui tem o corpo do NeoBridge";
       }
 
       if (reason != null && !(value(a, "require") instanceof Integer r && r == 0)) {
@@ -497,24 +515,30 @@ final class MixinTargets {
    /** Descritor vanilla de um metodo a que o NeoForge so juntou argumentos, ou null se nao for esse o caso. */
    private static String narrowedDesc(String owner, String name, String neoDesc) {
       String known = WIDENED.get(owner + "." + name + neoDesc);
-      ClassNode cls = known == null && name.startsWith("lambda$") && isVanilla(owner) ? vanilla(owner) : null;
+      ClassNode cls = known == null && isVanilla(owner) ? vanilla(owner) : null;
       if (cls == null) {
          return known;
       }
 
+      String narrowed = null;
       for (MethodNode m : cls.methods) {
          if (m.name.equals(name)) {
             List<Type> extra = new ArrayList<>(List.of(Type.getArgumentTypes(neoDesc)));
-            boolean subset = !m.desc.equals(neoDesc) && Type.getReturnType(m.desc).equals(Type.getReturnType(neoDesc));
+            boolean subset = Type.getReturnType(m.desc).equals(Type.getReturnType(neoDesc));
             for (Type t : Type.getArgumentTypes(m.desc)) {
                subset &= extra.remove(t);
             }
 
-            return subset ? m.desc : null;
+            // existe tal e qual, ou ha dois que serviam: nao se adivinha
+            if (m.desc.equals(neoDesc) || subset && narrowed != null) {
+               return null;
+            }
+
+            narrowed = subset ? m.desc : narrowed;
          }
       }
 
-      return null;
+      return narrowed;
    }
 
    /** O handler nao recebe os argumentos do metodo alvo, por isso serve-lhe qualquer descritor. */
@@ -555,6 +579,17 @@ final class MixinTargets {
       }
 
       Selector sel = Selector.parse(String.valueOf(selectors.get(0)));
+      if (sel != null && sel.desc() == null) {
+         String name = sel.name();
+         // so o nome: os argumentos do metodo do NeoForge sao os que o handler recebe antes do CallbackInfo
+         ClassNode cls = isVanilla(targets.get(0)) ? vanilla(targets.get(0)) : null;
+         List<MethodNode> named = cls == null ? List.of() : cls.methods.stream().filter(m -> m.name.equals(name)).toList();
+         List<Type> before = java.util.Arrays.stream(Type.getArgumentTypes(handler.desc)).takeWhile(t -> !t.getDescriptor().startsWith(CALLBACK)).toList();
+         if (named.size() == 1 && !before.isEmpty()) {
+            sel = new Selector(sel.owner(), sel.name(), Type.getMethodDescriptor(Type.getReturnType(named.get(0).desc), before.toArray(Type[]::new)));
+         }
+      }
+
       String vanillaDesc = sel == null || sel.desc() == null ? null : narrowedDesc(targets.get(0), sel.name(), sel.desc());
       if (vanillaDesc == null) {
          return null;
@@ -569,6 +604,52 @@ final class MixinTargets {
 
       List<Type> given = new ArrayList<>(vanilla);
       given.addAll(args.subList(neo.length, args.size()));
+      boolean[] used = new boolean[vanilla.size()];
+      int[] from = new int[args.size()];
+      for (int i = 0; i < from.length; i++) {
+         from[i] = i < neo.length ? -1 : vanilla.size() + i - neo.length;
+         for (int v = 0; i < neo.length && from[i] < 0 && v < used.length; v++) {
+            if (!used[v] && given.get(v).equals(args.get(i))) {
+               used[v] = true;
+               from[i] = v;
+            }
+         }
+      }
+
+      set(a, "method", new ArrayList<>(List.of(new Selector(sel.owner(), sel.name(), vanillaDesc).format())));
+      RENAMED.get()[0]++;
+      return bridge(mixin, handler, a, list, given, from);
+   }
+
+   /**
+    * @Inject que captura as variaveis do metodo, com uma que so o corpo do NeoForge tem (o evento da caixa de dicas, no
+    * Iceberg): as outras vem pela mesma ordem, por isso a ponte recebe-as sem essa e o handler leva-a vazia.
+    */
+   private static MethodNode localsBridge(ClassNode mixin, MethodNode handler, AnnotationNode a, List<AnnotationNode> list, List<String> targets) {
+      if (!INJECT.equals(a.desc) || value(a, "locals") == null || targets.stream().noneMatch(MixinTargets::isVanilla)) {
+         return null;
+      }
+
+      List<Type> args = List.of(Type.getArgumentTypes(handler.desc));
+      List<Type> given = new ArrayList<>();
+      int[] from = new int[args.size()];
+      boolean locals = false;
+      for (int i = 0; i < from.length; i++) {
+         boolean neo = locals && args.get(i).getDescriptor().startsWith("Lnet/neoforged/");
+         from[i] = neo ? -1 : given.size();
+         if (!neo) {
+            given.add(args.get(i));
+         }
+
+         locals |= args.get(i).getDescriptor().startsWith(CALLBACK);
+      }
+
+      return given.size() == from.length ? null : bridge(mixin, handler, a, list, given, from);
+   }
+
+   /** Metodo com os argumentos dados que chama o handler (from: qual serve a cada um; -1 = vazio) e lhe fica com a anotacao. */
+   private static MethodNode bridge(ClassNode mixin, MethodNode handler, AnnotationNode a, List<AnnotationNode> list, List<Type> given, int[] from) {
+      List<Type> args = List.of(Type.getArgumentTypes(handler.desc));
       boolean isStatic = (handler.access & Opcodes.ACC_STATIC) != 0;
       int[] slots = new int[given.size()];
       int local = isStatic ? 0 : 1;
@@ -582,26 +663,15 @@ final class MixinTargets {
          code.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
       }
 
-      boolean[] used = new boolean[given.size()];
-      for (int i = 0; i < args.size(); i++) {
+      for (int i = 0; i < from.length; i++) {
          Type t = args.get(i);
-         int from = i < neo.length ? 0 : vanilla.size() + i - neo.length;
-         while (i < neo.length && from < vanilla.size() && (used[from] || !given.get(from).equals(t))) {
-            from++;
-         }
-
-         if (i < neo.length && from == vanilla.size()) {
-            code.add(switch (t.getSort()) {
-               case Type.LONG -> new org.objectweb.asm.tree.InsnNode(Opcodes.LCONST_0);
-               case Type.FLOAT -> new org.objectweb.asm.tree.InsnNode(Opcodes.FCONST_0);
-               case Type.DOUBLE -> new org.objectweb.asm.tree.InsnNode(Opcodes.DCONST_0);
-               case Type.OBJECT, Type.ARRAY -> new org.objectweb.asm.tree.InsnNode(Opcodes.ACONST_NULL);
-               default -> new org.objectweb.asm.tree.InsnNode(Opcodes.ICONST_0);
-            });
-         } else {
-            used[from] = true;
-            code.add(new org.objectweb.asm.tree.VarInsnNode(t.getOpcode(Opcodes.ILOAD), slots[from]));
-         }
+         code.add(from[i] >= 0 ? new org.objectweb.asm.tree.VarInsnNode(t.getOpcode(Opcodes.ILOAD), slots[from[i]]) : switch (t.getSort()) {
+            case Type.LONG -> new org.objectweb.asm.tree.InsnNode(Opcodes.LCONST_0);
+            case Type.FLOAT -> new org.objectweb.asm.tree.InsnNode(Opcodes.FCONST_0);
+            case Type.DOUBLE -> new org.objectweb.asm.tree.InsnNode(Opcodes.DCONST_0);
+            case Type.OBJECT, Type.ARRAY -> new org.objectweb.asm.tree.InsnNode(Opcodes.ACONST_NULL);
+            default -> new org.objectweb.asm.tree.InsnNode(Opcodes.ICONST_0);
+         });
       }
 
       int call = isStatic ? Opcodes.INVOKESTATIC : (handler.access & Opcodes.ACC_PRIVATE) != 0 ? Opcodes.INVOKESPECIAL : Opcodes.INVOKEVIRTUAL;
@@ -612,16 +682,29 @@ final class MixinTargets {
       );
       bridge.instructions = code;
       bridge.maxLocals = local;
-      bridge.maxStack = local + 2 * neo.length;
+      bridge.maxStack = 1 + 2 * from.length;
       list.remove(a);
-      set(a, "method", new ArrayList<>(List.of(new Selector(sel.owner(), sel.name(), vanillaDesc).format())));
       if (list == handler.visibleAnnotations) {
          bridge.visibleAnnotations = new ArrayList<>(List.of(a));
       } else {
          bridge.invisibleAnnotations = new ArrayList<>(List.of(a));
       }
 
-      RENAMED.get()[0]++;
+      // o @Group conta as injecoes do metodo que as faz: vai com ela
+      for (List<AnnotationNode> rest : java.util.Arrays.asList(handler.visibleAnnotations, handler.invisibleAnnotations)) {
+         AnnotationNode group = rest == null ? null : rest.stream().filter(g -> g.desc.endsWith("/injection/Group;")).findFirst().orElse(null);
+         if (group != null) {
+            rest.remove(group);
+            if (rest == handler.visibleAnnotations) {
+               bridge.visibleAnnotations = bridge.visibleAnnotations == null ? new ArrayList<>() : bridge.visibleAnnotations;
+               bridge.visibleAnnotations.add(group);
+            } else {
+               bridge.invisibleAnnotations = bridge.invisibleAnnotations == null ? new ArrayList<>() : bridge.invisibleAnnotations;
+               bridge.invisibleAnnotations.add(group);
+            }
+         }
+      }
+
       return bridge;
    }
 
@@ -739,6 +822,8 @@ final class MixinTargets {
       }
 
       lateLinkBody(m, owner, name, kind, isStatic);
+      // uma interface de @Accessor com um metodo normal so pode ter interfaces por alvo; os sinteticos nao contam
+      m.access |= Opcodes.ACC_SYNTHETIC;
       a.desc = "";
       RELAXED.get().add(mixin.name.replace('/', '.') + "." + m.name + ": " + owner.replace('/', '.') + "." + name
          + " nao existe no Minecraft sem NeoForge; passa a ser resolvido em tempo real");
@@ -824,9 +909,36 @@ final class MixinTargets {
       // no construtor do Minecraft os mods carregam-se logo antes de se escolherem os pacotes de recursos
       "ClientBootstrap;bootstrap", "Lnet/minecraft/client/Options;loadSelectedResourcePacks(Lnet/minecraft/server/packs/repository/PackRepository;)V",
       "UnbakedModelParser;parse(Ljava/io/Reader;)", "Lnet/minecraft/client/renderer/block/model/BlockModel;fromStream(Ljava/io/Reader;)Lnet/minecraft/client/renderer/block/model/BlockModel;",
+      "GuiLayerManager;render(", "Lnet/minecraft/client/gui/LayeredDraw;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
       // o NeoForge so lhe junta o isHidden no fim
       "Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;", "Lnet/minecraft/server/packs/repository/Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;)V"
    );
+
+   /** alvo.metodo + ponto que so o corpo do NeoForge tem -> {metodo do NeoBridge que o tem, ponto la}. */
+   private static final Map<String, String[]> MOVED_BODIES = Map.of(
+      "net/minecraft/client/particle/ParticleEngine.makeParticle Lnet/minecraft/core/Registry;getKey(Ljava/lang/Object;)",
+      new String[]{"neobridge$particleKey", null},
+      "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.renderTooltip Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;",
+      new String[]{"neobridge$slotTooltip", "Ldev/neobridge/compat/client/ModelExt;slotTooltip(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;IILnet/minecraft/resources/ResourceLocation;)V"}
+   );
+
+   private static boolean moveBody(AnnotationNode injector, List<String> targets, String method, String missing) {
+      for (Map.Entry<String, String[]> body : MOVED_BODIES.entrySet()) {
+         if (targets.size() == 1 && (targets.get(0) + "." + method + " " + missing).startsWith(body.getKey())) {
+            set(injector, "method", new ArrayList<>(List.of(body.getValue()[0])));
+            Object at = value(injector, "at");
+            for (Object o : at instanceof List<?> list ? list : List.of(at)) {
+               if (body.getValue()[1] != null && missing.equals(value((AnnotationNode)o, "target"))) {
+                  set((AnnotationNode)o, "target", body.getValue()[1]);
+               }
+            }
+
+            return true;
+         }
+      }
+
+      return false;
+   }
 
    private static boolean moveInjectionPoint(AnnotationNode injector, String missing) {
       for (Map.Entry<String, String> point : INJECTION_POINTS.entrySet()) {

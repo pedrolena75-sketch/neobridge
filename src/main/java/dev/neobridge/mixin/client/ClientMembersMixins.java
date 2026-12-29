@@ -132,7 +132,14 @@ public final class ClientMembersMixins {
          super(null);
       }
 
+      @Unique
+      private boolean neobridge$drawn;
+
       protected void renderSlotContents(GuiGraphics graphics, ItemStack stack, Slot slot, @Nullable String count) {
+         if (this.neobridge$drawn) {
+            return;
+         }
+
          int seed = slot.x + slot.y * this.imageWidth;
          if (slot.isFake()) {
             graphics.renderFakeItem(stack, slot.x, slot.y, seed);
@@ -152,6 +159,20 @@ public final class ClientMembersMixins {
             graphics.pose().popPose();
             ci.cancel();
          }
+      }
+
+      /** O jogo ja desenhou a casa: chama-se so pelos mixins dos mods que la injetam (a marca de item novo do Highlighter). */
+      // shortcut: quem injete no HEAD e cancele ja nao impede o desenho; mudar se algum mod o fizer
+      @Inject(
+         method = "renderSlot",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", shift = At.Shift.AFTER)
+      )
+      private void neobridge$contentsDrawn(
+         GuiGraphics graphics, Slot slot, CallbackInfo ci, @Local(ordinal = 0) ItemStack stack, @Local @Nullable String count
+      ) {
+         this.neobridge$drawn = true;
+         this.renderSlotContents(graphics, stack, slot, count);
+         this.neobridge$drawn = false;
       }
    }
 }

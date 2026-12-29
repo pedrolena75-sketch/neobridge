@@ -85,6 +85,10 @@
 - Os itens que decidem o golpe (onLeftClickEntity), os que se transformam ao serem encantados, a terra de cultivo dos mods, os blocos partidos por pistoes e os liquidos e blocos que os bichos devem evitar passam a ser ouvidos.
 - Um golpe recusado por um mod no cliente chega na mesma ao servidor, como no NeoForge.
 - Um mapa ainda sem numero segura-se aberto na mao, e os mapas proprios dos mods dao os seus dados na mao e nas molduras.
+- O Puzzles Lib, o Iceberg, o Resourceful Config, o Galosphere e o Visuality ja carregam.
+- Um mixin de um mod que usa um campo, um argumento ou uma variavel que so o NeoForge tem ja nao para o jogo.
+- Os mixins dos mods chegam aos metodos que o NeoForge acrescenta: casas do inventario, dicas, barras do HUD, particulas.
+- Um liquido que evapora no Nether deita fumo.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

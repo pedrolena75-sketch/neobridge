@@ -300,7 +300,7 @@ public final class NeoModManager {
          for (int i = 0; i < types.length && ok; i++) {
             if (types[i] == IEventBus.class) {
                args[i] = container.getEventBus();
-            } else if (types[i] == ModContainer.class) {
+            } else if (types[i].isInstance(container) && types[i] != Object.class) {
                args[i] = container;
             } else if (types[i] == Dist.class) {
                args[i] = FMLEnvironment.dist;
@@ -327,7 +327,12 @@ public final class NeoModManager {
       postToAll(c -> new net.neoforged.neoforge.registries.NewRegistryEvent(), "criar registros");
       postToAll(c -> new net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry(), "criar registros de datapack");
 
-      net.neoforged.neoforge.registries.GameData.postRegisterEvents();
+      dev.neobridge.ext.StateCaches.hold();
+      try {
+         net.neoforged.neoforge.registries.GameData.postRegisterEvents();
+      } finally {
+         dev.neobridge.ext.StateCaches.release();
+      }
 
       AttachmentBridge.registerAll();
       postToAll(c -> new net.neoforged.neoforge.registries.ModifyRegistriesEvent(), "modificar registros");

@@ -21,6 +21,8 @@ public interface ParticleProvidersByKey {
 
    final class View extends AbstractMap<ResourceLocation, ParticleProvider<?>> {
       private final Int2ObjectMap<ParticleProvider<?>> byId;
+      // tipos que um mod guarda num registo seu (o Visuality): sem numero no registo do jogo
+      private final Map<ResourceLocation, ParticleProvider<?>> unregistered = new java.util.HashMap<>();
 
       public View(Int2ObjectMap<ParticleProvider<?>> byId) {
          this.byId = byId;
@@ -38,20 +40,20 @@ public interface ParticleProvidersByKey {
       @Override
       public ParticleProvider<?> get(Object key) {
          int id = id(key);
-         return id < 0 ? null : this.byId.get(id);
+         return id < 0 ? this.unregistered.get(key) : this.byId.get(id);
       }
 
       @Override
       public boolean containsKey(Object key) {
          int id = id(key);
-         return id >= 0 && this.byId.containsKey(id);
+         return id < 0 ? this.unregistered.containsKey(key) : this.byId.containsKey(id);
       }
 
       @Override
       public ParticleProvider<?> put(ResourceLocation key, ParticleProvider<?> value) {
          int id = id(key);
          if (id < 0) {
-            throw new IllegalArgumentException("Tipo de particula desconhecido: " + key);
+            return this.unregistered.put(key, value);
          }
 
          return this.byId.put(id, value);
@@ -60,7 +62,7 @@ public interface ParticleProvidersByKey {
       @Override
       public ParticleProvider<?> remove(Object key) {
          int id = id(key);
-         return id < 0 ? null : this.byId.remove(id);
+         return id < 0 ? this.unregistered.remove(key) : this.byId.remove(id);
       }
 
       @Override

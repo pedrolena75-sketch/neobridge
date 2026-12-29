@@ -367,7 +367,7 @@ public final class ModelExt {
    public static void renderTooltip(
       GuiGraphics graphics, Font font, List<Component> lines, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image, ItemStack stack, int x, int y
    ) {
-      withTooltipStack(stack, () -> graphics.renderTooltip(font, lines, image, x, y));
+      withTooltipStack(graphics, stack, () -> graphics.renderTooltip(font, lines, image, x, y));
    }
 
    public static void renderTooltipBackground(GuiGraphics graphics, int x, int y, int width, int height, int z, int backgroundTop, int backgroundBottom, int borderTop, int borderBottom) {
@@ -460,7 +460,7 @@ public final class ModelExt {
    public static void renderComponentTooltipFromElements(
       GuiGraphics graphics, Font font, List<com.mojang.datafixers.util.Either<FormattedText, net.minecraft.world.inventory.tooltip.TooltipComponent>> elements, int mouseX, int mouseY, ItemStack stack
    ) {
-      withTooltipStack(stack, () -> graphics.renderTooltipInternal(
+      withTooltipStack(graphics, stack, () -> graphics.renderTooltipInternal(
             font,
             net.neoforged.neoforge.client.ClientHooks.gatherTooltipComponentsFromElements(stack, elements, mouseX, graphics.guiWidth(), graphics.guiHeight(), font),
             mouseX,
@@ -470,24 +470,25 @@ public final class ModelExt {
          ));
    }
 
-   /** O item da dica que se esta a desenhar (so na thread de desenho); o NeoForge guarda-o no GuiGraphics. */
-   public static ItemStack tooltipStack = ItemStack.EMPTY;
+   public static java.util.Map<ResourceLocation, net.minecraft.client.particle.ParticleProvider<?>> particleProviders(Object engine) {
+      return ((ParticleProvidersByKey)engine).neobridge$providersByKey();
+   }
 
    public static ItemStack tooltipStack(Object graphics) {
-      return tooltipStack;
+      return ((TooltipStackHolder)graphics).neobridge$tooltipStack();
    }
 
    public static void setTooltipStack(Object graphics, ItemStack stack) {
-      tooltipStack = stack;
+      ((TooltipStackHolder)graphics).neobridge$setTooltipStack(stack);
    }
 
-   public static void withTooltipStack(ItemStack stack, Runnable draw) {
-      ItemStack before = tooltipStack;
-      tooltipStack = stack;
+   public static void withTooltipStack(GuiGraphics graphics, ItemStack stack, Runnable draw) {
+      ItemStack before = tooltipStack(graphics);
+      setTooltipStack(graphics, stack);
       try {
          draw.run();
       } finally {
-         tooltipStack = before;
+         setTooltipStack(graphics, before);
       }
    }
 
@@ -554,7 +555,7 @@ public final class ModelExt {
    public static void renderComponentTooltip(
       GuiGraphics graphics, Font font, List<? extends FormattedText> lines, int mouseX, int mouseY, ItemStack stack, ResourceLocation texture
    ) {
-      withTooltipStack(stack, () -> graphics.renderTooltipInternal(
+      withTooltipStack(graphics, stack, () -> graphics.renderTooltipInternal(
             font,
             net.neoforged.neoforge.client.ClientHooks.gatherTooltipComponents(stack, lines, mouseX, graphics.guiWidth(), graphics.guiHeight(), font),
             mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, texture
@@ -565,7 +566,7 @@ public final class ModelExt {
       GuiGraphics graphics, Font font, List<com.mojang.datafixers.util.Either<FormattedText, net.minecraft.world.inventory.tooltip.TooltipComponent>> elements,
       int mouseX, int mouseY, ItemStack stack, ResourceLocation texture
    ) {
-      withTooltipStack(stack, () -> graphics.renderTooltipInternal(
+      withTooltipStack(graphics, stack, () -> graphics.renderTooltipInternal(
             font,
             net.neoforged.neoforge.client.ClientHooks.gatherTooltipComponentsFromElements(stack, elements, mouseX, graphics.guiWidth(), graphics.guiHeight(), font),
             mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, texture
@@ -576,6 +577,16 @@ public final class ModelExt {
       GuiGraphics graphics, Font font, List<net.minecraft.network.chat.Component> lines, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image,
       ItemStack stack, int mouseX, int mouseY, ResourceLocation texture
    ) {
-      withTooltipStack(stack, () -> graphics.renderTooltip(font, lines, image, mouseX, mouseY, texture));
+      withTooltipStack(graphics, stack, () -> graphics.renderTooltip(font, lines, image, mouseX, mouseY, texture));
+   }
+
+   /** O desenho da dica do inventario em curso (so na thread de desenho). */
+   public static Runnable slotTooltip;
+
+   public static void slotTooltip(
+      GuiGraphics graphics, Font font, List<Component> lines, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image,
+      ItemStack stack, int x, int y, ResourceLocation texture
+   ) {
+      slotTooltip.run();
    }
 }
