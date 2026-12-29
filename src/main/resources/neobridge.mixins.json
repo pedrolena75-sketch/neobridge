@@ -148,6 +148,7 @@
     "event.LivingEventsMixins$Sections",
     "AttachmentHolderMixin",
     "AttachmentReadMixin",
+    "LevelAttachmentReadMixin",
     "ChunkEventsMixins$Data",
     "ChunkEventsMixins$Tickets",
     "ConditionalJsonMixin",

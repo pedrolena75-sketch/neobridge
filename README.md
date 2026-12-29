@@ -69,6 +69,7 @@ models, item transforms, creative tabs, key bindings, screens and resource packs
   of the day.
 - `MissingMappingsEvent` and data generation never run.
 - Capabilities attached to item stacks are not saved (entities and block entities are).
+- Worlds saved by NeoForge keep the data mods attach to players, entities, blocks, chunks and dimensions. It is one-way: going back to NeoForge loses it, so keep a copy.
 - A mod made for another Minecraft version will not run. NeoBridge translates loaders, not
   versions.
 
@@ -149,6 +150,7 @@ ecrãs e resource packs.
   guardam-se).
 - Um mod feito para outra versão do Minecraft não funciona. O NeoBridge traduz loaders, não
   versões.
+- Os mundos gravados no NeoForge mantêm os dados que os mods penduram em jogadores, criaturas, blocos, chunks e dimensões. Só num sentido: ao voltar ao NeoForge perdem-se, por isso guarda uma cópia.
 
 ### Resolver problemas
 

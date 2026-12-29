@@ -39,6 +39,7 @@
   - Um bloco de um mod feito a partir de um bloco do jogo (a mina Creaking Heart do SecurityCraft) ja nao rebenta por o tipo ser outro.
   - Os liquidos de mods que usam o tipo da agua ou da lava dao as texturas e a cor certas.
   - Por baixo dos itens do jogo aparece "Minecraft" e nao "minecraft", e as dicas mostram os atributos que o item define em codigo.
+- Um mundo vindo do NeoForge mantem os dados dos mods (getPersistentData e attachments) em jogadores, criaturas, blocos, chunks e dimensoes. Antes desapareciam ao abri-lo.
 - O leite como liquido existe quando um mod o pede.
 - O fogo pegava e queimava com os dois valores trocados nos blocos dos mods.
 - Mais de vinte ganchos de blocos e criaturas que ninguem chamava passam a contar: camas, escadas, carris, slime, redstone, terra lavrada, coral e betao, escudos, armaduras, renascimento, mo e reparacao.

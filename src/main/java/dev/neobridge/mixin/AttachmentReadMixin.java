@@ -1,6 +1,7 @@
 package dev.neobridge.mixin;
 
 import dev.neobridge.attachment.NbtSerializableCodec;
+import dev.neobridge.attachment.NeoForgeWorldData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -11,6 +12,7 @@ import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -31,6 +33,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = {BlockEntity.class, Entity.class, Level.class, ChunkAccess.class}, priority = 1500)
 public abstract class AttachmentReadMixin {
+   @ModifyVariable(method = "fabric_readAttachmentsFromNbt", at = @At("HEAD"), argsOnly = true, remap = false)
+   private CompoundTag neobridge$fromNeoForge(CompoundTag tag) {
+      return NeoForgeWorldData.translate(tag);
+   }
+
    @Inject(method = "fabric_readAttachmentsFromNbt", at = @At("HEAD"), require = 0, remap = false)
    private void neobridge$holderIn(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
       NbtSerializableCodec.reading(this instanceof IAttachmentHolder holder ? holder : null);

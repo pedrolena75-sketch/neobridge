@@ -1,5 +1,6 @@
 package dev.neobridge.mixin;
 
+import dev.neobridge.attachment.NeoForgeWorldData;
 import dev.neobridge.event.BridgeEventBus;
 import dev.neobridge.ext.DadosDoChunk;
 import net.minecraft.core.RegistryAccess;
@@ -26,6 +27,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 public final class ChunkEventsMixins {
@@ -61,6 +63,12 @@ public final class ChunkEventsMixins {
       @Override
       public ChunkAccess neobridge$chunk() {
          return this.neobridge$chunk;
+      }
+
+      /** Antes do Fabric, que daqui so leva os dados com o nome dele. */
+      @ModifyVariable(method = "parse", at = @At("HEAD"), argsOnly = true)
+      private static CompoundTag neobridge$fromNeoForge(CompoundTag tag) {
+         return NeoForgeWorldData.translate(tag);
       }
 
       @Inject(method = "parse", at = @At("RETURN"))
