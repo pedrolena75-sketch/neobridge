@@ -666,8 +666,8 @@ public final class JarPatcher {
    private static Map<JarPatcher.Target, String[]> fieldRedirects() {
       Map<JarPatcher.Target, String[]> m = new HashMap<>();
       for (String owner : List.of("net/minecraft/world/level/Level", "net/minecraft/server/level/ServerLevel", "net/minecraft/client/multiplayer/ClientLevel")) {
-         m.put(new JarPatcher.Target(owner, "captureBlockSnapshots", "Z"), new String[]{STATICS, "levelBooleanField", "setLevelBooleanField"});
-         m.put(new JarPatcher.Target(owner, "restoringBlockSnapshots", "Z"), new String[]{STATICS, "levelBooleanField", "setLevelBooleanField"});
+         m.put(new JarPatcher.Target(owner, "captureBlockSnapshots", "Z"), new String[]{STATICS, "levelCapturing", "setLevelCapturing"});
+         m.put(new JarPatcher.Target(owner, "restoringBlockSnapshots", "Z"), new String[]{STATICS, "levelRestoring", "setLevelRestoring"});
          m.put(new JarPatcher.Target(owner, "capturedBlockSnapshots", "Ljava/util/ArrayList;"), new String[]{STATICS, "levelSnapshots", "setLevelSnapshots"});
       }
 

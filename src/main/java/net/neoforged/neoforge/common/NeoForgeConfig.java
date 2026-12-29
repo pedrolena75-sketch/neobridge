@@ -53,10 +53,12 @@ public final class NeoForgeConfig {
    public static class Server {
       public final ModConfigSpec.BooleanValue removeErroringBlockEntities;
       public final ModConfigSpec.BooleanValue removeErroringEntities;
+      public final ModConfigSpec.ConfigValue<String> permissionHandler;
 
       Server(ModConfigSpec.Builder builder) {
          this.removeErroringBlockEntities = builder.define("removeErroringBlockEntities", false);
          this.removeErroringEntities = builder.define("removeErroringEntities", false);
+         this.permissionHandler = builder.define("permissionHandler", "neoforge:default_handler");
       }
    }
 }

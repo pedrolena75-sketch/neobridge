@@ -62,6 +62,10 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  */
 public final class NeoForgeMod {
    public static final String MOD_ID = "neoforge";
+   public static final net.neoforged.neoforge.server.permission.nodes.PermissionNode<Boolean> USE_SELECTORS_PERMISSION = new net.neoforged.neoforge.server.permission.nodes.PermissionNode<>(
+      MOD_ID, "use_entity_selectors", net.neoforged.neoforge.server.permission.nodes.PermissionTypes.BOOLEAN,
+      (player, uuid, contexts) -> player != null && player.hasPermissions(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS)
+   );
    public static final ResourceKey<DamageType> POISON_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, id("poison"));
    public static final Holder<Attribute> SWIM_SPEED = attribute("swim_speed", new RangedAttribute("neoforge.swim_speed", 1.0, 0.0, 1024.0).setSyncable(true));
    public static final Holder<Attribute> NAMETAG_DISTANCE = attribute("nametag_distance", new RangedAttribute("neoforge.name_tag_distance", 64.0, 0.0, 64.0).setSyncable(true));

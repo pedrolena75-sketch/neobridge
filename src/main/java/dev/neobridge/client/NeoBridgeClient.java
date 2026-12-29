@@ -63,6 +63,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       registerSortedReloadListeners();
       NeoModManager.postToAll(c -> new EntityRenderersEvent.RegisterLayerDefinitions(), "registrar camadas de modelo");
       NeoModManager.postToAll(c -> new EntityRenderersEvent.RegisterRenderers(), "registrar renderers");
+      NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RenderLevelStageEvent.RegisterStageEvent(), "registrar fases de desenho");
       NeoModManager.postToAll(c -> new EntityRenderersEvent.CreateSkullModels(ClientRenderBridge.SKULLS), "registrar cabecas");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent(), "registrar estados de desenho");
       net.neoforged.neoforge.client.gui.ClientTooltipComponentManager.init();

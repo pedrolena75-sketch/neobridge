@@ -544,4 +544,119 @@ public final class CommonHooks {
     public static void onEmptyLeftClick(Player player) {
         NeoForge.EVENT_BUS.post(new PlayerInteractEvent.LeftClickEmpty(player));
     }
+
+    private static net.minecraft.nbt.ListTag modList;
+    private static final net.neoforged.neoforge.common.util.Lazy<java.util.Map<String, net.minecraft.util.datafix.fixes.StructuresBecomeConfiguredFix.Conversion>> FORGE_CONVERSION_MAP = net.neoforged.neoforge.common.util.Lazy.of(() -> {
+        java.util.Map<String, net.minecraft.util.datafix.fixes.StructuresBecomeConfiguredFix.Conversion> map = new java.util.HashMap<>();
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.RegisterStructureConversionsEvent(map));
+        return java.util.Map.copyOf(map);
+    });
+
+    public static void readAdditionalLevelSaveData(net.minecraft.nbt.CompoundTag rootTag, net.minecraft.world.level.storage.LevelStorageSource.LevelDirectory levelDirectory) {
+        net.minecraft.nbt.CompoundTag tag = rootTag.getCompound("fml");
+        if (tag.contains("LoadingModList")) {
+            net.minecraft.nbt.ListTag modList = tag.getList("LoadingModList", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            java.util.Map<String, org.apache.maven.artifact.versioning.ArtifactVersion> mismatchedVersions = new java.util.HashMap<>(modList.size());
+            java.util.Map<String, org.apache.maven.artifact.versioning.ArtifactVersion> missingVersions = new java.util.HashMap<>(modList.size());
+            for (int i = 0; i < modList.size(); i++) {
+                net.minecraft.nbt.CompoundTag mod = modList.getCompound(i);
+                String modId = mod.getString("ModId");
+                if (java.util.Objects.equals("minecraft", modId)) {
+                    continue;
+                }
+
+                String modVersion = mod.getString("ModVersion");
+                final var previousVersion = new org.apache.maven.artifact.versioning.DefaultArtifactVersion(modVersion);
+                net.neoforged.fml.ModList.get().getModContainerById(modId).ifPresentOrElse(container -> {
+                    final var loadingVersion = container.getModInfo().getVersion();
+                    if (!loadingVersion.equals(previousVersion)) {
+                        // Enqueue mismatched versions for bulk event
+                        mismatchedVersions.put(modId, previousVersion);
+                    }
+                }, () -> missingVersions.put(modId, previousVersion));
+            }
+
+            final var mismatchEvent = new net.neoforged.neoforge.event.ModMismatchEvent(levelDirectory, mismatchedVersions, missingVersions);
+            net.neoforged.fml.ModLoader.postEvent(mismatchEvent);
+
+            StringBuilder resolved = new StringBuilder("The following mods have version differences that were marked resolved:");
+            StringBuilder unresolved = new StringBuilder("The following mods have version differences that were not resolved:");
+
+            // For mods that were marked resolved, log the version resolution and the mod that resolved the mismatch
+            mismatchEvent.getResolved().forEachOrdered((res) -> {
+                final var modid = res.modid();
+                final var diff = res.versionDifference();
+                if (res.wasSelfResolved()) {
+                    resolved.append(System.lineSeparator())
+                            .append(diff.isMissing()
+                                    ? "%s (version %s -> MISSING, self-resolved)".formatted(modid, diff.oldVersion())
+                                    : "%s (version %s -> %s, self-resolved)".formatted(modid, diff.oldVersion(), diff.newVersion()));
+                } else {
+                    final var resolver = res.resolver().getModId();
+                    resolved.append(System.lineSeparator())
+                            .append(diff.isMissing()
+                                    ? "%s (version %s -> MISSING, resolved by %s)".formatted(modid, diff.oldVersion(), resolver)
+                                    : "%s (version %s -> %s, resolved by %s)".formatted(modid, diff.oldVersion(), diff.newVersion(), resolver));
+                }
+            });
+
+            // For mods that did not specify handling, show a warning to users that errors may occur
+            mismatchEvent.getUnresolved().forEachOrdered((unres) -> {
+                final var modid = unres.modid();
+                final var diff = unres.versionDifference();
+                unresolved.append(System.lineSeparator())
+                        .append(diff.isMissing()
+                                ? "%s (version %s -> MISSING)".formatted(modid, diff.oldVersion())
+                                : "%s (version %s -> %s)".formatted(modid, diff.oldVersion(), diff.newVersion()));
+            });
+
+            if (mismatchEvent.anyResolved()) {
+                resolved.append(System.lineSeparator()).append("Things may not work well.");
+                dev.neobridge.NeoBridge.LOG.debug(resolved.toString());
+            }
+
+            if (mismatchEvent.anyUnresolved()) {
+                unresolved.append(System.lineSeparator()).append("Things may not work well.");
+                dev.neobridge.NeoBridge.LOG.warn(unresolved.toString());
+            }
+        }
+    }
+
+    public static void writeAdditionalLevelSaveData(net.minecraft.nbt.CompoundTag levelTag) {
+        if (modList == null) {
+            var mods = net.neoforged.fml.ModList.get().getMods();
+            var modListTag = new net.minecraft.nbt.ListTag();
+            mods.forEach(mi -> {
+                final net.minecraft.nbt.CompoundTag mod = new net.minecraft.nbt.CompoundTag();
+                mod.putString("ModId", mi.getModId());
+                mod.putString("ModVersion", net.neoforged.fml.i18n.MavenVersionTranslator.artifactVersionToString(mi.getVersion()));
+                modListTag.add(mod);
+            });
+            modList = modListTag;
+        }
+
+        net.minecraft.nbt.CompoundTag fmlData = new net.minecraft.nbt.CompoundTag();
+        fmlData.put("LoadingModList", modList);
+
+        levelTag.put("fml", fmlData);
+    }
+
+    public static net.minecraft.util.datafix.fixes.StructuresBecomeConfiguredFix.Conversion getStructureConversion(String originalBiome) {
+        return FORGE_CONVERSION_MAP.get().get(originalBiome);
+    }
+
+    public static boolean checkStructureNamespace(String biome) {
+                ResourceLocation biomeLocation = ResourceLocation.tryParse(biome);
+        return biomeLocation != null && !biomeLocation.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE);
+    }
+
+    public static boolean canUseEntitySelectors(net.minecraft.commands.SharedSuggestionProvider provider) {
+        return net.minecraft.commands.arguments.selector.EntitySelectorParser.allowSelectors(provider);
+    }
+
+    /** A parte do canUseEntitySelectors que o jogo nao tem; o allowSelectors e o checkPermissions chamam-na. */
+    public static boolean neobridge$selectorPermission(Object provider) {
+        return provider instanceof net.minecraft.commands.CommandSourceStack source && source.source instanceof net.minecraft.server.level.ServerPlayer player
+            && net.neoforged.neoforge.server.permission.PermissionAPI.getPermission(player, NeoForgeMod.USE_SELECTORS_PERMISSION);
+    }
 }

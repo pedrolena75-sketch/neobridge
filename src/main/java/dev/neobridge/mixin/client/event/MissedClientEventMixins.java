@@ -137,6 +137,29 @@ public final class MissedClientEventMixins {
       }
    }
 
+   @Mixin(LevelRenderer.class)
+   public abstract static class Visible {
+      @Shadow
+      private net.minecraft.client.renderer.culling.Frustum cullingFrustum;
+      @Shadow
+      private net.minecraft.client.renderer.culling.Frustum capturedFrustum;
+
+      /** So se desenha o que a caixa do renderer (getRenderBoundingBox) tem dentro do campo de visao. */
+      @WrapOperation(
+         method = "renderBlockEntities",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher;render(Lnet/minecraft/world/level/block/entity/BlockEntity;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V")
+      )
+      private void neobridge$visible(
+         net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher dispatcher, net.minecraft.world.level.block.entity.BlockEntity blockEntity, float partialTick,
+         com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, Operation<Void> original
+      ) {
+         var frustum = this.capturedFrustum != null ? this.capturedFrustum : this.cullingFrustum;
+         if (frustum == null || ClientHooks.isBlockEntityRendererVisible(dispatcher, blockEntity, frustum)) {
+            original.call(dispatcher, blockEntity, partialTick, pose, buffers);
+         }
+      }
+   }
+
    @Mixin(SkullBlockRenderer.class)
    public abstract static class Skulls {
       @Inject(method = "createModel", at = @At("RETURN"), cancellable = true)

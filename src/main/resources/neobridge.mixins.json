@@ -191,7 +191,6 @@
     "ServerThreadGroupMixin",
     "ShapedRecipeSizeMixin",
     "event.AnvilMenuMixin",
-    "event.BlockItemPlaceMixin",
     "event.BonemealMixin",
     "event.EntityEventsMixin",
     "event.EntityJoinMixin",
@@ -330,7 +329,16 @@
     "event.MissedEventMixins$Diode",
     "event.MissedEventMixins$Crafting",
     "event.MissedEventMixins$Scaling",
-    "event.MissedEventMixins$DeathMessage"
+    "event.MissedEventMixins$DeathMessage",
+    "event.BlockCaptureMixins$Levels",
+    "event.BlockCaptureMixins$Chunks",
+    "event.BlockCaptureMixins$NoDrops",
+    "event.BlockCaptureMixins$Use",
+    "ext.WorldFileMixins$Reader",
+    "ext.WorldFileMixins$Access",
+    "ext.WorldFileMixins$Structures",
+    "ext.WorldFileMixins$SelectorParser",
+    "ext.WorldFileMixins$Selector"
   ],
   "client": [
     "client.ViewHookMixins$Self",
@@ -506,7 +514,8 @@
     "client.event.MissedClientEventMixins$Pause",
     "client.event.MissedClientEventMixins$Nameplate",
     "client.event.MissedClientEventMixins$Outline",
-    "client.event.MissedClientEventMixins$Skulls"
+    "client.event.MissedClientEventMixins$Skulls",
+    "client.event.MissedClientEventMixins$Visible"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -62,6 +62,10 @@
 - Os mods podem juntar blocos a block entities do jogo (BlockEntityTypeAddBlocksEvent); as cabecas dos mods desenham-se.
 - Eventos que nunca disparavam: pistoes, avisos aos vizinhos, teleporte do enderman, do shulker e da perola, acabar de usar um item, item largado em cima de outro, chao das arvores grandes, fogo e pedra da lava, coracoes, distancia da camara, rato, pausa; e do Forge o LivingTickEvent e o LivingDamageEvent.
 - As funcoes de dificuldade e de mensagem de morte dos tipos de dano dos mods sao usadas.
+- Portas, camas e plantas altas avisam os mods com todos os blocos de uma vez (EntityMultiPlaceEvent); recusar repoe tudo, incluindo o item. Os blocos postos por qualquer item (isqueiro, machado) tambem avisam.
+- O mundo guarda a lista de mods e avisa (log e ModMismatchEvent) quando um mod mudou de versao ou falta.
+- Permissoes: um mod pode trazer o seu tratador (opcao permissionHandler) e ha o no neoforge.use_entity_selectors.
+- Estruturas de mods em mundos antigos (RegisterStructureConversionsEvent), fases de desenho dos mods (RegisterStageEvent) e block entities fora da vista deixam de ser desenhados.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

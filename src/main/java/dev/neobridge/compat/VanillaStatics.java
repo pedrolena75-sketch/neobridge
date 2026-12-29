@@ -114,19 +114,30 @@ public final class VanillaStatics {
       return AABB_INFINITE;
    }
 
-   // Campos do NeoForge em Level: o NeoBridge nao captura snapshots de blocos.
-   public static boolean levelBooleanField(Object level) {
-      return false;
+   // Campos do NeoForge em Level (ver BlockCapture)
+   public static boolean levelCapturing(Object level) {
+      return dev.neobridge.ext.BlockCapture.of(level).capturing;
    }
 
-   public static void setLevelBooleanField(Object level, boolean value) {
+   public static void setLevelCapturing(Object level, boolean value) {
+      dev.neobridge.ext.BlockCapture.of(level).capturing = value;
+   }
+
+   public static boolean levelRestoring(Object level) {
+      return dev.neobridge.ext.BlockCapture.of(level).restoring;
+   }
+
+   public static void setLevelRestoring(Object level, boolean value) {
+      dev.neobridge.ext.BlockCapture.of(level).restoring = value;
    }
 
    public static java.util.ArrayList<?> levelSnapshots(Object level) {
-      return new java.util.ArrayList<>();
+      return dev.neobridge.ext.BlockCapture.of(level).captured;
    }
 
+   @SuppressWarnings("unchecked")
    public static void setLevelSnapshots(Object level, java.util.ArrayList<?> value) {
+      dev.neobridge.ext.BlockCapture.of(level).captured = (java.util.ArrayList<net.neoforged.neoforge.common.util.BlockSnapshot>)value;
    }
 
    @SuppressWarnings({"unchecked", "rawtypes"})

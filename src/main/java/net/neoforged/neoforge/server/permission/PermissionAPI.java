@@ -7,34 +7,111 @@
 package net.neoforged.neoforge.server.permission;
 
 import java.util.Collection;
-import java.util.List;
+import java.util.Collections;
+import java.util.Map;
 import java.util.UUID;
+import net.minecraft.ResourceLocationException;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.NeoForgeConfig;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
+import net.neoforged.neoforge.server.permission.exceptions.UnregisteredPermissionException;
+import net.neoforged.neoforge.server.permission.handler.DefaultPermissionHandler;
+import net.neoforged.neoforge.server.permission.handler.IPermissionHandler;
+import net.neoforged.neoforge.server.permission.handler.IPermissionHandlerFactory;
 import net.neoforged.neoforge.server.permission.nodes.PermissionDynamicContext;
 import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.Nullable;
 
-/** Sem handler de permissoes externo: sempre usa o resolver padrao de cada no (como o handler default do NeoForge). */
 public final class PermissionAPI {
-   private static volatile List<PermissionNode<?>> nodes = List.of();
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static IPermissionHandler activeHandler = null;
 
-   private PermissionAPI() {
-   }
+    public static Collection<PermissionNode<?>> getRegisteredNodes() {
+        return activeHandler == null ? Collections.emptySet() : activeHandler.getRegisteredNodes();
+    }
 
-   public static Collection<PermissionNode<?>> getRegisteredNodes() {
-      return nodes;
-   }
+    private PermissionAPI() {}
 
-   public static <T> T getPermission(ServerPlayer player, PermissionNode<T> node, PermissionDynamicContext<?>... context) {
-      return node.getDefaultResolver().resolve(player, player.getUUID(), context);
-   }
+    /**
+     * @return the Identifier of the currently active permission handler
+     */
+    @Nullable
+    public static ResourceLocation getActivePermissionHandler() {
+        return activeHandler == null ? null : activeHandler.getIdentifier();
+    }
 
-   public static <T> T getOfflinePermission(UUID player, PermissionNode<T> node, PermissionDynamicContext<?>... context) {
-      return node.getDefaultResolver().resolve(null, player, context);
-   }
+    /**
+     * <p>Queries a player's permission for a given node and contexts</p>
+     * <p><strong>Warning:</strong> PermissionNodes <strong>must</strong> be registered using the
+     * {@link PermissionGatherEvent.Nodes} event before querying.</p>
+     *
+     * @param player  player for which you want to check permissions
+     * @param node    the PermissionNode for which you want to query
+     * @param context optional array of PermissionDynamicContext, single entries will be ignored if they weren't
+     *                registered to the node
+     * @param <T>     type of the queried PermissionNode
+     * @return a value of type {@code <T>}, that the combination of Player and PermissionNode map to, defaults to the
+     *         PermissionNodes default handler.
+     * @throws UnregisteredPermissionException when the PermissionNode wasn't registered properly
+     */
+    public static <T> T getPermission(ServerPlayer player, PermissionNode<T> node, PermissionDynamicContext<?>... context) {
+        if (!activeHandler.getRegisteredNodes().contains(node)) throw new UnregisteredPermissionException(node);
+        return activeHandler.getPermission(player, node, context);
+    }
 
-   public static void initializePermissionAPI() {
-      nodes = List.copyOf(NeoForge.EVENT_BUS.post(new PermissionGatherEvent.Nodes()).getNodes());
-   }
+    /**
+     * See {@link PermissionAPI#getPermission(ServerPlayer, PermissionNode, PermissionDynamicContext[])}
+     *
+     * @param player  offline player for which you want to check permissions
+     * @param node    the PermissionNode for which you want to query
+     * @param context optional array of PermissionDynamicContext, single entries will be ignored if they weren't
+     *                registered to the node
+     * @param <T>     type of the queried PermissionNode
+     * @return a value of type {@code <T>}, that the combination of Player and PermissionNode map to, defaults to the
+     *         PermissionNodes default handler.
+     * @throws UnregisteredPermissionException when the PermissionNode wasn't registered properly
+     */
+    public static <T> T getOfflinePermission(UUID player, PermissionNode<T> node, PermissionDynamicContext<?>... context) {
+        if (!activeHandler.getRegisteredNodes().contains(node)) throw new UnregisteredPermissionException(node);
+        return activeHandler.getOfflinePermission(player, node, context);
+    }
+
+    /**
+     * <p>Helper method for internal use only!</p>
+     * <p>Initializes the active permission handler based on the users config.</p>
+     */
+    public static void initializePermissionAPI() {
+        PermissionAPI.activeHandler = null;
+
+        PermissionGatherEvent.Handler handlerEvent = new PermissionGatherEvent.Handler();
+        NeoForge.EVENT_BUS.post(handlerEvent);
+        Map<ResourceLocation, IPermissionHandlerFactory> availableHandlers = handlerEvent.getAvailablePermissionHandlerFactories();
+
+        try {
+            ResourceLocation selectedPermissionHandler = ResourceLocation.parse(NeoForgeConfig.SERVER.permissionHandler.get());
+            if (!availableHandlers.containsKey(selectedPermissionHandler)) {
+                LOGGER.error("Unable to find configured permission handler {}, will use {}", selectedPermissionHandler, DefaultPermissionHandler.IDENTIFIER);
+                selectedPermissionHandler = DefaultPermissionHandler.IDENTIFIER;
+            }
+
+            IPermissionHandlerFactory factory = availableHandlers.get(selectedPermissionHandler);
+
+            PermissionGatherEvent.Nodes nodesEvent = new PermissionGatherEvent.Nodes();
+            nodesEvent.addNodes(net.neoforged.neoforge.common.NeoForgeMod.USE_SELECTORS_PERMISSION);
+            NeoForge.EVENT_BUS.post(nodesEvent);
+
+            PermissionAPI.activeHandler = factory.create(nodesEvent.getNodes());
+
+            if (!selectedPermissionHandler.equals(activeHandler.getIdentifier()))
+                LOGGER.warn("Identifier for permission handler {} does not match registered one {}", activeHandler.getIdentifier(), selectedPermissionHandler);
+
+            LOGGER.info("Successfully initialized permission handler {}", PermissionAPI.activeHandler.getIdentifier());
+        } catch (ResourceLocationException e) {
+            LOGGER.error("Error parsing config value 'permissionHandler'", e);
+        }
+    }
 }
