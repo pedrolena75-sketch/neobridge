@@ -9,9 +9,11 @@ import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -22,11 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * iam a null, e um mod que fizesse getRegistryAccess() ou getServerResources() levava NPE e deitava abaixo o reload de
  * datapacks (e com ele a abertura do mundo).
  *
- * <p>Os registos apanham-se a entrada, que e antes de qualquer listener correr. Os recursos so existem quando o reload
- * acaba, por isso penduram-se no futuro que o metodo devolve.
- *
- * <p>shortcut: no primeiro reload de todos, os recursos ainda chegam a null a quem pergunte a meio desse mesmo reload
- * (os registos nao). Para os ter logo era preciso disparar o evento de dentro do vanilla, como o NeoForge faz.
+ * <p>Os registos apanham-se a entrada e os recursos mal sao criados: os dois antes de qualquer listener correr.
  */
 @Mixin(ReloadableServerResources.class)
 public abstract class ReloadableServerResourcesMixin {
@@ -44,11 +42,12 @@ public abstract class ReloadableServerResourcesMixin {
       GameEventBridge.neobridge$reloadRegistries(registries == null ? null : registries.compositeAccess());
    }
 
-   @Inject(method = "loadResources", at = @At("RETURN"))
-   private static void neobridge$captureResources(CallbackInfoReturnable<CompletableFuture<ReloadableServerResources>> cir) {
-      CompletableFuture<ReloadableServerResources> future = cir.getReturnValue();
-      if (future != null) {
-         future.thenAccept(GameEventBridge::neobridge$reloadResources);
-      }
+   @Inject(method = "<init>", at = @At("RETURN"))
+   private void neobridge$captureResources(CallbackInfo ci) {
+      GameEventBridge.neobridge$reloadResources((ReloadableServerResources)(Object)this);
+   }
+
+   public ICondition.IContext getConditionContext() {
+      return GameEventBridge.conditionContext();
    }
 }

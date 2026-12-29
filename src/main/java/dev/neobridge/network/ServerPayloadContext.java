@@ -20,7 +20,7 @@ public final class ServerPayloadContext implements IPayloadContext {
 
    @Override
    public ICommonPacketListener listener() {
-      return null;
+      return (ICommonPacketListener)this.player.connection;
    }
 
    public ServerPlayer player() {

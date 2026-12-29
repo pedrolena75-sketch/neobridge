@@ -1,14 +1,20 @@
 package net.neoforged.neoforge.client;
 
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+
+/** As camadas que um "render_type" do JSON pode pedir: as do vanilla e as que os mods registarem. */
 public final class NamedRenderTypeManager {
-   private static com.google.common.collect.ImmutableMap<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.client.RenderTypeGroup> RENDER_TYPES;
+   public static final Map<ResourceLocation, RenderTypeGroup> NEOBRIDGE$NAMED = new HashMap<>();
+
    private NamedRenderTypeManager() {
    }
-   public static net.neoforged.neoforge.client.RenderTypeGroup get(net.minecraft.resources.ResourceLocation p0) {
-      return (net.neoforged.neoforge.client.RenderTypeGroup)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.RenderTypeGroup.class, null, NamedRenderTypeManager.class, "net/neoforged/neoforge/client/NamedRenderTypeManager", "get");
+
+   public static RenderTypeGroup get(ResourceLocation name) {
+      return RenderTypeGroup.named(name);
    }
+
    public static void init() {
-   }
-   private static void preRegisterVanillaRenderTypes(java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.client.RenderTypeGroup> p0) {
    }
 }

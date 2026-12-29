@@ -134,7 +134,17 @@ public interface IEntityExtension {
          return FluidType.of(Fluids.WATER);
       }
 
-      return this.self().isEyeInFluid(FluidTags.LAVA) ? FluidType.of(Fluids.LAVA) : FluidType.of(Fluids.EMPTY);
+      if (this.self().isEyeInFluid(FluidTags.LAVA)) {
+         return FluidType.of(Fluids.LAVA);
+      }
+
+      // o vanilla so guarda os fluidos com tag; os dos mods quase nunca a tem
+      double eye = this.self().getEyeY();
+      net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(this.self().getX(), eye, this.self().getZ());
+      net.minecraft.world.level.material.FluidState state = this.self().level().getFluidState(pos);
+      return !state.isEmpty() && eye < pos.getY() + state.getHeight(this.self().level(), pos)
+         ? ((IFluidExtension)state.getType()).getFluidType()
+         : FluidType.of(Fluids.EMPTY);
    }
 
    default boolean isEyeInFluidType(FluidType type) {

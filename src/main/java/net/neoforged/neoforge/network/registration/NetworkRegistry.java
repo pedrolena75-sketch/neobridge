@@ -41,10 +41,10 @@ public class NetworkRegistry {
    public static void initializeOtherConnection(net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener p0) {
    }
    public static boolean hasChannel(net.neoforged.neoforge.common.extensions.ICommonPacketListener p0, net.minecraft.resources.ResourceLocation p1) {
-      return false;
+      return dev.neobridge.network.NetworkBridge.hasChannel(p0, p1);
    }
    public static boolean hasChannel(net.minecraft.network.Connection p0, net.minecraft.network.ConnectionProtocol p1, net.minecraft.resources.ResourceLocation p2) {
-      return false;
+      return dev.neobridge.network.NetworkBridge.hasChannel(p0.getPacketListener(), p2);
    }
    public static <T extends net.minecraft.network.PacketListener> java.util.List<net.minecraft.network.protocol.Packet<?>> filterGameBundlePackets(io.netty.channel.ChannelHandlerContext p0, java.lang.Iterable<net.minecraft.network.protocol.Packet<? super T>> p1) {
       return (java.util.List<net.minecraft.network.protocol.Packet<?>>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "filterGameBundlePackets");
@@ -71,7 +71,7 @@ public class NetworkRegistry {
    public static void onConfigurationFinished(net.neoforged.neoforge.common.extensions.ICommonPacketListener p0) {
    }
    public static net.neoforged.neoforge.network.connection.ConnectionType getConnectionType(net.minecraft.network.Connection p0) {
-      return (net.neoforged.neoforge.network.connection.ConnectionType)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.network.connection.ConnectionType.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "getConnectionType");
+      return p0.getPacketListener() instanceof net.neoforged.neoforge.common.extensions.ICommonPacketListener listener ? listener.getConnectionType() : net.neoforged.neoforge.network.connection.ConnectionType.OTHER;
    }
    public static <T> java.util.concurrent.CompletableFuture<T> guard(java.util.concurrent.CompletableFuture<T> p0, net.minecraft.resources.ResourceLocation p1) {
       return (java.util.concurrent.CompletableFuture<T>)dev.neobridge.runtime.LateLink.stub(java.util.concurrent.CompletableFuture.class, null, NetworkRegistry.class, "net/neoforged/neoforge/network/registration/NetworkRegistry", "guard");

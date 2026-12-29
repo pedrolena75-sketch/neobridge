@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.neoforged.neoforge.common.WorldWorkerManager;
-import net.neoforged.neoforge.common.extensions.IBlockEntityExtension;
+import net.neoforged.neoforge.common.extensions.ILevelExtension;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
@@ -52,7 +52,6 @@ import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents.AllowChatMessage;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Disconnect;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -61,6 +60,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.conditions.ConditionContext;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -90,6 +91,16 @@ public final class GameEventBridge {
    private GameEventBridge() {
    }
 
+   public static net.minecraft.core.RegistryAccess reloadRegistries() {
+      return reloadRegistries;
+   }
+
+   /** As tags do datapack que se esta a carregar (ou do ultimo carregado), para as condicoes dos mods. */
+   public static ICondition.IContext conditionContext() {
+      net.minecraft.server.ReloadableServerResources resources = reloadResources;
+      return resources == null ? ICondition.IContext.EMPTY : new ConditionContext(resources.tagManager);
+   }
+
    public static void neobridge$reloadRegistries(net.minecraft.core.RegistryAccess registries) {
       reloadRegistries = registries;
    }
@@ -104,12 +115,14 @@ public final class GameEventBridge {
       ServerLifecycleEvents.SERVER_STARTING.register((ServerStarting)server -> {
          ServerLifecycleHooks.neobridge$setServer(server);
          dev.neobridge.NeoModManager.loadServerConfigs(server);
-         bus.post(new net.neoforged.neoforge.event.server.ServerAboutToStartEvent(server));
          PermissionAPI.initializePermissionAPI();
          TradesBridge.apply(server);
-         bus.post(new ServerStartingEvent(server));
       });
-      ServerLifecycleEvents.SERVER_STARTED.register((ServerStarted)server -> bus.post(new ServerStartedEvent(server)));
+      ServerLifecycleEvents.SERVER_STARTED.register((ServerStarted)server -> {
+         // o SERVER_STARTING do Fabric corre antes de haver mundos; no NeoForge o ServerStartingEvent ja os tem
+         bus.post(new ServerStartingEvent(server));
+         bus.post(new ServerStartedEvent(server));
+      });
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)server -> bus.post(new ServerStoppingEvent(server)));
       ServerLifecycleEvents.SERVER_STOPPED.register((ServerStopped)server -> {
          bus.post(new ServerStoppedEvent(server));
@@ -126,11 +139,13 @@ public final class GameEventBridge {
          FakePlayerFactory.unloadLevel(level);
       });
       ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
+         ((ILevelExtension)level).invalidateCapabilities(chunk.getPos());
          if (ticks.hasListeners(ChunkEvent.Load.class)) {
             bus.post(new ChunkEvent.Load(chunk, false));
          }
       });
       ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+         ((ILevelExtension)level).invalidateCapabilities(chunk.getPos());
          if (ticks.hasListeners(ChunkEvent.Unload.class)) {
             bus.post(new ChunkEvent.Unload(chunk));
          }
@@ -210,7 +225,6 @@ public final class GameEventBridge {
             bus.post(new LevelTickEvent.Post(ALWAYS, level));
          }
       });
-      ServerPlayConnectionEvents.JOIN.register((Join)(handler, sender, server) -> bus.post(new PlayerEvent.PlayerLoggedInEvent(handler.player)));
       ServerPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, server) -> bus.post(new PlayerEvent.PlayerLoggedOutEvent(handler.player)));
       PlayerBlockBreakEvents.BEFORE
          .register((Before)(level, player, pos, state, blockEntity) -> !bus.post(new BlockEvent.BreakEvent(level, pos, state, player)).isCanceled());
@@ -219,6 +233,7 @@ public final class GameEventBridge {
       UseBlockCallback.EVENT.register((UseBlockCallback)(player, level, hand, hit) -> {
          PlayerInteractEvent.RightClickBlock event = bus.post(new PlayerInteractEvent.RightClickBlock(player, hand, hit.getBlockPos(), hit));
          boolean blocked = event.isCanceled() || event.getUseBlock().isFalse() && event.getUseItem().isFalse();
+         BlockClicks.answered(event);
          return !blocked ? InteractionResult.PASS : cancelResult(event.getCancellationResult());
       });
       UseItemCallback.EVENT.register((UseItemCallback)(player, level, hand) -> {

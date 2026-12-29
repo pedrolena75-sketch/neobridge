@@ -17,7 +17,7 @@ public interface IPayloadContext {
    ICommonPacketListener listener();
 
    default Connection connection() {
-      throw new UnsupportedOperationException("IPayloadContext.connection() nao e suportado pelo NeoBridge");
+      return this.listener().getConnection();
    }
 
    Player player();
@@ -36,18 +36,23 @@ public interface IPayloadContext {
       return ConnectionProtocol.PLAY;
    }
 
+   @SuppressWarnings({"unchecked", "rawtypes"})
    default void handle(Packet<?> packet) {
-      throw new UnsupportedOperationException("IPayloadContext.handle(Packet) nao e suportado pelo NeoBridge");
+      ((Packet)packet).handle(this.listener());
    }
 
    default void handle(CustomPacketPayload payload) {
-      throw new UnsupportedOperationException("IPayloadContext.handle(CustomPacketPayload) nao e suportado pelo NeoBridge");
+      this.handle(
+         this.flow() == PacketFlow.CLIENTBOUND
+            ? new net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket(payload)
+            : new net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket(payload)
+      );
    }
 
    default void finishCurrentTask(Type type) {
    }
 
    default ChannelHandlerContext channelHandlerContext() {
-      throw new UnsupportedOperationException("IPayloadContext.channelHandlerContext() nao e suportado pelo NeoBridge");
+      return ((dev.neobridge.ext.ConnectionAccess)this.connection()).channel().pipeline().lastContext();
    }
 }

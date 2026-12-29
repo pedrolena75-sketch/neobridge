@@ -47,6 +47,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       }
 
       hooksDone = true;
+      Visuals.register();
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Block(), "registrar cores de blocos");
       NeoModManager.postToAll(c -> new RegisterColorHandlersEvent.Item(), "registrar cores de itens");
       registerSpawnEggColors();
@@ -86,6 +87,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
    }
 
    public void onInitializeClient() {
+      net.neoforged.neoforge.common.util.LogicalSidedProvider.setClient(Minecraft::getInstance);
       ClientPlayNetworking.registerGlobalReceiver(
          net.neoforged.neoforge.network.payload.AdvancedAddEntityPayload.TYPE, (payload, context) -> receiveSpawnData(payload, context.client())
       );
@@ -101,6 +103,11 @@ public final class NeoBridgeClient implements ClientModInitializer {
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class);
          BridgeEventBus.TOLERANT.add(net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted.class);
          NetworkBridge.attachClient(NeoBridgeClient::registerClientHandler, ClientPlayNetworking::send);
+         NetworkBridge.attachClientChannels(
+            (listener, id) -> listener instanceof net.minecraft.client.multiplayer.ClientPacketListener
+               ? ClientPlayNetworking.canSend(id)
+               : net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking.canSend(id)
+         );
          // so o cliente sabe os registos quando nao ha servidor nesta maquina (ver NetworkBridge.registries)
          NetworkBridge.attachClientRegistries(() -> {
             net.minecraft.client.multiplayer.ClientPacketListener handler = Minecraft.getInstance().getConnection();
@@ -179,18 +186,62 @@ public final class NeoBridgeClient implements ClientModInitializer {
             dev.neobridge.NeoBridge.LOG.warn("initializeClient de {} falhou", item, e);
          }
       }
+
+      // o mesmo para blocos, efeitos e fluidos (o mel e o chocolate do Create so dizem a sua textura assim)
+      for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+         if (!event.isBlockRegistered(block)) {
+            askExtensions(block, ((net.neoforged.neoforge.common.extensions.IBlockExtension)block)::initializeClient, ext -> {
+               if (ext instanceof net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions extensions) {
+                  event.registerBlock(extensions, block);
+               }
+            });
+         }
+      }
+
+      for (net.minecraft.world.effect.MobEffect effect : net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT) {
+         if (!event.isMobEffectRegistered(effect)) {
+            askExtensions(effect, ((net.neoforged.neoforge.common.extensions.IMobEffectExtension)effect)::initializeClient, ext -> {
+               if (ext instanceof net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions extensions) {
+                  event.registerMobEffect(extensions, effect);
+               }
+            });
+         }
+      }
+
+      java.util.Set<net.neoforged.neoforge.fluids.FluidType> types = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+      for (net.minecraft.world.level.material.Fluid fluid : net.minecraft.core.registries.BuiltInRegistries.FLUID) {
+         types.add(((net.neoforged.neoforge.common.extensions.IFluidExtension)fluid).getFluidType());
+      }
+
+      for (net.neoforged.neoforge.fluids.FluidType type : types) {
+         if (!event.isFluidTypeRegistered(type)) {
+            askExtensions(type, (java.util.function.Consumer)(java.util.function.Consumer<java.util.function.Consumer>)type::initializeClient, ext -> {
+               if (ext instanceof net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions extensions) {
+                  event.registerFluidType(extensions, type);
+               }
+            });
+         }
+      }
+   }
+
+   private static void askExtensions(Object who, java.util.function.Consumer<java.util.function.Consumer<Object>> ask, java.util.function.Consumer<Object> use) {
+      try {
+         ask.accept(use);
+      } catch (RuntimeException e) {
+         dev.neobridge.NeoBridge.LOG.warn("initializeClient de {} falhou", who, e);
+      }
    }
 
    /** O mesmo, para os pacotes da fase de configuracao (antes de o mundo aparecer). */
    @SuppressWarnings("unchecked")
    private static <T extends CustomPacketPayload> void registerConfigHandler(dev.neobridge.network.ConfigurationBridge.ClientHandler<T> h) {
       net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking.registerGlobalReceiver(
-         h.type(), (payload, context) -> h.handler().handle((T)payload, ClientPayloadContext.INSTANCE)
+         h.type(), (payload, context) -> h.handler().handle((T)payload, new ClientPayloadContext(context.networkHandler()))
       );
    }
 
    private static <T extends CustomPacketPayload> void registerClientHandler(NetworkBridge.ClientHandler<T> h) {
-      ClientPlayNetworking.registerGlobalReceiver(h.type(), (payload, context) -> h.handler().handle((T)payload, ClientPayloadContext.INSTANCE));
+      ClientPlayNetworking.registerGlobalReceiver(h.type(), (payload, context) -> h.handler().handle((T)payload, new ClientPayloadContext(context.player().connection)));
    }
 
    /**

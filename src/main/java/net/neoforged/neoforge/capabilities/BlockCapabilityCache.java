@@ -3,13 +3,16 @@ package net.neoforged.neoforge.capabilities;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.common.extensions.ILevelExtension;
 
-// Sem cache real: o NeoBridge nao rastreia invalidacoes, entao cada consulta resolve a capability de novo.
+// Sem cache real: cada consulta resolve a capability de novo. Os avisos de mudanca chegam a quem os pediu.
 public final class BlockCapabilityCache<T, C> {
    private final BlockCapability<T, C> capability;
    private final ServerLevel level;
    private final BlockPos pos;
    private final C context;
+   // o mundo so guarda uma referencia fraca: e isto que o mantem vivo enquanto o cache viver
+   private ICapabilityInvalidationListener listener;
 
    private BlockCapabilityCache(BlockCapability<T, C> capability, ServerLevel level, BlockPos pos, C context) {
       this.capability = capability;
@@ -25,7 +28,17 @@ public final class BlockCapabilityCache<T, C> {
    public static <T, C> BlockCapabilityCache<T, C> create(
       BlockCapability<T, C> capability, ServerLevel level, BlockPos pos, C context, BooleanSupplier isValid, Runnable invalidationListener
    ) {
-      return new BlockCapabilityCache<>(capability, level, pos, context);
+      BlockCapabilityCache<T, C> cache = new BlockCapabilityCache<>(capability, level, pos, context);
+      cache.listener = () -> {
+         if (!isValid.getAsBoolean()) {
+            return false;
+         }
+
+         invalidationListener.run();
+         return true;
+      };
+      ((ILevelExtension)level).registerCapabilityListener(cache.pos, cache.listener);
+      return cache;
    }
 
    public ServerLevel level() {

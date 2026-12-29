@@ -129,6 +129,21 @@ public final class ModelExt {
          return h != null && this.active.get() != receiver ? h : null;
       }
 
+      /**
+       * O modelo a quem entregar a chamada: o Continuity e outros mods Fabric embrulham os modelos, e o metodo que o mod
+       * escreveu esta no de dentro. Sem isto perdiam-se os dados do modelo (o Robit do Mekanism ficava sem pele).
+       */
+      BakedModel target(Object receiver) {
+         BakedModel model = (BakedModel)receiver;
+         while (this.byClass.get(model.getClass()) == null
+            && model instanceof net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel wrapper
+            && wrapper.getWrappedModel() != null) {
+            model = wrapper.getWrappedModel();
+         }
+
+         return this.byClass.get(model.getClass()) != null ? model : (BakedModel)receiver;
+      }
+
       Object call(MethodHandle h, Object receiver, Object... args) {
          Object previous = this.active.get();
          this.active.set(receiver);
@@ -155,13 +170,13 @@ public final class ModelExt {
 
    @SuppressWarnings("unchecked")
    public static List<BakedQuad> getQuads(Object receiver, BlockState state, Direction side, RandomSource rand, ModelData data, RenderType renderType) {
-      BakedModel model = (BakedModel)receiver;
+      BakedModel model = GET_QUADS.target(receiver);
       MethodHandle h = GET_QUADS.of(model);
       return h != null ? (List<BakedQuad>)GET_QUADS.call(h, model, state, side, rand, data, renderType) : model.getQuads(state, side, rand);
    }
 
    public static ModelData getModelData(Object receiver, BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-      BakedModel model = (BakedModel)receiver;
+      BakedModel model = GET_MODEL_DATA.target(receiver);
       MethodHandle h = GET_MODEL_DATA.of(model);
       return h != null ? (ModelData)GET_MODEL_DATA.call(h, model, level, pos, state, data) : data;
    }
@@ -179,11 +194,18 @@ public final class ModelExt {
       }
 
       MethodHandle h = GET_RENDER_TYPES.of(model);
-      return h != null ? (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, ModelData.EMPTY) : null;
+      if (h != null) {
+         return (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, ModelData.EMPTY);
+      }
+
+      // o Continuity (e outros mods Fabric) embrulha os modelos: a camada e a que o modelo de dentro pede
+      return model instanceof net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel wrapper && wrapper.getWrappedModel() != null
+         ? declaredRenderTypes(wrapper.getWrappedModel(), state, rand)
+         : null;
    }
 
    public static ChunkRenderTypeSet getRenderTypes(Object receiver, BlockState state, RandomSource rand, ModelData data) {
-      BakedModel model = (BakedModel)receiver;
+      BakedModel model = GET_RENDER_TYPES.target(receiver);
       MethodHandle h = GET_RENDER_TYPES.of(model);
       if (h != null) {
          return (ChunkRenderTypeSet)GET_RENDER_TYPES.call(h, model, state, rand, data);
@@ -195,18 +217,18 @@ public final class ModelExt {
 
    @SuppressWarnings("unchecked")
    public static List<RenderType> getRenderTypes(Object receiver, ItemStack stack, boolean fabulous) {
-      BakedModel model = (BakedModel)receiver;
+      BakedModel model = GET_ITEM_RENDER_TYPES.target(receiver);
       MethodHandle h = GET_ITEM_RENDER_TYPES.of(model);
       return h != null ? (List<RenderType>)GET_ITEM_RENDER_TYPES.call(h, model, stack, fabulous) : List.of(ItemBlockRenderTypes.getRenderType(stack, fabulous));
    }
 
    public static boolean hasRenderPasses(BakedModel model) {
-      return GET_RENDER_PASSES.of(model) != null || GET_ITEM_RENDER_TYPES.of(model) != null;
+      return GET_RENDER_PASSES.of(GET_RENDER_PASSES.target(model)) != null || GET_ITEM_RENDER_TYPES.of(GET_ITEM_RENDER_TYPES.target(model)) != null;
    }
 
    @SuppressWarnings("unchecked")
    public static List<BakedModel> getRenderPasses(Object receiver, ItemStack stack, boolean fabulous) {
-      BakedModel model = (BakedModel)receiver;
+      BakedModel model = GET_RENDER_PASSES.target(receiver);
       MethodHandle h = GET_RENDER_PASSES.of(model);
       return h != null ? (List<BakedModel>)GET_RENDER_PASSES.call(h, model, stack, fabulous) : List.of(model);
    }
@@ -284,13 +306,13 @@ public final class ModelExt {
    };
 
    public static TextureAtlasSprite getParticleIcon(Object receiver, ModelData data) {
-      BakedModel model = (BakedModel)receiver;
+      BakedModel model = GET_PARTICLE_ICON.target(receiver);
       MethodHandle h = GET_PARTICLE_ICON.of(model);
       return h != null ? (TextureAtlasSprite)GET_PARTICLE_ICON.call(h, model, data) : model.getParticleIcon();
    }
 
    public static TriState useAmbientOcclusion(Object receiver, BlockState state, ModelData data, RenderType renderType) {
-      BakedModel model = (BakedModel)receiver;
+      BakedModel model = USE_AMBIENT_OCCLUSION.target(receiver);
       MethodHandle h = USE_AMBIENT_OCCLUSION.of(model);
       return h != null ? (TriState)USE_AMBIENT_OCCLUSION.call(h, model, state, data, renderType) : (model.useAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE);
    }
@@ -408,7 +430,10 @@ public final class ModelExt {
    public static void putBulkData(
       Object receiver, PoseStack.Pose pose, BakedQuad quad, float red, float green, float blue, float alpha, int light, int overlay, boolean readExistingColor
    ) {
-      ((VertexConsumer)receiver).putBulkData(pose, quad, red, green, blue, alpha, light, overlay);
+      VertexConsumer consumer = (VertexConsumer)receiver;
+      if (!readExistingColor || !dev.neobridge.client.FaceData.put(consumer, pose, quad, red, green, blue, alpha, light, overlay)) {
+         consumer.putBulkData(pose, quad, red, green, blue, alpha, light, overlay);
+      }
    }
 
    public static boolean hasAmbientOcclusion(BakedQuad quad) {

@@ -36,19 +36,29 @@ public final class CompositeReloadListener implements IdentifiableResourceReload
          final CompletableFuture<Void> allPrepared = new CompletableFuture<>();
          final AtomicInteger remaining = new AtomicInteger(current.size());
          final CompletableFuture<Unit> outer = allPrepared.thenCompose(v -> barrier.wait(Unit.INSTANCE));
-         PreparationBarrier inner = new PreparationBarrier() {
-            public <T> CompletableFuture<T> wait(T value) {
-               if (remaining.decrementAndGet() == 0) {
-                  allPrepared.complete(null);
-               }
+         // como no jogo: cada um so aplica depois de o anterior acabar, que ha mods que contam com os dados do anterior
+         CompletableFuture<?> last = CompletableFuture.completedFuture(null);
 
-               return outer.thenApply(u -> value);
-            }
-         };
-         CompletableFuture<?>[] all = current.stream()
-            .map(l -> l.reload(inner, manager, prepProfiler, reloadProfiler, background, game))
-            .toArray(CompletableFuture[]::new);
-         return CompletableFuture.allOf(all);
+         for (PreparableReloadListener listener : current) {
+            CompletableFuture<?> previous = last;
+            last = listener.reload(new PreparationBarrier() {
+               public <T> CompletableFuture<T> wait(T value) {
+                  if (remaining.decrementAndGet() == 0) {
+                     allPrepared.complete(null);
+                  }
+
+                  return outer.thenCombine(previous, (u, o) -> value);
+               }
+            }, manager, prepProfiler, reloadProfiler, background, game);
+            // um que falhe a preparar nunca chega a barreira: sem isto os outros ficavam a espera dele para sempre
+            last.whenComplete((r, error) -> {
+               if (error != null) {
+                  allPrepared.completeExceptionally(error);
+               }
+            });
+         }
+
+         return last.thenRun(() -> {});
       }
    }
 

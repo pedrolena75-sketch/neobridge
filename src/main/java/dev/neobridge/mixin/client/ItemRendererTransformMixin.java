@@ -30,6 +30,7 @@ abstract class ItemRendererTransformMixin {
    private ItemTransforms neobridge$applyTransform(
       BakedModel model,
       Operation<ItemTransforms> original,
+      @Local(argsOnly = true) net.minecraft.world.item.ItemStack stack,
       @Local(argsOnly = true) ItemDisplayContext context,
       @Local(argsOnly = true) boolean leftHand,
       @Local(argsOnly = true) PoseStack poseStack,
@@ -43,6 +44,15 @@ abstract class ItemRendererTransformMixin {
       }
 
       transformed.set(false);
+      // um mod Fabric embrulhou o modelo (o Kibe todas as botas, o Continuity quase tudo) e a Fabric API desenha-o por outro
+      // caminho: o desenho proprio do item (Free Runners do Mekanism) e as passagens do modelo nunca eram chamados
+      if (!model.isVanillaAdapter()
+         && (ModelExt.hasRenderPasses(model)
+            || model.isCustomRenderer()
+               && net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent.NEOBRIDGE$CUSTOM.contains(stack.getItem()))) {
+         modelRef.set(net.fabricmc.fabric.api.renderer.v1.model.WrapperBakedModel.unwrap(model));
+      }
+
       return original.call(model);
    }
 

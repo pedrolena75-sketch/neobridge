@@ -20,6 +20,14 @@ public final class ClientHooks {
    private ClientHooks() {
    }
 
+   public static void pushGuiLayer(net.minecraft.client.Minecraft minecraft, net.minecraft.client.gui.screens.Screen screen) {
+      dev.neobridge.client.GuiLayers.push(minecraft, screen);
+   }
+
+   public static void popGuiLayer(net.minecraft.client.Minecraft minecraft) {
+      dev.neobridge.client.GuiLayers.pop(minecraft);
+   }
+
    public static net.minecraft.client.resources.sounds.SoundInstance playSound(
       net.minecraft.client.sounds.SoundEngine engine, net.minecraft.client.resources.sounds.SoundInstance sound
    ) {

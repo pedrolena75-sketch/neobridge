@@ -2,9 +2,12 @@ package dev.neobridge.client;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.client.multiplayer.ClientConfigurationPacketListenerImpl;
+import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -13,14 +16,15 @@ import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 final class ClientPayloadContext implements IPayloadContext {
-   static final ClientPayloadContext INSTANCE = new ClientPayloadContext();
+   private final ClientCommonPacketListenerImpl listener;
 
-   private ClientPayloadContext() {
+   ClientPayloadContext(ClientCommonPacketListenerImpl listener) {
+      this.listener = listener;
    }
 
    @Override
    public ICommonPacketListener listener() {
-      return null;
+      return (ICommonPacketListener)this.listener;
    }
 
    @Override
@@ -30,15 +34,16 @@ final class ClientPayloadContext implements IPayloadContext {
 
    @Override
    public void reply(CustomPacketPayload payload) {
-      ClientPlayNetworking.send(payload);
+      if (this.listener instanceof ClientConfigurationPacketListenerImpl) {
+         ClientConfigurationNetworking.send(payload);
+      } else {
+         ClientPlayNetworking.send(payload);
+      }
    }
 
    @Override
    public void disconnect(Component reason) {
-      ClientPacketListener connection = Minecraft.getInstance().getConnection();
-      if (connection != null) {
-         connection.getConnection().disconnect(reason);
-      }
+      this.connection().disconnect(reason);
    }
 
    @Override
@@ -69,5 +74,10 @@ final class ClientPayloadContext implements IPayloadContext {
    @Override
    public PacketFlow flow() {
       return PacketFlow.CLIENTBOUND;
+   }
+
+   @Override
+   public ConnectionProtocol protocol() {
+      return this.listener.protocol();
    }
 }

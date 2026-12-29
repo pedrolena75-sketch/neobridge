@@ -63,6 +63,7 @@ public class PayloadRegistrar {
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       NetworkBridge.registerToClient(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, handler);
       return this;
    }
 
@@ -70,6 +71,7 @@ public class PayloadRegistrar {
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       NetworkBridge.registerToServer(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, handler);
       return this;
    }
 
@@ -77,7 +79,9 @@ public class PayloadRegistrar {
       Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, IPayloadHandler<T> handler
    ) {
       NetworkBridge.registerToClient(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToClient(type, codec, handler);
       NetworkBridge.registerToServer(type, codec, handler);
+      dev.neobridge.network.ConfigurationBridge.registerToServer(type, codec, handler);
       return this;
    }
 

@@ -445,6 +445,12 @@ public final class LateLink {
    }
 
    private static Object minecraftDefault(Class<?> t) {
+      // so olhar para o nome: comparar com ItemStack.class carregava o jogo quando quem pede e um plugin de mixin de um mod, e as
+      // classes carregadas antes de os mixins estarem prontos ficam sem eles
+      if (!t.getName().startsWith("net.minecraft.") && !t.getSimpleName().equals("FluidStack") && !t.getSimpleName().equals("TriState")) {
+         return null;
+      }
+
       try {
          if (t == net.minecraft.world.item.ItemStack.class) {
             return net.minecraft.world.item.ItemStack.EMPTY;

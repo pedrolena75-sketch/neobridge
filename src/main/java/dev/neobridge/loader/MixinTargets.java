@@ -17,6 +17,8 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.Remapper;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -102,7 +104,10 @@ final class MixinTargets {
       }
 
       boolean changed = renamedTarget[0];
+      changed |= fixSuperclass(node, targets);
       changed |= fixOuterShadow(node, targets);
+      Map<String, String> ownMethods = new HashMap<>();
+      changed |= ownMissingShadows(node, targets, ownMethods);
       List<MethodNode> bridges = new ArrayList<>();
       for (MethodNode handler : node.methods) {
          for (List<AnnotationNode> list : java.util.Arrays.asList(handler.visibleAnnotations, handler.invisibleAnnotations)) {
@@ -136,8 +141,118 @@ final class MixinTargets {
       node.methods.addAll(bridges);
       // mudam anotacoes e entram codigos sem saltos: as frames que ja existiam ficam como estavam
       ClassWriter writer = new ClassWriter(0);
-      node.accept(writer);
+      String self = node.name;
+      node.accept(new ClassRemapper(writer, new Remapper() {
+         @Override
+         public String mapMethodName(String owner, String name, String descriptor) {
+            return owner.equals(self) ? ownMethods.getOrDefault(name + descriptor, name) : name;
+         }
+      }));
       return writer.toByteArray();
+   }
+
+   /**
+    * No NeoForge ha classes do jogo com outra mae (o MappedRegistry estende o BaseMappedRegistry) e o mixin estende-a para
+    * lhe ver os membros. Aqui essa mae nao esta na hierarquia e o Mixin recusava-o: passa a ter a mae que o alvo tem.
+    */
+   private static boolean fixSuperclass(ClassNode mixin, List<String> targets) {
+      ClassNode target = mixin.superName != null && mixin.superName.startsWith(Relocation.NEOFORGE) ? vanilla(targets.get(0)) : null;
+      if (target == null) {
+         return false;
+      }
+
+      for (MethodNode m : mixin.methods) {
+         for (org.objectweb.asm.tree.AbstractInsnNode insn : m.instructions) {
+            if (insn.getOpcode() == Opcodes.INVOKESPECIAL && insn instanceof org.objectweb.asm.tree.MethodInsnNode call && call.owner.equals(mixin.superName)) {
+               call.owner = target.superName;
+            }
+         }
+      }
+
+      mixin.superName = target.superName;
+      mixin.signature = null;
+      return true;
+   }
+
+   /**
+    * Um {@code @Shadow} de um campo ou metodo que so existe no Minecraft do NeoForge para o jogo inteiro. O campo passa a ser
+    * do proprio mixin (comeca a zero, e so os mixins o veem); o metodo chama o verdadeiro em tempo real, se alguem o tiver.
+    *
+    * @param ownMethods recebe nome+descritor -> nome novo, para o metodo nao tapar o que a classe herde com o mesmo nome
+    */
+   private static boolean ownMissingShadows(ClassNode mixin, List<String> targets, Map<String, String> ownMethods) {
+      if (targets.size() != 1 || !isVanilla(targets.get(0)) || (mixin.access & Opcodes.ACC_INTERFACE) != 0) {
+         return false;
+      }
+
+      String owner = targets.get(0);
+      Set<String> members = ApiIndex.members(owner);
+      if (members == null) {
+         return false;
+      }
+
+      boolean redirected = false;
+      List<String> missing = new ArrayList<>();
+      for (FieldNode f : List.copyOf(mixin.fields)) {
+         AnnotationNode shadow = annotation(SHADOW, f.visibleAnnotations, f.invisibleAnnotations);
+         if (shadow != null && !f.name.startsWith("this$") && !shadowExists(shadow, f.name, ":" + f.desc, members)) {
+            if (JarPatcher.FIELD_REDIRECTS.containsKey(new JarPatcher.Target(owner, f.name, f.desc))) {
+               // o NeoBridge tem o valor verdadeiro: o acesso passa a ser ao campo da classe alvo, que o JarPatcher ja sabe traduzir
+               mixin.fields.remove(f);
+               for (MethodNode m : mixin.methods) {
+                  for (AbstractInsnNode insn : m.instructions) {
+                     if (insn instanceof FieldInsnNode access && access.owner.equals(mixin.name) && access.name.equals(f.name)) {
+                        access.owner = owner;
+                     }
+                  }
+               }
+
+               redirected = true;
+               continue;
+            }
+
+            dropShadow(f.visibleAnnotations, f.invisibleAnnotations);
+            missing.add(f.name);
+         }
+      }
+
+      for (MethodNode m : mixin.methods) {
+         AnnotationNode shadow = annotation(SHADOW, m.visibleAnnotations, m.invisibleAnnotations);
+         if (shadow != null && !shadowExists(shadow, m.name, m.desc, members)) {
+            dropShadow(m.visibleAnnotations, m.invisibleAnnotations);
+            boolean isStatic = (m.access & Opcodes.ACC_STATIC) != 0;
+            String name = m.name.substring(shadowPrefix(shadow, m.name).length());
+            lateLinkBody(m, owner, name, isStatic ? 0 : 1, isStatic);
+            ownMethods.put(m.name + m.desc, "neobridge$" + name);
+            missing.add(name + "()");
+         }
+      }
+
+      for (String name : missing) {
+         RELAXED.get().add(mixin.name.replace('/', '.') + ": " + owner.replace('/', '.') + "." + name
+            + " nao existe no Minecraft sem NeoForge; o mixin fica com um seu em vez de parar o jogo");
+      }
+
+      return redirected || !missing.isEmpty();
+   }
+
+   private static String shadowPrefix(AnnotationNode shadow, String name) {
+      String prefix = value(shadow, "prefix") instanceof String s ? s : "shadow$";
+      return name.startsWith(prefix) ? prefix : "";
+   }
+
+   private static boolean shadowExists(AnnotationNode shadow, String name, String desc, Set<String> members) {
+      return members.contains(name.substring(shadowPrefix(shadow, name).length()) + desc)
+         // o this$0 nao vem na lista de membros: quem o encontra e o fixOuterShadow
+         || value(shadow, "aliases") instanceof List<?> aliases && aliases.stream().anyMatch(a -> "this$0".equals(a) || members.contains(a + desc));
+   }
+
+   private static void dropShadow(List<AnnotationNode> visible, List<AnnotationNode> invisible) {
+      for (List<AnnotationNode> list : java.util.Arrays.asList(visible, invisible)) {
+         if (list != null) {
+            list.removeIf(a -> a.desc.equals(SHADOW) || a.desc.equals("Lorg/spongepowered/asm/mixin/Final;") || a.desc.equals("Lorg/spongepowered/asm/mixin/Mutable;"));
+         }
+      }
    }
 
    /**
@@ -154,13 +269,24 @@ final class MixinTargets {
 
       boolean changed = false;
       for (FieldNode field : mixin.fields) {
-         if (!"this$0".equals(field.name)) {
+         AnnotationNode shadow = annotation(SHADOW, field.visibleAnnotations, field.invisibleAnnotations);
+         // ha quem lhe de outro nome no mixin e ponha o this$0 como alias (o SuperMartijn642's Core Lib)
+         if (shadow == null || !"this$0".equals(field.name) && !(value(shadow, "aliases") instanceof List<?> names && names.contains("this$0"))) {
             continue;
          }
 
-         AnnotationNode shadow = fieldAnnotation(field, SHADOW);
-         if (shadow == null) {
-            continue;
+         if (!"this$0".equals(field.name)) {
+            // o remapeador so traduz o nome do campo, nao os alias: passa a chamar-se como o verdadeiro
+            for (MethodNode m : mixin.methods) {
+               for (AbstractInsnNode insn : m.instructions) {
+                  if (insn instanceof FieldInsnNode use && use.owner.equals(mixin.name) && use.name.equals(field.name) && use.desc.equals(field.desc)) {
+                     use.name = "this$0";
+                  }
+               }
+            }
+
+            field.name = "this$0";
+            changed = true;
          }
 
          String real = outerField(targets);
@@ -217,8 +343,8 @@ final class MixinTargets {
       return null;
    }
 
-   private static AnnotationNode fieldAnnotation(FieldNode field, String desc) {
-      for (List<AnnotationNode> list : java.util.Arrays.asList(field.visibleAnnotations, field.invisibleAnnotations)) {
+   private static AnnotationNode annotation(String desc, List<AnnotationNode> visible, List<AnnotationNode> invisible) {
+      for (List<AnnotationNode> list : java.util.Arrays.asList(visible, invisible)) {
          if (list != null) {
             for (AnnotationNode a : list) {
                if (desc.equals(a.desc)) {

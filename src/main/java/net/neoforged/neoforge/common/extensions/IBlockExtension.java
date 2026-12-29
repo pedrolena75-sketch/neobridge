@@ -31,6 +31,10 @@ import net.neoforged.neoforge.common.ItemAbility;
  * mods que sobrescrevem estes metodos sao respeitados quando outro codigo pergunta ao BlockState.
  */
 public interface IBlockExtension {
+   /** O padrao antigo do RegisterClientExtensionsEvent: o mod entrega um IClientBlockExtensions. */
+   default void initializeClient(java.util.function.Consumer<?> consumer) {
+   }
+
    private Block self() {
       return (Block)this;
    }

@@ -160,7 +160,7 @@ public final class VanillaStatics {
    }
 
    public static Holder<?> holderDelegate(Holder<?> holder) {
-      return holder;
+      return holder instanceof net.neoforged.neoforge.registries.DeferredHolder<?, ?> deferred ? deferred.getDelegate() : holder;
    }
 
    public static <E> net.minecraft.core.NonNullList<E> nonNullListCopyOf(java.util.Collection<? extends E> collection) {
@@ -413,15 +413,30 @@ public final class VanillaStatics {
       return ((net.fabricmc.fabric.api.block.v1.FabricBlockState)state).getAppearance(level, pos, side, queryState, queryPos);
    }
 
-   /** SimpleJsonResourceReloadListener.makeConditionalOps(): JSON com condicoes NeoForge e os registos atuais. */
-   public static net.neoforged.neoforge.common.conditions.ConditionalOps<com.google.gson.JsonElement> conditionalOps(Object listener) {
+   /** getContext() dos listeners de reload. */
+   public static net.neoforged.neoforge.common.conditions.ICondition.IContext conditionContext(Object listener) {
+      return dev.neobridge.bridge.GameEventBridge.conditionContext();
+   }
+
+   /** getRegistryLookup() dos listeners de reload. */
+   public static net.minecraft.core.HolderLookup.Provider reloadLookup(Object listener) {
       net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
       net.minecraft.core.HolderLookup.Provider registries = server != null
          ? server.registryAccess()
-         : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+         : dev.neobridge.bridge.GameEventBridge.reloadRegistries();
+      if (registries == null) {
+         registries = net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+      }
+
+      return registries;
+   }
+
+   /** SimpleJsonResourceReloadListener.makeConditionalOps(): JSON com condicoes NeoForge e os registos atuais. */
+   public static net.neoforged.neoforge.common.conditions.ConditionalOps<com.google.gson.JsonElement> conditionalOps(Object listener) {
+      net.minecraft.core.HolderLookup.Provider registries = reloadLookup(listener);
       return new net.neoforged.neoforge.common.conditions.ConditionalOps<>(
          net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, registries),
-         net.neoforged.neoforge.common.conditions.ICondition.IContext.EMPTY
+         dev.neobridge.bridge.GameEventBridge.conditionContext()
       );
    }
 

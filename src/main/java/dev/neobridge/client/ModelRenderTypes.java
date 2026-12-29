@@ -137,7 +137,12 @@ public final class ModelRenderTypes {
    }
 
    private static int rank(@Nullable ResourceLocation type) {
-      return type != null && type.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE) ? Math.max(0, ORDER.indexOf(type.getPath())) : 0;
+      if (type == null || type.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) {
+         return type == null ? 0 : Math.max(0, ORDER.indexOf(type.getPath()));
+      }
+
+      net.neoforged.neoforge.client.RenderTypeGroup own = net.neoforged.neoforge.client.NamedRenderTypeManager.NEOBRIDGE$NAMED.get(type);
+      return own == null || own.isEmpty() ? 0 : rank(own.block());
    }
 
    private static int rank(RenderType type) {

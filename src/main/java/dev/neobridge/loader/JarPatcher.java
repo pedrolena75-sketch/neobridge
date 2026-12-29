@@ -229,6 +229,10 @@ public final class JarPatcher {
       put(m, "net/minecraft/core/Registry", "addCallback", "(Ljava/lang/Class;" + cbk + ")V", rb, "neobridge$addCallback", "(Lnet/minecraft/core/Registry;Ljava/lang/Class;" + cbk + ")V");
       put(m, "net/minecraft/server/packs/resources/SimpleJsonResourceReloadListener", "makeConditionalOps", "()Lnet/neoforged/neoforge/common/conditions/ConditionalOps;",
          STATICS, "conditionalOps", "(Ljava/lang/Object;)Lnet/neoforged/neoforge/common/conditions/ConditionalOps;");
+      put(m, "net/minecraft/server/packs/resources/SimplePreparableReloadListener", "getContext", "()Lnet/neoforged/neoforge/common/conditions/ICondition$IContext;",
+         STATICS, "conditionContext", "(Ljava/lang/Object;)Lnet/neoforged/neoforge/common/conditions/ICondition$IContext;");
+      put(m, "net/minecraft/server/packs/resources/SimplePreparableReloadListener", "getRegistryLookup", "()Lnet/minecraft/core/HolderLookup$Provider;",
+         STATICS, "reloadLookup", "(Ljava/lang/Object;)Lnet/minecraft/core/HolderLookup$Provider;");
       put(m, "net/minecraft/server/packs/repository/BuiltInPackSource", "fromName", "(Ljava/util/function/Function;)Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;",
          STATICS, "packFromName", null);
       // o que o Mekanism usa
@@ -1097,6 +1101,13 @@ public final class JarPatcher {
          }
 
          public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+         // o NeoForge tem estes metodos na classe Block, aqui estao numa interface: um do mod com o mesmo nome e que nao seja
+         // publico dava IllegalAccessError quando o jogo o chamasse (getBlockPathType do Oh The Biomes We've Gone)
+         if ((access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC)) == 0 && ApiIndex.isExtensionMethod(name + descriptor)) {
+            access = access & ~Opcodes.ACC_PROTECTED | Opcodes.ACC_PUBLIC;
+            changed[0] = true;
+         }
+
             return new JarPatcher.PatchingMethodVisitor(super.visitMethod(access, name, descriptor, signature, exceptions), changed, context);
          }
 

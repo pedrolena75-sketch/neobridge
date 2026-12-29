@@ -1,11 +1,24 @@
 package net.neoforged.neoforge.common.extensions;
 
-public interface IClientCommonPacketListenerExtension extends net.neoforged.neoforge.common.extensions.ICommonPacketListener {
-   public default void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload p0) {
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.thread.ReentrantBlockableEventLoop;
+
+public interface IClientCommonPacketListenerExtension extends ICommonPacketListener {
+   @Override
+   default void send(CustomPacketPayload payload) {
+      this.send(new ServerboundCustomPayloadPacket(payload));
    }
-   public default void disconnect(net.minecraft.network.chat.Component p0) {
+
+   @Override
+   default void disconnect(Component reason) {
+      this.getConnection().disconnect(reason);
    }
-   public default net.minecraft.util.thread.ReentrantBlockableEventLoop<?> getMainThreadEventLoop() {
-      return (net.minecraft.util.thread.ReentrantBlockableEventLoop<?>)dev.neobridge.runtime.LateLink.stub(net.minecraft.util.thread.ReentrantBlockableEventLoop.class, this, IClientCommonPacketListenerExtension.class, "net/neoforged/neoforge/common/extensions/IClientCommonPacketListenerExtension", "getMainThreadEventLoop");
+
+   @Override
+   default ReentrantBlockableEventLoop<?> getMainThreadEventLoop() {
+      return Minecraft.getInstance();
    }
 }

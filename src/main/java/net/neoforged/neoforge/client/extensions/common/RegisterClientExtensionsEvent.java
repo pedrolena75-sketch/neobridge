@@ -10,6 +10,9 @@ import net.neoforged.fml.event.IModBusEvent;
 
 /** Renderizadores customizados de itens viram entradas do BuiltinItemRendererRegistry do Fabric. */
 public class RegisterClientExtensionsEvent extends Event implements IModBusEvent {
+   /** Itens com desenho proprio (ItemRendererTransformMixin). */
+   public static final java.util.Set<Item> NEOBRIDGE$CUSTOM = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
    public void registerItem(IClientItemExtensions extensions, ItemLike... items) {
       for (ItemLike like : items) {
          Item item = like.asItem();
@@ -24,6 +27,7 @@ public class RegisterClientExtensionsEvent extends Event implements IModBusEvent
             BlockEntityWithoutLevelRenderer renderer = custom;
             try {
                BuiltinItemRendererRegistry.INSTANCE.register(item, renderer::renderByItem);
+               NEOBRIDGE$CUSTOM.add(item);
             } catch (IllegalArgumentException alreadyRegistered) {
                dev.neobridge.NeoBridge.LOG.debug("Item {} ja tem renderizador builtin", item);
             }
@@ -82,7 +86,24 @@ public class RegisterClientExtensionsEvent extends Event implements IModBusEvent
       }
    }
 
-   public void registerMobEffect(Object extensions, Object... mobEffects) {
+   public boolean isFluidTypeRegistered(net.neoforged.neoforge.fluids.FluidType type) {
+      return IClientFluidTypeExtensions.NEOBRIDGE$BY_TYPE.containsKey(type);
    }
 
+   public void registerMobEffect(IClientMobEffectExtensions extensions, net.minecraft.world.effect.MobEffect... mobEffects) {
+      for (net.minecraft.world.effect.MobEffect effect : mobEffects) {
+         IClientMobEffectExtensions.NEOBRIDGE$BY_EFFECT.put(effect, extensions);
+      }
+   }
+
+   @SafeVarargs
+   public final void registerMobEffect(IClientMobEffectExtensions extensions, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>... mobEffects) {
+      for (net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> holder : mobEffects) {
+         this.registerMobEffect(extensions, holder.value());
+      }
+   }
+
+   public boolean isMobEffectRegistered(net.minecraft.world.effect.MobEffect effect) {
+      return IClientMobEffectExtensions.NEOBRIDGE$BY_EFFECT.containsKey(effect);
+   }
 }

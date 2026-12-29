@@ -1,27 +1,48 @@
 package net.neoforged.neoforge.client.extensions.common;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+
+/** Como um efeito aparece no ecra e no inventario. Os metodos render... devolvem true se ja desenharam. */
 public interface IClientMobEffectExtensions {
-   public static final net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions DEFAULT = new net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions() {
+   IClientMobEffectExtensions DEFAULT = new IClientMobEffectExtensions() {
    };
-   public static net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions of(net.minecraft.world.effect.MobEffectInstance p0) {
-      return (net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions.class, null, IClientMobEffectExtensions.class, "net/neoforged/neoforge/client/extensions/common/IClientMobEffectExtensions", "of");
+   Map<MobEffect, IClientMobEffectExtensions> NEOBRIDGE$BY_EFFECT = new IdentityHashMap<>();
+
+   static boolean neobridge$any() {
+      return !NEOBRIDGE$BY_EFFECT.isEmpty();
    }
-   public static net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions of(net.minecraft.world.effect.MobEffect p0) {
-      return (net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions.class, null, IClientMobEffectExtensions.class, "net/neoforged/neoforge/client/extensions/common/IClientMobEffectExtensions", "of");
+
+   static IClientMobEffectExtensions of(MobEffectInstance instance) {
+      return of(instance.getEffect().value());
    }
-   public default boolean isVisibleInInventory(net.minecraft.world.effect.MobEffectInstance p0) {
+
+   static IClientMobEffectExtensions of(MobEffect effect) {
+      return NEOBRIDGE$BY_EFFECT.getOrDefault(effect, DEFAULT);
+   }
+
+   default boolean isVisibleInInventory(MobEffectInstance instance) {
+      return true;
+   }
+
+   default boolean isVisibleInGui(MobEffectInstance instance) {
+      return true;
+   }
+
+   default boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y, int blitOffset) {
       return false;
    }
-   public default boolean isVisibleInGui(net.minecraft.world.effect.MobEffectInstance p0) {
+
+   default boolean renderInventoryText(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics graphics, int x, int y, int blitOffset) {
       return false;
    }
-   public default boolean renderInventoryIcon(net.minecraft.world.effect.MobEffectInstance p0, net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> p1, net.minecraft.client.gui.GuiGraphics p2, int p3, int p4, int p5) {
-      return false;
-   }
-   public default boolean renderInventoryText(net.minecraft.world.effect.MobEffectInstance p0, net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen<?> p1, net.minecraft.client.gui.GuiGraphics p2, int p3, int p4, int p5) {
-      return false;
-   }
-   public default boolean renderGuiIcon(net.minecraft.world.effect.MobEffectInstance p0, net.minecraft.client.gui.Gui p1, net.minecraft.client.gui.GuiGraphics p2, int p3, int p4, float p5, float p6) {
+
+   default boolean renderGuiIcon(MobEffectInstance instance, Gui gui, GuiGraphics graphics, int x, int y, float z, float alpha) {
       return false;
    }
 }

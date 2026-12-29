@@ -8,6 +8,6 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public interface IMapDecorationRenderer {
    boolean render(
-      MapDecoration decoration, PoseStack poseStack, MultiBufferSource bufferSource, MapItemSavedData mapData, Object decorationTextures, boolean inItemFrame, int packedLight, int index
+      MapDecoration decoration, PoseStack poseStack, MultiBufferSource bufferSource, MapItemSavedData mapData, net.minecraft.client.resources.MapDecorationTextureManager decorationTextures, boolean inItemFrame, int packedLight, int index
    );
 }

@@ -25,9 +25,16 @@ import org.objectweb.asm.Opcodes;
  * as injeta no AccessWidener do Fabric Loader. Roda no preLaunch, antes de as classes do Minecraft carregarem.
  */
 public final class AccessTransformerBridge {
+   private static final java.util.regex.Pattern SRG_NAME = java.util.regex.Pattern.compile("\\b[fm]_\\d+_(?![\\w$])([^#]*)#\\s*([\\w$<>]+)");
    private static final String DEFAULT_AT = "META-INF/accesstransformer.cfg";
 
    private AccessTransformerBridge() {
+   }
+
+   /** Os mods Forge ainda trazem aqui nomes SRG (f_43110_), com o nome a serio no comentario. */
+   private static String mojangName(String line) {
+      java.util.regex.Matcher srg = SRG_NAME.matcher(line);
+      return srg.find() ? line.substring(0, srg.start()) + srg.group(2) + srg.group(1) : line;
    }
 
    /** Le os ATs declarados no jar (o padrao e os listados em [[accessTransformers]] do neoforge.mods.toml). */
@@ -51,7 +58,7 @@ public final class AccessTransformerBridge {
          ZipEntry entry = jar.getEntry(name);
          if (entry != null) {
             try (InputStream in = jar.getInputStream(entry)) {
-               lines.addAll(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+               lines.addAll(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().map(AccessTransformerBridge::mojangName).toList());
             }
          }
       }

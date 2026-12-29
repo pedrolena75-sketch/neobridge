@@ -20,7 +20,7 @@ public final class ConfigurationPayloadContext implements IPayloadContext {
 
    @Override
    public ICommonPacketListener listener() {
-      return null;
+      return (ICommonPacketListener)this.listener;
    }
 
    @Override

@@ -145,6 +145,10 @@ public class FluidType {
       return this.density <= 0;
    }
 
+   /** O padrao antigo do RegisterClientExtensionsEvent: o mod entrega um IClientFluidTypeExtensions. */
+   public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions> consumer) {
+   }
+
    public boolean isAir() {
       return this.derivedFrom == Fluids.EMPTY;
    }

@@ -10,7 +10,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStarting;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStopped;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.PacketListener;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -18,6 +20,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 
 public final class NetworkBridge {
@@ -27,6 +31,7 @@ public final class NetworkBridge {
    private static Consumer<NetworkBridge.ClientHandler<?>> clientRegistrar;
    private static Consumer<CustomPacketPayload> clientSender;
    private static java.util.function.Supplier<net.minecraft.core.RegistryAccess> clientRegistries;
+   private static java.util.function.BiPredicate<PacketListener, ResourceLocation> clientChannels;
    private static MinecraftServer server;
 
    private NetworkBridge() {
@@ -75,7 +80,10 @@ public final class NetworkBridge {
    }
 
    public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
-      ServerPlayNetworking.send(player, payload);
+      // um jogador a meio de ser criado ainda nao tem ligacao (attachments e capabilities que se sincronizam logo)
+      if (player.connection != null) {
+         ServerPlayNetworking.send(player, payload);
+      }
    }
 
    public static void sendToServer(CustomPacketPayload payload) {
@@ -84,6 +92,21 @@ public final class NetworkBridge {
       } else {
          clientSender.accept(payload);
       }
+   }
+
+   /** O cliente diz que canais aceita o servidor (na fase de jogo ou na de configuracao). */
+   public static void attachClientChannels(java.util.function.BiPredicate<PacketListener, ResourceLocation> channels) {
+      clientChannels = channels;
+   }
+
+   /** O outro lado desta ligacao recebe este pacote? */
+   public static boolean hasChannel(PacketListener listener, ResourceLocation id) {
+      return switch (listener) {
+         case null -> false;
+         case ServerGamePacketListenerImpl game -> ServerPlayNetworking.canSend(game, id);
+         case ServerConfigurationPacketListenerImpl configuration -> ServerConfigurationNetworking.canSend(configuration, id);
+         default -> clientChannels != null && clientChannels.test(listener, id);
+      };
    }
 
    public static MinecraftServer server() {

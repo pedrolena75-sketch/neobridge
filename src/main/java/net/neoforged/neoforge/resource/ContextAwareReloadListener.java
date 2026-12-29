@@ -1,19 +1,38 @@
 package net.neoforged.neoforge.resource;
 
-public abstract class ContextAwareReloadListener implements net.minecraft.server.packs.resources.PreparableReloadListener {
-   private net.neoforged.neoforge.common.conditions.ICondition.IContext conditionContext;
-   private net.minecraft.core.HolderLookup.Provider registryLookup;
-   public ContextAwareReloadListener() {
+import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
+import dev.neobridge.bridge.GameEventBridge;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
+import net.neoforged.neoforge.common.conditions.ICondition;
+
+public abstract class ContextAwareReloadListener implements PreparableReloadListener {
+   private ICondition.IContext conditionContext;
+   private HolderLookup.Provider registryLookup;
+
+   public void injectContext(ICondition.IContext context, HolderLookup.Provider registryLookup) {
+      this.conditionContext = context;
+      this.registryLookup = registryLookup;
    }
-   public void injectContext(net.neoforged.neoforge.common.conditions.ICondition.IContext p0, net.minecraft.core.HolderLookup.Provider p1) {
+
+   /** O contexto dado por fora ou, se ninguem o deu, o do datapack que se esta a carregar. */
+   protected final ICondition.IContext getContext() {
+      return this.conditionContext != null ? this.conditionContext : GameEventBridge.conditionContext();
    }
-   protected final net.neoforged.neoforge.common.conditions.ICondition.IContext getContext() {
-      return (net.neoforged.neoforge.common.conditions.ICondition.IContext)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.conditions.ICondition.IContext.class, this, ContextAwareReloadListener.class, "net/neoforged/neoforge/resource/ContextAwareReloadListener", "getContext");
+
+   protected final HolderLookup.Provider getRegistryLookup() {
+      if (this.registryLookup != null) {
+         return this.registryLookup;
+      }
+
+      HolderLookup.Provider current = GameEventBridge.reloadRegistries();
+      return current != null ? current : RegistryAccess.EMPTY;
    }
-   protected final net.minecraft.core.HolderLookup.Provider getRegistryLookup() {
-      return this.registryLookup;
-   }
-   protected final net.neoforged.neoforge.common.conditions.ConditionalOps<com.google.gson.JsonElement> makeConditionalOps() {
-      return (net.neoforged.neoforge.common.conditions.ConditionalOps<com.google.gson.JsonElement>)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.conditions.ConditionalOps.class, this, ContextAwareReloadListener.class, "net/neoforged/neoforge/resource/ContextAwareReloadListener", "makeConditionalOps");
+
+   protected final ConditionalOps<JsonElement> makeConditionalOps() {
+      return new ConditionalOps<>(this.getRegistryLookup().createSerializationContext(JsonOps.INSTANCE), this.getContext());
    }
 }

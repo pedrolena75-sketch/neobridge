@@ -30,6 +30,10 @@ public class AddReloadListenerEvent extends Event {
       return this.serverResources;
    }
 
+   public net.neoforged.neoforge.common.conditions.ICondition.IContext getConditionContext() {
+      return dev.neobridge.bridge.GameEventBridge.conditionContext();
+   }
+
    public RegistryAccess getRegistryAccess() {
       return this.registryAccess;
    }

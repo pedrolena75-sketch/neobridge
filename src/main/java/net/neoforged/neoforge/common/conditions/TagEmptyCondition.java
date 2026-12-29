@@ -25,8 +25,7 @@ public record TagEmptyCondition(TagKey<Item> tag) implements ICondition {
 
    @Override
    public boolean test(ICondition.IContext context) {
-      // Durante o carregamento as tags novas ainda nao estao ligadas; na duvida considera a tag nao vazia.
-      return false;
+      return context.getTag(this.tag).isEmpty();
    }
 
    @Override

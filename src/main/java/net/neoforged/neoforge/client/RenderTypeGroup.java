@@ -18,6 +18,11 @@ public record RenderTypeGroup(RenderType block, RenderType entity, RenderType en
 
    /** NamedRenderTypeManager do NeoForge, para os nomes do vanilla. */
    public static RenderTypeGroup named(ResourceLocation name) {
+      RenderTypeGroup own = NamedRenderTypeManager.NEOBRIDGE$NAMED.get(name);
+      if (own != null) {
+         return own;
+      }
+
       return switch (name.getPath()) {
          case "solid" -> new RenderTypeGroup(RenderType.solid(), Sheets.solidBlockSheet());
          case "cutout" -> new RenderTypeGroup(RenderType.cutout(), Sheets.cutoutBlockSheet());

@@ -21,9 +21,11 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.ExtraFaceData;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
+import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -43,6 +45,7 @@ public final class GeometryLoaders {
       register(ResourceLocation.fromNamespaceAndPath("neoforge", "separate_transforms"), net.neoforged.neoforge.client.model.SeparateTransformsModel.Loader.INSTANCE);
       register(ResourceLocation.fromNamespaceAndPath("neoforge", "empty"), (IGeometryLoader<Empty>)(json, context) -> new Empty());
       register(ResourceLocation.fromNamespaceAndPath("neoforge", "fluid_container"), (IGeometryLoader<FluidBucket>)(json, context) -> new FluidBucket());
+      register(ResourceLocation.fromNamespaceAndPath("neoforge", "item_layers"), (IGeometryLoader<ItemLayers>)(json, context) -> ItemLayers.read(json));
    }
 
    private GeometryLoaders() {
@@ -65,6 +68,43 @@ public final class GeometryLoaders {
       @Override
       public void resolveParents(Function<ResourceLocation, net.minecraft.client.resources.model.UnbakedModel> modelGetter, IGeometryBakingContext context) {
          modelGetter.apply(MODEL).resolveParents(modelGetter);
+      }
+   }
+
+   /** "neoforge:item_layers": um item/generated em que cada camada pode ter cor e luz suas (os LEDs do painel QIO do Mekanism). */
+   private record ItemLayers(Map<Integer, ExtraFaceData> layers) implements IUnbakedGeometry<ItemLayers> {
+      static ItemLayers read(com.google.gson.JsonObject json) {
+         Map<Integer, ExtraFaceData> layers = new java.util.HashMap<>();
+         com.google.gson.JsonObject data = json.has("neoforge_data") ? json.getAsJsonObject("neoforge_data") : new com.google.gson.JsonObject();
+         if (data.has("layers")) {
+            data.getAsJsonObject("layers").entrySet().forEach(e -> layers.put(Integer.parseInt(e.getKey()), ExtraFaceData.read(e.getValue(), ExtraFaceData.DEFAULT)));
+         }
+
+         return new ItemLayers(layers);
+      }
+
+      @Override
+      public BakedModel bake(
+         IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides
+      ) {
+         List<BakedQuad> quads = new java.util.ArrayList<>();
+         for (int i = 0; context.hasMaterial("layer" + i); i++) {
+            TextureAtlasSprite sprite = spriteGetter.apply(context.getMaterial("layer" + i));
+            List<BakedQuad> layer = UnbakedGeometryHelper.bakeElements(UnbakedGeometryHelper.createUnbakedItemElements(i, sprite), material -> sprite, modelState);
+            ExtraFaceData data = this.layers.getOrDefault(i, ExtraFaceData.DEFAULT);
+            layer.forEach(quad -> FaceData.apply(data, quad));
+            quads.addAll(layer);
+         }
+
+         Map<Direction, List<BakedQuad>> culled = new EnumMap<>(Direction.class);
+         for (Direction direction : Direction.values()) {
+            culled.put(direction, List.of());
+         }
+
+         TextureAtlasSprite particle = spriteGetter.apply(context.getMaterial(context.hasMaterial("particle") ? "particle" : "layer0"));
+         return new SimpleBakedModel(
+            quads, culled, context.useAmbientOcclusion(), context.useBlockLight(), context.isGui3d(), particle, context.getTransforms(), overrides
+         );
       }
    }
 

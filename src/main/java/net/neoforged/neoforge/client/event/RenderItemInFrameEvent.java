@@ -8,7 +8,7 @@ public class RenderItemInFrameEvent extends net.neoforged.bus.api.Event implemen
    private net.minecraft.client.renderer.MultiBufferSource multiBufferSource;
    private int packedLight;
    public RenderItemInFrameEvent(net.minecraft.world.entity.decoration.ItemFrame p0, net.minecraft.client.renderer.entity.ItemFrameRenderer<?> p1, com.mojang.blaze3d.vertex.PoseStack p2, net.minecraft.client.renderer.MultiBufferSource p3, int p4) {
-      this.itemStack = null;
+      this.itemStack = p0.getItem();
       this.itemFrameEntity = p0;
       this.renderer = p1;
       this.poseStack = p2;

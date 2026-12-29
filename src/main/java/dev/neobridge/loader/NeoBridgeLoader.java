@@ -28,6 +28,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import net.fabricmc.mappingio.tree.MemoryMappingTree;
+import org.spongepowered.asm.mixin.FabricUtil;
 import org.spongepowered.asm.mixin.Mixins;
 
 public final class NeoBridgeLoader {
@@ -57,7 +58,7 @@ public final class NeoBridgeLoader {
          + ":"
          + fabric.getModContainer("neobridge").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?")
          + ":"
-         + patcherFingerprint()
+         + patcherFingerprint(fabric)
          // jars traduzidos com as classes NeoForge relocadas sao outro formato: nao se reaproveitam os antigos
          + (Relocation.ACTIVE ? ":nf2" : "");
       boolean trustScanCache = !fabric.isDevelopmentEnvironment();
@@ -133,7 +134,7 @@ public final class NeoBridgeLoader {
                }
             }
 
-            if (isDuplicate(jar, file, fabric, neoIds) || conflictsWithFabric(jar, file, fabric)) {
+            if (isDuplicate(jar, file, fabric, neoIds) || conflictsWithFabric(jar, file, fabric) || clientOnly(jar, file, fabric)) {
                pending.remove(jar);
                continue;
             }
@@ -210,16 +211,32 @@ public final class NeoBridgeLoader {
             Path runtimeJar = outputs.get(jarx);
             FabricLauncherBase.getLauncher().addToClassPath(runtimeJar, new String[0]);
 
+            NeoBridge.addJar(new LoadedJar(jarx, runtimeJar, missingx));
+         }
+
+         // so depois de todos conhecidos: o plugin de mixins de um mod pode logo perguntar pela lista de mods
+         for (ScannedJar jarx : scanned) {
             for (String mixinConfig : jarx.mixinConfigs()) {
                try {
                   Mixins.addConfiguration(mixinConfig);
+                  decorate(mixinConfig, jarx);
                   NeoBridge.LOG.info("Mixin config registrada: {}", mixinConfig);
                } catch (Throwable var22) {
                   NeoBridge.LOG.error("Falha ao registrar mixin config {}", mixinConfig, var22);
                }
             }
+         }
+      }
+   }
 
-            NeoBridge.addJar(new LoadedJar(jarx, runtimeJar, missingx));
+   /** O nivel do Mixin que o NeoForge do 1.21.1 traz (0.15). Sem isto o Fabric usa o mais recente, que para o jogo por coisas que la sao avisos. */
+   private static void decorate(String mixinConfig, ScannedJar jar) {
+      for (org.spongepowered.asm.mixin.transformer.Config config : Mixins.getConfigs()) {
+         if (config.getName().equals(mixinConfig) && !config.getConfig().hasDecoration(FabricUtil.KEY_COMPATIBILITY)) {
+            config.getConfig().decorate(FabricUtil.KEY_COMPATIBILITY, FabricUtil.COMPATIBILITY_0_14_0);
+            if (!jar.mods().isEmpty()) {
+               config.getConfig().decorate(FabricUtil.KEY_MOD_ID, jar.mods().getFirst().modId());
+            }
          }
       }
    }
@@ -359,6 +376,16 @@ public final class NeoBridgeLoader {
       }
 
       return false;
+   }
+
+   private static boolean clientOnly(ScannedJar jar, Path file, FabricLoader fabric) {
+      if (fabric.getEnvironmentType() != net.fabricmc.api.EnvType.SERVER || !ForgeJars.isClientOnly(file)) {
+         return false;
+      }
+
+      NeoBridge.LOG.info("{} e so para o cliente: no servidor fica de fora", file.getFileName());
+      jar.mods().forEach(info -> LEFT_OUT.add(new LeftOut(info, "e so para o cliente")));
+      return true;
    }
 
    /** Mod NeoForge que ficou de fora no arranque (repetido ou incompativel), para o /neobridge mods. */
@@ -595,7 +622,7 @@ public final class NeoBridgeLoader {
          List<Path> atJars = pending.keySet().stream().map(ScannedJar::source).toList();
          Map<net.fabricmc.tinyremapper.IMappingProvider.Member, String> overrides = AtOverrides.find(atJars, patchedToFinal.keySet(), gameJars, tree, Mappings.INTERMEDIARY);
          if (!overrides.isEmpty()) {
-            NeoBridge.LOG.info("{} metodo(s) de mods sobrepoem metodos privados do jogo que os access transformers alargam", overrides.size());
+            NeoBridge.LOG.info("{} metodo(s) de mods ligados a metodos do jogo que so em nomes Mojang coincidiam", overrides.size());
          }
 
          JarRemapper.remap(tree, "mojmap", "intermediary", classpath, tmpOutputs, Relocation.mappingsFor(relocationSources, List.of()), overrides);
@@ -678,7 +705,13 @@ public final class NeoBridgeLoader {
       }
    }
 
-   private static String patcherFingerprint() {
+   /** Muda sempre que o NeoBridge muda, mesmo com a mesma versao: jars traduzidos por outro codigo nao se reaproveitam. */
+   private static String patcherFingerprint(FabricLoader fabric) throws IOException {
+      Path self = fabric.getModContainer("neobridge").orElseThrow().getOrigin().getPaths().get(0);
+      if (Files.isRegularFile(self)) {
+         return hash(self, "neobridge");
+      }
+
       try {
          String var1;
          try (InputStream in = JarPatcher.class.getResourceAsStream("JarPatcher.class")) {

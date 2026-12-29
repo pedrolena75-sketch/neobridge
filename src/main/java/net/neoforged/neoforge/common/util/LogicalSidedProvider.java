@@ -17,7 +17,7 @@ public class LogicalSidedProvider<T> {
    public static final LogicalSidedProvider<Optional<Level>> CLIENTWORLD = new LogicalSidedProvider<>(
       client -> Optional.ofNullable(client.get().level), server -> Optional.empty()
    );
-   private static Supplier<Minecraft> client = () -> Minecraft.getInstance();
+   private static Supplier<Minecraft> client; // posto pelo NeoBridgeClient: no servidor o Minecraft nao existe
    private static Supplier<MinecraftServer> server = ServerLifecycleHooks::getCurrentServer;
    private final Function<Supplier<Minecraft>, T> clientSide;
    private final Function<Supplier<MinecraftServer>, T> serverSide;

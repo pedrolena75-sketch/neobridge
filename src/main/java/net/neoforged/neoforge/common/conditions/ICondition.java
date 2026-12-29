@@ -48,7 +48,13 @@ public interface ICondition {
             return Map.of();
          }
       };
-      ICondition.IContext TAGS_INVALID = EMPTY;
+      /** Ainda nao ha tags: quem perguntar por elas fica a saber (ver ConditionalJson). */
+      ICondition.IContext TAGS_INVALID = new ICondition.IContext() {
+         @Override
+         public <T> Map<ResourceLocation, Collection<Holder<T>>> getAllTags(ResourceKey<? extends Registry<T>> registry) {
+            throw new UnsupportedOperationException("As tags ainda nao foram carregadas");
+         }
+      };
 
       default <T> boolean isTagLoaded(TagKey<T> key) {
          return !this.getTag(key).isEmpty();

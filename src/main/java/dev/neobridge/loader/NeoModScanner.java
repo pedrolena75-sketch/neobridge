@@ -35,10 +35,8 @@ public final class NeoModScanner {
             return null;
          }
 
-         if (jar.getEntry("fabric.mod.json") != null) {
-            return null;
-         }
-
+         // um fabric.mod.json ao lado nao o tira daqui: quem poe o jar numa destas pastas quer a versao NeoForge, e ha mods
+         // (JourneyMap) que so o trazem para avisar do carregador errado. Se o Fabric ja tiver o mesmo mod, fica esse (isDuplicate)
          String jarVersion = "0.0.0";
          Manifest manifest = jar.getManifest();
          if (manifest != null) {

@@ -1,3 +1,57 @@
+## 0.7.22 - Caca aos erros: servidores que fechavam, jogadores desligados e coisas que falhavam caladas
+
+Uma lista de erros encontrados ao levar o NeoBridge para outra versao do Minecraft, confirmados um a um na
+1.21.1 com testes que falhavam na 0.7.21 e passam nesta.
+
+Fechavam o servidor ou desligavam o jogador:
+- Um mod que redefinisse um metodo do NeoForge sem ser publico, ou um inventario que fosse tambem a entrada
+  de uma receita, fechava o jogo (IllegalAccessError, AbstractMethodError).
+- LogicalSidedProvider num servidor dedicado procurava o Minecraft do cliente e rebentava.
+- Perguntar o getDelegate() de um objeto ainda por registar, ou mandar um pacote a um jogador que ainda nao
+  tem ligacao, dava erro.
+- Responder a um pacote na fase de configuracao ia pelo canal errado; o contexto dos pacotes passou a ter
+  ligacao, listener, handle(...) e channelHandlerContext().
+- Um datapack que falhasse a carregar podia deixar o jogo a espera para sempre.
+
+Falhavam sem dizer nada:
+- ServerStartingEvent corria antes de haver mundos, e PlayerLoggedInEvent antes de o jogador estar no mundo.
+- A condicao tag_empty (e a negacao dela) dava sempre a mesma resposta: receitas a mais ou a menos. Agora as
+  condicoes que perguntam por tags esperam que as tags estejam lidas.
+- AddReloadListenerEvent passou a trazer os recursos e o contexto das condicoes, e os listeners dos mods
+  aplicam um a seguir ao outro, como no NeoForge.
+- RightClickBlock: recusar so o bloco ou so o item nao fazia nada (protecoes, chaves, ferramentas).
+- Avisos de mudanca de capability (registerCapabilityListener, invalidateCapabilities, BlockCapabilityCache
+  com aviso): os canos e cabos que esperavam por eles nunca eram avisados.
+- hasChannel dizia sempre que nao; sendBundled nao mandava nada; pacotes comuns nao chegavam a fase de
+  configuracao; Connection.channel(), getDirection() e getInboundProtocol() davam null.
+- Menus com fabrica propria perdiam os dados mandados pelo servidor.
+- pushGuiLayer/popGuiLayer: os ecras por cima de outros nao abriam.
+- Traducoes que sao um componente (com cores ou partes) faziam perder o ficheiro de lingua inteiro.
+- Mods Forge: access transformers com nomes SRG nao abriam nada, e os marcados so de cliente carregavam num
+  servidor dedicado.
+- Mixins de mods: um alvo ou um @Shadow que so existe no Minecraft do NeoForge parava o jogo (Collective,
+  Core Lib do SuperMartijn642). Passa a ser tratado como no NeoForge.
+- Um jar com versao NeoForge e Fabric posto em neoforge-mods/ ou forge-mods/ deixou de ser recusado.
+
+O que se via mal ou nao se via (procurado com fotografias de todos os itens e entidades de 28 mods e com contas
+sobre 23 mil estados de blocos):
+- Liquidos que dizem a sua textura pela maneira antiga (FluidType.initializeClient): o mel, o chocolate, o cha e
+  as pocoes do Create nao tinham textura, e os dois primeiros nem apareciam no mundo. O mesmo para blocos e efeitos.
+- Efeitos com icone ou texto proprios (ou escondidos), no ecra e no inventario.
+- As marcas que os mods desenham nos mapas, como as estacoes de comboio do Create.
+- O veu dos liquidos dos mods com a cabeca la dentro; getEyeInFluidType passou a conhecer esses liquidos.
+- Cor por camada das armaduras, itens com pose propria na mao, itens no chao que nao baloicam, luz propria de
+  uma dimensao, liquidos desenhados pelo mod.
+- Luz e cor proprias de uma face ("neoforge_data") e de uma camada de um item ("neoforge:item_layers"): os LEDs das
+  maquinas do Mekanism, as luzes do AE2 e pecas do Create nao brilhavam no escuro nem tinham a cor certa.
+- Com mods Fabric que embrulham os modelos (Continuity, Kibe): o vidro e os canos do AE2 e do Mekanism ficavam com
+  fundo preto, o Robit ficava sem pele e os Free Runners desapareciam.
+- Disparam agora: RenderBlockScreenEffectEvent, RenderItemInFrameEvent, GatherEffectScreenTooltipsEvent,
+  CalculateDetachedCameraDistanceEvent, RegisterMaterialAtlasesEvent, RegisterSpriteSourceTypesEvent,
+  RegisterRenderBuffersEvent, RegisterNamedRenderTypesEvent e RegisterEntitySpectatorShadersEvent.
+
+A primeira abertura volta a traduzir os mods todos, por isso demora mais uma vez.
+
 ## 0.7.21 - Mods muito complexos: o que o NeoForge acrescenta ao jogo passou a ser mesmo chamado
 
 - Um mod do NeoForge diz ao jogo o que fazer redefinindo metodos nos itens, blocos e entidades dele

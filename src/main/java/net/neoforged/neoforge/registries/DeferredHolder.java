@@ -82,8 +82,8 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
    }
 
    public Holder<R> getDelegate() {
-      this.bind(true);
-      return this.holder;
+      this.bind(false);
+      return this.holder != null ? this.holder : this;
    }
 
    public Optional<T> asOptional() {

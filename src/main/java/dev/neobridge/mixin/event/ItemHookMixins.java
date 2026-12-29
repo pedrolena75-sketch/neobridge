@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.neobridge.bridge.BlockClicks;
 import dev.neobridge.compat.ItemHooks;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.item.v1.EnchantingContext;
@@ -65,7 +66,7 @@ public final class ItemHookMixins {
       private void neobridge$itemFirst(
          ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir
       ) {
-         InteractionResult result = ItemHooks.useFirst(player, hand, hit);
+         InteractionResult result = BlockClicks.itemDenied(hit) ? InteractionResult.PASS : ItemHooks.useFirst(player, hand, hit);
          if (result != InteractionResult.PASS) {
             cir.setReturnValue(result);
          }
@@ -74,6 +75,16 @@ public final class ItemHookMixins {
       @ModifyExpressionValue(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isSecondaryUseActive()Z"))
       private boolean neobridge$sneak(boolean sneaking, @Local(argsOnly = true) ServerPlayer player, @Local(argsOnly = true) BlockHitResult hit) {
          return sneaking && !ItemHooks.sneakBypasses(player, hit);
+      }
+
+      @ModifyVariable(method = "useItemOn", at = @At("STORE"), index = 9)
+      private boolean neobridge$skipBlock(boolean skip, @Local(argsOnly = true) BlockHitResult hit) {
+         return BlockClicks.skipBlock(skip, hit);
+      }
+
+      @ModifyExpressionValue(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z", ordinal = 2))
+      private boolean neobridge$skipItem(boolean empty, @Local(argsOnly = true) BlockHitResult hit) {
+         return empty || BlockClicks.itemDenied(hit);
       }
    }
 

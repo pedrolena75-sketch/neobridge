@@ -77,12 +77,12 @@ final class JarInJar {
    static JarInJar.Kind kind(Path jar) throws IOException {
       JarInJar.Kind var2;
       try (ZipFile zip = new ZipFile(jar.toFile())) {
-         if (zip.getEntry("fabric.mod.json") != null) {
-            return JarInJar.Kind.FABRIC_MOD;
-         }
-
          if (zip.getEntry("META-INF/neoforge.mods.toml") != null || ForgeJars.isForge(zip)) {
             return JarInJar.Kind.NEOFORGE_MOD;
+         }
+
+         if (zip.getEntry("fabric.mod.json") != null) {
+            return JarInJar.Kind.FABRIC_MOD;
          }
 
          var2 = JarInJar.Kind.LIBRARY;

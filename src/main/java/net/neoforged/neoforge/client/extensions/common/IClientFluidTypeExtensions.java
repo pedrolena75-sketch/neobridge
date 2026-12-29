@@ -36,6 +36,15 @@ public interface IClientFluidTypeExtensions {
                public int getFluidColor(BlockAndTintGetter view, BlockPos pos, FluidState state) {
                   return view == null || pos == null ? extensions.getTintColor() : extensions.getTintColor(state, view, pos);
                }
+
+               @Override
+               public void renderFluid(
+                  BlockPos pos, BlockAndTintGetter world, com.mojang.blaze3d.vertex.VertexConsumer vertices, net.minecraft.world.level.block.state.BlockState block, FluidState state
+               ) {
+                  if (!extensions.renderFluid(state, world, pos, vertices, block)) {
+                     super.renderFluid(pos, world, vertices, block, state);
+                  }
+               }
             }
          );
       }
@@ -167,6 +176,10 @@ public interface IClientFluidTypeExtensions {
    }
 
    default void renderOverlay(net.minecraft.client.Minecraft mc, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+      ResourceLocation texture = this.getRenderOverlayTexture(mc);
+      if (texture != null) {
+         dev.neobridge.client.Visuals.drawOverlay(mc, poseStack, texture);
+      }
    }
 
    default boolean renderFluid(

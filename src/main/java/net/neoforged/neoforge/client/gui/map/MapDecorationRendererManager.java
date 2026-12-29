@@ -1,13 +1,33 @@
 package net.neoforged.neoforge.client.gui.map;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.resources.MapDecorationTextureManager;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+
 public final class MapDecorationRendererManager {
-   private static final java.util.Map<net.minecraft.world.level.saveddata.maps.MapDecorationType, net.neoforged.neoforge.client.gui.map.IMapDecorationRenderer> RENDERERS = null;
-   private static boolean initialized;
+   static final Map<MapDecorationType, IMapDecorationRenderer> RENDERERS = new IdentityHashMap<>();
+
    private MapDecorationRendererManager() {
    }
-   public static boolean render(net.minecraft.world.level.saveddata.maps.MapDecoration p0, com.mojang.blaze3d.vertex.PoseStack p1, net.minecraft.client.renderer.MultiBufferSource p2, net.minecraft.world.level.saveddata.maps.MapItemSavedData p3, net.minecraft.client.resources.MapDecorationTextureManager p4, boolean p5, int p6, int p7) {
-      return false;
+
+   public static boolean neobridge$any() {
+      return !RENDERERS.isEmpty();
    }
+
+   /** true se um mod desenhou a marca e o vanilla ja nao tem de a desenhar. */
+   public static boolean render(
+      MapDecoration decoration, PoseStack poseStack, MultiBufferSource bufferSource, MapItemSavedData mapData,
+      MapDecorationTextureManager decorationTextures, boolean inItemFrame, int packedLight, int index
+   ) {
+      IMapDecorationRenderer renderer = RENDERERS.get(decoration.type().value());
+      return renderer != null && renderer.render(decoration, poseStack, bufferSource, mapData, decorationTextures, inItemFrame, packedLight, index);
+   }
+
    public static void init() {
    }
 }

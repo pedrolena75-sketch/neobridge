@@ -54,6 +54,7 @@ final class ApiIndex {
    private static volatile boolean useClassLoader;
    private static volatile Map<String, Set<String>> injectedInterfaces = Map.of();
    private static volatile Map<String, Set<String>> injectedMembers = Map.of();
+   private static volatile Set<String> extensionMethods = Set.of();
    static volatile boolean enabled;
 
    private ApiIndex() {
@@ -78,6 +79,10 @@ final class ApiIndex {
       jars = List.copyOf(opened);
       useClassLoader = classLoader;
       loadMixinModel(tree, runtimeNs);
+      Set<String> methods = new HashSet<>();
+      injectedInterfaces.values().stream().flatMap(Set::stream).distinct().map(ApiIndex::info).filter(java.util.Objects::nonNull)
+         .forEach(i -> i.members().stream().filter(m -> m.indexOf('(') > 0).forEach(methods::add));
+      extensionMethods = methods;
       enabled = true;
    }
 
@@ -92,6 +97,11 @@ final class ApiIndex {
 
       jars = List.of();
       CACHE.clear();
+   }
+
+   /** @param method nome+descritor; pertence a alguma das interfaces que o NeoBridge acrescenta as classes do jogo? */
+   static boolean isExtensionMethod(String method) {
+      return enabled && extensionMethods.contains(method);
    }
 
    /** Classes do jar que vai ser transformado (lidas antes do patch). */

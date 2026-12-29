@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.neobridge.bridge.BlockClicks;
 import dev.neobridge.compat.ItemHooks;
 import dev.neobridge.compat.Overrides;
 import dev.neobridge.compat.client.ModelExt;
@@ -75,6 +76,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -99,7 +101,7 @@ public final class ClientHookMixins {
          cancellable = true
       )
       private void neobridge$itemFirst(LocalPlayer player, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> cir) {
-         InteractionResult result = ItemHooks.useFirst(player, hand, hit);
+         InteractionResult result = BlockClicks.itemDenied(hit) ? InteractionResult.PASS : ItemHooks.useFirst(player, hand, hit);
          if (result != InteractionResult.PASS) {
             cir.setReturnValue(result);
          }
@@ -110,6 +112,16 @@ public final class ClientHookMixins {
       )
       private boolean neobridge$sneak(boolean sneaking, @Local(argsOnly = true) LocalPlayer player, @Local(argsOnly = true) BlockHitResult hit) {
          return sneaking && !ItemHooks.sneakBypasses(player, hit);
+      }
+
+      @ModifyVariable(method = "performUseItemOn", at = @At("STORE"), index = 7)
+      private boolean neobridge$skipBlock(boolean skip, @Local(argsOnly = true) BlockHitResult hit) {
+         return BlockClicks.skipBlock(skip, hit);
+      }
+
+      @ModifyExpressionValue(method = "performUseItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z", ordinal = 2))
+      private boolean neobridge$skipItem(boolean empty, @Local(argsOnly = true) BlockHitResult hit) {
+         return empty || BlockClicks.itemDenied(hit);
       }
 
       @WrapOperation(
@@ -370,8 +382,18 @@ public final class ClientHookMixins {
       )
       private void neobridge$draw(
          HumanoidArmorLayer<?, ?, ?> layer, PoseStack poseStack, MultiBufferSource buffers, int light, HumanoidModel<?> model, int color,
-         ResourceLocation texture, Operation<Void> original
+         ResourceLocation texture, Operation<Void> original,
+         @Local(argsOnly = true) LivingEntity entity, @Local(argsOnly = true) EquipmentSlot slot, @Local ArmorMaterial material, @Local ArmorMaterial.Layer part
       ) {
+         ItemStack stack = entity.getItemBySlot(slot);
+         IClientItemExtensions extensions = IClientItemExtensions.of(stack);
+         if (extensions != IClientItemExtensions.DEFAULT) {
+            color = extensions.getArmorLayerTintColor(stack, entity, part, material.layers().indexOf(part), extensions.getDefaultDyeColor(stack));
+            if (color == 0) {
+               return;
+            }
+         }
+
          if (this.neobridge$model == null) {
             original.call(layer, poseStack, buffers, light, model, color, texture);
          } else {

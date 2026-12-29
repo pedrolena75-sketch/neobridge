@@ -31,7 +31,9 @@ public interface IClientItemExtensions {
    }
 
    default int getDefaultDyeColor(ItemStack stack) {
-      return 0;
+      return stack.is(net.minecraft.tags.ItemTags.DYEABLE)
+         ? net.minecraft.util.FastColor.ARGB32.opaque(net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, net.minecraft.world.item.component.DyedItemColor.LEATHER_COLOR))
+         : -1;
    }
 
    default boolean shouldSpreadAsEntity(ItemStack stack) {
