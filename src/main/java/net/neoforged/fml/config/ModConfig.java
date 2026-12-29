@@ -52,7 +52,7 @@ public class ModConfig {
 
    private static CommentedConfig parse(String text) {
       CommentedConfig config = TomlFormat.newConfig(LinkedHashMap::new); // a ordem do ficheiro conta
-      new TomlParser().parse(new java.io.StringReader(text), config, com.electronwill.nightconfig.core.io.ParsingMode.REPLACE);
+      new TomlParser().parse(new java.io.StringReader(dev.neobridge.loader.Toml.withoutBom(text)), config, com.electronwill.nightconfig.core.io.ParsingMode.REPLACE);
       return config;
    }
 

@@ -14,7 +14,12 @@ public final class Toml {
    }
 
    public static Map<String, Object> parse(String text) {
-      return new Toml(text).parseDocument();
+      return new Toml(withoutBom(text)).parseDocument();
+   }
+
+   /** Alguns editores (o Bloco de Notas) poem uma marca invisivel no inicio do ficheiro, e os leitores tomam-na por parte da primeira chave. */
+   public static String withoutBom(String text) {
+      return text.startsWith("\uFEFF") ? text.substring(1) : text;
    }
 
    public static Object get(Map<String, Object> root, String dottedPath) {
