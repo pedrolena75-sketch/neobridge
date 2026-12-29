@@ -1,49 +1,86 @@
 package net.neoforged.neoforge.client.gui.widget;
 
-public class ModListWidget extends net.minecraft.client.gui.components.ObjectSelectionList<net.neoforged.neoforge.client.gui.widget.ModListWidget.ModEntry> {
-   private static final net.minecraft.resources.ResourceLocation VERSION_CHECK_ICONS = null;
-   private int listWidth;
-   private net.neoforged.neoforge.client.gui.ModListScreen parent;
-   public ModListWidget(net.neoforged.neoforge.client.gui.ModListScreen p0, int p1, int p2, int p3) {
-      super((net.minecraft.client.Minecraft)null, 0, 0, 0, 0);
-      this.listWidth = p1;
-   }
-   private static java.lang.String stripControlCodes(java.lang.String p0) {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, ModListWidget.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget", "stripControlCodes");
-   }
-   protected int getScrollbarPosition() {
-      return 0;
-   }
-   public int getRowWidth() {
-      return 0;
-   }
-   public void refreshList() {
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.client.gui.ModListScreen;
+import net.neoforged.neoforgespi.language.IModInfo;
+
+public class ModListWidget extends ObjectSelectionList<ModListWidget.ModEntry> {
+   private final int listWidth;
+   private final ModListScreen parent;
+
+   public ModListWidget(ModListScreen parent, int listWidth, int top, int bottom) {
+      super(parent.getMinecraftInstance(), listWidth, bottom - top, top, parent.getFontRenderer().lineHeight * 2 + 8);
+      this.parent = parent;
+      this.listWidth = listWidth;
+      this.refreshList();
    }
 
-   public static class ModEntry extends net.minecraft.client.gui.components.ObjectSelectionList.Entry<net.neoforged.neoforge.client.gui.widget.ModListWidget.ModEntry> {
-      private net.neoforged.fml.ModContainer container;
-      private net.neoforged.neoforge.client.gui.ModListScreen parent;
-      ModEntry(net.neoforged.neoforge.client.gui.widget.ModListWidget p0, net.neoforged.fml.ModContainer p1, net.neoforged.neoforge.client.gui.ModListScreen p2) {
-         this.container = p1;
-         this.parent = p2;
+   @Override
+   protected int getScrollbarPosition() {
+      return this.getX() + this.listWidth - 6;
+   }
+
+   @Override
+   public int getRowWidth() {
+      return this.listWidth - 12;
+   }
+
+   public void refreshList() {
+      this.clearEntries();
+      this.parent.<ModEntry>buildModList(this::addEntry, mod -> new ModEntry(mod, this.parent));
+   }
+
+   public class ModEntry extends ObjectSelectionList.Entry<ModListWidget.ModEntry> {
+      private final ModContainer container;
+      private final ModListScreen parent;
+
+      ModEntry(ModContainer container, ModListScreen parent) {
+         this.container = container;
+         this.parent = parent;
       }
-      public net.minecraft.network.chat.Component getNarration() {
-         return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, ModListWidget.ModEntry.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget$ModEntry", "getNarration");
+
+      @Override
+      public Component getNarration() {
+         return Component.translatable("narrator.select", this.container.neobridge$displayName());
       }
-      public void render(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, boolean p8, float p9) {
+
+      @Override
+      public void render(
+         GuiGraphics graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick
+      ) {
+         Font font = this.parent.getFontRenderer();
+         graphics.drawString(font, font.plainSubstrByWidth(this.container.neobridge$displayName(), width - 6), left + 3, top + 2, 0xFFFFFF, false);
+         graphics.drawString(font, font.plainSubstrByWidth(this.container.neobridge$version(), width - 6), left + 3, top + 4 + font.lineHeight, 0xAAAAAA, false);
       }
-      public boolean mouseClicked(double p0, double p1, int p2) {
-         return false;
+
+      @Override
+      public boolean mouseClicked(double mouseX, double mouseY, int button) {
+         ModListWidget.this.setSelected(this);
+         this.parent.setSelected(this);
+         return true;
       }
-      public void setFocused(boolean p0) {
+
+      @Override
+      public void setFocused(boolean focused) {
+         if (focused) {
+            this.parent.setSelected(this);
+         }
       }
+
+      @Override
       public boolean isFocused() {
-         return false;
+         return ModListWidget.this.getSelected() == this;
       }
-      public net.neoforged.neoforgespi.language.IModInfo getInfo() {
-         return (net.neoforged.neoforgespi.language.IModInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforgespi.language.IModInfo.class, this, ModListWidget.ModEntry.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget$ModEntry", "getInfo");
+
+      public IModInfo getInfo() {
+         return this.container.getModInfo();
       }
-      public net.neoforged.fml.ModContainer getContainer() {
+
+      public ModContainer getContainer() {
          return this.container;
       }
    }

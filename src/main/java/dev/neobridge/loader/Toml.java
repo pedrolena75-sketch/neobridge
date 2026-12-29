@@ -14,13 +14,19 @@ public final class Toml {
    }
 
    public static Map<String, Object> parse(String text) {
+      // o Bloco de notas pode por um BOM no inicio
+      text = text.startsWith("\uFEFF") ? text.substring(1) : text;
       return new Toml(text).parseDocument();
    }
 
    public static Object get(Map<String, Object> root, String dottedPath) {
+      return get(root, List.of(dottedPath.split("\\.")));
+   }
+
+   public static Object get(Map<String, Object> root, List<String> path) {
       Object cur = root;
 
-      for (String part : dottedPath.split("\\.")) {
+      for (String part : path) {
          if (cur instanceof List<?> list && !list.isEmpty()) {
             cur = list.get(list.size() - 1);
          }

@@ -27,5 +27,6 @@
   "neoforge.configuration.uitext.type.common": "General settings",
   "neoforge.configuration.uitext.type.client": "Client settings",
   "neoforge.configuration.uitext.type.server": "World settings",
-  "neoforge.configuration.uitext.type.startup": "Startup settings"
+  "neoforge.configuration.uitext.type.startup": "Startup settings",
+  "neoforge.configuration.uitext.modlist": "NeoForge and Forge mods"
 }

@@ -1,109 +1,105 @@
 package net.neoforged.neoforge.client.gui;
 
-public class ModListScreen extends net.minecraft.client.gui.screens.Screen {
-   private static final org.apache.logging.log4j.Logger LOGGER = null;
-   private static final int PADDING = 0;
-   private net.minecraft.client.gui.screens.Screen parentScreen;
-   private net.neoforged.neoforge.client.gui.widget.ModListWidget modList;
-   private net.neoforged.neoforge.client.gui.ModListScreen.InfoPanel modInfo;
-   private net.neoforged.neoforge.client.gui.widget.ModListWidget.ModEntry selected;
-   private int listWidth;
-   private java.util.List<net.neoforged.fml.ModContainer> mods;
-   private java.util.List<net.neoforged.fml.ModContainer> unsortedMods;
-   private net.minecraft.client.gui.components.Button configButton;
-   private net.minecraft.client.gui.components.Button openModsFolderButton;
-   private net.minecraft.client.gui.components.Button doneButton;
-   private int buttonMargin;
-   private int numButtons;
-   private java.lang.String lastFilterText;
-   private net.minecraft.client.gui.components.EditBox search;
-   private boolean sorted;
-   private net.neoforged.neoforge.client.gui.ModListScreen.SortType sortType;
-   public ModListScreen(net.minecraft.client.gui.screens.Screen p0) {
-      super((net.minecraft.network.chat.Component)null);
-      this.unsortedMods = null;
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.widget.ModListWidget;
+
+/** A lista dos mods NeoForge e Forge: nome e versao a esquerda, descricao a direita. */
+public class ModListScreen extends Screen {
+   private static final int PADDING = 8;
+   private final Screen parentScreen;
+   private ModListWidget modList;
+   private ModListWidget.ModEntry selected;
+   private Button configButton;
+
+   public ModListScreen(Screen parentScreen) {
+      super(Component.translatable("neoforge.configuration.uitext.modlist"));
+      this.parentScreen = parentScreen;
    }
-   private static java.lang.String stripControlCodes(java.lang.String p0) {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, ModListScreen.class, "net/neoforged/neoforge/client/gui/ModListScreen", "stripControlCodes");
-   }
+
+   @Override
    public void init() {
+      String chosen = this.selected == null ? null : this.selected.getContainer().getModId();
+      this.selected = null;
+      int listWidth = Math.min(220, this.width / 3);
+      this.modList = this.addRenderableWidget(new ModListWidget(this, listWidth, 28, this.height - 36));
+      this.modList.setX(PADDING);
+      this.configButton = this.addRenderableWidget(
+         Button.builder(Component.translatable("neoforge.configuration.uitext.edit"), b -> this.displayModConfig())
+            .bounds(this.width / 2 - 154, this.height - 28, 150, 20)
+            .build()
+      );
+      this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).bounds(this.width / 2 + 4, this.height - 28, 150, 20).build());
+      for (ModListWidget.ModEntry entry : this.modList.children()) {
+         if (entry.getContainer().getModId().equals(chosen)) {
+            this.modList.setSelected(entry);
+            this.setSelected(entry);
+         }
+      }
+
+      this.updateConfigButton();
    }
+
+   public <T extends ObjectSelectionList.Entry<T>> void buildModList(Consumer<T> consumer, Function<ModContainer, T> newEntry) {
+      ModList.get()
+         .getSortedMods()
+         .stream()
+         .sorted(Comparator.comparing(mod -> mod.neobridge$displayName().toLowerCase(Locale.ROOT)))
+         .forEach(mod -> consumer.accept(newEntry.apply(mod)));
+   }
+
    private void displayModConfig() {
+      IConfigScreenFactory.getForMod(this.selected.getInfo())
+         .ifPresent(factory -> this.minecraft.setScreen(factory.createScreen(this.selected.getContainer(), this)));
    }
-   public void tick() {
+
+   private void updateConfigButton() {
+      this.configButton.active = this.selected != null && IConfigScreenFactory.getForMod(this.selected.getInfo()).isPresent();
    }
-   public <T extends net.minecraft.client.gui.components.ObjectSelectionList.Entry<T>> void buildModList(java.util.function.Consumer<T> p0, java.util.function.Function<net.neoforged.fml.ModContainer, T> p1) {
+
+   @Override
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+      super.render(graphics, mouseX, mouseY, partialTick);
+      graphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 0xFFFFFF);
+      if (this.selected != null) {
+         ModContainer mod = this.selected.getContainer();
+         int x = this.modList.getRight() + PADDING;
+         int width = this.width - x - PADDING;
+         graphics.enableScissor(x, 28, x + width, this.height - 36);
+         graphics.drawString(this.font, mod.neobridge$displayName(), x, 32, 0xFFFFFF);
+         graphics.drawString(this.font, mod.getModId() + " " + mod.neobridge$version(), x, 44, 0xAAAAAA);
+         graphics.drawWordWrap(this.font, Component.literal(mod.getModInfo().getDescription().strip()), x, 62, width, 0xDDDDDD);
+         graphics.disableScissor();
+      }
    }
-   private void reloadMods() {
+
+   public Minecraft getMinecraftInstance() {
+      return this.minecraft;
    }
-   private void resortMods(net.neoforged.neoforge.client.gui.ModListScreen.SortType p0) {
+
+   public Font getFontRenderer() {
+      return this.font;
    }
-   public void render(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, float p3) {
+
+   public void setSelected(ModListWidget.ModEntry entry) {
+      this.selected = entry;
+      this.updateConfigButton();
    }
-   public net.minecraft.client.Minecraft getMinecraftInstance() {
-      return (net.minecraft.client.Minecraft)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.Minecraft.class, this, ModListScreen.class, "net/neoforged/neoforge/client/gui/ModListScreen", "getMinecraftInstance");
-   }
-   public net.minecraft.client.gui.Font getFontRenderer() {
-      return (net.minecraft.client.gui.Font)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.Font.class, this, ModListScreen.class, "net/neoforged/neoforge/client/gui/ModListScreen", "getFontRenderer");
-   }
-   public void setSelected(net.neoforged.neoforge.client.gui.widget.ModListWidget.ModEntry p0) {
-      this.selected = p0;
-   }
-   private void updateCache() {
-   }
-   public void resize(net.minecraft.client.Minecraft p0, int p1, int p2) {
-   }
+
+   @Override
    public void onClose() {
-   }
-
-   static class InfoPanel extends net.neoforged.neoforge.client.gui.widget.ScrollPanel {
-      private net.minecraft.resources.ResourceLocation logoPath;
-      private net.neoforged.neoforge.common.util.Size2i logoDims;
-      private java.util.List<net.minecraft.util.FormattedCharSequence> lines;
-      InfoPanel(net.neoforged.neoforge.client.gui.ModListScreen p0, net.minecraft.client.Minecraft p1, int p2, int p3, int p4) {
-         super((net.minecraft.client.Minecraft)null, 0, 0, 0, 0);
-      }
-      void setInfo(java.util.List<java.lang.String> p0, net.minecraft.resources.ResourceLocation p1, net.neoforged.neoforge.common.util.Size2i p2) {
-      }
-      void clearInfo() {
-      }
-      private java.util.List<net.minecraft.util.FormattedCharSequence> resizeContent(java.util.List<java.lang.String> p0) {
-         return (java.util.List<net.minecraft.util.FormattedCharSequence>)dev.neobridge.runtime.LateLink.stub(java.util.List.class, this, ModListScreen.InfoPanel.class, "net/neoforged/neoforge/client/gui/ModListScreen$InfoPanel", "resizeContent");
-      }
-      public int getContentHeight() {
-         return 0;
-      }
-      protected int getScrollAmount() {
-         return 0;
-      }
-      protected void drawPanel(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, com.mojang.blaze3d.vertex.Tesselator p3, int p4, int p5) {
-      }
-      private net.minecraft.network.chat.Style findTextLine(int p0, int p1) {
-         return (net.minecraft.network.chat.Style)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Style.class, this, ModListScreen.InfoPanel.class, "net/neoforged/neoforge/client/gui/ModListScreen$InfoPanel", "findTextLine");
-      }
-      public boolean mouseClicked(double p0, double p1, int p2) {
-         return false;
-      }
-      public net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority narrationPriority() {
-         return (net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority)dev.neobridge.runtime.LateLink.stub(net.minecraft.client.gui.narration.NarratableEntry.NarrationPriority.class, this, ModListScreen.InfoPanel.class, "net/neoforged/neoforge/client/gui/ModListScreen$InfoPanel", "narrationPriority");
-      }
-      public void updateNarration(net.minecraft.client.gui.narration.NarrationElementOutput p0) {
-      }
-   }
-
-   enum SortType implements java.util.Comparator<net.neoforged.fml.ModContainer> {
-      NORMAL, A_TO_Z, Z_TO_A;
-      net.minecraft.client.gui.components.Button button;
-      private SortType() {
-      }
-      protected int compare(java.lang.String p0, java.lang.String p1) {
-         return 0;
-      }
-      public int compare(net.neoforged.fml.ModContainer p0, net.neoforged.fml.ModContainer p1) {
-         return 0;
-      }
-      net.minecraft.network.chat.Component getButtonText() {
-         return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, ModListScreen.SortType.class, "net/neoforged/neoforge/client/gui/ModListScreen$SortType", "getButtonText");
-      }
+      this.minecraft.setScreen(this.parentScreen);
    }
 }

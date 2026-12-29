@@ -29,9 +29,9 @@ public final class ConfigIO {
 
    public static void load(ModConfigSpec spec, Map<String, Object> toml) {
       for (ModConfigSpec.ConfigValue<?> value : spec.neobridge$values()) {
-         Object raw = Toml.get(toml, String.join(".", value.getPath()));
-         if (raw != null) {
-            value.neobridge$load(integers(raw));
+         Object raw = Toml.get(toml, value.getPath());
+         if (raw != null && !value.neobridge$load(integers(raw))) {
+            value.neobridge$load(raw);
          }
       }
    }

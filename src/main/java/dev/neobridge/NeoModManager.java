@@ -282,7 +282,7 @@ public final class NeoModManager {
          for (int i = 0; i < types.length && ok; i++) {
             if (types[i] == IEventBus.class) {
                args[i] = container.getEventBus();
-            } else if (types[i] == ModContainer.class) {
+            } else if (ModContainer.class.isAssignableFrom(types[i]) && types[i].isInstance(container)) {
                args[i] = container;
             } else if (types[i] == Dist.class) {
                args[i] = FMLEnvironment.dist;
@@ -360,6 +360,7 @@ public final class NeoModManager {
    /** Le os configs de servidor de dentro do mundo que esta a abrir. Se o mundo ainda nao tiver o ficheiro, vai
     * busca-lo a defaultconfigs/, que e por onde um modpack entrega as afinacoes dele. */
    public static void loadServerConfigs(net.minecraft.server.MinecraftServer server) {
+      worldClosed();
       java.nio.file.Path dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("serverconfig");
       java.nio.file.Path padroes = net.fabricmc.loader.api.FabricLoader.getInstance()
          .getGameDir()
@@ -368,11 +369,7 @@ public final class NeoModManager {
       for (NeoModManager.Entry e : ENTRIES) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
-               if (config.getType() != ModConfig.Type.SERVER) {
-                  if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
-                     spec.resetCaches(net.neoforged.neoforge.common.ModConfigSpec.RestartType.WORLD);
-                  }
-               } else {
+               if (config.getType() == ModConfig.Type.SERVER) {
                   try {
                      java.nio.file.Path file = dir.resolve(config.getFileName());
                      if (!java.nio.file.Files.exists(file)) {
@@ -396,6 +393,17 @@ public final class NeoModManager {
                      NeoBridge.LOG.error("Falha ao ler o config de servidor {} de {}", new Object[]{config.getFileName(), e.container.getModId(), var9});
                   }
                }
+            }
+         }
+      }
+   }
+
+   /** Entre um mundo e outro, os valores que esperavam por isso passam a valer. */
+   public static void worldClosed() {
+      for (NeoModManager.Entry e : ENTRIES) {
+         for (ModConfig config : e.container.neobridge$configs()) {
+            if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
+               spec.resetCaches(net.neoforged.neoforge.common.ModConfigSpec.RestartType.WORLD);
             }
          }
       }

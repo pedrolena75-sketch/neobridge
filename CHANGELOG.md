@@ -1,3 +1,25 @@
+## 0.7.24 - Ecra de configuracao, o resto da UI, e configs que perdiam o que o jogador escolheu
+
+O ecra de configuracao dos mods:
+- Antes so abria os ficheiros no editor de texto. Agora mostra todos os valores, com nome, descricao e intervalo:
+  interruptores, numeros, texto, escolhas, listas e seccoes, com desfazer e restaurar. Em portugues e ingles.
+- Se um valor so vale depois de reiniciar o jogo ou de reabrir o mundo, avisa ao sair.
+- A lista de mods do NeoForge (ModListScreen) era um ecra vazio de onde nao se saia; ja funciona.
+
+Configs que perdiam as escolhas do jogador (o ficheiro era reescrito com os valores de origem):
+- Listas de numeros inteiros.
+- Valores com um ponto no nome, ou dentro de uma seccao com um ponto no nome ("mod.id").
+- Um ficheiro gravado com BOM (algumas versoes do Bloco de notas) nao se lia.
+
+Eventos de UI que os mods pediam e nunca chegavam:
+- Ecras: letra escrita, arrastar o rato, soltar o botao, a roda, fundo desenhado, efeitos ao lado do inventario.
+  O Post das teclas ja so corre quando o ecra nao tratou a tecla, e o do rato diz se foi tratado e pode muda-lo.
+  Cancelar o Init.Pre ou o Render.Pre ja conta.
+- Dicas dos itens: GatherComponents, linhas de atributos acrescentadas ou escondidas. Um texto que saia do ecra
+  dos dois lados passa a ser partido em linhas.
+- Chat enviado e recebido, sitio do chat, avisos do canto, coracoes, capturas de ecra, ecra ao mudar de dimensao,
+  separadores do livro de receitas e o botao Personalizar dos tipos de mundo.
+
 ## 0.7.23 - Os mundos vindos do NeoForge mantem os dados dos mods
 
 - Abrir no NeoBridge um mundo gravado no NeoForge (ou no Forge) perdia o que os mods guardam em jogadores,

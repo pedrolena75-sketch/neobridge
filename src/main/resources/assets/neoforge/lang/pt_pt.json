@@ -27,5 +27,6 @@
   "neoforge.configuration.uitext.type.common": "Opções gerais",
   "neoforge.configuration.uitext.type.client": "Opções do cliente",
   "neoforge.configuration.uitext.type.server": "Opções do mundo",
-  "neoforge.configuration.uitext.type.startup": "Opções de arranque"
+  "neoforge.configuration.uitext.type.startup": "Opções de arranque",
+  "neoforge.configuration.uitext.modlist": "Mods NeoForge e Forge"
 }
