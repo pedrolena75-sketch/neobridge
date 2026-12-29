@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.client.textures;
 
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import org.jetbrains.annotations.ApiStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;

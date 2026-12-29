@@ -1,5 +1,6 @@
 package dev.neobridge.mixin.ext;
 
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -104,9 +105,11 @@ public final class EntityHookMixins {
       }
 
       @WrapOperation(method = "onClimbable", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Lnet/minecraft/tags/TagKey;)Z"))
-      private boolean neobridge$ladder(BlockState state, TagKey<Block> climbable, Operation<Boolean> original, @Local BlockPos pos) {
+      private boolean neobridge$ladder(BlockState state, TagKey<Block> climbable, Operation<Boolean> original, @Local LocalRef<BlockPos> pos) {
          LivingEntity entity = (LivingEntity)(Object)this;
-         return CommonHooks.isLivingOnLadder(state, entity.level(), pos, entity);
+         Optional<BlockPos> ladder = CommonHooks.isLivingOnLadder(state, entity.level(), pos.get(), entity);
+         ladder.ifPresent(pos::set);
+         return ladder.isPresent();
       }
 
       /** So as camas que nao sao BedBlock: das outras o jogo ja trata. */

@@ -65,6 +65,18 @@ public final class InterModComms {
    }
 
    public record IMCMessage(String senderModId, String modId, String method, Supplier<?> messageSupplier) {
+      public String getSenderModId() {
+         return this.senderModId;
+      }
+
+      public String getModId() {
+         return this.modId;
+      }
+
+      public String getMethod() {
+         return this.method;
+      }
+
       @SuppressWarnings("unchecked")
       public <T> Supplier<T> getMessageSupplier() {
          return (Supplier<T>)this.messageSupplier;

@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.common.extensions;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.entity.player.Inventory;
 import dev.neobridge.ext.MenuBridge;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -15,4 +17,6 @@ public interface IMenuTypeExtension<T> {
    static <T extends AbstractContainerMenu> MenuType<T> create(IContainerFactory<T> factory) {
       return MenuBridge.createMenuType(factory);
    }
+
+    T create(int windowId, Inventory playerInv, RegistryFriendlyByteBuf extraData);
 }

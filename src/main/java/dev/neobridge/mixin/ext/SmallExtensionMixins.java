@@ -74,7 +74,7 @@ public final class SmallExtensionMixins {
    }
 
    @Mixin(ProjectileWeaponItem.class)
-   public abstract static class CustomArrow {
+   public abstract static class CustomArrow implements dev.neobridge.ext.CustomArrows {
       public AbstractArrow customArrow(AbstractArrow arrow, ItemStack projectile, ItemStack weapon) {
          return arrow;
       }

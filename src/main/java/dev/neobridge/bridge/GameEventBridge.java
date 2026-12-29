@@ -118,9 +118,11 @@ public final class GameEventBridge {
       ServerLifecycleEvents.SERVER_STARTED.register((ServerStarted)server -> {
          bus.post(new ServerStartingEvent(server));
          bus.post(new ServerStartedEvent(server));
+         LanAnnouncer.start(server);
       });
       ServerLifecycleEvents.SERVER_STOPPING.register((ServerStopping)server -> bus.post(new ServerStoppingEvent(server)));
       ServerLifecycleEvents.SERVER_STOPPED.register((ServerStopped)server -> {
+         LanAnnouncer.stop();
          bus.post(new ServerStoppedEvent(server));
          dev.neobridge.NeoModManager.unloadServerConfigs();
          dev.neobridge.runtime.TickTimes.clear();

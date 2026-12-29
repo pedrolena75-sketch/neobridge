@@ -23,6 +23,28 @@ public abstract class LootTableMixin {
       this.pools = all;
    }
 
+   // shortcut: os grupos vao pela ordem ("main" se so ha um, "pool0", "pool1"...); guardar o nome do json se um mod usar nomes seus
+   public net.minecraft.world.level.storage.loot.LootPool getPool(String name) {
+      for (int i = 0; i < this.pools.size(); i++) {
+         if (name.equals(this.pools.size() == 1 ? "main" : "pool" + i)) {
+            return this.pools.get(i);
+         }
+      }
+
+      return null;
+   }
+
+   public net.minecraft.world.level.storage.loot.LootPool removePool(String name) {
+      net.minecraft.world.level.storage.loot.LootPool pool = this.getPool(name);
+      if (pool != null) {
+         java.util.List<net.minecraft.world.level.storage.loot.LootPool> all = new java.util.ArrayList<>(this.pools);
+         all.remove(pool);
+         this.pools = all;
+      }
+
+      return pool;
+   }
+
    @Inject(
       method = "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;",
       at = @At("RETURN"),

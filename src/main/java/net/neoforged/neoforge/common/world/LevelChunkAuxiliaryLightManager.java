@@ -5,6 +5,11 @@
 
 package net.neoforged.neoforge.common.world;
 
+import java.util.List;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import java.util.Map;
@@ -90,5 +95,10 @@ public final class LevelChunkAuxiliaryLightManager implements AuxiliaryLightMana
     public void handleLightDataSync(Map<BlockPos, Byte> lights) {
         this.lights.clear();
         this.lights.putAll(lights);
+    }
+
+    public Packet<?> sendLightDataTo(ClientboundLevelChunkWithLightPacket chunkPacket) {
+        return new ClientboundBundlePacket(List.of(chunkPacket, new ClientboundCustomPayloadPacket(
+                new AuxiliaryLightDataPayload(owner.getPos(), Map.copyOf(lights)))));
     }
 }

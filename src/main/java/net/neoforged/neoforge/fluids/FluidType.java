@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.fluids;
 
+import net.neoforged.neoforge.common.util.Lazy;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,6 +39,7 @@ public class FluidType {
    private final int viscosity;
    private final Rarity rarity;
    private final Map<SoundAction, SoundEvent> sounds;
+   private DripstoneDripInfo dripInfo;
    private final double motionScale;
    private final boolean canSwim;
    private final boolean canDrown;
@@ -52,6 +55,7 @@ public class FluidType {
    private static volatile boolean anyOwn;
 
    public FluidType(FluidType.Properties properties) {
+      this.dripInfo = properties.dripInfo;
       this.derivedFrom = null;
       anyOwn = true;
       this.descriptionId = properties.descriptionId;
@@ -342,6 +346,29 @@ public class FluidType {
          : "FluidType[" + this.descriptionId + "]";
    }
 
+   public record DripstoneDripInfo(float chance, net.minecraft.core.particles.ParticleOptions dripParticle, net.minecraft.world.level.block.Block filledCauldron) {
+   }
+
+   public DripstoneDripInfo getDripInfo() {
+      return this.dripInfo;
+   }
+
+   public boolean handleCauldronDrip(Fluid fluid, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos cauldronPos) {
+      if (!(fluid instanceof net.minecraft.world.level.material.FlowingFluid flowing) || !fluid.isSource(flowing.getSource(false)) || this.dripInfo == null) {
+         return false;
+      }
+
+      net.minecraft.world.level.block.state.BlockState filled = this.dripInfo.filledCauldron().defaultBlockState();
+      level.setBlockAndUpdate(cauldronPos, filled);
+      level.gameEvent(net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE, cauldronPos, net.minecraft.world.level.gameevent.GameEvent.Context.of(filled));
+      SoundEvent sound = this.getSound(null, level, cauldronPos, SoundActions.CAULDRON_DRIP);
+      if (sound != null) {
+         level.playSound(null, cauldronPos, sound, net.minecraft.sounds.SoundSource.BLOCKS, 2.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+      }
+
+      return true;
+   }
+
    public static final class Properties {
       private String descriptionId;
       private int lightLevel = 0;
@@ -360,6 +387,19 @@ public class FluidType {
       private net.minecraft.world.level.pathfinder.PathType pathType = net.minecraft.world.level.pathfinder.PathType.WATER;
       private net.minecraft.world.level.pathfinder.PathType adjacentPathType = net.minecraft.world.level.pathfinder.PathType.WATER_BORDER;
       private final Map<SoundAction, SoundEvent> sounds = new HashMap<>();
+      private DripstoneDripInfo dripInfo;
+
+      public Properties addDripstoneDripping(
+         float chance, net.minecraft.core.particles.ParticleOptions dripParticle, net.minecraft.world.level.block.Block cauldron, SoundEvent fillSound
+      ) {
+         if (fillSound != null) {
+            this.sounds.put(SoundActions.CAULDRON_DRIP, fillSound);
+         }
+
+         this.dripInfo = new DripstoneDripInfo(chance, dripParticle, cauldron);
+         return this;
+      }
+
 
       private Properties() {
       }
@@ -466,4 +506,10 @@ public class FluidType {
    ) {
       return this.pathType;
    }
+
+    /**
+     * A lazy value which computes the number of fluid types within the
+     * registry.
+     */
+    public static final Lazy<Integer> SIZE = Lazy.of(() -> NeoForgeRegistries.FLUID_TYPES.keySet().size());
 }

@@ -6,6 +6,17 @@
 
 package net.neoforged.fml.config;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.core.io.ParsingException;
+import com.electronwill.nightconfig.toml.TomlFormat;
+import com.electronwill.nightconfig.toml.TomlParser;
+import dev.neobridge.NeoBridge;
+import dev.neobridge.config.ConfigWatcher;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.LinkedHashMap;
 import java.nio.file.Path;
 import java.util.Locale;
 import net.fabricmc.loader.api.FabricLoader;
@@ -18,57 +29,112 @@ public class ModConfig {
    private final String fileName;
    /** Ficheiro de onde vieram os valores; nulo se ainda nao foram lidos ou se vieram de um servidor. */
    private Path file;
-   private boolean loaded;
+   private IConfigSpec.ILoadedConfig loaded;
+   private boolean open;
    private String lastText;
+
+   /** Os valores de agora; {@code path} nulo se vieram de um servidor. */
+   public record neobridge$Loaded(CommentedConfig config, Path path, ModConfig modConfig) implements IConfigSpec.ILoadedConfig {
+      @Override
+      public void save() {
+         this.modConfig.neobridge$save();
+      }
+   }
 
    public ModConfig(ModConfig.Type type, IConfigSpec spec, ModContainer container, String fileName) {
       this.type = type;
       this.spec = spec;
       this.container = container;
       this.fileName = fileName;
-      if (spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
-         values.neobridge$config(this);
-      }
+      this.open = type != ModConfig.Type.SERVER;
+      spec.validateSpec(this);
    }
 
-   public synchronized void neobridge$load(Path from) throws java.io.IOException {
-      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
-         dev.neobridge.config.ConfigIO.loadOrCreate(values, from);
-         this.file = from;
-         this.loaded = true;
-         this.lastText = java.nio.file.Files.readString(from);
-         dev.neobridge.config.ConfigWatcher.watch(this, from);
+   private static CommentedConfig parse(String text) {
+      CommentedConfig config = TomlFormat.newConfig(LinkedHashMap::new); // a ordem do ficheiro conta
+      new TomlParser().parse(new java.io.StringReader(text), config, com.electronwill.nightconfig.core.io.ParsingMode.REPLACE);
+      return config;
+   }
+
+   private void write(Path to, CommentedConfig config) throws IOException {
+      String text = TomlFormat.instance().createWriter().writeToString(config);
+      this.lastText = text;
+      Files.createDirectories(to.getParent());
+      Files.writeString(to, text);
+   }
+
+   private void accept(CommentedConfig config, Path from) {
+      this.file = from;
+      this.loaded = new neobridge$Loaded(config, from, this);
+      this.spec.acceptConfig(this.loaded);
+   }
+
+   public synchronized void neobridge$load(Path from) throws IOException {
+      CommentedConfig config = null;
+      if (Files.exists(from)) {
+         this.lastText = Files.readString(from);
+         try {
+            config = parse(this.lastText);
+         } catch (ParsingException e) {
+            Path copy = from.resolveSibling(from.getFileName() + ".bak");
+            Files.copy(from, copy, StandardCopyOption.REPLACE_EXISTING);
+            NeoBridge.LOG.error("A config {} nao se consegue ler; guardei-a em {} e fiz uma nova", from, copy.getFileName(), e);
+         }
       }
+
+      boolean fresh = config == null;
+      if (fresh) {
+         config = TomlFormat.newConfig(LinkedHashMap::new);
+      }
+
+      if (fresh || !this.spec.isCorrect(config)) {
+         this.spec.correct(config);
+         this.write(from, config);
+      }
+
+      this.accept(config, from);
+      ConfigWatcher.watch(this, from);
    }
 
    /** Valores mandados pelo servidor: ficam so na memoria. */
    public synchronized void neobridge$loadSynced(byte[] contents) {
-      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
-         dev.neobridge.config.ConfigIO.load(values, dev.neobridge.loader.Toml.parse(new String(contents, java.nio.charset.StandardCharsets.UTF_8)));
-         this.file = null;
-         this.loaded = true;
+      CommentedConfig config = parse(new String(contents, StandardCharsets.UTF_8));
+      if (!this.spec.isCorrect(config)) {
+         this.spec.correct(config);
       }
+
+      this.accept(config, null);
    }
 
    public boolean neobridge$synced() {
-      return this.loaded && this.file == null;
+      return this.loaded != null && this.file == null;
+   }
+
+   /** Uma config de servidor so esta aberta dentro de um mundo. */
+   public boolean neobridge$open() {
+      return this.loaded != null && this.open;
+   }
+
+   public void neobridge$open(boolean open) {
+      this.open = open;
+   }
+
+   public byte[] neobridge$bytes() {
+      return TomlFormat.instance().createWriter().writeToString(this.loaded.config()).getBytes(StandardCharsets.UTF_8);
    }
 
    /** Grava os valores de agora e avisa o mod, como o LoadedConfig do NeoForge. */
    public void neobridge$save() {
       synchronized (this) {
-         if (!this.loaded) {
+         if (this.loaded == null) {
             return;
          }
 
          if (this.file != null) {
             try {
-               String text = dev.neobridge.config.ConfigIO.write((net.neoforged.neoforge.common.ModConfigSpec)this.spec);
-               this.lastText = text;
-               java.nio.file.Files.createDirectories(this.file.getParent());
-               java.nio.file.Files.writeString(this.file, text);
-            } catch (java.io.IOException e) {
-               dev.neobridge.NeoBridge.LOG.error("Nao consegui gravar a config {}", this.file, e);
+               this.write(this.file, this.loaded.config());
+            } catch (IOException e) {
+               NeoBridge.LOG.error("Nao consegui gravar a config {}", this.file, e);
             }
          }
       }
@@ -80,19 +146,25 @@ public class ModConfig {
    public void neobridge$fileChanged(Path changed) {
       synchronized (this) {
          try {
-            if (!changed.equals(this.file) || !java.nio.file.Files.exists(changed)) {
+            if (!changed.equals(this.file) || !Files.exists(changed)) {
                return;
             }
 
-            String text = java.nio.file.Files.readString(changed);
+            String text = Files.readString(changed);
             if (text.isBlank() || text.equals(this.lastText)) {
                return; // fomos nos a gravar, ou o editor ainda vai a meio
             }
 
             this.lastText = text;
-            dev.neobridge.config.ConfigIO.load((net.neoforged.neoforge.common.ModConfigSpec)this.spec, dev.neobridge.loader.Toml.parse(text));
-         } catch (java.io.IOException | RuntimeException e) {
-            dev.neobridge.NeoBridge.LOG.warn("A config {} mudou mas nao se consegue ler; ficam os valores de antes", changed, e);
+            CommentedConfig config = parse(text);
+            if (!this.spec.isCorrect(config)) {
+               this.spec.correct(config);
+               this.write(changed, config);
+            }
+
+            this.accept(config, changed);
+         } catch (IOException | RuntimeException e) {
+            NeoBridge.LOG.warn("A config {} mudou mas nao se consegue ler; ficam os valores de antes", changed, e);
             return;
          }
       }
@@ -104,20 +176,18 @@ public class ModConfig {
       this(type, spec, container, container.getModId() + "-" + type.extension() + ".toml");
    }
 
-   /** Uma copia dos valores de agora, na forma que a API do Forge da aos mods. Mudar a copia nao muda o config. */
-   public com.electronwill.nightconfig.core.CommentedConfig getConfigData() {
-      com.electronwill.nightconfig.core.CommentedConfig data = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
-      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
-         values.neobridge$values().forEach(value -> data.set(value.getPath(), value.get()));
-      }
-
-      return data;
+   public IConfigSpec.ILoadedConfig getLoadedConfig() {
+      return this.loaded;
    }
 
+   /** Do Forge. */
+   public CommentedConfig getConfigData() {
+      return this.loaded == null ? CommentedConfig.inMemory() : this.loaded.config();
+   }
+
+   /** Do Forge. */
    public void save() {
-      if (this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec values) {
-         values.save();
-      }
+      this.neobridge$save();
    }
 
    public ModConfig.Type getType() {

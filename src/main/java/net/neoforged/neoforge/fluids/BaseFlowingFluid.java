@@ -6,6 +6,10 @@
 
 package net.neoforged.neoforge.fluids;
 
+import java.util.Optional;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.common.SoundActions;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -220,4 +224,14 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
          return this;
       }
    }
+
+    @Override
+    protected boolean canConvertToSource(ServerLevel level) {
+        return false;
+    }
+
+    @Override
+    public Optional<SoundEvent> getPickupSound() {
+        return Optional.ofNullable(getFluidType().getSound(SoundActions.BUCKET_FILL));
+    }
 }

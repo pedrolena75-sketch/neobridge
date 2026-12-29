@@ -7,14 +7,10 @@
 package net.neoforged.neoforge.network;
 
 import dev.neobridge.NeoModManager;
-import dev.neobridge.config.ConfigIO;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.config.ModConfigs;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.network.payload.ConfigFilePayload;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -23,10 +19,9 @@ public final class ConfigSync {
     private ConfigSync() {}
 
     public static List<ConfigFilePayload> syncConfigs() {
-        return ModList.get().getSortedMods().stream()
-                .flatMap(mod -> ModConfigs.getModConfigs(mod.getModId()).stream())
-                .filter(mc -> mc.getType() == ModConfig.Type.SERVER && mc.getSpec() instanceof ModConfigSpec)
-                .map(mc -> new ConfigFilePayload(mc.getFileName(), ConfigIO.write((ModConfigSpec) mc.getSpec()).getBytes(StandardCharsets.UTF_8)))
+        return ModConfigs.getConfigSet(ModConfig.Type.SERVER).stream()
+                .filter(mc -> mc.getLoadedConfig() != null)
+                .map(mc -> new ConfigFilePayload(mc.getFileName(), mc.neobridge$bytes()))
                 .toList();
     }
 

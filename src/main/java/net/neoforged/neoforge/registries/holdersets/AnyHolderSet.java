@@ -25,7 +25,14 @@ import net.minecraft.util.RandomSource;
  * O conjunto "todos os elementos deste registo" (nos datapacks, {"type": "neoforge:any"}).
  * O Mekanism usa-o para as regras de mineracao da Meka-Tool: sem ele a ferramenta fica sem a regra.
  */
-public record AnyHolderSet<T>(HolderLookup.RegistryLookup<T> registryLookup) implements HolderSet<T> {
+public record AnyHolderSet<T>(HolderLookup.RegistryLookup<T> registryLookup) implements ICustomHolderSet<T> {
+   public static final HolderSetType TYPE = new AnyHolderSet.Type();
+
+   @Override
+   public HolderSetType type() {
+      return TYPE;
+   }
+
    @Override
    public Iterator<Holder<T>> iterator() {
       return this.stream().iterator();
@@ -81,10 +88,22 @@ public record AnyHolderSet<T>(HolderLookup.RegistryLookup<T> registryLookup) imp
    public String toString() {
       return "AnySet(" + this.registryLookup.key() + ")";
    }
-   
-   // Gerado para o 1.21.4: o AnyHolderSet so declarava a forma publica e este
-   // metodo abstrato do supertipo ficou por implementar.
    public boolean isBound() {
-      return false;
+      return true;
+   }
+
+   public static class Type implements HolderSetType {
+      @Override
+      public <T> com.mojang.serialization.MapCodec<? extends ICustomHolderSet<T>> makeCodec(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registryKey, com.mojang.serialization.Codec<Holder<T>> holderCodec, boolean forceList) {
+         com.mojang.serialization.MapCodec<HolderLookup.RegistryLookup<T>> lookup = dev.neobridge.compat.VanillaStatics.retrieveRegistryLookup(registryKey);
+         return lookup.xmap(AnyHolderSet::new, AnyHolderSet::registryLookup);
+      }
+
+      @Override
+      public <T> net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ? extends ICustomHolderSet<T>> makeStreamCodec(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>> registryKey) {
+         return net.minecraft.network.codec.StreamCodec.<net.minecraft.network.RegistryFriendlyByteBuf, AnyHolderSet<T>>of(
+            (buf, set) -> {}, buf -> new AnyHolderSet<>(buf.registryAccess().lookupOrThrow(registryKey))
+         );
+      }
    }
 }

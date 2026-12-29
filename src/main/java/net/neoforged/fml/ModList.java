@@ -64,6 +64,15 @@ public final class ModList {
       return List.copyOf(this.containers.values());
    }
 
+   public void forEachModInOrder(java.util.function.Consumer<ModContainer> action) {
+      this.containers.values().forEach(action);
+   }
+
+   public <T> java.util.stream.Stream<T> applyForEachModFileAlphabetical(java.util.function.Function<net.neoforged.neoforgespi.locating.IModFile, T> function) {
+      return this.neobridge$modFiles().stream()
+         .sorted(java.util.Comparator.comparing(net.neoforged.fml.loading.moddiscovery.ModFileInfo::moduleName)).map(file -> function.apply(file.getFile()));
+   }
+
    public void forEachModContainer(BiConsumer<String, ModContainer> action) {
       this.containers.values().forEach(container -> action.accept(container.getModId(), container));
    }

@@ -1,45 +1,55 @@
 /*
- * Copyright (c) Forge Development LLC and contributors
+ * Copyright (c) NeoForged and contributors
  * SPDX-License-Identifier: LGPL-2.1-only
  * Modified by the NeoBridge contributors (2026) to run on Fabric.
  */
 
 package net.neoforged.neoforge.common.loot;
 
+import com.google.common.collect.ImmutableSet;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.neoforged.neoforge.common.ItemAbility;
 
-// Condicao de loot do NeoForge; existe para que mods (ex.: mixin acessor do Jade) a encontrem. Nao e registrada.
+/**
+ * This LootItemCondition "neoforge:can_item_perform_ability" can be used to check if an item can perform a given ItemAbility.
+ */
 public class CanItemPerformAbility implements LootItemCondition {
-   final ItemAbility ability;
+    public static MapCodec<CanItemPerformAbility> CODEC = RecordCodecBuilder.mapCodec(
+            builder -> builder
+                    .group(
+                            ItemAbility.CODEC.fieldOf("ability").forGetter(action -> action.ability))
+                    .apply(builder, CanItemPerformAbility::new));
 
-   public CanItemPerformAbility(ItemAbility ability) {
-      this.ability = ability;
-   }
+    public static final LootItemConditionType LOOT_CONDITION_TYPE = new LootItemConditionType(CODEC);
 
-   public static LootItemCondition.Builder canItemPerformAbility(ItemAbility ability) {
-      return () -> new CanItemPerformAbility(ability);
-   }
+    final ItemAbility ability;
 
-   @Override
-   public LootItemConditionType getType() {
-      throw new UnsupportedOperationException("neoforge:can_item_perform_ability nao e registrada pelo NeoBridge");
-   }
+    public CanItemPerformAbility(ItemAbility ability) {
+        this.ability = ability;
+    }
 
-   @Override
-   public Set<ContextKey<?>> getReferencedContextParams() {
-      return Set.of(LootContextParams.TOOL);
-   }
+    public LootItemConditionType getType() {
+        return LOOT_CONDITION_TYPE;
+    }
 
-   @Override
-   public boolean test(LootContext context) {
-      ItemStack tool = context.getOptionalParameter(LootContextParams.TOOL);
-      return tool != null && ((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)tool).canPerformAction(this.ability);
-   }
+    public Set<ContextKey<?>> getReferencedContextParams() {
+        return ImmutableSet.of(LootContextParams.TOOL);
+    }
+
+    public boolean test(LootContext lootContext) {
+        ItemStack itemstack = lootContext.getOptionalParameter(LootContextParams.TOOL);
+        return itemstack != null && ((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)itemstack).canPerformAction(this.ability);
+    }
+
+    public static LootItemCondition.Builder canItemPerformAbility(ItemAbility action) {
+        return () -> new CanItemPerformAbility(action);
+    }
 }

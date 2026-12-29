@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.event;
 
+import net.neoforged.neoforge.common.util.InsertableLinkedOpenCustomHashSet;
+import org.jetbrains.annotations.ApiStatus;
 import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.minecraft.resources.ResourceKey;

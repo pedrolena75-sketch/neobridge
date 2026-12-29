@@ -6,23 +6,54 @@
 
 package net.neoforged.fml.loading.progress;
 
-/** Ponte: a barra de progresso do arranque do FML. No NeoBridge o arranque e do Fabric; isto nao desenha nada. */
-public class ProgressMeter {
-   private final String name;
+import java.util.concurrent.atomic.AtomicInteger;
 
-   public ProgressMeter(String name) {
-      this.name = name;
-   }
+public final class ProgressMeter {
+    private final String name;
+    private final int steps;
+    private AtomicInteger current;
+    private Message label;
 
-   public String name() {
-      return this.name;
-   }
+    public ProgressMeter(String name, int steps, int current, Message label) {
+        this.name = name;
+        this.steps = steps;
+        this.current = new AtomicInteger(current);
+        this.label = label;
+    }
 
-   public void setAbsolute(int value) {}
+    public String name() {
+        return name;
+    }
 
-   public void setAbsolute(String label) {}
+    public int steps() {
+        return steps;
+    }
 
-   public void label(String label) {}
+    public int current() {
+        return current.get();
+    }
 
-   public void complete() {}
+    public Message label() {
+        return label;
+    }
+
+    public void increment() {
+        this.current.incrementAndGet();
+    }
+
+    public void complete() {
+        StartupNotificationManager.popBar(this);
+    }
+
+    public float progress() {
+        return current.get() / (float) steps;
+    }
+
+    public void setAbsolute(final int absolute) {
+        this.current.set(absolute);
+    }
+
+    public void label(final String message) {
+        this.label = new Message(message, Message.MessageType.ML);
+    }
 }

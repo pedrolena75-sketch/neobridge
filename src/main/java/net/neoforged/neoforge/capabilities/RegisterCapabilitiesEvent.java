@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.capabilities;
 
+import java.util.Objects;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;

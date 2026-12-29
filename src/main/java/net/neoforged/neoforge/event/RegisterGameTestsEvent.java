@@ -6,6 +6,7 @@
 
 package net.neoforged.neoforge.event;
 
+import java.util.Set;
 import java.lang.reflect.Method;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;

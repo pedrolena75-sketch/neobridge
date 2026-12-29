@@ -44,6 +44,7 @@ public final class Tags {
    }
 
    public static final class Biomes {
+      public static final TagKey<Biome> IS_DARK_FOREST = Tags.key(Registries.BIOME, "c", "is_dark_forest");
       public static final TagKey<Biome> NO_DEFAULT_MONSTERS = Tags.key(Registries.BIOME, "c", "no_default_monsters");
       public static final TagKey<Biome> HIDDEN_FROM_LOCATOR_SELECTION = Tags.key(Registries.BIOME, "c", "hidden_from_locator_selection");
       public static final TagKey<Biome> IS_VOID = Tags.key(Registries.BIOME, "c", "is_void");
@@ -131,6 +132,10 @@ public final class Tags {
    }
 
    public static final class Blocks {
+      public static final TagKey<Block> FLOWERS_SMALL = Tags.key(Registries.BLOCK, "c", "flowers/small");
+      public static final TagKey<Block> FLOWERS_TALL = Tags.key(Registries.BLOCK, "c", "flowers/tall");
+      public static final TagKey<Block> FLOWERS = Tags.key(Registries.BLOCK, "c", "flowers");
+      public static final TagKey<Block> STORAGE_BLOCKS_RESIN = Tags.key(Registries.BLOCK, "c", "storage_blocks/resin");
       public static final TagKey<Block> ENDERMAN_PLACE_ON_BLACKLIST = Tags.key(Registries.BLOCK, "neoforge", "enderman_place_on_blacklist");
       public static final TagKey<Block> NEEDS_WOOD_TOOL = Tags.key(Registries.BLOCK, "neoforge", "needs_wood_tool");
       public static final TagKey<Block> NEEDS_GOLD_TOOL = Tags.key(Registries.BLOCK, "neoforge", "needs_gold_tool");
@@ -313,6 +318,18 @@ public final class Tags {
    }
 
    public static final class Items {
+      public static final TagKey<Item> PIGLIN_USABLE_CROSSBOWS = Tags.key(Registries.ITEM, "neoforge", "piglin_usable_crossbows");
+      public static final TagKey<Item> PILLAGER_USABLE_CROSSBOWS = Tags.key(Registries.ITEM, "neoforge", "pillager_usable_crossbows");
+      public static final TagKey<Item> SKELETON_USABLE_BOWS = Tags.key(Registries.ITEM, "neoforge", "skeleton_usable_bows");
+      public static final TagKey<Item> BRICKS_RESIN = Tags.key(Registries.ITEM, "c", "bricks/resin");
+      public static final TagKey<Item> CLUMPS = Tags.key(Registries.ITEM, "c", "clumps");
+      public static final TagKey<Item> CLUMPS_RESIN = Tags.key(Registries.ITEM, "c", "clumps/resin");
+      public static final TagKey<Item> FLOWERS_SMALL = Tags.key(Registries.ITEM, "c", "flowers/small");
+      public static final TagKey<Item> FLOWERS_TALL = Tags.key(Registries.ITEM, "c", "flowers/tall");
+      public static final TagKey<Item> FLOWERS = Tags.key(Registries.ITEM, "c", "flowers");
+      public static final TagKey<Item> POTIONS_BOTTLE = Tags.key(Registries.ITEM, "c", "potions/bottle");
+      public static final TagKey<Item> SEEDS_PITCHER_PLANT = Tags.key(Registries.ITEM, "c", "seeds/pitcher_plant");
+      public static final TagKey<Item> STORAGE_BLOCKS_RESIN = Tags.key(Registries.ITEM, "c", "storage_blocks/resin");
       public static final TagKey<Item> ENCHANTING_FUELS = Tags.key(Registries.ITEM, "neoforge", "enchanting_fuels");
       public static final TagKey<Item> BARRELS = Tags.key(Registries.ITEM, "c", "barrels");
       public static final TagKey<Item> BARRELS_WOODEN = Tags.key(Registries.ITEM, "c", "barrels/wooden");

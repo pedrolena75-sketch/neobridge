@@ -111,6 +111,12 @@ public final class FluidPhysics {
       return ((Holder)self).neobridge$fluids().keySet().stream().anyMatch(((IEntityExtension)self)::canSwimInFluidType);
    }
 
+   /** Se esta tao fundo num fluido em que saiba nadar que tem de saltar para boiar. */
+   public static boolean floats(Entity self) {
+      IEntityExtension entity = (IEntityExtension)self;
+      return entity.isInFluidType((type, height) -> entity.canSwimInFluidType(type) && height > self.getFluidJumpThreshold());
+   }
+
    public static boolean swimsIn(Entity self, FluidType type) {
       return type != null && ((IEntityExtension)self).canSwimInFluidType(type);
    }

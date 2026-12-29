@@ -6,6 +6,7 @@
 
 package net.neoforged.neoforge.event.level;
 
+import net.minecraft.world.level.block.Block;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -59,4 +60,14 @@ public class BlockDropsEvent extends BlockEvent implements ICancellableEvent {
    public ServerLevel getLevel() {
       return (ServerLevel)super.getLevel();
    }
+
+    /**
+     * Cancels this event, preventing any drops from being spawned and preventing {@link Block#spawnAfterBreak} from being called.
+     * <p>
+     * Also prevents experience from being spawned.
+     */
+    @Override
+    public void setCanceled(boolean canceled) {
+        ICancellableEvent.super.setCanceled(canceled);
+    }
 }

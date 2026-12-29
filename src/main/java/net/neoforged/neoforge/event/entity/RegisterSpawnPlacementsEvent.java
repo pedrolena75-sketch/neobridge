@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.event.entity;
 
+import java.util.Map;
+import org.jetbrains.annotations.ApiStatus;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacementType;
@@ -34,4 +36,11 @@ public class RegisterSpawnPlacementsEvent extends Event implements IModBusEvent 
       AND,
       REPLACE;
    }
+
+    /**
+     * Register an optional spawn placement {@code predicate} for a given {@code entityType}
+     */
+    public <T extends Entity> void register(EntityType<T> entityType, SpawnPlacements.SpawnPredicate<T> predicate) {
+        register(entityType, null, null, predicate, Operation.OR);
+    }
 }

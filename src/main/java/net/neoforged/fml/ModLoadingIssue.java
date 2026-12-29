@@ -6,41 +6,83 @@
 
 package net.neoforged.fml;
 
-import java.util.Arrays;
+import java.nio.file.Path;
 import java.util.List;
+import net.neoforged.neoforgespi.language.IModInfo;
+import net.neoforged.neoforgespi.locating.IModFile;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Ponte do NeoBridge para o ModLoadingIssue do FML, que vive no repositorio FancyModLoader, nao no do NeoForge.
- * Escrito a mao como os outros 38 ficheiros fml deste projeto, em vez de arrastar o FML inteiro (que traz
- * securemodules e bootstraplauncher atras).
- *
- * <p>No NeoBridge quem carrega os mods e o Fabric, por isso estes avisos nao vem do caminho do FML: sao so
- * recolhidos para que os ecras e o codigo da API deles compilem e funcionem contra a mesma forma.
- */
-public record ModLoadingIssue(Severity severity, String translationKey, List<Object> translationArgs,
-      @Nullable Throwable cause, @Nullable String affectedModId) {
+public record ModLoadingIssue(
+        Severity severity,
+        String translationKey,
+        List<Object> translationArgs,
+        @Nullable Throwable cause,
+        @Nullable Path affectedPath,
+        @Nullable IModFile affectedModFile,
+        @Nullable IModInfo affectedMod) {
 
-   public enum Severity { WARNING, ERROR }
+    public ModLoadingIssue(Severity severity, String translationKey, List<Object> translationArgs) {
+        this(severity, translationKey, translationArgs, null, null, null, null);
+    }
 
-   public static ModLoadingIssue error(String translationKey, Object... args) {
-      return new ModLoadingIssue(Severity.ERROR, translationKey, List.of(args), null, null);
-   }
+    public ModLoadingIssue {
+        // Make sure it's easy for us to know which translation keys get access to the implicit args at indices 100 and above
+        if (translationKey.startsWith("fml.") && !translationKey.startsWith("fml.modloadingissue.")) {
+            throw new IllegalArgumentException("When using FML translation keys, only use fml.modloadingissue. keys for mod loading issues: " + translationKey);
+        }
+    }
 
-   public static ModLoadingIssue warning(String translationKey, Object... args) {
-      return new ModLoadingIssue(Severity.WARNING, translationKey, List.of(args), null, null);
-   }
+    public static ModLoadingIssue error(String translationKey, Object... args) {
+        return new ModLoadingIssue(Severity.ERROR, translationKey, List.of(args));
+    }
 
-   public ModLoadingIssue withAffectedMod(net.neoforged.neoforgespi.language.IModInfo mod) {
-      return new ModLoadingIssue(this.severity, this.translationKey, this.translationArgs, this.cause,
-            mod == null ? null : String.valueOf(mod));
-   }
+    public static ModLoadingIssue warning(String translationKey, Object... args) {
+        return new ModLoadingIssue(Severity.WARNING, translationKey, List.of(args));
+    }
 
-   public ModLoadingIssue withAffectedModId(String modId) {
-      return new ModLoadingIssue(this.severity, this.translationKey, this.translationArgs, this.cause, modId);
-   }
+    public ModLoadingIssue withAffectedPath(Path affectedPath) {
+        return new ModLoadingIssue(severity, translationKey, translationArgs, cause, affectedPath, null, null);
+    }
 
-   public ModLoadingIssue withCause(Throwable cause) {
-      return new ModLoadingIssue(this.severity, this.translationKey, this.translationArgs, cause, this.affectedModId);
-   }
+    public ModLoadingIssue withAffectedModFile(IModFile affectedModFile) {
+        var affectedPath = affectedModFile.getFilePath();
+        return new ModLoadingIssue(severity, translationKey, translationArgs, cause, affectedPath, affectedModFile, null);
+    }
+
+    public ModLoadingIssue withAffectedMod(IModInfo affectedMod) {
+        var affectedModFile = affectedMod.getOwningFile().getFile();
+        var affectedPath = affectedModFile.getFilePath();
+        return new ModLoadingIssue(severity, translationKey, translationArgs, cause, affectedPath, affectedModFile, affectedMod);
+    }
+
+    public ModLoadingIssue withCause(Throwable cause) {
+        return new ModLoadingIssue(severity, translationKey, translationArgs, cause, affectedPath, affectedModFile, affectedMod);
+    }
+
+    public ModLoadingIssue withSeverity(Severity severity) {
+        return new ModLoadingIssue(severity, translationKey, translationArgs, cause, affectedPath, affectedModFile, affectedMod);
+    }
+
+    @Override
+    public String toString() {
+        var result = new StringBuilder(severity + ": " + translationKey);
+        if (!translationArgs.isEmpty()) {
+            result.append(" [");
+            for (int i = 0; i < translationArgs.size(); i++) {
+                if (i > 0) {
+                    result.append("; ");
+                }
+                result.append(translationArgs.get(i));
+            }
+            result.append("]");
+        }
+        if (cause != null) {
+            result.append(" caused by ").append(cause);
+        }
+        return result.toString();
+    }
+    public enum Severity {
+        WARNING,
+        ERROR
+    }
 }

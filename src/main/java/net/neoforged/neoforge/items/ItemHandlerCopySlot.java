@@ -6,70 +6,67 @@
 
 package net.neoforged.neoforge.items;
 
-import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** Slot de menu que escreve diretamente num IItemHandlerModifiable (copiando os stacks). */
-public class ItemHandlerCopySlot extends Slot {
-   private static final Container EMPTY_INVENTORY = new SimpleContainer(0);
-   private final IItemHandler itemHandler;
-   private final int index;
+/**
+ * Slot class that can be used with immutable {@link IItemHandler}s
+ * like {@link ComponentItemHandler}.
+ */
+public class ItemHandlerCopySlot extends StackCopySlot {
+    private final SlotItemHandler slotItemHandler;
 
-   public ItemHandlerCopySlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
-      super(EMPTY_INVENTORY, index, xPosition, yPosition);
-      this.itemHandler = itemHandler;
-      this.index = index;
-   }
+    public ItemHandlerCopySlot(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
+        super(xPosition, yPosition);
+        slotItemHandler = new SlotItemHandler(itemHandler, index, xPosition, yPosition);
+    }
 
-   public ItemHandlerCopySlot(IItemHandlerModifiable itemHandler, int index, int xPosition, int yPosition) {
-      this((IItemHandler)itemHandler, index, xPosition, yPosition);
-   }
+    public ItemHandlerCopySlot(SlotItemHandler slotItemHandler) {
+        super(slotItemHandler.x, slotItemHandler.y);
+        this.slotItemHandler = slotItemHandler;
+    }
 
-   @Override
-   public boolean mayPlace(ItemStack stack) {
-      return !stack.isEmpty() && this.itemHandler.isItemValid(this.index, stack);
-   }
+    @Override
+    public boolean mayPlace(ItemStack stack) {
+        return slotItemHandler.mayPlace(stack);
+    }
 
-   @Override
-   public ItemStack getItem() {
-      return this.itemHandler.getStackInSlot(this.index);
-   }
+    @Override
+    protected ItemStack getStackCopy() {
+        return slotItemHandler.getItem();
+    }
 
-   @Override
-   public void set(ItemStack stack) {
-      this.setStackCopy(stack.copy());
-      this.setChanged();
-   }
+    @Override
+    protected void setStackCopy(ItemStack stack) {
+        ((IItemHandlerModifiable) slotItemHandler.getItemHandler()).setStackInSlot(slotItemHandler.index, stack);
+    }
 
-   /** Subclasses (ex.: ComponentItemHandler no NeoForge) escrevem o stack; por omissao usa o handler. */
-   protected void setStackCopy(ItemStack stack) {
-      if (this.itemHandler instanceof IItemHandlerModifiable modifiable) {
-         modifiable.setStackInSlot(this.index, stack);
-      }
-   }
+    @Override
+    public void onQuickCraft(ItemStack oldStackIn, ItemStack newStackIn) {
+        slotItemHandler.onQuickCraft(oldStackIn, newStackIn);
+    }
 
-   @Override
-   public int getMaxStackSize() {
-      return this.itemHandler.getSlotLimit(this.index);
-   }
+    @Override
+    public int getMaxStackSize() {
+        return slotItemHandler.getMaxStackSize();
+    }
 
-   @Override
-   public boolean mayPickup(Player player) {
-      return !this.itemHandler.extractItem(this.index, 1, true).isEmpty();
-   }
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return slotItemHandler.getMaxStackSize(stack);
+    }
 
-   @Override
-   public ItemStack remove(int amount) {
-      ItemStack current = this.getItem().copy();
-      ItemStack removed = current.split(amount);
-      this.set(current);
-      return removed;
-   }
+    @Override
+    public boolean mayPickup(Player playerIn) {
+        return slotItemHandler.mayPickup(playerIn);
+    }
 
-   public IItemHandler getItemHandler() {
-      return this.itemHandler;
-   }
+    public boolean isSameInventory(Slot other) {
+        return slotItemHandler.isSameInventory(other);
+    }
+
+    public IItemHandler getItemHandler() {
+        return slotItemHandler.getItemHandler();
+    }
 }

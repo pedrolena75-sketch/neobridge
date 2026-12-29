@@ -6,30 +6,28 @@
 
 package net.neoforged.neoforge.event.entity.living;
 
+import com.mojang.datafixers.util.Either;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.MinecartSpawner;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
+import net.neoforged.neoforge.event.EventHooks;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.bus.api.ICancellableEvent;
 
 public class FinalizeSpawnEvent extends MobSpawnEvent implements ICancellableEvent {
    private final EntitySpawnReason spawnType;
-   private final Object spawner;
+   private final Either<BlockEntity, Entity> spawner;
    private DifficultyInstance difficulty;
    private SpawnGroupData spawnData;
    private boolean cancelled;
-
-   public FinalizeSpawnEvent(
-      Mob entity, ServerLevelAccessor level, double x, double y, double z, DifficultyInstance difficulty, EntitySpawnReason spawnType, SpawnGroupData spawnData, Object spawner
-   ) {
-      super(entity, level, x, y, z);
-      this.difficulty = difficulty;
-      this.spawnType = spawnType;
-      this.spawnData = spawnData;
-      this.spawner = spawner;
-   }
 
    public DifficultyInstance getDifficulty() {
       return this.difficulty;
@@ -51,8 +49,10 @@ public class FinalizeSpawnEvent extends MobSpawnEvent implements ICancellableEve
       this.spawnData = spawnData;
    }
 
-   public BaseSpawner getSpawner() {
-      return this.spawner instanceof BaseSpawner s ? s : null;
+   /** O bloco ou o carrinho do gerador, se veio de um. */
+   @Nullable
+   public Either<BlockEntity, Entity> getSpawner() {
+      return this.spawner;
    }
 
    public void setSpawnCancelled(boolean cancel) {
@@ -62,4 +62,16 @@ public class FinalizeSpawnEvent extends MobSpawnEvent implements ICancellableEve
    public boolean isSpawnCancelled() {
       return this.cancelled;
    }
+
+    /**
+     * @apiNote Fire via {@link EventHooks#onFinalizeSpawn} / {@link EventHooks#onFinalizeSpawnSpawner}.
+     */
+    @ApiStatus.Internal
+    public FinalizeSpawnEvent(Mob entity, ServerLevelAccessor level, double x, double y, double z, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnData, @Nullable Either<BlockEntity, Entity> spawner) {
+        super(entity, level, x, y, z);
+        this.difficulty = difficulty;
+        this.spawnType = spawnType;
+        this.spawnData = spawnData;
+        this.spawner = spawner;
+    }
 }

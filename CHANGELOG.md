@@ -66,6 +66,17 @@
 - O mundo guarda a lista de mods e avisa (log e ModMismatchEvent) quando um mod mudou de versao ou falta.
 - Permissoes: um mod pode trazer o seu tratador (opcao permissionHandler) e ha o no neoforge.use_entity_selectors.
 - Estruturas de mods em mundos antigos (RegisterStructureConversionsEvent), fases de desenho dos mods (RegisterStageEvent) e block entities fora da vista deixam de ser desenhados.
+- Comparacao das alteracoes que o NeoForge faz ao jogo, uma a uma. Vieram as receitas, etiquetas, tabelas de saque e progressos que faltavam: tesouras, arcos, bestas, escudos e canas de mods servem agora onde o jogo so aceitava os seus.
+- Configs dos mods com as regras do NeoForge: um valor fora dos limites e corrigido, uma lista estragada volta ao valor de origem, um ficheiro ilegivel fica guardado como .bak. O ecra de configuracoes do NeoForge passa a existir, e os configs do proprio NeoForge (neoforge-server.toml e outros) sao lidos.
+- API do NeoForge completa: cerca de 300 metodos e classes que faltavam, e que deitavam abaixo o mod que os usasse (FluidInteractionRegistry com condicao, dependencias em IModInfo, Sheets.addWoodType, Button com Builder, objetivos de arco para qualquer criatura, efeitos com curva por nivel).
+- Criaturas com arcos e bestas de mods, e dispensadores com tesouras e isqueiros nos blocos e bichos de mods.
+- O FinalizeSpawnEvent diz de que gerador vem a criatura, o MobSplitEvent sai antes de os filhos entrarem no mundo e o FluidPlaceBlockEvent tambem sai quando a agua toca na lava.
+- Os progressos com muitos separadores tem paginas. As sugestoes dos comandos acham os itens dos mods so pelo nome.
+- Os datapacks dos mods com o "remove" das etiquetas, os conjuntos neoforge:any, and, or e not, as condicoes dentro das tabelas de saque, as receitas sem forma com mais de nove ingredientes e as pastas a mais do pack.mcmeta (overlays e neoforge:overlays) passam a ser lidos.
+- O raio do farol, a outra metade de um bau duplo e os estandartes ja nao desaparecem quando o bloco deles sai do ecra: era um engano desta mesma versao.
+- Os bichos boiam nos fluidos dos mods, e o LivingChangeTargetEvent tambem sai para os que escolhem o alvo pelo cerebro (piglins, axolotes, wardens).
+- Os baus dos mods que mudam a textura com getMaterial aparecem com ela.
+- Um servidor dedicado aparece sozinho na lista de quem esta na mesma rede (advertiseDedicatedServerToLan), e removeErroringEntities e removeErroringBlockEntities passam a funcionar.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

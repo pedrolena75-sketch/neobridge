@@ -3,7 +3,7 @@ package dev.neobridge.mixin;
 import dev.neobridge.event.BridgeEventBus;
 import dev.neobridge.registry.DataMapLoader;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
+import dev.neobridge.ext.FuelUse;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IItemExtension;
@@ -39,14 +39,14 @@ public class FuelValuesMixin {
          FuelValues self = (FuelValues)(Object)this;
          NEOBRIDGE_INSIDE.set(true);
          try {
-            burnTime = ((IItemExtension)stack.getItem()).getBurnTime(stack, RecipeType.SMELTING, self);
+            burnTime = ((IItemExtension)stack.getItem()).getBurnTime(stack, FuelUse.current(), self);
          } finally {
             NEOBRIDGE_INSIDE.set(false);
          }
 
          BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
          if (bus.hasListeners(FurnaceFuelBurnTimeEvent.class)) {
-            burnTime = bus.post(new FurnaceFuelBurnTimeEvent(stack, burnTime, RecipeType.SMELTING, self)).getBurnTime();
+            burnTime = bus.post(new FurnaceFuelBurnTimeEvent(stack, burnTime, FuelUse.current(), self)).getBurnTime();
          }
       }
 

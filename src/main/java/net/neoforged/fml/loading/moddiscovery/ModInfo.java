@@ -6,6 +6,9 @@
 
 package net.neoforged.fml.loading.moddiscovery;
 
+import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
+import org.apache.maven.artifact.versioning.VersionRange;
+import java.util.Locale;
 import net.neoforged.neoforgespi.language.IConfigurable;
 import java.util.List;
 import java.nio.file.Files;
@@ -31,6 +34,7 @@ public class ModInfo implements IModInfo {
    private final String description;
    private final String version;
    private Map<String, Object> toml;
+   private List<ModVersion> dependencies;
 
    public ModInfo(String modId, String displayName, String description, String version) {
       this.modId = modId;
@@ -51,7 +55,7 @@ public class ModInfo implements IModInfo {
 
    @Override
    public String getDescription() {
-      return this.description;
+      return this.description.isEmpty() ? this.getConfig().<String>getConfigElement("description").orElse("") : this.description;
    }
 
    @Override
@@ -76,13 +80,39 @@ public class ModInfo implements IModInfo {
       );
    }
 
+   @Override
+   public synchronized List<? extends IModInfo.ModVersion> getDependencies() {
+      if (this.dependencies == null) {
+         this.dependencies = new Table(this.toml()).getConfigList("dependencies", this.modId).stream().map(dep -> new ModVersion(this, dep)).toList();
+      }
+
+      return this.dependencies;
+   }
+
+   private java.nio.file.Path neobridge$tomlPath() {
+      java.nio.file.Path neoforge = this.getOwningFile().getFile().findResource("META-INF/neoforge.mods.toml");
+      return Files.exists(neoforge) ? neoforge : this.getOwningFile().getFile().findResource("META-INF/mods.toml");
+   }
+
+   private static VersionRange range(String spec) {
+      try {
+         return VersionRange.createFromVersionSpec(spec);
+      } catch (InvalidVersionSpecificationException e) {
+         return UNBOUNDED;
+      }
+   }
+
+   IConfigurable neobridge$file() {
+      return new Table(this.toml());
+   }
+
    /** Lido do jar so quando alguem pergunta. */
    private synchronized Map<String, Object> toml() {
       if (this.toml == null) {
          this.toml = Map.of();
          if (this.getOwningFile() != null) {
             try {
-               this.toml = Toml.parse(Files.readString(this.getOwningFile().getFile().findResource("META-INF/neoforge.mods.toml")));
+               this.toml = Toml.parse(Files.readString(this.neobridge$tomlPath()));
             } catch (IOException e) {
                NeoBridge.LOG.warn("Nao consegui ler o neoforge.mods.toml de {}", this.modId, e);
             }
@@ -94,7 +124,7 @@ public class ModInfo implements IModInfo {
 
    @Override
    public Optional<URL> getUpdateURL() {
-      return Optional.empty();
+      return this.getConfig().<String>getConfigElement("updateJSONURL").map(net.neoforged.fml.loading.StringUtils::toURL);
    }
 
    @Override
@@ -138,4 +168,81 @@ public class ModInfo implements IModInfo {
             : List.of();
       }
    }
+
+    private static class ModVersion implements net.neoforged.neoforgespi.language.IModInfo.ModVersion {
+        private IModInfo owner;
+        private final String modId;
+        private final VersionRange versionRange;
+        private final DependencyType type;
+        private final Optional<String> reason;
+        private final Ordering ordering;
+        private final DependencySide side;
+        private Optional<URL> referralUrl;
+
+        public ModVersion(final IModInfo owner, final IConfigurable config) {
+            this.owner = owner;
+            this.modId = config.<String>getConfigElement("modId")
+                    .orElseThrow(() -> new IllegalStateException("Missing required field modid in dependency of " + owner.getModId()));
+            // o "mandatory" e o dos mods Forge
+            this.type = config.<String>getConfigElement("type").map(str -> str.toUpperCase(Locale.ROOT)).map(DependencyType::valueOf)
+                    .orElse(config.<Boolean>getConfigElement("mandatory").orElse(true) ? DependencyType.REQUIRED : DependencyType.OPTIONAL);
+            this.reason = config.<String>getConfigElement("reason");
+            this.versionRange = config.<String>getConfigElement("versionRange")
+                    .map(ModInfo::range)
+                    .orElse(UNBOUNDED);
+            this.ordering = config.<String>getConfigElement("ordering")
+                    .map(Ordering::valueOf)
+                    .orElse(Ordering.NONE);
+            this.side = config.<String>getConfigElement("side")
+                    .map(DependencySide::valueOf)
+                    .orElse(DependencySide.BOTH);
+            this.referralUrl = config.<String>getConfigElement("referralUrl")
+                    .map(net.neoforged.fml.loading.StringUtils::toURL);
+        }
+
+        @Override
+        public String getModId() {
+            return modId;
+        }
+
+        @Override
+        public VersionRange getVersionRange() {
+            return versionRange;
+        }
+
+        @Override
+        public DependencyType getType() {
+            return type;
+        }
+
+        @Override
+        public Optional<String> getReason() {
+            return reason;
+        }
+
+        @Override
+        public Ordering getOrdering() {
+            return ordering;
+        }
+
+        @Override
+        public DependencySide getSide() {
+            return side;
+        }
+
+        @Override
+        public void setOwner(final IModInfo owner) {
+            this.owner = owner;
+        }
+
+        @Override
+        public IModInfo getOwner() {
+            return owner;
+        }
+
+        @Override
+        public Optional<URL> getReferralURL() {
+            return referralUrl;
+        }
+    }
 }

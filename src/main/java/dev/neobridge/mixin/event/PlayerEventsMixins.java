@@ -185,6 +185,10 @@ public final class PlayerEventsMixins {
          return this.neobridge$displayName;
       }
 
+      public void refreshDisplayName() {
+         this.neobridge$displayName = null;
+      }
+
       @ModifyVariable(method = "attack", at = @At("STORE"), index = 9)
       private boolean neobridge$critical(boolean critical, @Local(argsOnly = true) Entity target, @Share("critico") LocalFloatRef multiplier) {
          CriticalHitEvent event = CommonHooks.fireCriticalHit((Player)(Object)this, target, critical, critical ? 1.5F : 1.0F);

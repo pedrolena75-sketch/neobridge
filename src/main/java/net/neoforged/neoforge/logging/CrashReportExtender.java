@@ -20,6 +20,7 @@ import net.minecraft.ReportType;
 import net.minecraft.SystemReport;
 import net.minecraft.server.Bootstrap;
 import net.neoforged.fml.CrashReportCallables;
+import net.neoforged.fml.ISystemReportExtender;
 import net.neoforged.fml.ModLoadingIssue;
 import net.neoforged.fml.i18n.FMLTranslations;
 import net.neoforged.neoforge.forge.snapshots.ForgeSnapshotsMod;
@@ -29,7 +30,7 @@ import org.apache.logging.log4j.Logger;
 
 public class CrashReportExtender {
     public static void extendSystemReport(final SystemReport systemReport) {
-        CrashReportCallables.neobridge$headers().stream().filter(h -> h.active().getAsBoolean()).forEach(h -> systemReport.setDetail(h.name(), h.generator()));
+        CrashReportCallables.allCrashCallables().stream().filter(ISystemReportExtender::isActive).forEach(h -> systemReport.setDetail(h.getLabel(), h));
     }
 
     public static void addCrashReportHeader(StringBuilder stringbuilder, CrashReport crashReport) {

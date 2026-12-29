@@ -7,12 +7,13 @@
 package net.neoforged.fml;
 
 import java.util.function.Supplier;
+import org.jetbrains.annotations.ApiStatus;
 
-/** Ponte: o FML junta linhas proprias ao relatorio de sistema dos crash reports. */
+@ApiStatus.OverrideOnly
 public interface ISystemReportExtender extends Supplier<String> {
-   String getLabel();
+    String getLabel();
 
-   default boolean isActive() {
-      return true;
-   }
+    default boolean isActive() {
+        return true;
+    }
 }

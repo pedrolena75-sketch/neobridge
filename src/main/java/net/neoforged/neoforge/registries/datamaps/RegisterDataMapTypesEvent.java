@@ -6,6 +6,11 @@
 
 package net.neoforged.neoforge.registries.datamaps;
 
+import java.util.Map;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.ApiStatus;
 import dev.neobridge.registry.DataMapLoader;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;

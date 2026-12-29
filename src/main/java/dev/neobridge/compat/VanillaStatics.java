@@ -675,4 +675,108 @@ public final class VanillaStatics {
    public static java.util.Set<net.minecraft.world.level.block.Block> blockSet(net.minecraft.world.level.block.Block[] blocks) {
       return java.util.Set.of(blocks);
    }
+
+   // ---- metodos estaticos que o NeoForge acrescenta a classes do jogo ----
+
+   public static net.minecraft.world.level.block.state.BlockState shovelPathingState(net.minecraft.world.level.block.state.BlockState state) {
+      return net.minecraft.world.item.ShovelItem.FLATTENABLES.get(state.getBlock());
+   }
+
+   public static net.minecraft.world.InteractionHand weaponHoldingHand(
+      net.minecraft.world.entity.LivingEntity mob, java.util.function.Predicate<net.minecraft.world.item.Item> item
+   ) {
+      return item.test(mob.getMainHandItem().getItem()) ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+   }
+
+   public static int tagEnchantmentLevel(Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, net.minecraft.world.item.ItemStack stack) {
+      return stack.getOrDefault(net.minecraft.core.component.DataComponents.ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).getLevel(enchantment);
+   }
+
+   public static float cropGrowthSpeed(
+      net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos
+   ) {
+      return net.minecraft.world.level.block.CropBlock.getGrowthSpeed(state.getBlock(), level, pos);
+   }
+
+   public static boolean hasSpawnPlacement(net.minecraft.world.entity.EntityType<?> type) {
+      return net.minecraft.world.entity.SpawnPlacements.DATA_BY_TYPE.containsKey(type);
+   }
+
+   public static <E> com.mojang.serialization.Codec<net.minecraft.core.NonNullList<E>> nonNullListCodec(com.mojang.serialization.Codec<E> entry) {
+      return entry.listOf().xmap(VanillaStatics::nonNullListCopyOf, java.util.function.Function.identity());
+   }
+
+   @SuppressWarnings("unchecked")
+   public static <E> com.mojang.serialization.MapCodec<net.minecraft.core.HolderLookup.RegistryLookup<E>> retrieveRegistryLookup(
+      net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>> key
+   ) {
+      return net.minecraft.util.ExtraCodecs.retrieveContext(ops -> {
+         if (!(ops instanceof net.minecraft.resources.RegistryOps<?> registryOps)) {
+            return com.mojang.serialization.DataResult.error(() -> "Not a registry ops");
+         }
+
+         return registryOps.lookupProvider.lookup(key).map(info -> info.owner() instanceof net.minecraft.core.HolderLookup.RegistryLookup<?> lookup
+            ? com.mojang.serialization.DataResult.success((net.minecraft.core.HolderLookup.RegistryLookup<E>)lookup, info.elementsLifecycle())
+            : com.mojang.serialization.DataResult.<net.minecraft.core.HolderLookup.RegistryLookup<E>>error(() -> "Found holder getter but was not a registry lookup for " + key)
+         ).orElseGet(() -> com.mojang.serialization.DataResult.error(() -> "Unknown registry: " + key));
+      });
+   }
+
+   public static java.util.function.Function<io.netty.buffer.ByteBuf, net.minecraft.network.RegistryFriendlyByteBuf> bufferDecorator(
+      net.minecraft.core.RegistryAccess registries, net.neoforged.neoforge.network.connection.ConnectionType type
+   ) {
+      return net.minecraft.network.RegistryFriendlyByteBuf.decorator(registries);
+   }
+
+   public static boolean mayBrew(net.minecraft.world.item.alchemy.PotionBrewing brewing, net.minecraft.world.item.ItemStack stack) {
+      return isBrewingInput(brewing, stack) || stack.is(net.minecraft.world.item.Items.GLASS_BOTTLE);
+   }
+
+   public static java.util.Set<ResourceLocation> vanillaRegistrationOrder() {
+      return net.minecraft.core.registries.BuiltInRegistries.REGISTRY.keySet().stream().filter(id -> id.getNamespace().equals("minecraft"))
+         .collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
+   }
+
+   public static net.minecraft.world.phys.Vec3 transformedVec3d(
+      net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings settings, net.minecraft.world.phys.Vec3 pos
+   ) {
+      return net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(
+         pos, settings.getMirror(), settings.getRotation(), settings.getRotationPivot()
+      );
+   }
+
+   public static java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> processBlockInfos(
+      net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.core.BlockPos offset, net.minecraft.core.BlockPos pos,
+      net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings settings,
+      java.util.List<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo> blocks,
+      net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template
+   ) {
+      return net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.processBlockInfos(level, offset, pos, settings, blocks);
+   }
+
+   private static final ThreadLocal<double[]> GOAL = ThreadLocal.withInitial(() -> new double[3]);
+
+   public static net.minecraft.world.entity.monster.Monster rangedGoal(net.minecraft.world.entity.Mob mob, double speed, int interval, float range) {
+      double[] goal = GOAL.get();
+      goal[0] = speed;
+      goal[1] = interval;
+      goal[2] = range;
+      return (net.minecraft.world.entity.monster.Monster)mob;
+   }
+
+   public static net.minecraft.world.entity.monster.Monster rangedGoal(net.minecraft.world.entity.Mob mob, double speed, float range) {
+      return rangedGoal(mob, speed, 0, range);
+   }
+
+   public static double goalSpeed() {
+      return GOAL.get()[0];
+   }
+
+   public static int goalInterval() {
+      return (int)GOAL.get()[1];
+   }
+
+   public static float goalRange() {
+      return (float)GOAL.get()[2];
+   }
 }

@@ -6,6 +6,10 @@
 
 package net.neoforged.neoforge.client.event;
 
+import java.util.List;
+import java.util.Map;
+import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.ApiStatus;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;

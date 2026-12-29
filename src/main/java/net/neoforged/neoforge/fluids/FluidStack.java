@@ -6,6 +6,13 @@
 
 package net.neoforged.neoforge.fluids;
 
+import com.mojang.serialization.MapCodec;
+import java.util.Objects;
+import java.util.function.Predicate;
+import net.minecraft.core.HolderSet;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.DataComponentUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -110,12 +117,13 @@ public final class FluidStack implements net.neoforged.neoforge.common.MutableDa
       this.components = components;
    }
 
-   public static FluidStack parse(HolderLookup.Provider lookupProvider, Tag tag) {
-      return CODEC.parse(lookupProvider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag).result().orElse(EMPTY);
+   public static java.util.Optional<FluidStack> parse(HolderLookup.Provider lookupProvider, Tag tag) {
+      return CODEC.parse(lookupProvider.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tag)
+         .resultOrPartial(error -> dev.neobridge.NeoBridge.LOG.error("Tried to load invalid fluid: '{}'", error));
    }
 
    public static FluidStack parseOptional(HolderLookup.Provider lookupProvider, CompoundTag tag) {
-      return tag.isEmpty() ? EMPTY : parse(lookupProvider, tag);
+      return tag.isEmpty() ? EMPTY : parse(lookupProvider, tag).orElse(EMPTY);
    }
 
    public Tag save(HolderLookup.Provider lookupProvider) {
@@ -301,4 +309,101 @@ public final class FluidStack implements net.neoforged.neoforge.common.MutableDa
    public String toString() {
       return this.getAmount() + " " + BuiltInRegistries.FLUID.getKey(this.getFluid());
    }
+
+    public boolean is(Predicate<Holder<Fluid>> holderPredicate) {
+        return holderPredicate.test(this.getFluidHolder());
+    }
+
+    public boolean is(HolderSet<Fluid> holderSet) {
+        return holderSet.contains(this.getFluidHolder());
+    }
+
+    /**
+     * Saves this stack to a tag, directly writing the keys into the passed tag.
+     *
+     * @throws IllegalStateException if this stack is empty
+     */
+    public Tag save(HolderLookup.Provider lookupProvider, Tag prefix) {
+        if (this.isEmpty()) {
+            throw new IllegalStateException("Cannot encode empty FluidStack");
+        } else {
+            return DataComponentUtil.wrapEncodingExceptions(this, CODEC, lookupProvider, prefix);
+        }
+    }
+
+    public static MapCodec<FluidStack> lenientOtionalFieldOf(String fieldName) {
+        return CODEC.lenientOptionalFieldOf(fieldName)
+                .xmap(optional -> optional.orElse(EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
+    }
+
+    /**
+     * Check if the fluid type of this stack is equal to the given fluid type.
+     */
+    public boolean is(FluidType fluidType) {
+        return getFluidType() == fluidType;
+    }
+
+    // Deprecated pre-1.20.5 methods that are kept around for a while to allow for a transition go below
+
+    /**
+     * @deprecated Use {@link #getHoverName} instead.
+     */
+    @Deprecated(forRemoval = true, since = "1.20.5")
+    public Component getDisplayName() {
+        return getHoverName();
+    }
+
+    /**
+     * @deprecated Prefer {@link #getHoverName()}.
+     */
+    @Deprecated(forRemoval = true, since = "1.20.5")
+    public String getTranslationKey() {
+        return getFluidType().getDescriptionId(this);
+    }
+
+    /**
+     * Determines if the fluid and the components are equal. This does not check amounts.
+     * 
+     * @deprecated Use {@link #isSameFluidSameComponents} instead.
+     */
+    @Deprecated(forRemoval = true, since = "1.20.5")
+    public boolean isFluidEqual(FluidStack other) {
+        return isSameFluidSameComponents(this, other);
+    }
+
+    /**
+     * Determines if components are equal.
+     */
+    @Deprecated(forRemoval = true, since = "1.20.5")
+    public static boolean areFluidStackTagsEqual(FluidStack first, FluidStack second) {
+        return Objects.equals(first.components, second.components);
+    }
+
+    /**
+     * Determines if Fluids are equal and this stack is larger.
+     *
+     * @return true if this FluidStack contains the other FluidStack (same fluid, same components and >= amount)
+     */
+    @Deprecated(forRemoval = true, since = "1.20.5")
+    public boolean containsFluid(FluidStack other) {
+        return isFluidEqual(other) && amount >= other.amount;
+    }
+
+    /**
+     * Determines if Fluids, Amounts, and components are all equal.
+     * 
+     * @deprecated Use {@link #matches} instead.
+     */
+    @Deprecated(forRemoval = true, since = "1.20.5")
+    public boolean isFluidStackIdentical(FluidStack other) {
+        return matches(this, other);
+    }
+
+    /**
+     * Determines if the FluidIDs and components are equal compared to a container item stack. This does not check amounts.
+     */
+    @Deprecated(forRemoval = true, since = "1.20.5")
+    public boolean isFluidEqual(ItemStack other) {
+        return FluidUtil.getFluidContained(other).map(this::isFluidEqual).orElse(false);
+    }
 }

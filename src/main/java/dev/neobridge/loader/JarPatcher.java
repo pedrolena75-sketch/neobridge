@@ -184,6 +184,31 @@ public final class JarPatcher {
       put(m, "net/minecraft/core/Registry", "addCallback", "(Ljava/lang/Class;" + cbk + ")V", rb, "neobridge$addCallback", "(Lnet/minecraft/core/Registry;Ljava/lang/Class;" + cbk + ")V");
       put(m, "net/minecraft/server/packs/repository/BuiltInPackSource", "fromName", "(Ljava/util/function/Function;)Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;",
          STATICS, "packFromName", null);
+      put(m, "net/minecraft/world/item/ShovelItem", "getShovelPathingState",
+         "(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/state/BlockState;", STATICS, "shovelPathingState", null);
+      put(m, "net/minecraft/world/entity/projectile/ProjectileUtil", "getWeaponHoldingHand",
+         "(Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Predicate;)Lnet/minecraft/world/InteractionHand;", STATICS, "weaponHoldingHand", null);
+      put(m, "net/minecraft/world/item/enchantment/EnchantmentHelper", "getTagEnchantmentLevel",
+         "(Lnet/minecraft/core/Holder;Lnet/minecraft/world/item/ItemStack;)I", STATICS, "tagEnchantmentLevel", null);
+      put(m, "net/minecraft/world/level/block/CropBlock", "getGrowthSpeed",
+         "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F", STATICS, "cropGrowthSpeed", null);
+      put(m, "net/minecraft/world/entity/SpawnPlacements", "hasPlacement",
+         "(Lnet/minecraft/world/entity/EntityType;)Z", STATICS, "hasSpawnPlacement", null);
+      put(m, "net/minecraft/core/NonNullList", "codecOf",
+         "(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec;", STATICS, "nonNullListCodec", null);
+      put(m, "net/minecraft/resources/RegistryOps", "retrieveRegistryLookup",
+         "(Lnet/minecraft/resources/ResourceKey;)Lcom/mojang/serialization/MapCodec;", STATICS, "retrieveRegistryLookup", null);
+      put(m, "net/minecraft/network/RegistryFriendlyByteBuf", "decorator",
+         "(Lnet/minecraft/core/RegistryAccess;Lnet/neoforged/neoforge/network/connection/ConnectionType;)Ljava/util/function/Function;", STATICS, "bufferDecorator", null);
+      put(m, "net/minecraft/world/inventory/BrewingStandMenu$PotionSlot", "mayPlaceItem",
+         "(Lnet/minecraft/world/item/alchemy/PotionBrewing;Lnet/minecraft/world/item/ItemStack;)Z", STATICS, "mayBrew", null);
+      put(m, "net/minecraft/core/registries/BuiltInRegistries", "getVanillaRegistrationOrder", "()Ljava/util/Set;", STATICS, "vanillaRegistrationOrder", null);
+      String template = "net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate";
+      String settings = "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;";
+      put(m, template, "transformedVec3d", "(" + settings + "Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;", STATICS, "transformedVec3d", null);
+      put(m, template, "processBlockInfos",
+         "(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;" + settings + "Ljava/util/List;L" + template + ";)Ljava/util/List;",
+         STATICS, "processBlockInfos", null);
       // os que o Forge acrescenta ao jogo
       put(m, "net/minecraft/core/Holder", "getTagKeys", "()Ljava/util/stream/Stream;", STATICS, "holderTags", null);
       put(m, "net/minecraft/server/level/ServerPlayer", "openMenu", "(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)V", STATICS, "openMenu", null);
@@ -436,6 +461,17 @@ public final class JarPatcher {
 
    private static void clientExtensions(Map<JarPatcher.Target, JarPatcher.Target> m) {
       String me = "dev/neobridge/compat/client/ModelExt";
+      put(m, "net/minecraft/client/renderer/Sheets", "addWoodType", "(Lnet/minecraft/world/level/block/state/properties/WoodType;)V", me, "addWoodType", null);
+      put(m, "com/mojang/blaze3d/vertex/VertexFormatElement", "findNextId", "()I", me, "nextVertexElementId", null);
+      put(m, "net/minecraft/client/gui/screens/MenuScreens", "getScreenFactory", "(Lnet/minecraft/world/inventory/MenuType;)Ljava/util/Optional;", me, "screenFactory", null);
+      put(m, "net/minecraft/client/gui/screens/inventory/InventoryScreen", "renderEntityInInventoryFollowsAngle",
+         "(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V", me, "renderEntityFollowsAngle", null);
+      String tip = "(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/world/item/ItemStack;";
+      put(m, "net/minecraft/client/gui/GuiGraphics", "renderComponentTooltip", tip + ")V", me, "renderComponentTooltip", null);
+      put(m, "net/minecraft/client/gui/GuiGraphics", "renderComponentTooltip", tip + "Lnet/minecraft/resources/ResourceLocation;)V", me, "renderComponentTooltip", null);
+      put(m, "net/minecraft/client/gui/GuiGraphics", "renderComponentTooltipFromElements", tip + "Lnet/minecraft/resources/ResourceLocation;)V", me, "renderComponentTooltipFromElements", null);
+      put(m, "net/minecraft/client/gui/GuiGraphics", "renderTooltip",
+         "(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;IILnet/minecraft/resources/ResourceLocation;)V", me, "renderTooltip", null);
       put(m, "net/minecraft/client/multiplayer/ClientPacketListener", "hasChannel",
          "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload$Type;)Z", me, "hasChannel", null);
       put(m, "net/minecraft/client/gui/GuiGraphics", "renderComponentTooltipFromElements",
@@ -606,7 +642,25 @@ public final class JarPatcher {
       "net/minecraft/client/renderer/block/model/ItemTransform(Lorg/joml/Vector3f;Lorg/joml/Vector3f;Lorg/joml/Vector3f;Lorg/joml/Vector3f;)V",
       new String[]{MODEL_PARTS, "display", "(Lorg/joml/Vector3f;Lorg/joml/Vector3f;)Lorg/joml/Vector3f;", "(Lorg/joml/Vector3f;Lorg/joml/Vector3f;Lorg/joml/Vector3f;)V"}
    );
-   static final Map<String, String[]> CTOR_ARG_ADAPTERS = join(MODEL_CTOR_ADAPTERS, Map.of(
+   private static final Map<String, String[]> SPLIT_CTOR_ADAPTERS = Map.of(
+      "net/minecraft/client/gui/components/Button(Lnet/minecraft/client/gui/components/Button$Builder;)V",
+      new String[]{
+         "dev/neobridge/compat/client/ButtonParts", "x", "(Lnet/minecraft/client/gui/components/Button$Builder;)I", "(IIIILnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;Lnet/minecraft/client/gui/components/Button$CreateNarration;)V",
+         "y", "()I", "width", "()I", "height", "()I", "message", "()Lnet/minecraft/network/chat/Component;", "onPress", "()Lnet/minecraft/client/gui/components/Button$OnPress;", "narration", "()Lnet/minecraft/client/gui/components/Button$CreateNarration;"
+      },
+      // o NeoForge aceita qualquer Mob; aqui tem de ser um Monster, como quase todos os que usam arco
+      "net/minecraft/world/entity/ai/goal/RangedBowAttackGoal(Lnet/minecraft/world/entity/Mob;DIF)V",
+      new String[]{
+         STATICS, "rangedGoal", "(Lnet/minecraft/world/entity/Mob;DIF)Lnet/minecraft/world/entity/monster/Monster;", "(Lnet/minecraft/world/entity/monster/Monster;DIF)V",
+         "goalSpeed", "()D", "goalInterval", "()I", "goalRange", "()F"
+      },
+      "net/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal(Lnet/minecraft/world/entity/Mob;DF)V",
+      new String[]{
+         STATICS, "rangedGoal", "(Lnet/minecraft/world/entity/Mob;DF)Lnet/minecraft/world/entity/monster/Monster;", "(Lnet/minecraft/world/entity/monster/Monster;DF)V",
+         "goalSpeed", "()D", "goalRange", "()F"
+      }
+   );
+   static final Map<String, String[]> CTOR_ARG_ADAPTERS = join(join(MODEL_CTOR_ADAPTERS, SPLIT_CTOR_ADAPTERS), Map.of(
       "net/minecraft/world/level/block/FlowerPotBlock(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V",
       new String[]{"dev/neobridge/compat/FlowerPotExt", "flower", "(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;", "(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", "properties", "()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;"},
       "net/minecraft/world/level/block/FenceGateBlock(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundEvent;)V",

@@ -61,4 +61,20 @@ public interface MutableDataComponentHolder extends DataComponentHolder {
    default void applyComponents(net.minecraft.core.component.DataComponentMap components) {
       this.neobridge$stack().applyComponents(components);
    }
+
+   default void copyFrom(DataComponentHolder src, DataComponentType<?>... componentTypes) {
+      for (DataComponentType<?> type : componentTypes) {
+         this.neobridge$copy(type, src);
+      }
+   }
+
+   default void copyFrom(DataComponentHolder src, Supplier<? extends DataComponentType<?>>... componentTypes) {
+      for (Supplier<? extends DataComponentType<?>> type : componentTypes) {
+         this.neobridge$copy(type.get(), src);
+      }
+   }
+
+   private <T> void neobridge$copy(DataComponentType<T> type, DataComponentHolder src) {
+      this.set(type, src.get(type));
+   }
 }

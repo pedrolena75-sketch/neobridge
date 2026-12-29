@@ -79,6 +79,7 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
          net.neoforged.neoforge.common.DeferredSpawnEggItem.registerDispenseBehavior();
          dev.neobridge.FireBridge.install();
+         dev.neobridge.bridge.DispenserBridge.install();
          NeoModManager.postToAll(c -> new RegisterCapabilitiesEvent(), "registrar capabilities");
          if (NeoForgeMod.MILK.isBound()) {
             new RegisterCapabilitiesEvent().registerItem(
@@ -149,6 +150,13 @@ public final class NeoBridgeInit implements ModInitializer {
       slotDisplay("fluid_stack", net.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay.TYPE);
       slotDisplay("fluid_tag", net.neoforged.neoforge.fluids.crafting.display.FluidTagSlotDisplay.TYPE);
       register(NeoForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS, "add_table", net.neoforged.neoforge.common.loot.AddTableLootModifier.CODEC);
+      register(NeoForgeRegistries.HOLDER_SET_TYPES, "any", net.neoforged.neoforge.registries.holdersets.AnyHolderSet.TYPE);
+      register(BuiltInRegistries.LOOT_CONDITION_TYPE, "can_item_perform_ability", net.neoforged.neoforge.common.loot.CanItemPerformAbility.LOOT_CONDITION_TYPE);
+      register(BuiltInRegistries.ENTITY_SUB_PREDICATE_TYPE, "piglin_neutral_armor", net.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate.CODEC);
+      register(BuiltInRegistries.ENTITY_SUB_PREDICATE_TYPE, "snow_boots", net.neoforged.neoforge.common.advancements.critereon.SnowBootsEntityPredicate.CODEC);
+      register(BuiltInRegistries.ENTITY_SUB_PREDICATE_TYPE, "is_trident", net.neoforged.neoforge.common.advancements.critereon.TridentEntityPredicate.CODEC);
+      register(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, "item_ability", net.neoforged.neoforge.common.advancements.critereon.ItemAbilityPredicate.TYPE);
+      register(BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE, "piglin_currency", net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate.TYPE);
       register(NeoForgeRegistries.HOLDER_SET_TYPES, "and", net.neoforged.neoforge.registries.holdersets.AndHolderSet.TYPE);
       register(NeoForgeRegistries.HOLDER_SET_TYPES, "or", net.neoforged.neoforge.registries.holdersets.OrHolderSet.TYPE);
       register(NeoForgeRegistries.HOLDER_SET_TYPES, "not", net.neoforged.neoforge.registries.holdersets.NotHolderSet.TYPE);

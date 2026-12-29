@@ -6,6 +6,9 @@
 
 package net.neoforged.neoforge.client.event;
 
+import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.client.model.lighting.LightPipelineAwareModelBlockRenderer;
+import net.neoforged.neoforge.client.model.lighting.QuadLighter;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
@@ -71,5 +74,15 @@ public class AddSectionGeometryEvent extends Event {
       public BlockAndTintGetter getRegion() {
          return this.region;
       }
-   }
+
+        /**
+         * @param smooth whether a lighter for "smooth"/"ambient occlusion" lighting should be returned rather than a
+         *               "flat" one
+         * @return a quad lighter usable on the current thread
+         */
+        public QuadLighter getQuadLighter(boolean smooth) {
+            final var renderer = (LightPipelineAwareModelBlockRenderer) Minecraft.getInstance().getBlockRenderer().getModelRenderer();
+            return renderer.getQuadLighter(smooth);
+        }
+}
 }

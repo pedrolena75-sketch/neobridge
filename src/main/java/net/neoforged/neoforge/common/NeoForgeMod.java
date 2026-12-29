@@ -6,6 +6,41 @@
 
 package net.neoforged.neoforge.common;
 
+import net.minecraft.advancements.critereon.EntitySubPredicate;
+import net.minecraft.advancements.critereon.ItemSubPredicate;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.neoforged.neoforge.common.advancements.critereon.ItemAbilityPredicate;
+import net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate;
+import net.neoforged.neoforge.common.advancements.critereon.PiglinNeutralArmorEntityPredicate;
+import net.neoforged.neoforge.common.advancements.critereon.SnowBootsEntityPredicate;
+import net.neoforged.neoforge.common.advancements.critereon.TridentEntityPredicate;
+import net.neoforged.neoforge.common.conditions.AlwaysCondition;
+import net.neoforged.neoforge.common.conditions.AndCondition;
+import net.neoforged.neoforge.common.conditions.FeatureFlagsEnabledCondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
+import net.neoforged.neoforge.common.conditions.NeverCondition;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.OrCondition;
+import net.neoforged.neoforge.common.conditions.RegisteredCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.crafting.CustomDisplayIngredient;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
+import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
+import net.neoforged.neoforge.common.loot.AddTableLootModifier;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.CustomDisplayFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredientType;
+import net.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.SimpleFluidIngredient;
+import net.neoforged.neoforge.fluids.crafting.display.FluidSlotDisplay;
+import net.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay;
+import net.neoforged.neoforge.fluids.crafting.display.FluidTagSlotDisplay;
+import net.neoforged.neoforge.registries.holdersets.HolderSetType;
 import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.neoforged.neoforge.server.command.EnumArgument;
@@ -78,7 +113,7 @@ public final class NeoForgeMod {
    public static final DeferredHolder<Fluid, Fluid> FLOWING_MILK = DeferredHolder.create(Registries.FLUID, ResourceLocation.withDefaultNamespace("flowing_milk"));
    public static final DeferredHolder<SoundEvent, SoundEvent> BUCKET_EMPTY_MILK = DeferredHolder.create(Registries.SOUND_EVENT, ResourceLocation.withDefaultNamespace("item.bucket.empty_milk"));
    public static final DeferredHolder<SoundEvent, SoundEvent> BUCKET_FILL_MILK = DeferredHolder.create(Registries.SOUND_EVENT, ResourceLocation.withDefaultNamespace("item.bucket.fill_milk"));
-   public static final DeferredHolder<IngredientType<?>, IngredientType<?>> COMPOUND_INGREDIENT_TYPE = DeferredHolder.create(
+   public static final DeferredHolder<IngredientType<?>, IngredientType<net.neoforged.neoforge.common.crafting.CompoundIngredient>> COMPOUND_INGREDIENT_TYPE = DeferredHolder.create(
       NeoForgeRegistries.Keys.INGREDIENT_TYPES, id("compound")
    );
    public static final DeferredHolder<IngredientType<?>, IngredientType<?>> BLOCK_TAG_INGREDIENT = DeferredHolder.create(
@@ -202,6 +237,40 @@ public final class NeoForgeMod {
                     either -> either.map(Set::copyOf, Set::of), // convert list/singleton to set when decoding
                     set -> set.size() == 1 ? Either.right(set.toArray(MobCategory[]::new)[0]) : Either.left(List.copyOf(set))).optionalFieldOf("categories", EnumSet.allOf(MobCategory.class)).forGetter(StructureModifiers.ClearSpawnsStructureModifier::categories))
             .apply(builder, StructureModifiers.ClearSpawnsStructureModifier::new)));
+
+   // registadas pelo NeoBridge (NeoBridgeInit, CustomIngredientBridge); aqui so se apontam
+   public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<AddTableLootModifier>> ADD_TABLE_LOOT_MODIFIER_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("add_table"));
+   public static final Holder<HolderSetType> ANY_HOLDER_SET = DeferredHolder.create(NeoForgeRegistries.Keys.HOLDER_SET_TYPES, id("any"));
+   public static final Holder<HolderSetType> AND_HOLDER_SET = DeferredHolder.create(NeoForgeRegistries.Keys.HOLDER_SET_TYPES, id("and"));
+   public static final Holder<HolderSetType> OR_HOLDER_SET = DeferredHolder.create(NeoForgeRegistries.Keys.HOLDER_SET_TYPES, id("or"));
+   public static final Holder<HolderSetType> NOT_HOLDER_SET = DeferredHolder.create(NeoForgeRegistries.Keys.HOLDER_SET_TYPES, id("not"));
+   public static final DeferredHolder<SlotDisplay.Type<?>, SlotDisplay.Type<FluidSlotDisplay>> FLUID_SLOT_DISPLAY = DeferredHolder.create(Registries.SLOT_DISPLAY, id("fluid"));
+   public static final DeferredHolder<SlotDisplay.Type<?>, SlotDisplay.Type<FluidStackSlotDisplay>> FLUID_STACK_SLOT_DISPLAY = DeferredHolder.create(Registries.SLOT_DISPLAY, id("fluid_stack"));
+   public static final DeferredHolder<SlotDisplay.Type<?>, SlotDisplay.Type<FluidTagSlotDisplay>> FLUID_TAG_SLOT_DISPLAY = DeferredHolder.create(Registries.SLOT_DISPLAY, id("fluid_tag"));
+   public static final DeferredHolder<IngredientType<?>, IngredientType<DataComponentIngredient>> DATA_COMPONENT_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, id("components"));
+   public static final DeferredHolder<IngredientType<?>, IngredientType<DifferenceIngredient>> DIFFERENCE_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, id("difference"));
+   public static final DeferredHolder<IngredientType<?>, IngredientType<IntersectionIngredient>> INTERSECTION_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, id("intersection"));
+   public static final DeferredHolder<IngredientType<?>, IngredientType<CustomDisplayIngredient>> CUSTOM_DISPLAY_INGREDIENT = DeferredHolder.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, id("custom_display"));
+   public static final DeferredHolder<FluidIngredientType<?>, FluidIngredientType<SimpleFluidIngredient>> SIMPLE_FLUID_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, id("simple"));
+   public static final DeferredHolder<FluidIngredientType<?>, FluidIngredientType<CompoundFluidIngredient>> COMPOUND_FLUID_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, id("compound"));
+   public static final DeferredHolder<FluidIngredientType<?>, FluidIngredientType<DataComponentFluidIngredient>> DATA_COMPONENT_FLUID_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, id("components"));
+   public static final DeferredHolder<FluidIngredientType<?>, FluidIngredientType<DifferenceFluidIngredient>> DIFFERENCE_FLUID_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, id("difference"));
+   public static final DeferredHolder<FluidIngredientType<?>, FluidIngredientType<IntersectionFluidIngredient>> INTERSECTION_FLUID_INGREDIENT_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, id("intersection"));
+   public static final DeferredHolder<FluidIngredientType<?>, FluidIngredientType<CustomDisplayFluidIngredient>> CUSTOM_DISPLAY_FLUID_INGREDIENT = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, id("custom_display"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<AndCondition>> AND_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("and"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<NeverCondition>> NEVER_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("never"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<RegisteredCondition<?>>> REGISTERED_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("registered"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<ModLoadedCondition>> MOD_LOADED_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("mod_loaded"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<NotCondition>> NOT_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("not"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<OrCondition>> OR_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("or"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<TagEmptyCondition<?>>> TAG_EMPTY_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("tag_empty"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<AlwaysCondition>> ALWAYS_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("always"));
+   public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<FeatureFlagsEnabledCondition>> FEATURE_FLAGS_ENABLED_CONDITION = DeferredHolder.create(NeoForgeRegistries.Keys.CONDITION_CODECS, id("feature_flags_enabled"));
+   public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<PiglinNeutralArmorEntityPredicate>> PIGLIN_NEUTRAL_ARMOR_PREDICATE = DeferredHolder.create(Registries.ENTITY_SUB_PREDICATE_TYPE, id("piglin_neutral_armor"));
+   public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<SnowBootsEntityPredicate>> SNOW_BOOTS_PREDICATE = DeferredHolder.create(Registries.ENTITY_SUB_PREDICATE_TYPE, id("snow_boots"));
+   public static final DeferredHolder<MapCodec<? extends EntitySubPredicate>, MapCodec<TridentEntityPredicate>> IS_TRIDENT_PREDICATE = DeferredHolder.create(Registries.ENTITY_SUB_PREDICATE_TYPE, id("is_trident"));
+   public static final DeferredHolder<ItemSubPredicate.Type<?>, ItemSubPredicate.Type<ItemAbilityPredicate>> ITEM_ABILITY_PREDICATE = DeferredHolder.create(Registries.ITEM_SUB_PREDICATE_TYPE, id("item_ability"));
+   public static final DeferredHolder<ItemSubPredicate.Type<?>, ItemSubPredicate.Type<PiglinCurrencyItemPredicate>> PIGLIN_CURRENCY_PREDICATE = DeferredHolder.create(Registries.ITEM_SUB_PREDICATE_TYPE, id("piglin_currency"));
 
    static {
       ArgumentTypeRegistry.registerArgumentType(id("enum"), EnumArgument.class, new EnumArgument.Info());

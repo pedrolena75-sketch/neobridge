@@ -1,5 +1,6 @@
 package dev.neobridge;
 
+import net.neoforged.neoforge.common.NeoForgeConfig;
 import dev.neobridge.attachment.AttachmentBridge;
 import dev.neobridge.event.BridgeEventBus;
 import dev.neobridge.loader.LoadedJar;
@@ -383,7 +384,7 @@ public final class NeoModManager {
          .getGameDir()
          .resolve(net.neoforged.fml.loading.FMLConfig.defaultConfigPath());
 
-      for (NeoModManager.Entry e : ENTRIES) {
+      for (NeoModManager.Entry e : configOwners()) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER) {
@@ -403,6 +404,7 @@ public final class NeoModManager {
                      }
 
                      config.neobridge$load(file);
+                     config.neobridge$open(true);
 
                      post(e, new ModConfigEvent.Loading(config), "carregar config do mundo");
                   } catch (Exception var9) {
@@ -416,11 +418,12 @@ public final class NeoModManager {
 
    /** Config de servidor recebida ao entrar: vale enquanto durar a ligacao. */
    public static void acceptSyncedConfig(String fileName, byte[] contents) {
-      for (NeoModManager.Entry e : ENTRIES) {
+      for (NeoModManager.Entry e : configOwners()) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER && config.getFileName().equals(fileName)) {
                   config.neobridge$loadSynced(contents);
+                  config.neobridge$open(true);
                   post(e, new ModConfigEvent.Loading(config), "carregar config do servidor");
                }
             }
@@ -430,11 +433,13 @@ public final class NeoModManager {
 
    /** Saiu de um servidor: os valores dele nao podem ficar para o mundo seguinte. */
    public static void dropSyncedConfigs() {
-      for (NeoModManager.Entry e : ENTRIES) {
+      resetWorldRestartValues();
+      for (NeoModManager.Entry e : configOwners()) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER) {
                   post(e, new ModConfigEvent.Unloading(config), "fechar config do servidor");
+                  config.neobridge$open(false);
                   if (config.neobridge$synced()) {
                      e.container.neobridge$load(config);
                   }
@@ -444,8 +449,17 @@ public final class NeoModManager {
       }
    }
 
+   /** Os valores marcados com worldRestart() so mudam quando se sai do mundo. */
+   private static void resetWorldRestartValues() {
+      for (ModConfig config : net.neoforged.fml.config.ModConfigs.getFileMap().values()) {
+         if (config.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec) {
+            spec.resetCaches(net.neoforged.neoforge.common.ModConfigSpec.RestartType.WORLD);
+         }
+      }
+   }
+
    public static void postConfig(ModConfig config, Event event) {
-      for (NeoModManager.Entry e : ENTRIES) {
+      for (NeoModManager.Entry e : configOwners()) {
          if (!e.failed && e.container.neobridge$configs().contains(config)) {
             post(e, event, "recarregar config");
          }
@@ -454,10 +468,11 @@ public final class NeoModManager {
 
    /** Cliente ligado a um servidor que nao mandou configs: ficam os valores do ficheiro local. */
    public static void useLocalServerConfigs() {
-      for (NeoModManager.Entry e : ENTRIES) {
+      for (NeoModManager.Entry e : configOwners()) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER && !config.neobridge$synced()) {
+                  config.neobridge$open(true);
                   post(e, new ModConfigEvent.Loading(config), "carregar config do servidor");
                }
             }
@@ -466,11 +481,13 @@ public final class NeoModManager {
    }
 
    public static void unloadServerConfigs() {
-      for (NeoModManager.Entry e : ENTRIES) {
+      resetWorldRestartValues();
+      for (NeoModManager.Entry e : configOwners()) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.SERVER) {
                   post(e, new ModConfigEvent.Unloading(config), "fechar config do mundo");
+                  config.neobridge$open(false);
                   dev.neobridge.config.ConfigWatcher.forget(config);
                }
             }
@@ -479,7 +496,7 @@ public final class NeoModManager {
    }
 
    static void loadConfigs() {
-      for (NeoModManager.Entry e : ENTRIES) {
+      for (NeoModManager.Entry e : configOwners()) {
          if (!e.failed) {
             for (ModConfig config : e.container.neobridge$configs()) {
                if (config.getType() == ModConfig.Type.CLIENT && !net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
@@ -539,7 +556,28 @@ public final class NeoModManager {
       return false;
    }
 
+   private static NeoModManager.Entry neoForge;
+
+   /** Os mods e o proprio NeoForge, que tem as suas configs (neoforge-server.toml e as outras). */
+   private static List<NeoModManager.Entry> configOwners() {
+      if (neoForge == null) {
+         ModContainer container = ModList.get().getModContainerById("neoforge").orElseThrow();
+         container.addConfig(new ModConfig(ModConfig.Type.CLIENT, NeoForgeConfig.clientSpec, container));
+         container.addConfig(new ModConfig(ModConfig.Type.SERVER, NeoForgeConfig.serverSpec, container));
+         container.addConfig(new ModConfig(ModConfig.Type.COMMON, NeoForgeConfig.commonSpec, container));
+         neoForge = new NeoModManager.Entry(new ScannedJar.ModInfo("neoforge", "", "NeoForge", ""), null, container);
+      }
+
+      List<NeoModManager.Entry> owners = new ArrayList<>(ENTRIES);
+      owners.add(neoForge);
+      return owners;
+   }
+
    private static void post(NeoModManager.Entry e, Event event, String stage) {
+      if (e == neoForge) {
+         return;
+      }
+
       run(e, () -> e.container.getEventBus().post(event), stage);
    }
 

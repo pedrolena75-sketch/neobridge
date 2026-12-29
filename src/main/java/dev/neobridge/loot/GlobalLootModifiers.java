@@ -49,6 +49,10 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
    private GlobalLootModifiers() {
    }
 
+   public static ResourceLocation idOf(LootTable table) {
+      return tableIds.get(table);
+   }
+
    public static void install() {
       ResourceLocation id = ResourceLocation.fromNamespaceAndPath("neoforge", "loot_table_id");
       if (!BuiltInRegistries.LOOT_CONDITION_TYPE.containsKey(id)) {

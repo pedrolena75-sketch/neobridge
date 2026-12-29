@@ -6,6 +6,7 @@
 
 package net.neoforged.neoforge.common.extensions;
 
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FluidState;
@@ -262,4 +263,16 @@ public interface IEntityExtension {
     default void revive() {
         ((Entity) this).unsetRemoved();
     }
+
+    /**
+     * Returns whether the fluid type the entity is currently in matches
+     * the specified condition.
+     *
+     * @param predicate   a test taking in the fluid type and its height
+     * @param forAllTypes {@code true} if all fluid types should match the
+     *                    condition instead of at least one
+     * @return {@code true} if a fluid type meets the condition, {@code false}
+     *         otherwise
+     */
+    boolean isInFluidType(BiPredicate<FluidType, Double> predicate, boolean forAllTypes);
 }

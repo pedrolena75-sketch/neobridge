@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.fluids.crafting;
 
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -45,6 +47,14 @@ public final class DataComponentFluidIngredient extends FluidIngredient {
       this.fluids = fluids;
       this.components = components;
       this.strict = strict;
+   }
+
+   public DataComponentFluidIngredient(HolderSet<Fluid> fluids, DataComponentPredicate components, boolean strict) {
+      this(fluids.stream().toList(), components, strict);
+   }
+
+   public HolderSet<Fluid> fluidSet() {
+      return HolderSet.direct(this.fluids);
    }
 
    public static FluidIngredient of(boolean strict, FluidStack stack) {
@@ -90,16 +100,16 @@ public final class DataComponentFluidIngredient extends FluidIngredient {
    public FluidIngredientType<?> getType() {
       return TYPE;
    }
-   
-   // Gerado para o 1.21.4: o DataComponentFluidIngredient so declarava a forma publica e este
-   // metodo abstrato do supertipo ficou por implementar.
-   public boolean equals(Object outro) {
-      return this == outro;
+
+   @Override
+   public boolean equals(Object other) {
+      return this == other || other instanceof DataComponentFluidIngredient o && o.fluids.equals(this.fluids)
+         && o.components.equals(this.components) && o.strict == this.strict;
    }
-   
-   // Gerado para o 1.21.4, pelo mesmo motivo do metodo acima.
+
+   @Override
    public int hashCode() {
-      return System.identityHashCode(this);
+      return java.util.Objects.hash(this.fluids, this.components, this.strict);
    }
 
    // Gerados para o 1.21.4: abstratos do FluidIngredient que a casca nao trazia.
@@ -107,4 +117,42 @@ public final class DataComponentFluidIngredient extends FluidIngredient {
       return this.fluids.stream();
    }
 
+    public DataComponentPredicate components() {
+        return components;
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static <T> FluidIngredient of(boolean strict, DataComponentType<? super T> type, T value, Fluid... fluids) {
+        return of(strict, DataComponentPredicate.builder().expect(type, value).build(), fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static <T> FluidIngredient of(boolean strict, Supplier<? extends DataComponentType<? super T>> type, T value, Fluid... fluids) {
+        return of(strict, type.get(), value, fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, DataComponentMap map, Fluid... fluids) {
+        return of(strict, DataComponentPredicate.allOf(map), fluids);
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, DataComponentPredicate predicate, Fluid... fluids) {
+        return of(strict, predicate, HolderSet.direct(Arrays.stream(fluids).map(Fluid::builtInRegistryHolder).toList()));
+    }
+
+    /**
+     * Creates a new ingredient matching any fluid from the list, containing the given components
+     */
+    public static FluidIngredient of(boolean strict, DataComponentPredicate predicate, HolderSet<Fluid> fluids) {
+        return new DataComponentFluidIngredient(fluids.stream().toList(), predicate, strict);
+    }
 }

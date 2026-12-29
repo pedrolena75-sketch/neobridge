@@ -6,6 +6,7 @@
 
 package net.neoforged.neoforge.common.conditions;
 
+import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -101,4 +102,27 @@ public class ConditionalOps<T> extends RegistryOps<T> {
          }
       });
    }
+
+    /**
+     * Key used to store the value associated with conditions,
+     * when the value is not represented as a map.
+     * For example, if we wanted to store the value 2 with some conditions, we could do:
+     * 
+     * <pre>
+     * {
+     *     "neoforge:conditions": [ ... ],
+     *     "neoforge:value": 2
+     * }
+     * </pre>
+     */
+    public static final String CONDITIONAL_VALUE_KEY = "neoforge:value";
+
+    /**
+     * Creates a codec that can decode a list of elements, and will check for conditions on each element.
+     */
+    public static <T> Codec<List<T>> decodeListWithElementConditions(final Codec<T> ownerCodec) {
+        return Codec.of(
+                ownerCodec.listOf(),
+                NeoForgeExtraCodecs.listWithOptionalElements(createConditionalCodec(ownerCodec)));
+    }
 }

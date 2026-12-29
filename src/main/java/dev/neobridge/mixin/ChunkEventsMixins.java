@@ -95,6 +95,9 @@ public final class ChunkEventsMixins {
          SerializableChunkData data = cir.getReturnValue();
          if (data != null) {
             ((DadosDoChunk)(Object)data).neobridge$guarda(null, level, chunk);
+            if (BridgeEventBus.heard(ChunkDataEvent.Save.class)) {
+               NeoForge.EVENT_BUS.post(new ChunkDataEvent.Save(chunk, level, data));
+            }
          }
       }
 
@@ -112,14 +115,8 @@ public final class ChunkEventsMixins {
             lights.deserializeNBT(level.registryAccess(), this.neobridge$tag().getList(LevelChunkAuxiliaryLightManager.LIGHT_NBT_KEY, Tag.TAG_COMPOUND));
          }
 
-         BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
-         if (bus.hasListeners(ChunkDataEvent.Load.class)) {
-            ProtoChunk chunk = cir.getReturnValue();
-            CompoundTag tag = this.neobridge$tag();
-            if (chunk != null && tag != null) {
-               bus.post(new ChunkDataEvent.Load(chunk, level, tag,
-                     chunk instanceof ImposterProtoChunk ? ChunkType.LEVELCHUNK : ChunkType.PROTOCHUNK));
-            }
+         if (cir.getReturnValue() != null && BridgeEventBus.heard(ChunkDataEvent.Load.class)) {
+            NeoForge.EVENT_BUS.post(new ChunkDataEvent.Load(cir.getReturnValue(), (SerializableChunkData)(Object)this));
          }
       }
 
@@ -129,15 +126,6 @@ public final class ChunkEventsMixins {
             ListTag saved = lights.serializeNBT(this.neobridge$level().registryAccess());
             if (saved != null) {
                cir.getReturnValue().put(LevelChunkAuxiliaryLightManager.LIGHT_NBT_KEY, saved);
-            }
-         }
-
-         BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
-         if (bus.hasListeners(ChunkDataEvent.Save.class)) {
-            ChunkAccess chunk = this.neobridge$chunk();
-            ServerLevel level = this.neobridge$level();
-            if (chunk != null && level != null) {
-               bus.post(new ChunkDataEvent.Save(chunk, level, cir.getReturnValue()));
             }
          }
       }

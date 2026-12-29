@@ -6,6 +6,8 @@
 
 package net.neoforged.neoforge.client;
 
+import java.util.Arrays;
+import java.util.BitSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -68,5 +70,27 @@ public final class ChunkRenderTypeSet implements Iterable<RenderType> {
    @Override
    public Iterator<RenderType> iterator() {
       return Collections.unmodifiableSet(this.types).iterator();
+   }
+
+    public static ChunkRenderTypeSet intersection(ChunkRenderTypeSet... sets) {
+        return intersection(Arrays.asList(sets));
+    }
+
+    public static ChunkRenderTypeSet intersection(Collection<ChunkRenderTypeSet> sets) {
+        if (sets.isEmpty())
+            return all();
+        return intersection((Iterable<ChunkRenderTypeSet>) sets);
+    }
+
+   public static ChunkRenderTypeSet union(Iterable<ChunkRenderTypeSet> sets) {
+      List<RenderType> all = new ArrayList<>();
+      sets.forEach(s -> all.addAll(s.types));
+      return of(all);
+   }
+
+   public static ChunkRenderTypeSet intersection(Iterable<ChunkRenderTypeSet> sets) {
+      Set<RenderType> common = new LinkedHashSet<>(ALL.types);
+      sets.forEach(s -> common.retainAll(s.types));
+      return of(common);
    }
 }

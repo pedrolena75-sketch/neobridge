@@ -6,678 +6,1454 @@
 
 package net.neoforged.neoforge.common;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.core.Config;
+import com.electronwill.nightconfig.core.ConfigSpec.CorrectionAction;
+import com.electronwill.nightconfig.core.ConfigSpec.CorrectionListener;
+import com.electronwill.nightconfig.core.EnumGetMethod;
+import com.electronwill.nightconfig.core.InMemoryFormat;
+import com.electronwill.nightconfig.core.UnmodifiableCommentedConfig;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.google.common.base.Joiner;
+import com.google.common.base.Preconditions;
+import com.google.common.base.Splitter;
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import com.electronwill.nightconfig.core.CommentedConfig;
-import com.electronwill.nightconfig.core.Config;
-import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import java.util.stream.Collectors;
+import net.neoforged.fml.Logging;
 import net.neoforged.fml.config.IConfigSpec;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
+/*
+ * Like {@link com.electronwill.nightconfig.core.ConfigSpec} except in builder format, and extended to accept comments, language keys,
+ * and other things mod configs would find useful.
+ */
 public class ModConfigSpec implements IConfigSpec {
-   private final List<ModConfigSpec.ConfigValue<?>> values;
+    /*
+     * Each config field (for example `category.subcategory.something`) has:
+     * - an associated ValueSpec which contains metadata about the field,
+     * - a ConfigValue which caches the value for the field.
+     * These are stored in `spec` and `values` respectively,
+     * (ab)using the tree structure of a Config.
+     *
+     * Intermediate levels cannot be represented inside a Config like that,
+     * so their metadata is stored in `levelComments` and `levelTranslationKeys`.
+     */
+    /**
+     * Stores the comments for intermediate levels.
+     */
+    private final Map<List<String>, String> levelComments;
+    /**
+     * Stores the translation keys for intermediate levels.
+     */
+    private final Map<List<String>, String> levelTranslationKeys;
 
-   private ModConfigSpec(List<ModConfigSpec.ConfigValue<?>> values) {
-      this.values = values;
-      values.forEach(value -> value.owner = this);
-   }
+    /**
+     * Stores the {@link ValueSpec}s, (ab)using the hierarchical structure of {@link Config}.
+     */
+    private final UnmodifiableConfig spec;
+    /**
+     * Stores the {@link ConfigValue}s, (ab)using the hierarchical structure of {@link Config}.
+     */
+    private final UnmodifiableConfig values;
+    /**
+     * The currently loaded config values.
+     */
+    @Nullable
+    private ILoadedConfig loadedConfig;
 
-   /** O ficheiro a que esta config pertence; nulo enquanto o mod nao a registar. */
-   private net.neoforged.fml.config.ModConfig neobridge$config;
+    private static final Logger LOGGER = LogManager.getLogger();
 
-   public void neobridge$config(net.neoforged.fml.config.ModConfig config) {
-      this.neobridge$config = config;
-   }
+    private ModConfigSpec(UnmodifiableConfig spec, UnmodifiableConfig values, Map<List<String>, String> levelComments, Map<List<String>, String> levelTranslationKeys) {
+        this.spec = spec;
+        this.values = values;
+        this.levelComments = levelComments;
+        this.levelTranslationKeys = levelTranslationKeys;
+    }
 
-   public List<ModConfigSpec.ConfigValue<?>> neobridge$values() {
-      return Collections.unmodifiableList(this.values);
-   }
+    @Override
+    public boolean isEmpty() {
+        return this.spec.isEmpty();
+    }
 
-   public boolean isLoaded() {
-      return true;
-   }
+    public String getLevelComment(List<String> path) {
+        return levelComments.get(path);
+    }
 
-   public boolean isEmpty() {
-      return this.values.isEmpty();
-   }
+    public String getLevelTranslationKey(List<String> path) {
+        return levelTranslationKeys.get(path);
+    }
 
-   public void save() {
-      if (this.neobridge$config != null) {
-         this.neobridge$config.neobridge$save();
-      }
-   }
+    @Override
+    public void acceptConfig(@Nullable ILoadedConfig config) {
+        this.loadedConfig = config;
+        if (config != null && !isCorrect(config.config())) {
+            // Correct in case the config did not get corrected before this function was called.
+            // This should not happen under normal circumstances, hence the warning.
+            LOGGER.warn(Logging.CORE, "Configuration {} is not correct. Correcting", config);
+            correct(config.config(),
+                    (action, path, incorrectValue, correctedValue) -> LOGGER.warn(Logging.CORE, "Incorrect key {} was corrected from {} to its default, {}. {}", DOT_JOINER.join(path), incorrectValue, correctedValue, incorrectValue == correctedValue ? "This seems to be an error." : ""),
+                    (action, path, incorrectValue, correctedValue) -> LOGGER.debug(Logging.CORE, "The comment on key {} does not match the spec. This may create a backup.", DOT_JOINER.join(path)));
 
-   /** Le os valores de uma config NightConfig e repoe os que faltam ou sao invalidos. */
-   public void correct(CommentedConfig config) {
-      this.neobridge$correct(config);
-   }
+            config.save();
+        }
+        this.afterReload();
+    }
 
-   /** Arvore caminho -&gt; ValueSpec, usada por ecras de configuracao. */
-   public UnmodifiableConfig getSpec() {
-      Config spec = Config.inMemory();
-      for (ModConfigSpec.ConfigValue<?> v : this.values) {
-         spec.set(v.getPath(), v.getSpec());
-      }
+    @Override
+    public void validateSpec(ModConfig config) {
+        forEachValue(getValues().valueMap().values(), configValue -> {
+            if (!configValue.getSpec().restartType().isValid(config.getType())) {
+                throw new IllegalArgumentException("Configuration value " + String.join(".", configValue.getPath())
+                        + " defined in config " + config.getFileName() + " has restart of type " + configValue.getSpec().restartType() + " which cannot be used for configs of type " + config.getType());
+            }
+        });
+    }
 
-      return spec;
-   }
+    /** Do Forge. */
+    public boolean isCorrect(CommentedConfig config) {
+        return isCorrect((UnmodifiableCommentedConfig) config);
+    }
 
-   /** Arvore caminho -&gt; ConfigValue. */
-   public UnmodifiableConfig getValues() {
-      Config values = Config.inMemory();
-      for (ModConfigSpec.ConfigValue<?> v : this.values) {
-         values.set(v.getPath(), v);
-      }
-
-      return values;
-   }
-
-   /** Como {@link #correct}, devolvendo quantos valores foram repostos. */
-   public int neobridge$correct(CommentedConfig config) {
-      int fixed = 0;
-      for (ModConfigSpec.ConfigValue<?> v : this.values) {
-         Object raw = config.get(v.getPath());
-         if (raw == null || !v.neobridge$load(raw)) {
-            config.set(v.getPath(), v.getDefault() instanceof Enum<?> e ? e.name() : v.getDefault());
-            if (v.neobridge$comment() != null) {
-               config.setComment(v.getPath(), v.neobridge$comment());
+    /** Do Forge. */
+    public void setConfig(@Nullable CommentedConfig config) {
+        acceptConfig(config == null ? null : new ILoadedConfig() {
+            @Override
+            public CommentedConfig config() {
+                return config;
             }
 
-            fixed++;
-         }
-      }
+            @Override
+            public void save() {}
+        });
+    }
 
-      return fixed;
-   }
+    public boolean isLoaded() {
+        // a de servidor tambem se le no menu (config/), mas so conta como carregada dentro de um mundo
+        return loadedConfig != null && !(loadedConfig instanceof ModConfig.neobridge$Loaded l && !l.modConfig().neobridge$open());
+    }
 
-   public boolean isCorrect(CommentedConfig config) {
-      return this.values.stream().allMatch(v -> config.get(v.getPath()) != null);
-   }
+    public UnmodifiableConfig getSpec() {
+        return this.spec;
+    }
 
-   public void setConfig(CommentedConfig config) {
-      this.correct(config);
-   }
+    public UnmodifiableConfig getValues() {
+        return this.values;
+    }
 
-   static Object parseEnum(Class<? extends Enum> type, String name) {
-      for (Enum<?> c : type.getEnumConstants()) {
-         if (c.name().equalsIgnoreCase(name)) {
-            return c;
-         }
-      }
-
-      return null;
-   }
-
-   private static String rangeComment(String comment, Object min, Object max) {
-      String range = String.format(Locale.ROOT, "Intervalo: %s ~ %s", min, max);
-      return comment == null ? range : comment + "\n" + range;
-   }
-
-   private static String enumComment(String comment, Enum<?> def) {
-      StringBuilder sb = new StringBuilder("Valores permitidos: ");
-      Enum<?>[] all = (Enum<?>[])def.getDeclaringClass().getEnumConstants();
-
-      for (int i = 0; i < all.length; i++) {
-         sb.append(i == 0 ? "" : ", ").append(all[i].name());
-      }
-
-      return comment == null ? sb.toString() : comment + "\n" + sb;
-   }
-
-   public static class BooleanValue extends ModConfigSpec.ConfigValue<Boolean> implements BooleanSupplier {
-      BooleanValue(List<String> path, boolean def, String comment) {
-         super(path, def, comment, raw -> raw instanceof Boolean b ? b : null);
-      }
-
-      @Override
-      public boolean getAsBoolean() {
-         return this.get();
-      }
-
-      public boolean isTrue() {
-         return this.getAsBoolean();
-      }
-
-      public boolean isFalse() {
-         return !this.getAsBoolean();
-      }
-   }
-
-   public static class Builder {
-      private final List<String> currentPath = new ArrayList<>();
-      private final List<ModConfigSpec.ConfigValue<?>> values = new ArrayList<>();
-      private String[] pendingComment;
-
-      public ModConfigSpec.Builder comment(String comment) {
-         this.pendingComment = new String[]{comment};
-         return this;
-      }
-
-      public ModConfigSpec.Builder comment(String... comment) {
-         this.pendingComment = comment;
-         return this;
-      }
-
-      public ModConfigSpec.Builder translation(String translationKey) {
-         return this;
-      }
-
-      public ModConfigSpec.Builder worldRestart() {
-         return this;
-      }
-
-      public ModConfigSpec.Builder gameRestart() {
-         return this;
-      }
-
-      public ModConfigSpec.Builder push(String path) {
-         this.currentPath.addAll(split(path));
-         this.pendingComment = null;
-         return this;
-      }
-
-      public ModConfigSpec.Builder push(List<String> path) {
-         this.currentPath.addAll(path);
-         this.pendingComment = null;
-         return this;
-      }
-
-      public ModConfigSpec.Builder pop() {
-         return this.pop(1);
-      }
-
-      public ModConfigSpec.Builder pop(int count) {
-         if (count > this.currentPath.size()) {
-            throw new IllegalArgumentException("pop() alem da raiz");
-         } else {
-            for (int i = 0; i < count; i++) {
-               this.currentPath.remove(this.currentPath.size() - 1);
+    private void forEachValue(Iterable<Object> configValues, Consumer<ConfigValue<?>> consumer) {
+        configValues.forEach(value -> {
+            if (value instanceof ConfigValue<?> configValue) {
+                consumer.accept(configValue);
+            } else if (value instanceof Config innerConfig) {
+                forEachValue(innerConfig.valueMap().values(), consumer);
             }
+        });
+    }
+
+    public void afterReload() {
+        // Only clear the caches of configs that don't need a restart
+        this.resetCaches(RestartType.NONE);
+    }
+
+    @ApiStatus.Internal
+    public void resetCaches(RestartType restartType) {
+        forEachValue(getValues().valueMap().values(), configValue -> {
+            if (configValue.getSpec().restartType == restartType) {
+                configValue.clearCache();
+            }
+        });
+    }
+
+    /**
+     * Saves the current config values to the config file, and fires the config reloading event.
+     */
+    public void save() {
+        Preconditions.checkNotNull(loadedConfig, "Cannot save config value without assigned Config object present");
+        loadedConfig.save();
+    }
+
+    @Override
+    public boolean isCorrect(UnmodifiableCommentedConfig config) {
+        LinkedList<String> parentPath = new LinkedList<>();
+        return correct(this.spec, config, parentPath, Collections.unmodifiableList(parentPath), (a, b, c, d) -> {}, null, true) == 0;
+    }
+
+    public void correct(CommentedConfig config) {
+        correct(config, (action, path, incorrectValue, correctedValue) -> {}, null);
+    }
+
+    public int correct(CommentedConfig config, CorrectionListener listener) {
+        return correct(config, listener, null);
+    }
+
+    public int correct(CommentedConfig config, CorrectionListener listener, @Nullable CorrectionListener commentListener) {
+        LinkedList<String> parentPath = new LinkedList<>(); //Linked list for fast add/removes
+        return correct(this.spec, config, parentPath, Collections.unmodifiableList(parentPath), listener, commentListener, false);
+    }
+
+    /**
+     * {@code config} will be downcast to {@link CommentedConfig} if {@code dryRun} is {@code false} and a modification needs to be made.
+     */
+    private int correct(UnmodifiableConfig spec, UnmodifiableCommentedConfig config, LinkedList<String> parentPath, List<String> parentPathUnmodifiable, CorrectionListener listener, @Nullable CorrectionListener commentListener, boolean dryRun) {
+        int count = 0;
+
+        Map<String, Object> specMap = spec.valueMap();
+        Map<String, Object> configMap = config.valueMap();
+
+        for (Map.Entry<String, Object> specEntry : specMap.entrySet()) {
+            final String key = specEntry.getKey();
+            final Object specValue = specEntry.getValue();
+            final Object configValue = configMap.get(key);
+            final CorrectionAction action = configValue == null ? CorrectionAction.ADD : CorrectionAction.REPLACE;
+
+            parentPath.addLast(key);
+
+            if (specValue instanceof Config) {
+                if (configValue instanceof CommentedConfig) {
+                    count += correct((Config) specValue, (CommentedConfig) configValue, parentPath, parentPathUnmodifiable, listener, commentListener, dryRun);
+                    if (count > 0 && dryRun)
+                        return count;
+                } else if (dryRun) {
+                    return 1;
+                } else {
+                    CommentedConfig newValue = ((CommentedConfig) config).createSubConfig();
+                    configMap.put(key, newValue);
+                    listener.onCorrect(action, parentPathUnmodifiable, configValue, newValue);
+                    count++;
+                    count += correct((Config) specValue, newValue, parentPath, parentPathUnmodifiable, listener, commentListener, dryRun);
+                }
+
+                String newComment = levelComments.get(parentPath);
+                String oldComment = config.getComment(key);
+                if (!stringsMatchNormalizingNewLines(oldComment, newComment)) {
+                    if (commentListener != null)
+                        commentListener.onCorrect(action, parentPathUnmodifiable, oldComment, newComment);
+
+                    if (dryRun)
+                        return 1;
+
+                    ((CommentedConfig) config).setComment(key, newComment);
+                }
+            } else {
+                ValueSpec valueSpec = (ValueSpec) specValue;
+                if (!valueSpec.test(configValue)) {
+                    if (dryRun)
+                        return 1;
+
+                    Object newValue = valueSpec.correct(configValue);
+                    configMap.put(key, newValue);
+                    listener.onCorrect(action, parentPathUnmodifiable, configValue, newValue);
+                    count++;
+                }
+                String oldComment = config.getComment(key);
+                if (!stringsMatchNormalizingNewLines(oldComment, valueSpec.getComment())) {
+                    if (commentListener != null)
+                        commentListener.onCorrect(action, parentPathUnmodifiable, oldComment, valueSpec.getComment());
+
+                    if (dryRun)
+                        return 1;
+
+                    ((CommentedConfig) config).setComment(key, valueSpec.getComment());
+                }
+            }
+
+            parentPath.removeLast();
+        }
+
+        // Second step: removes the unspecified values
+        for (Iterator<Map.Entry<String, Object>> ittr = configMap.entrySet().iterator(); ittr.hasNext();) {
+            Map.Entry<String, Object> entry = ittr.next();
+            if (!specMap.containsKey(entry.getKey())) {
+                if (dryRun)
+                    return 1;
+
+                ittr.remove();
+                parentPath.addLast(entry.getKey());
+                listener.onCorrect(CorrectionAction.REMOVE, parentPathUnmodifiable, entry.getValue(), null);
+                parentPath.removeLast();
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private boolean stringsMatchNormalizingNewLines(@Nullable String string1, @Nullable String string2) {
+        boolean blank1 = string1 == null || string1.isBlank();
+        boolean blank2 = string2 == null || string2.isBlank();
+        if (blank1 != blank2) {
+            return false;
+        } else if (blank1 && blank2) {
+            return true;
+        } else {
+            return string1.replaceAll("\r\n", "\n")
+                    .equals(string2.replaceAll("\r\n", "\n"));
+        }
+    }
+
+    public static class Builder {
+        private final Config spec = Config.of(LinkedHashMap::new, InMemoryFormat.withUniversalSupport()); // Use LinkedHashMap for consistent ordering
+        private BuilderContext context = new BuilderContext();
+        private final Map<List<String>, String> levelComments = new HashMap<>();
+        private final Map<List<String>, String> levelTranslationKeys = new HashMap<>();
+        private final List<String> currentPath = new ArrayList<>();
+        private final List<ConfigValue<?>> values = new ArrayList<>();
+
+        //Object
+        public <T> ConfigValue<T> define(String path, T defaultValue) {
+            return define(split(path), defaultValue);
+        }
+
+        public <T> ConfigValue<T> define(List<String> path, T defaultValue) {
+            return define(path, defaultValue, o -> o != null && defaultValue.getClass().isAssignableFrom(o.getClass()));
+        }
+
+        public <T> ConfigValue<T> define(String path, T defaultValue, Predicate<Object> validator) {
+            return define(split(path), defaultValue, validator);
+        }
+
+        public <T> ConfigValue<T> define(List<String> path, T defaultValue, Predicate<Object> validator) {
+            Objects.requireNonNull(defaultValue, "Default value can not be null");
+            return define(path, () -> defaultValue, validator);
+        }
+
+        public <T> ConfigValue<T> define(String path, Supplier<T> defaultSupplier, Predicate<Object> validator) {
+            return define(split(path), defaultSupplier, validator);
+        }
+
+        public <T> ConfigValue<T> define(List<String> path, Supplier<T> defaultSupplier, Predicate<Object> validator) {
+            return define(path, defaultSupplier, validator, Object.class);
+        }
+
+        public <T> ConfigValue<T> define(List<String> path, Supplier<T> defaultSupplier, Predicate<Object> validator, Class<?> clazz) {
+            context.setClazz(clazz);
+            return define(path, new ValueSpec(defaultSupplier, validator, context, path), defaultSupplier);
+        }
+
+        public <T> ConfigValue<T> define(List<String> path, ValueSpec value, Supplier<T> defaultSupplier) { // This is the root where everything at the end of the day ends up.
+            if (!currentPath.isEmpty()) {
+                List<String> tmp = new ArrayList<>(currentPath.size() + path.size());
+                tmp.addAll(currentPath);
+                tmp.addAll(path);
+                path = tmp;
+            }
+            spec.set(path, value);
+            context = new BuilderContext();
+            return new ConfigValue<>(this, path, defaultSupplier);
+        }
+
+        public <V extends Comparable<? super V>> ConfigValue<V> defineInRange(String path, V defaultValue, V min, V max, Class<V> clazz) {
+            return defineInRange(split(path), defaultValue, min, max, clazz);
+        }
+
+        public <V extends Comparable<? super V>> ConfigValue<V> defineInRange(List<String> path, V defaultValue, V min, V max, Class<V> clazz) {
+            return defineInRange(path, (Supplier<V>) () -> defaultValue, min, max, clazz);
+        }
+
+        public <V extends Comparable<? super V>> ConfigValue<V> defineInRange(String path, Supplier<V> defaultSupplier, V min, V max, Class<V> clazz) {
+            return defineInRange(split(path), defaultSupplier, min, max, clazz);
+        }
+
+        public <V extends Comparable<? super V>> ConfigValue<V> defineInRange(List<String> path, Supplier<V> defaultSupplier, V min, V max, Class<V> clazz) {
+            Range<V> range = new Range<>(clazz, min, max);
+            context.setRange(range);
+            comment(" Default: " + defaultSupplier.get());
+            comment(" Range: " + range);
+            return define(path, defaultSupplier, range);
+        }
+
+        public <T> ConfigValue<T> defineInList(String path, T defaultValue, Collection<? extends T> acceptableValues) {
+            return defineInList(split(path), defaultValue, acceptableValues);
+        }
+
+        public <T> ConfigValue<T> defineInList(String path, Supplier<T> defaultSupplier, Collection<? extends T> acceptableValues) {
+            return defineInList(split(path), defaultSupplier, acceptableValues);
+        }
+
+        public <T> ConfigValue<T> defineInList(List<String> path, T defaultValue, Collection<? extends T> acceptableValues) {
+            return defineInList(path, () -> defaultValue, acceptableValues);
+        }
+
+        public <T> ConfigValue<T> defineInList(List<String> path, Supplier<T> defaultSupplier, Collection<? extends T> acceptableValues) {
+            return define(path, defaultSupplier, acceptableValues::contains);
+        }
+
+        /**
+         * See {@link #defineList(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".<br>
+         * This variant takes its default value directly and wraps it in a supplier.<br>
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineList(String, List, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineList(String path, List<? extends T> defaultValue, Predicate<Object> elementValidator) {
+            return defineList(split(path), defaultValue, elementValidator);
+        }
+
+        /**
+         * See {@link #defineList(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".<br>
+         * This variant takes its default value directly and wraps it in a supplier.
+         * 
+         */
+        public <T> ConfigValue<List<? extends T>> defineList(String path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineList(split(path), defaultValue, newElementSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineList(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".<br>
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineList(String, Supplier, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineList(String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator) {
+            return defineList(split(path), defaultSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineList(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".
+         * 
+         */
+        public <T> ConfigValue<List<? extends T>> defineList(String path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineList(split(path), defaultSupplier, newElementSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineList(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its default value directly and wraps it in a supplier.<br>
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineList(List, List, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineList(List<String> path, List<? extends T> defaultValue, Predicate<Object> elementValidator) {
+            return defineList(path, () -> defaultValue, elementValidator);
+        }
+
+        /**
+         * See {@link #defineList(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its default value directly and wraps it in a supplier.
+         * 
+         */
+        public <T> ConfigValue<List<? extends T>> defineList(List<String> path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineList(path, () -> defaultValue, newElementSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineList(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineList(List, Supplier, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineList(List<String> path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator) {
+            return defineList(path, defaultSupplier, null, elementValidator);
+        }
+
+        /**
+         * Build a new config value that holds a {@link List}.<p>
+         * 
+         * This list cannot be empty. See also {@link #defineList(List, Supplier, Supplier, Predicate, Range)} for more control over the list size.
+         * 
+         * @param <T>                The class of element of the list. Directly supported are {@link String}, {@link Boolean}, {@link Integer}, {@link Long} and {@link Double}.
+         *                           Other classes will be saved using their string representation and will be read back from the config file as strings.
+         * @param path               The key for the config value in list form, i.e. pre-split into section and key.
+         * @param defaultSupplier    A {@link Supplier} for the default value of the list. This will be used if the config file doesn't exist or if it reads as invalid.
+         * @param newElementSupplier A {@link Supplier} for new elements to be added to the list. This is only used in the UI when the user presses the "add" button.
+         *                           The supplied value doesn't have to validate as correct, but it should provide a good starting point for the user to make it correct.
+         *                           If this parameter is null, there will be no "add" button in the UI (if the default UI is used).
+         * @param elementValidator   A {@link Predicate} to verify if a list element is valid. Elements that are read from the config file are removed from the list if the
+         *                           validator rejects them.
+         * @return A {@link ConfigValue} object that can be used to access the config value and that will live-update if the value changed, i.e. because the config file
+         *         was updated or the config UI was used.
+         */
+        public <T> ConfigValue<List<? extends T>> defineList(List<String> path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineList(path, defaultSupplier, newElementSupplier, elementValidator, ListValueSpec.NON_EMPTY);
+        }
+
+        /**
+         * See {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".<br>
+         * This variant takes its default value directly and wraps it in a supplier.<br>
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineListAllowEmpty(String, List, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(String path, List<? extends T> defaultValue, Predicate<Object> elementValidator) {
+            return defineListAllowEmpty(split(path), defaultValue, elementValidator);
+        }
+
+        /**
+         * See {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".<br>
+         * This variant takes its default value directly and wraps it in a supplier.
+         * 
+         */
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(String path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineListAllowEmpty(split(path), defaultValue, newElementSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".<br>
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineListAllowEmpty(String, Supplier, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator) {
+            return defineListAllowEmpty(split(path), defaultSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its key as a string and splits it on ".".
+         * 
+         */
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(String path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineListAllowEmpty(split(path), defaultSupplier, newElementSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its default value directly and wraps it in a supplier.<br>
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineListAllowEmpty(List, List, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(List<String> path, List<? extends T> defaultValue, Predicate<Object> elementValidator) {
+            return defineListAllowEmpty(path, () -> defaultValue, elementValidator);
+        }
+
+        /**
+         * See {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant takes its default value directly and wraps it in a supplier.
+         * 
+         */
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(List<String> path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineListAllowEmpty(path, () -> defaultValue, newElementSupplier, elementValidator);
+        }
+
+        /**
+         * See {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)} for details.<p>
+         * 
+         * This variant has no supplier for new elements, so no new elements can be added in the config UI.
+         * 
+         * @deprecated Use {@link #defineListAllowEmpty(List, Supplier, Supplier, Predicate)}
+         */
+        @Deprecated
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(List<String> path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator) {
+            return defineListAllowEmpty(path, defaultSupplier, null, elementValidator);
+        }
+
+        /**
+         * Build a new config value that holds a {@link List}.<p>
+         * 
+         * This list can be empty. See also {@link #defineList(List, Supplier, Supplier, Predicate, Range)} for more control over the list size.
+         * 
+         * @param <T>                The class of element of the list. Directly supported are {@link String}, {@link Boolean}, {@link Integer}, {@link Long} and {@link Double}.
+         *                           Other classes will be saved using their string representation and will be read back from the config file as strings.
+         * @param path               The key for the config value in list form, i.e. pre-split into section and key.
+         * @param defaultSupplier    A {@link Supplier} for the default value of the list. This will be used if the config file doesn't exist or if it reads as invalid.
+         * @param newElementSupplier A {@link Supplier} for new elements to be added to the list. This is only used in the UI when the user presses the "add" button.
+         *                           The supplied value doesn't have to validate as correct, but it should provide a good starting point for the user to make it correct.
+         *                           If this parameter is null, there will be no "add" button in the UI (if the default UI is used).
+         * @param elementValidator   A {@link Predicate} to verify if a list element is valid. Elements that are read from the config file are removed from the list if the
+         *                           validator rejects them.
+         * @return A {@link ConfigValue} object that can be used to access the config value and that will live-update if the value changed, i.e. because the config file
+         *         was updated or the config UI was used.
+         */
+        public <T> ConfigValue<List<? extends T>> defineListAllowEmpty(List<String> path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator) {
+            return defineList(path, defaultSupplier, newElementSupplier, elementValidator, null);
+        }
+
+        /**
+         * Build a new config value that holds a {@link List}.<p>
+         * 
+         * @param <T>                The class of element of the list. Directly supported are {@link String}, {@link Boolean}, {@link Integer}, {@link Long} and {@link Double}.
+         *                           Other classes will be saved using their string representation and will be read back from the config file as strings.
+         * @param path               The key for the config value in list form, i.e. pre-split into section and key.
+         * @param defaultSupplier    A {@link Supplier} for the default value of the list. This will be used if the config file doesn't exist or if it reads as invalid.
+         * @param newElementSupplier A {@link Supplier} for new elements to be added to the list. This is only used in the UI when the user presses the "add" button.
+         *                           The supplied value doesn't have to validate as correct, but it should provide a good starting point for the user to make it correct.
+         *                           If this parameter is null, there will be no "add" button in the UI (if the default UI is used).
+         * @param elementValidator   A {@link Predicate} to verify if a list element is valid. Elements that are read from the config file are removed from the list if the
+         *                           validator rejects them.
+         * @param sizeRange          A {@link Range} defining the valid length of the list. Lists read from the config file that don't validate with this Range will be replaced
+         *                           with the default. When <code>null</code>, the list size is unbounded.
+         * @return A {@link ConfigValue} object that can be used to access the config value and that will live-update if the value changed, i.e. because the config file
+         *         was updated or the config UI was used.
+         */
+        public <T> ConfigValue<List<? extends T>> defineList(List<String> path, Supplier<List<? extends T>> defaultSupplier, @Nullable Supplier<T> newElementSupplier, Predicate<Object> elementValidator, @Nullable Range<Integer> sizeRange) {
+            context.setClazz(List.class);
+            return define(path, new ListValueSpec(defaultSupplier, newElementSupplier, x -> x instanceof List && ((List<?>) x).stream().allMatch(elementValidator), elementValidator, context, path, sizeRange) {
+                @Override
+                public Object correct(Object value) {
+                    if (!(value instanceof List) || (getSizeRange() != null && !getSizeRange().test(((List<?>) value).size()))) {
+                        LOGGER.debug(Logging.CORE, "List on key {} is deemed to need correction, as it is null, not a list, or the wrong size.", path.getLast());
+                        return getDefault();
+                    }
+                    List<?> list = Lists.newArrayList((List<?>) value);
+                    list.removeIf(elementValidator.negate());
+                    if (list.isEmpty()) {
+                        LOGGER.debug(Logging.CORE, "List on key {} is deemed to need correction. It failed validation.", path.getLast());
+                        return getDefault();
+                    }
+                    return list;
+                }
+            }, defaultSupplier);
+        }
+
+        //Enum
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue) {
+            return defineEnum(split(path), defaultValue);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue, EnumGetMethod converter) {
+            return defineEnum(split(path), defaultValue, converter);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue) {
+            return defineEnum(path, defaultValue, defaultValue.getDeclaringClass().getEnumConstants());
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue, EnumGetMethod converter) {
+            return defineEnum(path, defaultValue, converter, defaultValue.getDeclaringClass().getEnumConstants());
+        }
+
+        @SuppressWarnings("unchecked")
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue, V... acceptableValues) {
+            return defineEnum(split(path), defaultValue, acceptableValues);
+        }
+
+        @SuppressWarnings("unchecked")
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue, EnumGetMethod converter, V... acceptableValues) {
+            return defineEnum(split(path), defaultValue, converter, acceptableValues);
+        }
+
+        @SuppressWarnings("unchecked")
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue, V... acceptableValues) {
+            return defineEnum(path, defaultValue, (Collection<V>) Arrays.asList(acceptableValues));
+        }
+
+        @SuppressWarnings("unchecked")
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue, EnumGetMethod converter, V... acceptableValues) {
+            return defineEnum(path, defaultValue, converter, Arrays.asList(acceptableValues));
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue, Collection<V> acceptableValues) {
+            return defineEnum(split(path), defaultValue, acceptableValues);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue, EnumGetMethod converter, Collection<V> acceptableValues) {
+            return defineEnum(split(path), defaultValue, converter, acceptableValues);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue, Collection<V> acceptableValues) {
+            return defineEnum(path, defaultValue, EnumGetMethod.NAME_IGNORECASE, acceptableValues);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue, EnumGetMethod converter, Collection<V> acceptableValues) {
+            return defineEnum(path, defaultValue, converter, obj -> {
+                if (obj instanceof Enum) {
+                    return acceptableValues.contains(obj);
+                }
+                if (obj == null) {
+                    return false;
+                }
+                try {
+                    return acceptableValues.contains(converter.get(obj, defaultValue.getDeclaringClass()));
+                } catch (IllegalArgumentException | ClassCastException e) {
+                    return false;
+                }
+            });
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue, Predicate<Object> validator) {
+            return defineEnum(split(path), defaultValue, validator);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, V defaultValue, EnumGetMethod converter, Predicate<Object> validator) {
+            return defineEnum(split(path), defaultValue, converter, validator);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue, Predicate<Object> validator) {
+            return defineEnum(path, () -> defaultValue, validator, defaultValue.getDeclaringClass());
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, V defaultValue, EnumGetMethod converter, Predicate<Object> validator) {
+            return defineEnum(path, () -> defaultValue, converter, validator, defaultValue.getDeclaringClass());
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, Supplier<V> defaultSupplier, Predicate<Object> validator, Class<V> clazz) {
+            return defineEnum(split(path), defaultSupplier, validator, clazz);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(String path, Supplier<V> defaultSupplier, EnumGetMethod converter, Predicate<Object> validator, Class<V> clazz) {
+            return defineEnum(split(path), defaultSupplier, converter, validator, clazz);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, Supplier<V> defaultSupplier, Predicate<Object> validator, Class<V> clazz) {
+            return defineEnum(path, defaultSupplier, EnumGetMethod.NAME_IGNORECASE, validator, clazz);
+        }
+
+        public <V extends Enum<V>> EnumValue<V> defineEnum(List<String> path, Supplier<V> defaultSupplier, EnumGetMethod converter, Predicate<Object> validator, Class<V> clazz) {
+            context.setClazz(clazz);
+            V[] allowedValues = clazz.getEnumConstants();
+            comment("Allowed Values: " + Arrays.stream(allowedValues).filter(validator).map(Enum::name).collect(Collectors.joining(", ")));
+            return new EnumValue<V>(this, define(path, new ValueSpec(defaultSupplier, validator, context, path), defaultSupplier).getPath(), defaultSupplier, converter, clazz);
+        }
+
+        //boolean
+        public BooleanValue define(String path, boolean defaultValue) {
+            return define(split(path), defaultValue);
+        }
+
+        public BooleanValue define(List<String> path, boolean defaultValue) {
+            return define(path, (Supplier<Boolean>) () -> defaultValue);
+        }
+
+        public BooleanValue define(String path, Supplier<Boolean> defaultSupplier) {
+            return define(split(path), defaultSupplier);
+        }
+
+        public BooleanValue define(List<String> path, Supplier<Boolean> defaultSupplier) {
+            return new BooleanValue(this, define(path, defaultSupplier, o -> {
+                if (o instanceof String) return ((String) o).equalsIgnoreCase("true") || ((String) o).equalsIgnoreCase("false");
+                return o instanceof Boolean;
+            }, Boolean.class).getPath(), defaultSupplier);
+        }
+
+        //Double
+        public DoubleValue defineInRange(String path, double defaultValue, double min, double max) {
+            return defineInRange(split(path), defaultValue, min, max);
+        }
+
+        public DoubleValue defineInRange(List<String> path, double defaultValue, double min, double max) {
+            return defineInRange(path, (Supplier<Double>) () -> defaultValue, min, max);
+        }
+
+        public DoubleValue defineInRange(String path, Supplier<Double> defaultSupplier, double min, double max) {
+            return defineInRange(split(path), defaultSupplier, min, max);
+        }
+
+        public DoubleValue defineInRange(List<String> path, Supplier<Double> defaultSupplier, double min, double max) {
+            return new DoubleValue(this, defineInRange(path, defaultSupplier, min, max, Double.class).getPath(), defaultSupplier);
+        }
+
+        //Ints
+        public IntValue defineInRange(String path, int defaultValue, int min, int max) {
+            return defineInRange(split(path), defaultValue, min, max);
+        }
+
+        public IntValue defineInRange(List<String> path, int defaultValue, int min, int max) {
+            return defineInRange(path, (Supplier<Integer>) () -> defaultValue, min, max);
+        }
+
+        public IntValue defineInRange(String path, Supplier<Integer> defaultSupplier, int min, int max) {
+            return defineInRange(split(path), defaultSupplier, min, max);
+        }
+
+        public IntValue defineInRange(List<String> path, Supplier<Integer> defaultSupplier, int min, int max) {
+            return new IntValue(this, defineInRange(path, defaultSupplier, min, max, Integer.class).getPath(), defaultSupplier);
+        }
+
+        //Longs
+        public LongValue defineInRange(String path, long defaultValue, long min, long max) {
+            return defineInRange(split(path), defaultValue, min, max);
+        }
+
+        public LongValue defineInRange(List<String> path, long defaultValue, long min, long max) {
+            return defineInRange(path, (Supplier<Long>) () -> defaultValue, min, max);
+        }
+
+        public LongValue defineInRange(String path, Supplier<Long> defaultSupplier, long min, long max) {
+            return defineInRange(split(path), defaultSupplier, min, max);
+        }
+
+        public LongValue defineInRange(List<String> path, Supplier<Long> defaultSupplier, long min, long max) {
+            return new LongValue(this, defineInRange(path, defaultSupplier, min, max, Long.class).getPath(), defaultSupplier);
+        }
+
+        public Builder comment(String comment) {
+            context.addComment(comment);
+            return this;
+        }
+
+        public Builder comment(String... comment) {
+            // Iterate list first, to throw meaningful errors
+            // Don't add any comments until we make sure there is no nulls
+            for (int i = 0; i < comment.length; i++)
+                Preconditions.checkNotNull(comment[i], "Comment string at " + i + " is null.");
+
+            for (String s : comment)
+                context.addComment(s);
 
             return this;
-         }
-      }
+        }
 
-      public <T> ModConfigSpec.ConfigValue<T> define(String path, T defaultValue) {
-         return this.add(new ModConfigSpec.ConfigValue<>(this.fullPath(path), defaultValue, this.comment(), raw -> convertLike(raw, defaultValue)));
-      }
+        public Builder translation(String translationKey) {
+            context.setTranslationKey(translationKey);
+            return this;
+        }
 
-      public <T> ModConfigSpec.ConfigValue<T> define(String path, T defaultValue, Predicate<Object> validator) {
-         return this.add(
-            new ModConfigSpec.ConfigValue<>(
-               this.fullPath(path), defaultValue, this.comment(), raw -> validator.test(raw) ? convertLike(raw, defaultValue) : null
-            )
-         );
-      }
+        /**
+         * Config values marked as needing a world restart will not reset their {@linkplain ConfigValue#get() cached value} until they are unloaded
+         * (i.e. when a world is closed).
+         */
+        public Builder worldRestart() {
+            context.worldRestart();
+            return this;
+        }
 
-      public <T> ModConfigSpec.ConfigValue<T> define(String path, Supplier<T> defaultSupplier, Predicate<Object> validator) {
-         ModConfigSpec.ConfigValue<T>[] made = new ModConfigSpec.ConfigValue[1];
-         made[0] = new ModConfigSpec.ConfigValue<>(
-            this.fullPath(path), null, this.comment(), raw -> validator.test(raw) ? convertLike(raw, made[0].getDefault()) : null
-         );
-         made[0].lazyDefault = defaultSupplier;
-         return this.add(made[0]);
-      }
+        /**
+         * Config values marked as needing a game restart will never reset their {@linkplain ConfigValue#get() cached value}.
+         */
+        public Builder gameRestart() {
+            context.gameRestart();
+            return this;
+        }
 
-      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(String path, V defaultValue, V min, V max, Class<V> clazz) {
-         return this.defineInRange(path, (Supplier<V>)() -> defaultValue, min, max, clazz);
-      }
+        public Builder push(String path) {
+            return push(split(path));
+        }
 
-      public <V extends Comparable<? super V>> ModConfigSpec.ConfigValue<V> defineInRange(String path, Supplier<V> defaultSupplier, V min, V max, Class<V> clazz) {
-         ModConfigSpec.Range<V> range = new ModConfigSpec.Range<>(clazz, min, max);
-         ModConfigSpec.ConfigValue<V> made = new ModConfigSpec.ConfigValue<>(this.fullPath(path), null, ModConfigSpec.rangeComment(this.comment(), min, max), raw -> {
-            V value = convertLike(raw, min);
-            return value != null && range.test(value) ? value : null;
-         });
-         made.lazyDefault = defaultSupplier;
-         made.range = range;
-         return this.add(made);
-      }
-
-      public ModConfigSpec.BooleanValue define(String path, boolean defaultValue) {
-         return this.add(new ModConfigSpec.BooleanValue(this.fullPath(path), defaultValue, this.comment()));
-      }
-
-      public ModConfigSpec.IntValue defineInRange(String path, int defaultValue, int min, int max) {
-         return this.add(new ModConfigSpec.IntValue(this.fullPath(path), defaultValue, min, max, this.comment()));
-      }
-
-      public ModConfigSpec.LongValue defineInRange(String path, long defaultValue, long min, long max) {
-         return this.add(new ModConfigSpec.LongValue(this.fullPath(path), defaultValue, min, max, this.comment()));
-      }
-
-      public ModConfigSpec.DoubleValue defineInRange(String path, double defaultValue, double min, double max) {
-         return this.add(new ModConfigSpec.DoubleValue(this.fullPath(path), defaultValue, min, max, this.comment()));
-      }
-
-      public ModConfigSpec.BooleanValue define(String path, Supplier<Boolean> defaultSupplier) {
-         return this.define(path, defaultSupplier.get().booleanValue());
-      }
-
-      public ModConfigSpec.IntValue defineInRange(String path, Supplier<Integer> defaultSupplier, int min, int max) {
-         return this.defineInRange(path, defaultSupplier.get(), min, max);
-      }
-
-      public ModConfigSpec.LongValue defineInRange(String path, Supplier<Long> defaultSupplier, long min, long max) {
-         return this.defineInRange(path, defaultSupplier.get(), min, max);
-      }
-
-      public ModConfigSpec.DoubleValue defineInRange(String path, Supplier<Double> defaultSupplier, double min, double max) {
-         return this.defineInRange(path, defaultSupplier.get(), min, max);
-      }
-
-      public ModConfigSpec.FloatValue defineInRange(String path, float defaultValue, float min, float max) {
-         return this.add(new ModConfigSpec.FloatValue(this.fullPath(path), defaultValue, min, max, this.comment()));
-      }
-
-      /** O Forge deixa escolher como o nome do enum e lido; aqui a leitura ja ignora maiusculas. */
-      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, com.electronwill.nightconfig.core.EnumGetMethod converter) {
-         return this.defineEnum(path, defaultValue);
-      }
-
-      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue) {
-         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), null));
-      }
-
-      @SafeVarargs
-      public final <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, V... acceptableValues) {
-         return this.defineEnum(path, defaultValue, Arrays.asList(acceptableValues));
-      }
-
-      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, Collection<V> acceptableValues) {
-         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), acceptableValues::contains));
-      }
-
-      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, V defaultValue, Predicate<Object> validator) {
-         return this.add(new ModConfigSpec.EnumValue<>(this.fullPath(path), defaultValue, this.comment(), validator));
-      }
-
-      public <V extends Enum<V>> ModConfigSpec.EnumValue<V> defineEnum(String path, Supplier<V> defaultSupplier, Predicate<Object> validator, Class<V> clazz) {
-         return this.defineEnum(path, defaultSupplier.get(), validator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<T> defineInList(String path, T defaultValue, Collection<? extends T> acceptableValues) {
-         return this.define(path, defaultValue, acceptableValues::contains);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<T> defineInList(String path, Supplier<T> defaultSupplier, Collection<? extends T> acceptableValues) {
-         return this.defineInList(path, defaultSupplier.get(), acceptableValues);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
-         String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator
-      ) {
-         return this.lazyList(path, defaultSupplier, elementValidator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
-         String path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
-      ) {
-         return this.lazyList(path, defaultSupplier, elementValidator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
-         String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator
-      ) {
-         return this.lazyList(path, defaultSupplier, elementValidator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
-         String path, Supplier<List<? extends T>> defaultSupplier, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
-      ) {
-         return this.lazyList(path, defaultSupplier, elementValidator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(String path, List<? extends T> defaultValue, Predicate<Object> elementValidator) {
-         return this.defineListAllowEmpty(path, defaultValue, elementValidator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineList(
-         String path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
-      ) {
-         return this.defineListAllowEmpty(path, defaultValue, elementValidator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
-         String path, List<? extends T> defaultValue, Supplier<T> newElementSupplier, Predicate<Object> elementValidator
-      ) {
-         return this.defineListAllowEmpty(path, defaultValue, elementValidator);
-      }
-
-      public <T> ModConfigSpec.ConfigValue<List<? extends T>> defineListAllowEmpty(
-         String path, List<? extends T> defaultValue, Predicate<Object> elementValidator
-      ) {
-         Function<Object, List<? extends T>> converter = raw -> {
-            if (raw instanceof List<?> list) {
-               for (Object o : list) {
-                  if (!elementValidator.test(o)) {
-                     return null;
-                  }
-               }
-
-               return List.copyOf((Collection<? extends T>)list);
-            } else {
-               return null;
+        public Builder push(List<String> path) {
+            currentPath.addAll(path);
+            if (context.hasComment()) {
+                levelComments.put(new ArrayList<>(currentPath), context.buildComment(path));
+                context.clearComment(); // Set to empty
             }
-         };
-         return this.add(new ModConfigSpec.ConfigValue<>(this.fullPath(path), defaultValue, this.comment(), converter));
-      }
+            if (context.getTranslationKey() != null) {
+                levelTranslationKeys.put(new ArrayList<String>(currentPath), context.getTranslationKey());
+                context.setTranslationKey(null);
+            }
+            context.ensureEmpty();
+            return this;
+        }
 
-      private <T> ModConfigSpec.ConfigValue<List<? extends T>> lazyList(String path, Supplier<List<? extends T>> defaultSupplier, Predicate<Object> elementValidator) {
-         ModConfigSpec.ConfigValue<List<? extends T>> value = this.defineListAllowEmpty(path, (List<? extends T>)null, elementValidator);
-         value.lazyDefault = defaultSupplier;
-         return value;
-      }
+        public Builder pop() {
+            return pop(1);
+        }
 
-      public ModConfigSpec build() {
-         return new ModConfigSpec(List.copyOf(this.values));
-      }
+        public Builder pop(int count) {
+            if (count > currentPath.size())
+                throw new IllegalArgumentException("Attempted to pop " + count + " elements when we only had: " + currentPath);
+            for (int x = 0; x < count; x++)
+                currentPath.remove(currentPath.size() - 1);
+            return this;
+        }
 
-      public <T> Pair<T, ModConfigSpec> configure(Function<ModConfigSpec.Builder, T> consumer) {
-         T o = consumer.apply(this);
-         return Pair.of(o, this.build());
-      }
+        /** Do Forge. O ficheiro guarda numeros com casas decimais como double. */
+        public FloatValue defineInRange(String path, float defaultValue, float min, float max) {
+            return defineInRange(split(path), defaultValue, min, max);
+        }
 
-      private <V extends ModConfigSpec.ConfigValue<?>> V add(V value) {
-         this.values.add(value);
-         return value;
-      }
+        public FloatValue defineInRange(List<String> path, float defaultValue, float min, float max) {
+            return new FloatValue(this, defineInRange(path, (Supplier<Float>) () -> defaultValue, (Float) min, (Float) max, Float.class).getPath(), () -> defaultValue);
+        }
 
-      private List<String> fullPath(String path) {
-         List<String> out = new ArrayList<>(this.currentPath);
-         out.addAll(split(path));
-         return List.copyOf(out);
-      }
+        public <T> Pair<T, ModConfigSpec> configure(Function<Builder, T> consumer) {
+            T o = consumer.apply(this);
+            return Pair.of(o, this.build());
+        }
 
-      private String comment() {
-         String[] c = this.pendingComment;
-         this.pendingComment = null;
-         return c == null ? null : String.join("\n", c);
-      }
+        public ModConfigSpec build() {
+            context.ensureEmpty();
+            Config valueCfg = Config.of(Config.getDefaultMapCreator(true, true), InMemoryFormat.withSupport(ConfigValue.class::isAssignableFrom));
+            values.forEach(v -> valueCfg.set(v.getPath(), v));
 
-      private static List<String> split(String path) {
-         return Arrays.asList(path.split("\\."));
-      }
+            ModConfigSpec ret = new ModConfigSpec(spec.unmodifiable(), valueCfg.unmodifiable(), Collections.unmodifiableMap(levelComments), Collections.unmodifiableMap(levelTranslationKeys));
+            values.forEach(v -> v.spec = ret);
+            return ret;
+        }
+    }
 
-      private static <T> T convertLike(Object raw, T def) {
-         if (raw == null) {
-            return null;
-         } else if (def != null && !def.getClass().isInstance(raw)) {
-            if (raw instanceof Number n) {
-               if (def instanceof Integer) {
-                  return (T)(Object)n.intValue();
-               }
+    private static class BuilderContext {
+        private final List<String> comment = new LinkedList<>();
+        @Nullable
+        private String langKey;
+        @Nullable
+        private Range<?> range;
+        private RestartType restartType = RestartType.NONE;
+        @Nullable
+        private Class<?> clazz;
 
-               if (def instanceof Long) {
-                  return (T)(Object)n.longValue();
-               }
+        public void addComment(String value) {
+            // Don't use `validate` because it throws IllegalStateException, not NullPointerException
+            Preconditions.checkNotNull(value, "Passed in null value for comment");
 
-               if (def instanceof Double) {
-                  return (T)(Object)n.doubleValue();
-               }
+            comment.add(value);
+        }
 
-               if (def instanceof Float) {
-                  return (T)(Object)n.floatValue();
-               }
+        public void clearComment() {
+            comment.clear();
+        }
+
+        public boolean hasComment() {
+            return this.comment.size() > 0;
+        }
+
+        public String buildComment() {
+            return buildComment(List.of("unknown", "unknown"));
+        }
+
+        public String buildComment(final List<String> path) {
+            if (comment.stream().allMatch(String::isBlank)) {
+                if (FMLEnvironment.production)
+                    LOGGER.warn(Logging.CORE, "Detected a comment that is all whitespace for config option {}, which causes obscure bugs in NeoForge's config system and will cause a crash in the future. Please report this to the mod author.",
+                            DOT_JOINER.join(path));
+                else
+                    throw new IllegalStateException("Can not build comment for config option " + DOT_JOINER.join(path) + " as it comprises entirely of blank lines/whitespace. This is not allowed as it causes a \"constantly correcting config\" bug with NightConfig in NeoForge's config system.");
+
+                return "A developer of this mod has defined this config option with a blank comment, which causes obscure bugs in NeoForge's config system and will cause a crash in the future. Please report this to the mod author.";
             }
 
-            if (def instanceof Enum<?> e && raw instanceof String s) {
-               return (T)ModConfigSpec.parseEnum((Class<? extends Enum>)e.getDeclaringClass(), s);
-            } else {
-               return (T)(def instanceof List && raw instanceof List ? raw : null);
+            return LINE_JOINER.join(comment);
+        }
+
+        public void setTranslationKey(@Nullable String value) {
+            this.langKey = value;
+        }
+
+        @Nullable
+        public String getTranslationKey() {
+            return this.langKey;
+        }
+
+        public <V extends Comparable<? super V>> void setRange(Range<V> value) {
+            this.range = value;
+            this.setClazz(value.getClazz());
+        }
+
+        @Nullable
+        @SuppressWarnings("unchecked")
+        public <V extends Comparable<? super V>> Range<V> getRange() {
+            return (Range<V>) this.range;
+        }
+
+        public void worldRestart() {
+            this.restartType = RestartType.WORLD;
+        }
+
+        public void gameRestart() {
+            this.restartType = RestartType.GAME;
+        }
+
+        /** Do Forge. */
+        public boolean needsWorldRestart() {
+            return restartType == RestartType.WORLD;
+        }
+
+        public RestartType restartType() {
+            return restartType;
+        }
+
+        public void setClazz(Class<?> clazz) {
+            this.clazz = clazz;
+        }
+
+        @Nullable
+        public Class<?> getClazz() {
+            return this.clazz;
+        }
+
+        public void ensureEmpty() {
+            validate(hasComment(), "Non-empty comment when empty expected");
+            validate(langKey, "Non-null translation key when null expected");
+            validate(range, "Non-null range when null expected");
+            validate(restartType != RestartType.NONE, "Dangling restart value set to " + restartType);
+        }
+
+        private void validate(@Nullable Object value, String message) {
+            if (value != null)
+                throw new IllegalStateException(message);
+        }
+
+        private void validate(boolean value, String message) {
+            if (value)
+                throw new IllegalStateException(message);
+        }
+    }
+
+    @SuppressWarnings("unused")
+    public static class Range<V extends Comparable<? super V>> implements Predicate<Object> {
+        private final Class<? extends V> clazz;
+        private final V min;
+        private final V max;
+
+        private Range(Class<V> clazz, V min, V max) {
+            this.clazz = clazz;
+            this.min = min;
+            this.max = max;
+            if (min.compareTo(max) > 0) {
+                throw new IllegalArgumentException("Range min must be less then max.");
             }
-         } else {
-            return (T)raw;
-         }
-      }
-   }
+        }
 
-   public static class ConfigValue<T> implements Supplier<T> {
-      private final List<String> path;
-      private ModConfigSpec owner;
-      private T defaultValue;
-      /** Ha valores por omissao que usam itens do proprio mod: so se pedem quando a config for lida (Reliquary). */
-      Supplier<? extends T> lazyDefault;
-      private final String comment;
-      private final Function<Object, T> converter;
-      private T value;
-      ModConfigSpec.Range<?> range;
+        public static Range<Integer> of(int min, int max) {
+            return new Range<>(Integer.class, min, max);
+        }
 
-      ConfigValue(List<String> path, T defaultValue, String comment, Function<Object, T> converter) {
-         this.path = path;
-         this.defaultValue = defaultValue;
-         this.comment = comment;
-         this.converter = converter;
-      }
+        public Class<? extends V> getClazz() {
+            return clazz;
+        }
 
-      public List<String> getPath() {
-         return this.path;
-      }
+        public V getMin() {
+            return min;
+        }
 
-      @Override
-      public T get() {
-         return this.value != null ? this.value : this.getDefault();
-      }
+        public V getMax() {
+            return max;
+        }
 
-      public T getRaw() {
-         return this.get();
-      }
+        private boolean isNumber(@Nullable Object other) {
+            return Number.class.isAssignableFrom(clazz) && other instanceof Number;
+        }
 
-      public T getDefault() {
-         if (this.defaultValue == null && this.lazyDefault != null) {
-            this.defaultValue = this.lazyDefault.get();
-         }
+        @Override
+        public boolean test(Object t) {
+            if (isNumber(t)) {
+                Number n = (Number) t;
+                boolean result = ((Number) min).doubleValue() <= n.doubleValue() && n.doubleValue() <= ((Number) max).doubleValue();
+                if (!result) {
+                    LOGGER.debug(Logging.CORE, "Range value {} is not within its bounds {}-{}", n.doubleValue(), ((Number) min).doubleValue(), ((Number) max).doubleValue());
+                }
+                return result;
+            }
+            if (!clazz.isInstance(t)) return false;
+            V c = clazz.cast(t);
 
-         return this.defaultValue;
-      }
+            boolean result = c.compareTo(min) >= 0 && c.compareTo(max) <= 0;
+            if (!result) {
+                LOGGER.debug(Logging.CORE, "Range value {} is not within its bounds {}-{}", c, min, max);
+            }
+            return result;
+        }
 
-      public void set(T value) {
-         this.value = value;
-      }
+        public Object correct(@Nullable Object value, Object def) {
+            if (isNumber(value)) {
+                Number n = (Number) value;
+                return n.doubleValue() < ((Number) min).doubleValue() ? min : n.doubleValue() > ((Number) max).doubleValue() ? max : value;
+            }
+            if (!clazz.isInstance(value)) return def;
+            V c = clazz.cast(value);
+            return c.compareTo(min) < 0 ? min : c.compareTo(max) > 0 ? max : value;
+        }
 
-      public void save() {
-         if (this.owner != null) {
-            this.owner.save();
-         }
-      }
+        @Override
+        public String toString() {
+            if (clazz == Integer.class) {
+                if (max.equals(Integer.MAX_VALUE)) {
+                    return "> " + min;
+                } else if (min.equals(Integer.MIN_VALUE)) {
+                    return "< " + max;
+                }
+            } // TODO add more special cases?
+            return min + " ~ " + max;
+        }
+    }
 
-      public void neobridge$reset() {
-         this.value = null;
-      }
+    public static class ValueSpec {
+        @Nullable
+        private final String comment;
+        @Nullable
+        private final String langKey;
+        @Nullable
+        private final Range<?> range;
+        @Nullable
+        private final Class<?> clazz;
+        private final Supplier<?> supplier;
+        private final Predicate<Object> validator;
+        private final RestartType restartType;
 
-      public void clearCache() {
-      }
+        private ValueSpec(Supplier<?> supplier, Predicate<Object> validator, BuilderContext context, List<String> path) {
+            Objects.requireNonNull(supplier, "Default supplier can not be null");
+            Objects.requireNonNull(validator, "Validator can not be null");
 
-      public ModConfigSpec.ValueSpec getSpec() {
-         return new ModConfigSpec.ValueSpec(this);
-      }
+            this.comment = context.hasComment() ? context.buildComment(path) : null;
+            this.langKey = context.getTranslationKey();
+            this.range = context.getRange();
+            this.restartType = context.restartType();
+            this.clazz = context.getClazz();
+            this.supplier = supplier;
+            this.validator = validator;
+        }
 
-      public boolean neobridge$accepts(Object raw) {
-         return raw != null && this.converter.apply(raw) != null;
-      }
+        @Nullable
+        public String getComment() {
+            return comment;
+        }
 
-      public String neobridge$comment() {
-         return this.comment;
-      }
+        @Nullable
+        public String getTranslationKey() {
+            return langKey;
+        }
 
-      public boolean neobridge$load(Object raw) {
-         T converted = this.converter.apply(raw);
-         if (converted == null) {
-            return false;
-         } else {
-            this.value = converted;
-            return true;
-         }
-      }
-   }
+        @Nullable
+        @SuppressWarnings("unchecked")
+        public <V extends Comparable<? super V>> Range<V> getRange() {
+            return (Range<V>) this.range;
+        }
 
-   /** Do Forge. O ficheiro guarda numeros com casas decimais como double. */
-   public static class FloatValue extends ModConfigSpec.ConfigValue<Float> {
-      FloatValue(List<String> path, float def, float min, float max, String comment) {
-         super(
-            path,
-            def,
-            ModConfigSpec.rangeComment(comment, min, max),
-            raw -> raw instanceof Number n && n.floatValue() >= min && n.floatValue() <= max ? n.floatValue() : null
-         );
-         this.range = new ModConfigSpec.Range<>(Float.class, min, max);
-      }
-   }
+        public RestartType restartType() {
+            return restartType;
+        }
 
-   public static class DoubleValue extends ModConfigSpec.ConfigValue<Double> implements DoubleSupplier {
-      DoubleValue(List<String> path, double def, double min, double max, String comment) {
-         super(
-            path,
-            def,
-            ModConfigSpec.rangeComment(comment, min, max),
-            raw -> raw instanceof Number n && n.doubleValue() >= min && n.doubleValue() <= max ? n.doubleValue() : null
-         );
-         this.range = new ModConfigSpec.Range<>(Double.class, min, max);
-      }
+        @Nullable
+        public Class<?> getClazz() {
+            return this.clazz;
+        }
 
-      @Override
-      public double getAsDouble() {
-         return this.get();
-      }
-   }
+        public boolean test(@Nullable Object value) {
+            return validator.test(value);
+        }
 
-   public static class EnumValue<T extends Enum<T>> extends ModConfigSpec.ConfigValue<T> {
-      EnumValue(List<String> path, T def, String comment, Predicate<Object> validator) {
-         super(path, def, ModConfigSpec.enumComment(comment, def), raw -> {
-            T parsed = (T)(raw instanceof String s ? ModConfigSpec.parseEnum(def.getDeclaringClass(), s) : null);
-            return parsed == null || validator != null && !validator.test(parsed) ? null : parsed;
-         });
-      }
-   }
+        public Object correct(@Nullable Object value) {
+            return range == null ? getDefault() : range.correct(value, getDefault());
+        }
 
-   public static class IntValue extends ModConfigSpec.ConfigValue<Integer> implements IntSupplier {
-      IntValue(List<String> path, int def, int min, int max, String comment) {
-         super(
-            path,
-            def,
-            ModConfigSpec.rangeComment(comment, min, max),
-            raw -> raw instanceof Number n && n.longValue() >= min && n.longValue() <= max ? n.intValue() : null
-         );
-         this.range = new ModConfigSpec.Range<>(Integer.class, min, max);
-      }
+        public Object getDefault() {
+            return supplier.get();
+        }
+    }
 
-      @Override
-      public int getAsInt() {
-         return this.get();
-      }
-   }
+    public static class ListValueSpec extends ValueSpec {
+        private static final Range<Integer> MAX_ELEMENTS = Range.of(0, Integer.MAX_VALUE);
+        private static final Range<Integer> NON_EMPTY = Range.of(1, Integer.MAX_VALUE);
 
-   public static class LongValue extends ModConfigSpec.ConfigValue<Long> implements LongSupplier {
-      LongValue(List<String> path, long def, long min, long max, String comment) {
-         super(
-            path,
-            def,
-            ModConfigSpec.rangeComment(comment, min, max),
-            raw -> raw instanceof Number n && n.longValue() >= min && n.longValue() <= max ? n.longValue() : null
-         );
-         this.range = new ModConfigSpec.Range<>(Long.class, min, max);
-      }
+        @Nullable
+        private final Supplier<?> newElementSupplier;
+        @Nullable
+        private final Range<Integer> sizeRange;
+        private final Predicate<Object> elementValidator;
 
-      @Override
-      public long getAsLong() {
-         return this.get();
-      }
-   }
+        private ListValueSpec(Supplier<?> supplier, @Nullable Supplier<?> newElementSupplier, Predicate<Object> listValidator, Predicate<Object> elementValidator, BuilderContext context, List<String> path, @Nullable Range<Integer> sizeRange) {
+            super(supplier, listValidator, context, path);
+            Objects.requireNonNull(elementValidator, "ElementValidator can not be null");
 
-   /** Descricao de um valor (comentario, intervalo, padrao), lida por ecras de configuracao. */
-   public static class ValueSpec {
-      private final ModConfigSpec.ConfigValue<?> value;
+            this.newElementSupplier = newElementSupplier;
+            this.elementValidator = elementValidator;
+            this.sizeRange = Objects.requireNonNullElse(sizeRange, MAX_ELEMENTS);
+        }
 
-      ValueSpec(ModConfigSpec.ConfigValue<?> value) {
-         this.value = value;
-      }
+        /**
+         * Creates a new empty element that can be added to the end of the list or null if the list doesn't support adding elements.<p>
+         * 
+         * The element does not need to validate with either {@link #test(Object)} or {@link #testElement(Object)}, but it should give the user a good starting point for their edit.<p>
+         * 
+         * Only used by the UI!
+         */
+        @Nullable
+        public Supplier<?> getNewElementSupplier() {
+            return newElementSupplier;
+        }
 
-      public String getComment() {
-         return this.value.neobridge$comment();
-      }
+        /**
+         * Determines if a given object can be part of the list.<p>
+         * 
+         * Note that the list-level validator overrules this.<p>
+         * 
+         * Only used by the UI!
+         */
+        public boolean testElement(Object value) {
+            return elementValidator.test(value);
+        }
 
-      public String getTranslationKey() {
-         return null;
-      }
+        /**
+         * The allowable range of the size of the list.
+         * <p>
+         * Note that the validator overrules this.
+         * <p>
+         * Only used by the UI!
+         */
+        public Range<Integer> getSizeRange() {
+            return sizeRange;
+        }
+    }
 
-      public boolean needsWorldRestart() {
-         return false;
-      }
+    public static class ConfigValue<T> implements Supplier<T> {
+        private final Builder parent;
+        private final List<String> path;
+        private final Supplier<T> defaultSupplier;
 
-      public Class<?> getClazz() {
-         Object def = this.value.getDefault();
-         return def == null ? Object.class : def.getClass();
-      }
+        @Nullable
+        private T cachedValue = null;
 
-      @SuppressWarnings("unchecked")
-      public <V extends Comparable<? super V>> ModConfigSpec.Range<V> getRange() {
-         return (ModConfigSpec.Range<V>)this.value.range;
-      }
+        @Nullable
+        private ModConfigSpec spec;
 
-      public Object getDefault() {
-         return this.value.getDefault();
-      }
+        ConfigValue(Builder parent, List<String> path, Supplier<T> defaultSupplier) {
+            this.parent = parent;
+            this.path = path;
+            this.defaultSupplier = defaultSupplier;
+            this.parent.values.add(this);
+        }
 
-      public boolean test(Object raw) {
-         return this.value.neobridge$accepts(raw);
-      }
+        public List<String> getPath() {
+            return Lists.newArrayList(path);
+        }
 
-      public Object correct(Object raw) {
-         return this.test(raw) ? raw : this.getDefault();
-      }
-   }
+        /**
+         * Returns the configured value for the configuration setting, throwing if the config has not yet been loaded.
+         * <p>
+         * This getter is cached, and will respect the {@link Builder#worldRestart() world restart} and {@link Builder#gameRestart() game restart}
+         * options by not clearing its cache if one of those options are set.
+         *
+         * @return the configured value for the setting
+         * @throws NullPointerException  if the {@link ModConfigSpec config spec} object that will contain this has
+         *                               not yet been built
+         * @throws IllegalStateException if the associated config has not yet been loaded
+         */
+        @Override
+        public T get() {
+            if (cachedValue == null) {
+                T raw = getRaw();
+                if (spec == null || spec.loadedConfig == null) return raw;
+                cachedValue = raw;
+            }
+            return cachedValue;
+        }
 
-   public static class Range<V extends Comparable<? super V>> implements Predicate<Object> {
-      private final Class<? extends V> clazz;
-      private final V min;
-      private final V max;
+        /**
+         * Returns the uncached value for the configuration setting, throwing if the config has not yet been loaded.
+         * <p>
+         * <em>Do not call this for any other purpose than editing the value. Use {@link #get()} instead.</em>
+         */
+        public T getRaw() {
+            // o NeoForge lanca aqui; os mods Forge e os que correm mais cedo no Fabric ficam com o valor de origem
+            if (spec == null || spec.loadedConfig == null) return getDefault();
+            var loadedConfig = spec.loadedConfig;
+            return getRaw(loadedConfig.config(), path, defaultSupplier);
+        }
 
-      Range(Class<V> clazz, V min, V max) {
-         this.clazz = clazz;
-         this.min = min;
-         this.max = max;
-      }
+        public T getRaw(Config config, List<String> path, Supplier<T> defaultSupplier) {
+            return config.getOrElse(path, defaultSupplier);
+        }
 
-      public Class<? extends V> getClazz() {
-         return this.clazz;
-      }
+        /**
+         * {@return the default value for the configuration setting}
+         */
+        public T getDefault() {
+            return defaultSupplier.get();
+        }
 
-      public V getMin() {
-         return this.min;
-      }
+        public Builder next() {
+            return parent;
+        }
 
-      public V getMax() {
-         return this.max;
-      }
+        public void save() {
+            Preconditions.checkNotNull(spec, "Cannot save config value before spec is built");
+            Preconditions.checkNotNull(spec.loadedConfig, "Cannot save config value without assigned Config object present");
+            spec.save();
+        }
 
-      @Override
-      public boolean test(Object t) {
-         if (!this.clazz.isInstance(t)) {
-            return false;
-         }
+        /**
+         * Directly sets the value, without firing events or writing the config to disk.
+         * Make sure to call {@link ModConfigSpec#save()} eventually.
+         */
+        public void set(T value) {
+            Preconditions.checkNotNull(spec, "Cannot set config value before spec is built");
+            var loadedConfig = spec.loadedConfig;
+            Preconditions.checkNotNull(loadedConfig, "Cannot set config value without assigned Config object present");
+            loadedConfig.config().set(path, value);
 
-         V c = this.clazz.cast(t);
-         return c.compareTo(this.min) >= 0 && c.compareTo(this.max) <= 0;
-      }
+            if (getSpec().restartType == RestartType.NONE) {
+                this.cachedValue = value;
+            }
+        }
 
-      public Object correct(Object value, Object def) {
-         return this.test(value) ? value : def;
-      }
+        public ValueSpec getSpec() {
+            return parent.spec.get(path);
+        }
 
-      @Override
-      public String toString() {
-         return this.min + " ~ " + this.max;
-      }
-   }
+        public void clearCache() {
+            this.cachedValue = null;
+        }
+    }
+
+    public static class BooleanValue extends ConfigValue<Boolean> implements BooleanSupplier {
+        BooleanValue(Builder parent, List<String> path, Supplier<Boolean> defaultSupplier) {
+            super(parent, path, defaultSupplier);
+        }
+
+        @Override
+        public boolean getAsBoolean() {
+            return get();
+        }
+
+        public boolean isTrue() {
+            return getAsBoolean();
+        }
+
+        public boolean isFalse() {
+            return !getAsBoolean();
+        }
+    }
+
+    public static class IntValue extends ConfigValue<Integer> implements IntSupplier {
+        IntValue(Builder parent, List<String> path, Supplier<Integer> defaultSupplier) {
+            super(parent, path, defaultSupplier);
+        }
+
+        @Override
+        public Integer getRaw(Config config, List<String> path, Supplier<Integer> defaultSupplier) {
+            return config.getIntOrElse(path, () -> defaultSupplier.get());
+        }
+
+        @Override
+        public int getAsInt() {
+            return get();
+        }
+    }
+
+    public static class LongValue extends ConfigValue<Long> implements LongSupplier {
+        LongValue(Builder parent, List<String> path, Supplier<Long> defaultSupplier) {
+            super(parent, path, defaultSupplier);
+        }
+
+        @Override
+        public Long getRaw(Config config, List<String> path, Supplier<Long> defaultSupplier) {
+            return config.getLongOrElse(path, () -> defaultSupplier.get());
+        }
+
+        @Override
+        public long getAsLong() {
+            return get();
+        }
+    }
+
+    public static class DoubleValue extends ConfigValue<Double> implements DoubleSupplier {
+        DoubleValue(Builder parent, List<String> path, Supplier<Double> defaultSupplier) {
+            super(parent, path, defaultSupplier);
+        }
+
+        @Override
+        public Double getRaw(Config config, List<String> path, Supplier<Double> defaultSupplier) {
+            Number n = config.<Number>get(path);
+            return n == null ? defaultSupplier.get() : n.doubleValue();
+        }
+
+        @Override
+        public double getAsDouble() {
+            return get();
+        }
+    }
+
+    /** Do Forge. */
+    public static class FloatValue extends ConfigValue<Float> {
+        FloatValue(Builder parent, List<String> path, Supplier<Float> defaultSupplier) {
+            super(parent, path, defaultSupplier);
+        }
+
+        @Override
+        public Float getRaw(Config config, List<String> path, Supplier<Float> defaultSupplier) {
+            Number n = config.<Number>get(path);
+            return n == null ? defaultSupplier.get() : n.floatValue();
+        }
+    }
+
+    public static class EnumValue<T extends Enum<T>> extends ConfigValue<T> {
+        private final EnumGetMethod converter;
+        private final Class<T> clazz;
+
+        EnumValue(Builder parent, List<String> path, Supplier<T> defaultSupplier, EnumGetMethod converter, Class<T> clazz) {
+            super(parent, path, defaultSupplier);
+            this.converter = converter;
+            this.clazz = clazz;
+        }
+
+        @Override
+        public T getRaw(Config config, List<String> path, Supplier<T> defaultSupplier) {
+            return config.getEnumOrElse(path, clazz, converter, defaultSupplier);
+        }
+    }
+
+    private static final Joiner LINE_JOINER = Joiner.on("\n");
+    private static final Joiner DOT_JOINER = Joiner.on(".");
+    private static final Splitter DOT_SPLITTER = Splitter.on(".");
+
+    private static List<String> split(String path) {
+        return Lists.newArrayList(DOT_SPLITTER.split(path));
+    }
+
+    /**
+     * Used to prevent cached config values from being updated unless the game or the world is restarted.
+     */
+    public enum RestartType {
+        /**
+         * Do not require a restart to update the cached config value.
+         */
+        NONE,
+        /**
+         * Require a world restart.
+         */
+        WORLD,
+        /**
+         * Require a game restart.
+         * <p>
+         * Cannot be used for {@linkplain ModConfig.Type#SERVER server configs}.
+         */
+        GAME(ModConfig.Type.SERVER);
+
+        private final Set<ModConfig.Type> invalidTypes;
+
+        RestartType(ModConfig.Type... invalidTypes) {
+            this.invalidTypes = EnumSet.noneOf(ModConfig.Type.class);
+            this.invalidTypes.addAll(Arrays.asList(invalidTypes));
+        }
+
+        private boolean isValid(ModConfig.Type type) {
+            return !invalidTypes.contains(type);
+        }
+
+        public RestartType with(RestartType other) {
+            return other == NONE ? this : (other == GAME || this == GAME) ? GAME : WORLD;
+        }
+    }
 }

@@ -32,6 +32,11 @@ public class ModFileScanData {
       return Collections.unmodifiableSet(this.classes);
    }
 
+   public java.util.stream.Stream<ModFileScanData.AnnotationData> getAnnotatedBy(Class<? extends java.lang.annotation.Annotation> type, ElementType elementType) {
+      Type wanted = Type.getType(type);
+      return this.annotations.stream().filter(data -> data.targetType == elementType && data.annotationType.equals(wanted));
+   }
+
    public List<IModFileInfo> getIModInfoData() {
       return this.modFiles;
    }

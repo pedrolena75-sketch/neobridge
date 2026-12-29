@@ -6,6 +6,7 @@
 
 package net.neoforged.neoforge.fluids;
 
+import net.neoforged.neoforge.event.EventHooks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +66,30 @@ public final class FluidInteractionRegistry {
             }
          );
       }
-   }
+
+        /**
+         * Constructor which transforms the source state into a block.
+         *
+         * @param predicate a test to see whether an interaction can occur
+         * @param state     the state of the block replacing the source
+         */
+        public InteractionInformation(HasFluidInteraction predicate, BlockState state) {
+            this(predicate, fluidState -> state);
+        }
+
+        /**
+         * Constructor which transforms the source state into a block.
+         *
+         * @param predicate a test to see whether an interaction can occur
+         * @param getState  a function to transform the source fluid into a block state
+         */
+        public InteractionInformation(HasFluidInteraction predicate, Function<FluidState, BlockState> getState) {
+            this(predicate, (level, currentPos, relativePos, currentState) -> {
+                level.setBlockAndUpdate(currentPos, EventHooks.fireFluidPlaceBlockEvent(level, currentPos, currentPos, getState.apply(currentState)));
+                level.levelEvent(1501, currentPos, 0);
+            });
+        }
+}
 
    @FunctionalInterface
    public interface HasFluidInteraction {

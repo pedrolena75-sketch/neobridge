@@ -6,6 +6,10 @@
 
 package net.neoforged.neoforge.client;
 
+import com.google.common.collect.ImmutableMap;
+import java.util.HashMap;
+import net.neoforged.fml.ModLoader;
+import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;

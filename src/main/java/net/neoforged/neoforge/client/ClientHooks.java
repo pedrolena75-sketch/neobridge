@@ -6,6 +6,92 @@
 
 package net.neoforged.neoforge.client;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.ImmutableMap;
+import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import com.mojang.blaze3d.pipeline.MainTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.resource.RenderTargetDescriptor;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.Options;
+import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.LevelTargetBundle;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.chunk.RenderChunkRegion;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.model.AtlasSet;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.network.Connection;
+import net.minecraft.server.packs.resources.ReloadableResourceManager;
+import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.inventory.RecipeBookType;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.entity.FuelValues;
+import net.minecraft.world.level.material.FogType;
+import net.neoforged.fml.ModLoader;
+import net.neoforged.neoforge.client.entity.animation.json.AnimationTypeManager;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.ConfigureMainRenderTargetEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.FrameGraphSetupEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMaterialAtlasesEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
+import net.neoforged.neoforge.client.extensions.common.ClientExtensionsManager;
+import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
+import net.neoforged.neoforge.client.gui.ClientTooltipComponentManager;
+import net.neoforged.neoforge.client.gui.map.MapDecorationRendererManager;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import net.neoforged.neoforge.common.NeoForgeConfig;
+import net.neoforged.neoforge.forge.snapshots.ForgeSnapshotsModClient;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion;
+import org.jetbrains.annotations.ApiStatus;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL32;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.File;
 import net.minecraft.client.Camera;
@@ -545,4 +631,272 @@ public final class ClientHooks {
          net.minecraft.client.renderer.ShaderDefines.EMPTY
       );
    }
+
+    public static String forgeStatusLine;
+
+    public static boolean renderSpecificFirstPersonHand(InteractionHand hand, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, float partialTick, float interpPitch, float swingProgress, float equipProgress, ItemStack stack) {
+        return NeoForge.EVENT_BUS.post(new RenderHandEvent(hand, poseStack, bufferSource, packedLight, partialTick, interpPitch, swingProgress, equipProgress, stack)).isCanceled();
+    }
+
+    public static void onTextureAtlasStitched(TextureAtlas atlas) {
+        ModLoader.postEvent(new TextureAtlasStitchedEvent(atlas));
+    }
+
+    public static void onBlockColorsInit(BlockColors blockColors) {
+        ModLoader.postEvent(new RegisterColorHandlersEvent.Block(blockColors));
+    }
+
+    //This properly moves the domain, if provided, to the front of the string before concatenating
+    public static String fixDomain(String base, String complex) {
+        int idx = complex.indexOf(':');
+        if (idx == -1) {
+            return base + complex;
+        }
+
+        String name = complex.substring(idx + 1, complex.length());
+        if (idx > 1) {
+            String domain = complex.substring(0, idx);
+            return domain + ':' + base + name;
+        } else {
+            return base + name;
+        }
+    }
+
+    public static float getFieldOfViewModifier(Player entity, float fovModifier, float fovScale) {
+        ComputeFovModifierEvent fovModifierEvent = new ComputeFovModifierEvent(entity, fovModifier, fovScale);
+        NeoForge.EVENT_BUS.post(fovModifierEvent);
+        return fovModifierEvent.getNewFovModifier();
+    }
+
+    public static void renderMainMenu(TitleScreen gui, GuiGraphics guiGraphics, Font font, int width, int height, int alpha) {
+        ForgeSnapshotsModClient.renderMainMenuWarning(NeoForgeVersion.getVersion(), guiGraphics, font, width, height, alpha);
+
+        forgeStatusLine = switch (NeoForgeVersion.getStatus()) {
+            // case FAILED -> " Version check failed";
+            // case UP_TO_DATE -> "Forge up to date";
+            // case AHEAD -> "Using non-recommended Forge build, issues may arise.";
+            case OUTDATED, BETA_OUTDATED -> I18n.get("neoforge.update.newversion", NeoForgeVersion.getTarget());
+            default -> null;
+        };
+    }
+
+    public static FogParameters onFogRender(FogRenderer.FogMode mode, FogType type, Camera camera, float partialTick, float renderDistance, FogParameters fogParameters) {
+        // Modify fog rendering depending on the fluid
+        FluidState state = camera.getEntity().level().getFluidState(camera.getBlockPosition());
+        if (camera.getPosition().y < (double) ((float) camera.getBlockPosition().getY() + state.getHeight(camera.getEntity().level(), camera.getBlockPosition())))
+            fogParameters = IClientFluidTypeExtensions.of(state).modifyFogRender(camera, mode, renderDistance, partialTick, fogParameters);
+
+        ViewportEvent.RenderFog event = new ViewportEvent.RenderFog(mode, type, camera, partialTick, fogParameters);
+        if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
+            return new FogParameters(
+                    event.getNearPlaneDistance(),
+                    event.getFarPlaneDistance(),
+                    event.getFogShape(),
+                    fogParameters.red(),
+                    fogParameters.green(),
+                    fogParameters.blue(),
+                    fogParameters.alpha());
+        }
+        return fogParameters;
+    }
+
+    public static void onModelBake(ModelManager modelManager, ModelBakery.BakingResult bakingResult, ModelBakery modelBakery) {
+        ModLoader.postEvent(new ModelEvent.BakingCompleted(modelManager, bakingResult, modelBakery));
+    }
+
+    public static void loadEntityShader(@Nullable Entity entity, GameRenderer gameRenderer) {
+        if (entity != null) {
+            ResourceLocation shader = EntitySpectatorShaderManager.get(entity.getType());
+            if (shader != null) {
+                gameRenderer.setPostEffect(shader);
+            }
+        }
+    }
+
+    public static boolean onScreenMouseClickedPre(Screen guiScreen, double mouseX, double mouseY, int button) {
+        var event = new ScreenEvent.MouseButtonPressed.Pre(guiScreen, mouseX, mouseY, button);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static boolean onScreenMouseClickedPost(Screen guiScreen, double mouseX, double mouseY, int button, boolean handled) {
+        var event = new ScreenEvent.MouseButtonPressed.Post(guiScreen, mouseX, mouseY, button, handled);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getClickResult();
+    }
+
+    public static boolean onScreenMouseReleasedPre(Screen guiScreen, double mouseX, double mouseY, int button) {
+        var event = new ScreenEvent.MouseButtonReleased.Pre(guiScreen, mouseX, mouseY, button);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static boolean onScreenMouseReleasedPost(Screen guiScreen, double mouseX, double mouseY, int button, boolean handled) {
+        var event = new ScreenEvent.MouseButtonReleased.Post(guiScreen, mouseX, mouseY, button, handled);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getReleaseResult();
+    }
+
+    public static boolean onScreenKeyPressedPre(Screen guiScreen, int keyCode, int scanCode, int modifiers) {
+        var event = new ScreenEvent.KeyPressed.Pre(guiScreen, keyCode, scanCode, modifiers);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static boolean onScreenKeyPressedPost(Screen guiScreen, int keyCode, int scanCode, int modifiers) {
+        var event = new ScreenEvent.KeyPressed.Post(guiScreen, keyCode, scanCode, modifiers);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static boolean onScreenKeyReleasedPre(Screen guiScreen, int keyCode, int scanCode, int modifiers) {
+        var event = new ScreenEvent.KeyReleased.Pre(guiScreen, keyCode, scanCode, modifiers);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static boolean onScreenKeyReleasedPost(Screen guiScreen, int keyCode, int scanCode, int modifiers) {
+        var event = new ScreenEvent.KeyReleased.Post(guiScreen, keyCode, scanCode, modifiers);
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static boolean onMouseButtonPre(int button, int action, int mods) {
+        return NeoForge.EVENT_BUS.post(new InputEvent.MouseButton.Pre(button, action, mods)).isCanceled();
+    }
+
+    public static void onMouseButtonPost(int button, int action, int mods) {
+        NeoForge.EVENT_BUS.post(new InputEvent.MouseButton.Post(button, action, mods));
+    }
+
+    public static boolean onMouseScroll(MouseHandler mouseHelper, double scrollDeltaX, double scrollDeltaY) {
+        var event = new InputEvent.MouseScrollingEvent(scrollDeltaX, scrollDeltaY, mouseHelper.isLeftPressed(), mouseHelper.isMiddlePressed(), mouseHelper.isRightPressed(), mouseHelper.xpos(), mouseHelper.ypos());
+        return NeoForge.EVENT_BUS.post(event).isCanceled();
+    }
+
+    public static void onKeyInput(int key, int scanCode, int action, int modifiers) {
+        NeoForge.EVENT_BUS.post(new InputEvent.Key(key, scanCode, action, modifiers));
+    }
+
+    public static InputEvent.InteractionKeyMappingTriggered onClickInput(int button, KeyMapping keyBinding, InteractionHand hand) {
+        InputEvent.InteractionKeyMappingTriggered event = new InputEvent.InteractionKeyMappingTriggered(button, keyBinding, hand);
+        NeoForge.EVENT_BUS.post(event);
+        return event;
+    }
+
+    public static boolean shouldRenderEffect(MobEffectInstance effectInstance) {
+        return IClientMobEffectExtensions.of(effectInstance).isVisibleInInventory(effectInstance);
+    }
+
+    public static void firePlayerLogin(MultiPlayerGameMode pc, LocalPlayer player, Connection networkManager) {
+        NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.LoggingIn(pc, player, networkManager));
+    }
+
+    public static void firePlayerLogout(@Nullable MultiPlayerGameMode pc, @Nullable LocalPlayer player) {
+        NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.LoggingOut(pc, player, player != null ? player.connection != null ? player.connection.getConnection() : null : null));
+    }
+
+    public static void firePlayerRespawn(MultiPlayerGameMode pc, LocalPlayer oldPlayer, LocalPlayer newPlayer, Connection networkManager) {
+        NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.Clone(pc, oldPlayer, newPlayer, networkManager));
+    }
+
+    public static void onRegisterParticleProviders(ParticleEngine particleEngine) {
+        ModLoader.postEvent(new RegisterParticleProvidersEvent(particleEngine));
+    }
+
+    public static void onRegisterKeyMappings(Options options) {
+        ModLoader.postEvent(new RegisterKeyMappingsEvent(options));
+    }
+
+    public static void onRegisterAdditionalModels(Consumer<ResourceLocation> registrar) {
+        ModLoader.postEvent(new ModelEvent.RegisterAdditional(registrar));
+    }
+
+    public static Comparator<ParticleRenderType> makeParticleRenderTypeComparator(List<ParticleRenderType> renderOrder) {
+        Comparator<ParticleRenderType> vanillaComparator = Comparator.comparingInt(renderOrder::indexOf);
+        return (typeOne, typeTwo) -> {
+            boolean vanillaOne = renderOrder.contains(typeOne);
+            boolean vanillaTwo = renderOrder.contains(typeTwo);
+
+            if (vanillaOne && vanillaTwo) {
+                return vanillaComparator.compare(typeOne, typeTwo);
+            }
+            if (!vanillaOne && !vanillaTwo) {
+                return Integer.compare(System.identityHashCode(typeOne), System.identityHashCode(typeTwo));
+            }
+            return vanillaOne ? -1 : 1;
+        };
+    }
+
+    public static int getMaxMipmapLevel(int width, int height) {
+        return Math.min(
+                Mth.log2(Math.max(1, width)),
+                Mth.log2(Math.max(1, height)));
+    }
+
+    public static List<AddSectionGeometryEvent.AdditionalSectionRenderer> gatherAdditionalRenderers(
+            BlockPos sectionOrigin, Level level) {
+        final var event = new AddSectionGeometryEvent(sectionOrigin, level);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getAdditionalRenderers();
+    }
+
+    public static void addAdditionalGeometry(
+            List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers,
+            Function<RenderType, VertexConsumer> getOrCreateBuilder,
+            RenderChunkRegion region,
+            PoseStack transformation) {
+        if (additionalRenderers.isEmpty()) {
+            return;
+        }
+        final var context = new AddSectionGeometryEvent.SectionRenderingContext(getOrCreateBuilder, region, transformation);
+        for (final var renderer : additionalRenderers) {
+            renderer.render(context);
+        }
+    }
+
+    /**
+     * Fires {@link RenderFrameEvent.Pre}. Called just before {@link GameRenderer#render(DeltaTracker, boolean)} in {@link Minecraft#runTick(boolean)}.
+     * <p>
+     * Fired before the profiler section for "gameRenderer" is started.
+     *
+     * @param partialTick The current partial tick
+     */
+    public static void fireRenderFramePre(DeltaTracker partialTick) {
+        NeoForge.EVENT_BUS.post(new RenderFrameEvent.Pre(partialTick));
+    }
+
+    /**
+     * Fires {@link RenderFrameEvent.Post}. Called just after {@link GameRenderer#render(DeltaTracker, boolean)} in {@link Minecraft#runTick(boolean)}.
+     * <p>
+     * Fired after the profiler section for "gameRenderer" is ended.
+     *
+     * @param partialTick The current partial tick
+     */
+    public static void fireRenderFramePost(DeltaTracker partialTick) {
+        NeoForge.EVENT_BUS.post(new RenderFrameEvent.Post(partialTick));
+    }
+
+    /**
+     * Fires {@link ClientTickEvent.Pre}. Called from the head of {@link Minecraft#tick()}.
+     */
+    public static void fireClientTickPre() {
+        NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre());
+    }
+
+    /**
+     * Fires {@link ClientTickEvent.Post}. Called from the tail of {@link Minecraft#tick()}.
+     */
+    public static void fireClientTickPost() {
+        NeoForge.EVENT_BUS.post(new ClientTickEvent.Post());
+    }
+
+    public static void reloadRenderer() {
+        Minecraft.getInstance().levelRenderer.allChanged();
+    }
+
+    public static Map<ResourceLocation, ResourceLocation> gatherMaterialAtlases(Map<ResourceLocation, ResourceLocation> vanillaAtlases) {
+        vanillaAtlases = new HashMap<>(vanillaAtlases);
+        ModLoader.postEvent(new RegisterMaterialAtlasesEvent(vanillaAtlases));
+        return Map.copyOf(vanillaAtlases);
+    }
+
+    @ApiStatus.Internal
+    public static FrameGraphSetupEvent fireFrameGraphSetup(FrameGraphBuilder builder, LevelTargetBundle targets, RenderTargetDescriptor renderTargetDescriptor, Frustum frustum, Camera camera, Matrix4f modelViewMatrix, Matrix4f projectionMatrix, DeltaTracker deltaTracker, ProfilerFiller profiler) {
+        return NeoForge.EVENT_BUS.post(new FrameGraphSetupEvent(builder, targets, renderTargetDescriptor, frustum, camera, modelViewMatrix, projectionMatrix, deltaTracker, profiler));
+    }
 }

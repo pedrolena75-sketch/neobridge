@@ -74,7 +74,7 @@ public interface IItemStackExtension {
 
    /** A forma do 1.21.4. O FuelValuesMixin ja junta o data map, o getBurnTime do item e o evento. */
    default int getBurnTime(RecipeType<?> recipeType, net.minecraft.world.level.block.entity.FuelValues fuelValues) {
-      return fuelValues.burnDuration(this.self());
+      return dev.neobridge.ext.FuelUse.with(recipeType, () -> fuelValues.burnDuration(this.self()));
    }
 
    /** O nome do 1.21.4. */

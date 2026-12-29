@@ -74,13 +74,13 @@ public abstract class FinalizeSpawnMixin {
 
       Mob mob = (Mob)(Object)this;
       FinalizeSpawnEvent event = bus.post(
-         new FinalizeSpawnEvent(mob, level, mob.getX(), mob.getY(), mob.getZ(), difficulty, spawnType, spawnData, null)
+         new FinalizeSpawnEvent(mob, level, mob.getX(), mob.getY(), mob.getZ(), difficulty, spawnType, spawnData, dev.neobridge.ext.SpawnerOwner.current())
       );
       if (event.isSpawnCancelled()) {
          mob.discard();
          return event.getSpawnData();
       }
 
-      return event.isCanceled() ? event.getSpawnData() : original.call(level, event.getDifficulty(), spawnType, event.getSpawnData());
+      return event.isCanceled() ? event.getSpawnData() : original.call(level, event.getDifficulty(), event.getSpawnType(), event.getSpawnData());
    }
 }

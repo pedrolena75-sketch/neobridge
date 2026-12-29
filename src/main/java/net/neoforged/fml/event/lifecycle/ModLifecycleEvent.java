@@ -6,22 +6,43 @@
 
 package net.neoforged.fml.event.lifecycle;
 
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.neoforged.bus.api.Event;
+import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.IModBusEvent;
 
+/**
+ * Parent type to all ModLifecycle events. This is based on Forge EventBus. They fire through the
+ * ModContainer's eventbus instance.
+ */
 public abstract class ModLifecycleEvent extends Event implements IModBusEvent {
-   private final ModContainer container;
+    private final ModContainer container;
 
-   public ModLifecycleEvent(ModContainer container) {
-      this.container = container;
-   }
+    public ModLifecycleEvent(ModContainer container) {
+        this.container = container;
+    }
 
-   public final ModContainer getContainer() {
-      return this.container;
-   }
+    public final String description() {
+        String cn = getClass().getName();
+        return cn.substring(cn.lastIndexOf('.') + 1);
+    }
 
-   public String description() {
-      return this.getClass().getSimpleName();
-   }
+    public Stream<InterModComms.IMCMessage> getIMCStream() {
+        return InterModComms.getMessages(this.container.getModId());
+    }
+
+    public Stream<InterModComms.IMCMessage> getIMCStream(Predicate<String> methodFilter) {
+        return InterModComms.getMessages(this.container.getModId(), methodFilter);
+    }
+
+    public final ModContainer getContainer() {
+        return this.container;
+    }
+
+    @Override
+    public String toString() {
+        return description();
+    }
 }

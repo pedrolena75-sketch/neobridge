@@ -44,7 +44,7 @@ public interface IPlayerExtension {
    }
 
    default boolean hasCorrectToolForDrops(BlockState state, net.minecraft.world.level.Level level, BlockPos pos) {
-      return !state.requiresCorrectToolForDrops() || this.self().hasCorrectToolForDrops(state);
+      return net.neoforged.neoforge.event.EventHooks.doPlayerHarvestCheck(this.self(), state, level, pos);
    }
 
    // do NeoForge 21.4 (LGPL 2.1), sem alteracoes

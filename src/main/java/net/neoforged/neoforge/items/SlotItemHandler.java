@@ -74,10 +74,8 @@ public class SlotItemHandler extends Slot {
     public IItemHandler getItemHandler() {
         return itemHandler;
     }
-/* TODO Slot patches
-@Override
-public boolean isSameInventory(Slot other)
-{
-return other instanceof SlotItemHandler && ((SlotItemHandler) other).getItemHandler() == this.itemHandler;
-}*/
+
+    public boolean isSameInventory(Slot other) {
+        return other instanceof SlotItemHandler slot && slot.getItemHandler() == this.itemHandler;
+    }
 }

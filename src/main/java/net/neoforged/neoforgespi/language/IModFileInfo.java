@@ -23,6 +23,23 @@ public interface IModFileInfo {
       return Map.of();
    }
 
+   record LanguageSpec(String languageName, org.apache.maven.artifact.versioning.VersionRange acceptedVersions) {
+   }
+
+   default List<LanguageSpec> requiredLanguageLoaders() {
+      return List.of(new LanguageSpec("javafml", IModInfo.UNBOUNDED));
+   }
+
+   default List<String> usesServices() {
+      return List.of();
+   }
+
+   default boolean showAsDataPack() {
+      return false;
+   }
+
+   IConfigurable getConfig();
+
    default String getLicense() {
       return "";
    }

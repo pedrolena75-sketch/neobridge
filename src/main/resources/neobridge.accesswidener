@@ -1293,3 +1293,6 @@ accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalIm
 accessible	method	net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture	getFrameX	(I)I
 accessible	method	net/minecraft/client/renderer/texture/SpriteContents$AnimatedTexture	getFrameY	(I)I
 accessible method net/minecraft/client/resources/language/I18n setLanguage (Lnet/minecraft/locale/Language;)V
+accessible field net/minecraft/world/item/ShovelItem FLATTENABLES Ljava/util/Map;
+accessible method net/minecraft/world/level/block/CropBlock getGrowthSpeed (Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F
+accessible	method	net/minecraft/client/gui/screens/MenuScreens	getConstructor	(Lnet/minecraft/world/inventory/MenuType;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;

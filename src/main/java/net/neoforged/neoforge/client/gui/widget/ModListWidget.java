@@ -53,4 +53,9 @@ public class ModListWidget extends net.minecraft.client.gui.components.ObjectSel
          return this.container;
       }
    }
+
+    @Override
+    protected int scrollBarX() {
+        return this.listWidth;
+    }
 }

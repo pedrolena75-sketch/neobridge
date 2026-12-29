@@ -6,6 +6,9 @@
 
 package net.neoforged.neoforge.network.codec;
 
+import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceKey;
 import com.mojang.datafixers.util.Function7;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Function;
@@ -108,5 +111,44 @@ public final class NeoForgeStreamCodecs {
             codec7.encode(buf, getter7.apply(value));
          }
       };
+   }
+
+    /**
+     * Creates a stream codec to encode and decode a {@link ResourceKey} that identifies a registry.
+     */
+    public static <B extends FriendlyByteBuf> StreamCodec<B, ResourceKey<? extends Registry<?>>> registryKey() {
+        return new StreamCodec<>() {
+            @Override
+            public ResourceKey<? extends Registry<?>> decode(B buf) {
+                return ResourceKey.createRegistryKey(buf.readResourceLocation());
+            }
+
+            @Override
+            public void encode(B buf, ResourceKey<? extends Registry<?>> value) {
+                buf.writeResourceLocation(value.location());
+            }
+        };
+    }
+
+    /**
+     * Similar to {@link StreamCodec#unit(Object)}, but without checks for the value to be encoded.
+     */
+    public static <B, V> StreamCodec<B, V> uncheckedUnit(final V defaultValue) {
+        return new StreamCodec<>() {
+            @Override
+            public V decode(B buf) {
+                return defaultValue;
+            }
+
+            @Override
+            public void encode(B buf, V value) {}
+        };
+    }
+
+   // no NeoBridge os dois lados falam sempre o formato do NeoForge
+   public static <V> StreamCodec<RegistryFriendlyByteBuf, V> connectionAware(
+      StreamCodec<? super RegistryFriendlyByteBuf, V> neoForgeCodec, StreamCodec<? super RegistryFriendlyByteBuf, V> otherCodec
+   ) {
+      return neoForgeCodec.<RegistryFriendlyByteBuf>cast();
    }
 }

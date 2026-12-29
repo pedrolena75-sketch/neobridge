@@ -16,7 +16,6 @@ import java.util.function.Supplier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforgespi.language.IModInfo;
 
 public class ModContainer {
@@ -76,12 +75,10 @@ public class ModContainer {
    }
 
    public void neobridge$load(ModConfig config) {
-      if (config.getSpec() instanceof ModConfigSpec) {
-         try {
-            config.neobridge$load(config.getFullPath());
-         } catch (Exception e) {
-            NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{config.getFileName(), this.modId, e});
-         }
+      try {
+         config.neobridge$load(config.getFullPath());
+      } catch (Exception e) {
+         NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{config.getFileName(), this.modId, e});
       }
    }
 

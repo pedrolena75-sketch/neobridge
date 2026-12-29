@@ -6,13 +6,19 @@
 
 package net.neoforged.neoforge.common.advancements.critereon;
 
-public class PiglinCurrencyItemPredicate implements net.minecraft.advancements.critereon.ItemSubPredicate {
-   public static final net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate INSTANCE = null;
-   public static final com.mojang.serialization.Codec<net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate> CODEC = null;
-   public static final net.minecraft.advancements.critereon.ItemSubPredicate.Type<net.neoforged.neoforge.common.advancements.critereon.PiglinCurrencyItemPredicate> TYPE = null;
-   private PiglinCurrencyItemPredicate() {
-   }
-   public boolean matches(net.minecraft.world.item.ItemStack p0) {
-      return p0.is(net.minecraft.world.entity.monster.piglin.PiglinAi.BARTERING_ITEM);
-   }
+import com.mojang.serialization.Codec;
+import net.minecraft.advancements.critereon.ItemSubPredicate;
+import net.minecraft.world.item.ItemStack;
+
+public class PiglinCurrencyItemPredicate implements ItemSubPredicate {
+    public static final PiglinCurrencyItemPredicate INSTANCE = new PiglinCurrencyItemPredicate();
+    public static final Codec<PiglinCurrencyItemPredicate> CODEC = Codec.unit(INSTANCE);
+    public static final Type<PiglinCurrencyItemPredicate> TYPE = new Type<>(PiglinCurrencyItemPredicate.CODEC);
+
+    private PiglinCurrencyItemPredicate() {}
+
+    @Override
+    public boolean matches(ItemStack stack) {
+        return ((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)stack).isPiglinCurrency();
+    }
 }

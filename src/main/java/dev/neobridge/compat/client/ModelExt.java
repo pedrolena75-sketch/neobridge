@@ -512,4 +512,70 @@ public final class ModelExt {
 
       return true;
    }
+
+   /** Chamado no client setup dos mods, como no NeoForge. */
+   public static void addWoodType(net.minecraft.world.level.block.state.properties.WoodType type) {
+      ResourceLocation id = ResourceLocation.parse(type.name());
+      net.minecraft.client.renderer.Sheets.SIGN_MATERIALS.put(type, net.minecraft.client.renderer.Sheets.createSignMaterial(id));
+      net.minecraft.client.renderer.Sheets.HANGING_SIGN_MATERIALS.put(type, net.minecraft.client.renderer.Sheets.createHangingSignMaterial(id));
+   }
+
+   public static int nextVertexElementId() {
+      for (int i = 0; i < com.mojang.blaze3d.vertex.VertexFormatElement.MAX_COUNT; i++) {
+         if (com.mojang.blaze3d.vertex.VertexFormatElement.byId(i) == null) {
+            return i;
+         }
+      }
+
+      throw new IllegalStateException("VertexFormatElement count limit exceeded");
+   }
+
+   public static <T extends net.minecraft.world.inventory.AbstractContainerMenu> java.util.Optional<net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<T, ?>> screenFactory(
+      net.minecraft.world.inventory.MenuType<T> type
+   ) {
+      return java.util.Optional.ofNullable(net.minecraft.client.gui.screens.MenuScreens.getConstructor(type));
+   }
+
+   public static void renderEntityFollowsAngle(
+      GuiGraphics graphics, int left, int top, int right, int bottom, int scale, float yOffset, float angleX, float angleY, net.minecraft.world.entity.LivingEntity entity
+   ) {
+      // o jogo calcula os angulos a partir do rato: da-se-lhe o rato que da estes
+      float centerX = (left + right) / 2.0F;
+      float centerY = (top + bottom) / 2.0F;
+      net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(
+         graphics, left, top, right, bottom, scale, yOffset, centerX - (float)Math.tan(angleX) * 40.0F, centerY - (float)Math.tan(angleY) * 40.0F, entity
+      );
+   }
+
+   public static void renderComponentTooltip(GuiGraphics graphics, Font font, List<? extends FormattedText> lines, int mouseX, int mouseY, ItemStack stack) {
+      renderComponentTooltip(graphics, font, lines, mouseX, mouseY, stack, null);
+   }
+
+   public static void renderComponentTooltip(
+      GuiGraphics graphics, Font font, List<? extends FormattedText> lines, int mouseX, int mouseY, ItemStack stack, ResourceLocation texture
+   ) {
+      withTooltipStack(stack, () -> graphics.renderTooltipInternal(
+            font,
+            net.neoforged.neoforge.client.ClientHooks.gatherTooltipComponents(stack, lines, mouseX, graphics.guiWidth(), graphics.guiHeight(), font),
+            mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, texture
+         ));
+   }
+
+   public static void renderComponentTooltipFromElements(
+      GuiGraphics graphics, Font font, List<com.mojang.datafixers.util.Either<FormattedText, net.minecraft.world.inventory.tooltip.TooltipComponent>> elements,
+      int mouseX, int mouseY, ItemStack stack, ResourceLocation texture
+   ) {
+      withTooltipStack(stack, () -> graphics.renderTooltipInternal(
+            font,
+            net.neoforged.neoforge.client.ClientHooks.gatherTooltipComponentsFromElements(stack, elements, mouseX, graphics.guiWidth(), graphics.guiHeight(), font),
+            mouseX, mouseY, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, texture
+         ));
+   }
+
+   public static void renderTooltip(
+      GuiGraphics graphics, Font font, List<net.minecraft.network.chat.Component> lines, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> image,
+      ItemStack stack, int mouseX, int mouseY, ResourceLocation texture
+   ) {
+      withTooltipStack(stack, () -> graphics.renderTooltip(font, lines, image, mouseX, mouseY, texture));
+   }
 }

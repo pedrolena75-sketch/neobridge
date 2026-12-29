@@ -121,5 +121,11 @@ public class DeferredSpawnEggItem extends SpawnEggItem {
       for (DeferredSpawnEggItem egg : MOD_EGGS) {
          DispenserBlock.registerBehavior(egg, DISPENSE);
       }
+
+      for (SpawnEggItem egg : SpawnEggItem.eggs()) {
+         if (!DispenserBlock.DISPENSER_REGISTRY.containsKey(egg)) {
+            DispenserBlock.registerBehavior(egg, DISPENSE);
+         }
+      }
    }
 }

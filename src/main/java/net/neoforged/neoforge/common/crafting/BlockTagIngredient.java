@@ -6,6 +6,12 @@
 
 package net.neoforged.neoforge.common.crafting;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,4 +54,34 @@ public class BlockTagIngredient implements ICustomIngredient {
    public IngredientType<?> getType() {
       return TYPE;
    }
+
+    @Nullable
+    protected HolderSet<Item> items;
+
+    protected HolderSet<Item> dissolve() {
+        if (items == null) {
+            List<Holder<Item>> list = new ArrayList<>();
+            for (Holder<Block> block : BuiltInRegistries.BLOCK.getTagOrEmpty(tag)) {
+                var item = block.value().asItem();
+                if (item != Items.AIR) {
+                    list.add(item.builtInRegistryHolder());
+                }
+            }
+
+            items = HolderSet.direct(list);
+        }
+        return items;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof BlockTagIngredient that)) return false;
+        return tag.equals(that.tag);
+    }
+
+    @Override
+    public int hashCode() {
+        return tag.hashCode();
+    }
 }

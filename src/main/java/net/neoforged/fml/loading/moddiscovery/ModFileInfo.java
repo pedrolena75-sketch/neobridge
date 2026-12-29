@@ -50,6 +50,16 @@ public class ModFileInfo implements IModFileInfo {
       return this.jar.scanned().mods().isEmpty() ? "0.0.0" : this.jar.scanned().mods().get(0).version();
    }
 
+   @Override
+   public net.neoforged.neoforgespi.language.IConfigurable getConfig() {
+      return ((ModInfo)this.getMods().get(0)).neobridge$file();
+   }
+
+   @Override
+   public String getLicense() {
+      return this.getConfig().<String>getConfigElement("license").orElse("");
+   }
+
    public LoadedJar neobridge$jar() {
       return this.jar;
    }

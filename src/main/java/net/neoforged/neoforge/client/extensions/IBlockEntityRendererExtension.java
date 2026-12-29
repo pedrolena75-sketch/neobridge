@@ -18,6 +18,6 @@ public interface IBlockEntityRendererExtension<T extends BlockEntity> {
      * @return an appropriately sized {@link AABB} for the {@link BlockEntityRenderer}
      */
     default AABB getRenderBoundingBox(T blockEntity) {
-        return new AABB(blockEntity.getBlockPos());
+        return dev.neobridge.compat.client.RendererBoxes.of(this, blockEntity);
     }
 }

@@ -96,7 +96,7 @@ public interface IBlockExtension {
    }
 
    default boolean canHarvestBlock(BlockState state, BlockGetter level, BlockPos pos, Player player) {
-      return !state.requiresCorrectToolForDrops() || player.hasCorrectToolForDrops(state);
+      return net.neoforged.neoforge.event.EventHooks.doPlayerHarvestCheck(player, state, level, pos);
    }
 
    default ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {

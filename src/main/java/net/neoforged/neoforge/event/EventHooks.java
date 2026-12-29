@@ -6,6 +6,38 @@
 
 package net.neoforged.neoforge.event;
 
+import com.mojang.brigadier.CommandDispatcher;
+import java.util.function.BooleanSupplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ReloadableServerRegistries;
+import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStackLinkedSet;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.storage.PlayerDataStorage;
+import net.neoforged.fml.ModLoader;
+import net.neoforged.neoforge.common.extensions.IOwnedSpawner;
+import net.neoforged.neoforge.common.util.InsertableLinkedOpenCustomHashSet;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.level.ChunkTicketLevelUpdatedEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.resource.ReloadListenerSort;
 import com.mojang.datafixers.util.Either;
 import java.io.File;
 import java.util.ArrayList;
@@ -634,5 +666,219 @@ public final class EventHooks {
         var event = new GetEnchantmentLevelEvent(stack, mutableEnchantments, null, lookup);
         NeoForge.EVENT_BUS.post(event);
         return mutableEnchantments.toImmutable();
+    }
+
+    /**
+     * Finalizes the spawn of a mob by firing the {@link FinalizeSpawnEvent} and calling {@link Mob#finalizeSpawn} with the result.
+     * <p>
+     * This method is separate since mob spawners perform special finalizeSpawn handling when NBT data is present, but we still want to fire the event.
+     * <p>
+     * This overload is also the only way to pass through an {@link IOwnedSpawner} instance.
+     * 
+     * @param mob        The mob whose spawn is being finalized
+     * @param level      The level the mob will be spawned in
+     * @param difficulty The local difficulty at the position of the mob
+     * @param spawnType  The type of spawn that is occuring
+     * @param spawnData  Optional spawn data relevant to the mob being spawned
+     * @param spawner    The spawner that is attempting to spawn the mob
+     * @param def        If the spawner would normally call finalizeSpawn, regardless of the event
+     */
+    @SuppressWarnings("deprecation") // Call to deprecated Mob#finalizeSpawn is expected.
+    public static FinalizeSpawnEvent finalizeMobSpawnSpawner(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnData, IOwnedSpawner spawner, boolean def) {
+        var event = new FinalizeSpawnEvent(mob, level, mob.getX(), mob.getY(), mob.getZ(), difficulty, spawnType, spawnData, spawner.getOwner());
+        NeoForge.EVENT_BUS.post(event);
+
+        if (!event.isCanceled() && def) {
+            // Spawners only call finalizeSpawn under certain conditions, which are passed through as def.
+            // Spawners also do not propagate the SpawnGroupData between spawns, so we ignore the result of Mob#finalizeSpawn
+            mob.finalizeSpawn(level, event.getDifficulty(), event.getSpawnType(), event.getSpawnData());
+        }
+
+        return event;
+    }
+
+    public static int getExperienceDrop(LivingEntity entity, Player attackingPlayer, int originalExperience) {
+        LivingExperienceDropEvent event = new LivingExperienceDropEvent(entity, attackingPlayer, originalExperience);
+        if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
+            return 0;
+        }
+        return event.getDroppedExperience();
+    }
+
+    public static int onItemUseStart(LivingEntity entity, ItemStack item, int duration) {
+        var event = new LivingEntityUseItemEvent.Start(entity, item, duration);
+        return NeoForge.EVENT_BUS.post(event).isCanceled() ? -1 : event.getDuration();
+    }
+
+    public static boolean onUseItemStop(LivingEntity entity, ItemStack item, int duration) {
+        return NeoForge.EVENT_BUS.post(new LivingEntityUseItemEvent.Stop(entity, item, duration)).isCanceled();
+    }
+
+    public static void onStartEntityTracking(Entity entity, Player player) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.StartTracking(player, entity));
+    }
+
+    public static void onStopEntityTracking(Entity entity, Player player) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.StopTracking(player, entity));
+    }
+
+    public static int onItemExpire(ItemEntity entity) {
+        ItemExpireEvent event = new ItemExpireEvent(entity);
+        NeoForge.EVENT_BUS.post(event);
+        return event.getExtraLife();
+    }
+
+    /**
+     * Called in {@link ItemEntity#playerTouch(Player)} before any other processing occurs.
+     * <p>
+     * Fires {@link ItemEntityPickupEvent.Pre} and returns the event.
+     * 
+     * @param itemEntity The item entity that a player collided with
+     * @param player     The player that collided with the item entity
+     */
+    public static ItemEntityPickupEvent.Pre fireItemPickupPre(ItemEntity itemEntity, Player player) {
+        return NeoForge.EVENT_BUS.post(new ItemEntityPickupEvent.Pre(player, itemEntity));
+    }
+
+    public static boolean canMountEntity(Entity entityMounting, Entity entityBeingMounted, boolean isMounting) {
+        boolean isCanceled = NeoForge.EVENT_BUS.post(new EntityMountEvent(entityMounting, entityBeingMounted, entityMounting.level(), isMounting)).isCanceled();
+
+        if (isCanceled) {
+            entityMounting.absMoveTo(entityMounting.getX(), entityMounting.getY(), entityMounting.getZ(), entityMounting.yRotO, entityMounting.xRotO);
+            return false;
+        } else
+            return true;
+    }
+
+    public static void onPlayerClone(Player player, Player oldPlayer, boolean wasDeath) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.Clone(player, oldPlayer, wasDeath));
+    }
+
+    public static void fireChunkTicketLevelUpdated(ServerLevel level, long chunkPos, int oldTicketLevel, int newTicketLevel, @Nullable ChunkHolder chunkHolder) {
+        if (oldTicketLevel != newTicketLevel)
+            NeoForge.EVENT_BUS.post(new ChunkTicketLevelUpdatedEvent(level, chunkPos, oldTicketLevel, newTicketLevel, chunkHolder));
+    }
+
+    /**
+     * Fires the {@link AddServerReloadListenersEvent} and returns the sorted list of reload listeners.
+     * 
+     * @param serverResources The just-created {@link ReloadableServerResources} instance.
+     * @param registryAccess  The registry access from the {@link ReloadableServerRegistries.LoadResult}.
+     * @return The sorted list of reload listeners.
+     * 
+     * @throws IllegalArgumentException if {@link ReloadListenerSort#sort(SortedReloadListenerEvent)} detects a cycle.
+     */
+    public static List<PreparableReloadListener> onResourceReload(ReloadableServerResources serverResources, RegistryAccess registryAccess) {
+        AddServerReloadListenersEvent event = new AddServerReloadListenersEvent(serverResources, registryAccess);
+        NeoForge.EVENT_BUS.post(event);
+        return ReloadListenerSort.sort(event);
+    }
+
+    public static void onCommandRegister(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment, CommandBuildContext context) {
+        RegisterCommandsEvent event = new RegisterCommandsEvent(dispatcher, environment, context);
+        NeoForge.EVENT_BUS.post(event);
+    }
+
+    public static void firePlayerChangedDimensionEvent(Player player, ResourceKey<Level> fromDim, ResourceKey<Level> toDim) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(player, fromDim, toDim));
+    }
+
+    public static void firePlayerLoggedIn(Player player) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+    }
+
+    public static void firePlayerLoggedOut(Player player) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
+    }
+
+    /**
+     * Called by {@link PlayerList#respawn(ServerPlayer, boolean)} after creating and initializing the new {@link ServerPlayer}.
+     * 
+     * @param player       The new player instance created by the respawn process
+     * @param fromEndFight Whether the player is respawning because they jumped through the End return portal
+     */
+    public static void firePlayerRespawnEvent(ServerPlayer player, boolean fromEndFight) {
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerRespawnEvent(player, fromEndFight));
+    }
+
+    /**
+     * Fires {@link EntityTickEvent.Pre}. Called from the head of {@link LivingEntity#tick()}.
+     * 
+     * @param entity The entity being ticked
+     * @return The event
+     */
+    public static EntityTickEvent.Pre fireEntityTickPre(Entity entity) {
+        return NeoForge.EVENT_BUS.post(new EntityTickEvent.Pre(entity));
+    }
+
+    /**
+     * Fires {@link EntityTickEvent.Post}. Called from the tail of {@link LivingEntity#tick()}.
+     * 
+     * @param entity The entity being ticked
+     */
+    public static void fireEntityTickPost(Entity entity) {
+        NeoForge.EVENT_BUS.post(new EntityTickEvent.Post(entity));
+    }
+
+    /**
+     * Fires {@link PlayerTickEvent.Pre}. Called from the head of {@link Player#tick()}.
+     * 
+     * @param player The player being ticked
+     */
+    public static void firePlayerTickPre(Player player) {
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Pre(player));
+    }
+
+    /**
+     * Fires {@link PlayerTickEvent.Post}. Called from the tail of {@link Player#tick()}.
+     * 
+     * @param player The player being ticked
+     */
+    public static void firePlayerTickPost(Player player) {
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
+    }
+
+    /**
+     * Fires {@link LevelTickEvent.Pre}. Called from {@link Minecraft#tick()} and {@link MinecraftServer#tickChildren(BooleanSupplier)} just before the try block for level tick is entered.
+     * 
+     * @param level    The level being ticked
+     * @param haveTime The time supplier, indicating if there is remaining time to do work in the current tick.
+     */
+    public static void fireLevelTickPre(Level level, BooleanSupplier haveTime) {
+        NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(haveTime, level));
+    }
+
+    /**
+     * Fires {@link LevelTickEvent.Post}. Called from {@link Minecraft#tick()} and {@link MinecraftServer#tickChildren(BooleanSupplier)} just after the try block for level tick is exited.
+     * 
+     * @param level    The level being ticked
+     * @param haveTime The time supplier, indicating if there is remaining time to do work in the current tick.
+     */
+    public static void fireLevelTickPost(Level level, BooleanSupplier haveTime) {
+        NeoForge.EVENT_BUS.post(new LevelTickEvent.Post(haveTime, level));
+    }
+
+    /**
+     * Fires {@link ServerTickEvent.Pre}. Called from the head of {@link MinecraftServer#tickServer(BooleanSupplier)}.
+     * 
+     * @param haveTime The time supplier, indicating if there is remaining time to do work in the current tick.
+     * @param server   The current server
+     */
+    public static void fireServerTickPre(BooleanSupplier haveTime, MinecraftServer server) {
+        NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre(haveTime, server));
+    }
+
+    /**
+     * Fires {@link ServerTickEvent.Post}. Called from the tail of {@link MinecraftServer#tickServer(BooleanSupplier)}.
+     * 
+     * @param haveTime The time supplier, indicating if there is remaining time to do work in the current tick.
+     * @param server   The current server
+     */
+    public static void fireServerTickPost(BooleanSupplier haveTime, MinecraftServer server) {
+        NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(haveTime, server));
+    }
+
+    public static boolean onEffectRemoved(LivingEntity entity, MobEffectInstance effectInstance) {
+        return NeoForge.EVENT_BUS.post(new MobEffectEvent.Remove(entity, effectInstance)).isCanceled();
     }
 }

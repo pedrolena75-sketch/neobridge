@@ -6,6 +6,95 @@
 
 package net.neoforged.neoforge.common;
 
+import com.google.common.base.CaseFormat;
+import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.Lifecycle;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.stream.Stream;
+import net.minecraft.ResourceLocationException;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.ChatDecorator;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.RecipeBookType;
+import net.minecraft.world.item.AdventureModePredicate;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.RecipeMap;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.WorldData;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.ModLoader;
+import net.neoforged.fml.common.asm.enumextension.ExtensionInfo;
+import net.neoforged.fml.i18n.MavenVersionTranslator;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifierManager;
+import net.neoforged.neoforge.common.loot.LootTableIdCondition;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.payload.RecipeContentPayload;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.resource.ResourcePackLoader;
+import org.jetbrains.annotations.ApiStatus;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.function.Function;
@@ -174,9 +263,31 @@ public final class CommonHooks {
       return NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, hand, pos, hit));
    }
 
-   public static boolean isLivingOnLadder(BlockState state, Level level, BlockPos pos, LivingEntity entity) {
-      return ((net.neoforged.neoforge.common.extensions.IBlockStateExtension)state).isLadder(level, pos, entity);
-   }
+    public static Optional<BlockPos> isLivingOnLadder(BlockState state, Level level, BlockPos pos, LivingEntity entity) {
+        boolean isSpectator = (entity instanceof Player && entity.isSpectator());
+        if (isSpectator)
+            return Optional.empty();
+        if (!NeoForgeConfig.SERVER.fullBoundingBoxLadders.get()) {
+            return ((net.neoforged.neoforge.common.extensions.IBlockStateExtension)state).isLadder(level, pos, entity) ? Optional.of(pos) : Optional.empty();
+        } else {
+            AABB bb = entity.getBoundingBox();
+            int mX = Mth.floor(bb.minX);
+            int mY = Mth.floor(bb.minY);
+            int mZ = Mth.floor(bb.minZ);
+            for (int y2 = mY; y2 < bb.maxY; y2++) {
+                for (int x2 = mX; x2 < bb.maxX; x2++) {
+                    for (int z2 = mZ; z2 < bb.maxZ; z2++) {
+                        BlockPos tmp = new BlockPos(x2, y2, z2);
+                        state = level.getBlockState(tmp);
+                        if (((net.neoforged.neoforge.common.extensions.IBlockStateExtension)state).isLadder(level, tmp, entity)) {
+                            return Optional.of(tmp);
+                        }
+                    }
+                }
+            }
+            return Optional.empty();
+        }
+    }
 
     public static boolean canCropGrow(Level level, BlockPos pos, BlockState state, boolean def) {
         var ev = new CropGrowEvent.Pre(level, pos, state);
@@ -658,5 +769,303 @@ public final class CommonHooks {
     public static boolean neobridge$selectorPermission(Object provider) {
         return provider instanceof net.minecraft.commands.CommandSourceStack source && source.source instanceof net.minecraft.server.level.ServerPlayer player
             && net.neoforged.neoforge.server.permission.PermissionAPI.getPermission(player, NeoForgeMod.USE_SELECTORS_PERMISSION);
+    }
+
+    public static final int VANILLA_SERIALIZER_LIMIT = 256;
+
+    public static LivingChangeTargetEvent onLivingChangeTarget(LivingEntity entity, @Nullable LivingEntity originalTarget, LivingChangeTargetEvent.ILivingTargetType targetType) {
+        LivingChangeTargetEvent event = new LivingChangeTargetEvent(entity, originalTarget, targetType);
+        NeoForge.EVENT_BUS.post(event);
+
+        return event;
+    }
+
+    /**
+     * Creates and posts an {@link EntityInvulnerabilityCheckEvent}. This is invoked in
+     * {@link Entity#isInvulnerableToBase(DamageSource)} and returns a post-listener result
+     * to the invulnerability status of the entity to the damage source.
+     *
+     * @param entity  the entity being checked for invulnerability
+     * @param source  the damage source being applied for this check
+     * @param isInvul whether this entity is invulnerable according to preceding/vanilla logic
+     * @return if this entity is invulnerable
+     */
+    public static boolean isEntityInvulnerableTo(Entity entity, DamageSource source, boolean isInvul) {
+        return NeoForge.EVENT_BUS.post(new EntityInvulnerabilityCheckEvent(entity, source, isInvul)).isInvulnerable();
+    }
+
+    /**
+     * Called after invulnerability checks in {@link LivingEntity#hurt(DamageSource, float)},
+     * this method creates and posts the first event in the LivingEntity damage sequence,
+     * {@link LivingIncomingDamageEvent}.
+     *
+     * @param entity    the entity to receive damage
+     * @param container the newly instantiated container for damage to be dealt. Most properties of
+     *                  the container will be empty at this stage.
+     * @return if the event is cancelled and no damage will be applied to the entity
+     */
+    public static boolean onEntityIncomingDamage(LivingEntity entity, DamageContainer container) {
+        return NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(entity, container)).isCanceled();
+    }
+
+    /**
+     * Creates and posts an {@link LivingDamageEvent.Pre}. This is invoked in
+     * {@link LivingEntity#actuallyHurt(DamageSource, float)} and {@link Player#actuallyHurt(DamageSource, float)}
+     * and requires access to the internal field {@link LivingEntity#damageContainers} as a parameter.
+     *
+     * @param entity    the entity to receive damage
+     * @param container the container object holding the final values of the damage pipeline while they are still mutable
+     * @return the current damage value to be applied to the entity's health
+     *
+     */
+    public static float onLivingDamagePre(LivingEntity entity, DamageContainer container) {
+        return NeoForge.EVENT_BUS.post(new LivingDamageEvent.Pre(entity, container)).getNewDamage();
+    }
+
+    /**
+     * Creates and posts a {@link LivingDamageEvent.Post}. This is invoked in
+     * {@link LivingEntity#actuallyHurt(DamageSource, float)} and {@link Player#actuallyHurt(DamageSource, float)}
+     * and requires access to the internal field {@link LivingEntity#damageContainers} as a parameter.
+     *
+     * @param entity    the entity to receive damage
+     * @param container the container object holding the truly final values of the damage pipeline. The values
+     *                  of this container and used to instantiate final fields in the event.
+     */
+    public static void onLivingDamagePost(LivingEntity entity, DamageContainer container) {
+        NeoForge.EVENT_BUS.post(new LivingDamageEvent.Post(entity, container));
+    }
+
+    public static boolean onLivingDeath(LivingEntity entity, DamageSource src) {
+        return NeoForge.EVENT_BUS.post(new LivingDeathEvent(entity, src)).isCanceled();
+    }
+
+    public static boolean onLivingDrops(LivingEntity entity, DamageSource source, Collection<ItemEntity> drops, boolean recentlyHit) {
+        return NeoForge.EVENT_BUS.post(new LivingDropsEvent(entity, source, drops, recentlyHit)).isCanceled();
+    }
+
+    @Nullable
+    public static float[] onLivingFall(LivingEntity entity, float distance, float damageMultiplier) {
+        LivingFallEvent event = new LivingFallEvent(entity, distance, damageMultiplier);
+        return (NeoForge.EVENT_BUS.post(event).isCanceled() ? null : new float[] { event.getDistance(), event.getDamageMultiplier() });
+    }
+
+    public static double getEntityVisibilityMultiplier(LivingEntity entity, Entity lookingEntity, double originalMultiplier) {
+        LivingEvent.LivingVisibilityEvent event = new LivingEvent.LivingVisibilityEvent(entity, lookingEntity, originalMultiplier);
+        NeoForge.EVENT_BUS.post(event);
+        return Math.max(0, event.getVisibilityModifier());
+    }
+
+    @Nullable
+    public static Component onServerChatSubmittedEvent(ServerPlayer player, String plain, Component decorated) {
+        ServerChatEvent event = new ServerChatEvent(player, plain, decorated);
+        return NeoForge.EVENT_BUS.post(event).isCanceled() ? null : event.getMessage();
+    }
+
+    @Nullable
+    public static InteractionResult onInteractEntityAt(Player player, Entity entity, HitResult ray, InteractionHand hand) {
+        Vec3 vec3d = ray.getLocation().subtract(entity.position());
+        return onInteractEntityAt(player, entity, vec3d, hand);
+    }
+
+    @Nullable
+    public static InteractionResult onInteractEntityAt(Player player, Entity entity, Vec3 vec3d, InteractionHand hand) {
+        PlayerInteractEvent.EntityInteractSpecific evt = new PlayerInteractEvent.EntityInteractSpecific(player, hand, entity, vec3d);
+        NeoForge.EVENT_BUS.post(evt);
+        return evt.isCanceled() ? evt.getCancellationResult() : null;
+    }
+
+    /**
+     * Returns a vanilla fluid type for the given fluid.
+     *
+     * @param fluid the fluid looking for its type
+     * @return the type of the fluid if vanilla
+     * @throws RuntimeException if the fluid is not a vanilla one
+     */
+    public static FluidType getVanillaFluidType(Fluid fluid) {
+        if (fluid == Fluids.EMPTY)
+            return NeoForgeMod.EMPTY_TYPE.value();
+        if (fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER)
+            return NeoForgeMod.WATER_TYPE.value();
+        if (fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA)
+            return NeoForgeMod.LAVA_TYPE.value();
+        if (NeoForgeMod.MILK.asOptional().filter(milk -> milk == fluid).isPresent() || NeoForgeMod.FLOWING_MILK.asOptional().filter(milk -> milk == fluid).isPresent())
+            return NeoForgeMod.MILK_TYPE.value();
+        throw new RuntimeException("Mod fluids must override getFluidType.");
+    }
+
+    // FIXME: is this still needed
+    /*public static TagKey<Block> getTagFromVanillaTier(Tiers tier) {
+        return switch (tier) {
+            case WOOD -> Tags.Blocks.NEEDS_WOOD_TOOL;
+            case GOLD -> Tags.Blocks.NEEDS_GOLD_TOOL;
+            case STONE -> BlockTags.NEEDS_STONE_TOOL;
+            case IRON -> BlockTags.NEEDS_IRON_TOOL;
+            case DIAMOND -> BlockTags.NEEDS_DIAMOND_TOOL;
+            case NETHERITE -> Tags.Blocks.NEEDS_NETHERITE_TOOL;
+        };
+    }*/
+
+    public static Collection<CreativeModeTab> onCheckCreativeTabs(CreativeModeTab... vanillaTabs) {
+        final List<CreativeModeTab> tabs = new ArrayList<>(Arrays.asList(vanillaTabs));
+        return tabs;
+    }
+
+    /**
+     * Hook to fire {@link ItemAttributeModifierEvent}. Modders should use {@link ItemStack#forEachModifier(EquipmentSlot, BiConsumer)} instead.
+     */
+    public static ItemAttributeModifiers computeModifiedAttributes(ItemStack stack, ItemAttributeModifiers defaultModifiers) {
+        ItemAttributeModifierEvent event = new ItemAttributeModifierEvent(stack, defaultModifiers);
+        NeoForge.EVENT_BUS.post(event);
+        return event.build();
+    }
+
+    @Nullable
+    public static EntityDataSerializer<?> getSerializer(int id, CrudeIncrementalIntIdentityHashBiMap<EntityDataSerializer<?>> vanilla) {
+        EntityDataSerializer<?> serializer = vanilla.byId(id);
+        if (serializer == null) {
+            return NeoForgeRegistries.ENTITY_DATA_SERIALIZERS.byId(id - VANILLA_SERIALIZER_LIMIT);
+        }
+        return serializer;
+    }
+
+    public static int getSerializerId(EntityDataSerializer<?> serializer, CrudeIncrementalIntIdentityHashBiMap<EntityDataSerializer<?>> vanilla) {
+        int id = vanilla.getId(serializer);
+        if (id < 0) {
+            id = NeoForgeRegistries.ENTITY_DATA_SERIALIZERS.getId(serializer);
+            if (id >= 0) {
+                return id + VANILLA_SERIALIZER_LIMIT;
+            }
+        }
+        return id;
+    }
+
+    /**
+     * All loot table drops should be passed to this function so that mod added effects (e.g. smelting enchantments) can be processed.
+     *
+     * @param list    The loot generated
+     * @param context The loot context that generated that loot
+     * @return The modified list
+     *
+     * @deprecated Use {@link #modifyLoot(ResourceLocation, ObjectArrayList, LootContext)} instead.
+     *
+     * @implNote This method will use the {@linkplain LootTableIdCondition#UNKNOWN_LOOT_TABLE unknown loot table marker} when redirecting.
+     */
+    @Deprecated
+    public static String encodeLifecycle(Lifecycle lifecycle) {
+        if (lifecycle == Lifecycle.stable())
+            return "stable";
+        if (lifecycle == Lifecycle.experimental())
+            return "experimental";
+        if (lifecycle instanceof Lifecycle.Deprecated dep)
+            return "deprecated=" + dep.since();
+        throw new IllegalArgumentException("Unknown lifecycle.");
+    }
+
+    public static Lifecycle parseLifecycle(String lifecycle) {
+        if (lifecycle.equals("stable"))
+            return Lifecycle.stable();
+        if (lifecycle.equals("experimental"))
+            return Lifecycle.experimental();
+        if (lifecycle.startsWith("deprecated="))
+            return Lifecycle.deprecated(Integer.parseInt(lifecycle.substring(lifecycle.indexOf('=') + 1)));
+        throw new IllegalArgumentException("Unknown lifecycle.");
+    }
+
+    public static void saveMobEffect(CompoundTag nbt, String key, MobEffect effect) {
+        var registryName = BuiltInRegistries.MOB_EFFECT.getKey(effect);
+        if (registryName != null) {
+            nbt.putString(key, registryName.toString());
+        }
+    }
+
+    @Nullable
+    public static MobEffect loadMobEffect(CompoundTag nbt, String key, @Nullable MobEffect fallback) {
+        var registryName = nbt.getString(key);
+        if (Strings.isNullOrEmpty(registryName)) {
+            return fallback;
+        }
+        try {
+            return BuiltInRegistries.MOB_EFFECT.getValue(ResourceLocation.parse(registryName));
+        } catch (ResourceLocationException e) {
+            return fallback;
+        }
+    }
+
+    /**
+     * <p>
+     * This method is used to prefix the path, where elements of the associated registry are stored, with their namespace, if it is not minecraft
+     * </p>
+     * <p>
+     * This rules conflicts with equal paths out. If for example the mod {@code fancy_cheese} adds a registry named {@code cheeses}, but the mod {@code awesome_cheese} also adds a registry called {@code cheeses}, they are going to have the
+     * same path {@code cheeses}, just with different namespaces. If {@code additional_cheese} wants to add additional cheese to {@code awesome_cheese}, but not {@code fancy_cheese}, it can not differentiate both. Both paths will look like
+     * {@code data/additional_cheese/cheeses}.
+     * </p>
+     * <p>
+     * The fix, which is applied here prefixes the path of the registry with the namespace, so {@code fancy_cheese}'s registry stores its elements in {@code data/<namespace>/fancy_cheese/cheeses} and {@code awesome_cheese}'s registry stores
+     * its elements in {@code data/namespace/awesome_cheese/cheeses}
+     * </p>
+     *
+     * @param registryKey key of the registry
+     * @return path of the registry key. Prefixed with the namespace if it is not "minecraft"
+     */
+    public static String prefixNamespace(ResourceLocation registryKey) {
+        return registryKey.getNamespace().equals("minecraft") ? registryKey.getPath() : registryKey.getNamespace() + "/" + registryKey.getPath();
+    }
+
+    @ApiStatus.Internal
+    public static <T> HolderLookup.RegistryLookup<T> wrapRegistryLookup(final HolderLookup.RegistryLookup<T> lookup) {
+        return new HolderLookup.RegistryLookup.Delegate<>() {
+            @Override
+            public RegistryLookup<T> parent() {
+                return lookup;
+            }
+
+            @Override
+            public Stream<HolderSet.Named<T>> listTags() {
+                return Stream.empty();
+            }
+
+            @Override
+            public Optional<HolderSet.Named<T>> get(TagKey<T> key) {
+                return Optional.of(HolderSet.emptyNamed(lookup, key));
+            }
+        };
+    }
+
+    /**
+     * Extracts a {@link HolderLookup.Provider} from the given {@code ops}, if possible.
+     *
+     * @throws IllegalArgumentException if the ops were not created using a {@linkplain HolderLookup.Provider}
+     */
+    public static HolderLookup.Provider extractLookupProvider(RegistryOps<?> ops) {
+        if (ops.lookupProvider instanceof RegistryOps.HolderLookupAdapter hla) {
+            return hla.lookupProvider;
+        }
+        throw new IllegalArgumentException("Registry ops has lookup provider " + ops.lookupProvider + " which is not a HolderLookupAdapter");
+    }
+
+    /**
+     * Creates a {@link UseOnContext} for {@link net.minecraft.core.dispenser.DispenseItemBehavior dispense behavior}.
+     *
+     * @param source the {@link BlockSource block source} context of the dispense behavior
+     * @param stack  the dispensed item stack
+     * @return a {@link UseOnContext} representing the dispense behavior
+     */
+    public static UseOnContext dispenseUseOnContext(BlockSource source, ItemStack stack) {
+        Direction facing = source.state().getValue(DispenserBlock.FACING);
+        BlockPos pos = source.pos().relative(facing);
+        Direction blockFace = facing.getOpposite();
+        BlockHitResult hitResult = new BlockHitResult(new Vec3(
+                pos.getX() + 0.5 + blockFace.getStepX() * 0.5,
+                pos.getY() + 0.5 + blockFace.getStepY() * 0.5,
+                pos.getZ() + 0.5 + blockFace.getStepZ() * 0.5), blockFace, pos, false);
+        return new UseOnContext(source.level(), null, InteractionHand.MAIN_HAND, stack, hitResult);
+    }
+
+    public static RecipeBookType[] getFilteredRecipeBookTypeValues() {
+        if (FMLEnvironment.dist.isClient()) {
+            return RecipeBookType.values();
+        }
+        return RecipeBookType.values();
     }
 }

@@ -59,4 +59,6 @@ public abstract class BaseMappedRegistry<T> implements net.minecraft.core.Regist
    public <A> java.util.Map<net.minecraft.resources.ResourceKey<T>, A> getDataMap(net.neoforged.neoforge.registries.datamaps.DataMapType<T, A> p0) {
       return (java.util.Map<net.minecraft.resources.ResourceKey<T>, A>)dev.neobridge.runtime.LateLink.stub(java.util.Map.class, this, BaseMappedRegistry.class, "net/neoforged/neoforge/registries/BaseMappedRegistry", "getDataMap");
    }
+
+    protected abstract void unfreeze(boolean clearTags);
 }

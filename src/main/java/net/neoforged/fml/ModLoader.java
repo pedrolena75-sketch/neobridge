@@ -28,6 +28,22 @@ public final class ModLoader {
       dev.neobridge.NeoModManager.postToAll(c -> event, stage);
    }
 
+   public static <T extends Event & IModBusEvent> void runEventGenerator(java.util.function.Function<ModContainer, T> generator) {
+      dev.neobridge.NeoModManager.postToAll(generator::apply, "evento de mod");
+   }
+
+   public static java.util.List<ModLoadingIssue> getLoadingErrors() {
+      return getLoadingIssues().stream().filter(i -> i.severity() == ModLoadingIssue.Severity.ERROR).toList();
+   }
+
+   public static java.util.List<ModLoadingIssue> getLoadingWarnings() {
+      return getLoadingIssues().stream().filter(i -> i.severity() == ModLoadingIssue.Severity.WARNING).toList();
+   }
+
+   public static void clearLoadingIssues() {
+      LOADING_ISSUES.clear();
+   }
+
    public static <T extends Event & IModBusEvent> T postEventWithReturn(T event) {
       postEvent(event);
       return event;
