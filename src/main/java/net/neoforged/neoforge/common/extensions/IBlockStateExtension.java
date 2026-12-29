@@ -207,11 +207,13 @@ public interface IBlockStateExtension {
    }
 
    default net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockGetter level, BlockPos pos, net.minecraft.world.entity.Mob mob) {
-      return this.block().getBlockPathType(this.self(), level, pos, mob);
+      return dev.neobridge.compat.Overrides.closed(this.block(), "getBlockPathType") ? null : this.block().getBlockPathType(this.self(), level, pos, mob);
    }
 
    default net.minecraft.world.level.pathfinder.PathType getAdjacentBlockPathType(BlockGetter level, BlockPos pos, net.minecraft.world.entity.Mob mob, net.minecraft.world.level.pathfinder.PathType originalType) {
-      return this.block().getAdjacentBlockPathType(this.self(), level, pos, mob, originalType);
+      return dev.neobridge.compat.Overrides.closed(this.block(), "getAdjacentBlockPathType")
+         ? null
+         : this.block().getAdjacentBlockPathType(this.self(), level, pos, mob, originalType);
    }
 
    default boolean collisionExtendsVertically(BlockGetter level, BlockPos pos, Entity collidingEntity) {

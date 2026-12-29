@@ -1,3 +1,9 @@
+## 0.7.26
+
+Corrigido:
+- O mundo fechava ("Servidor fechado") quando um bicho procurava caminho perto de arbustos e catos do Oh The Biomes We've
+  Gone para Fabric: o NeoBridge chamava um metodo que o mod nao tem publico.
+
 ## 0.7.25
 
 Corrigido (dados dos mods):
