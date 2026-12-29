@@ -1,3 +1,12 @@
+## 0.7.23 - Os mundos vindos do NeoForge mantem os dados dos mods
+
+- Abrir no NeoBridge um mundo gravado no NeoForge (ou no Forge) perdia o que os mods guardam em jogadores,
+  criaturas, blocos, chunks e dimensoes (getPersistentData e attachments), porque no ficheiro tem outros nomes.
+  Agora sao lidos.
+- So num sentido: ao gravar ficam com os nomes do Fabric, e voltar ao NeoForge perde-os. Guarda uma copia do mundo.
+- Num mundo ja aberto e gravado numa versao anterior, o jogador e as zonas visitadas ja perderam esses dados:
+  usa a copia de antes.
+
 ## 0.7.22 - Caca aos erros: servidores que fechavam, jogadores desligados e coisas que falhavam caladas
 
 Uma lista de erros encontrados ao levar o NeoBridge para outra versao do Minecraft, confirmados um a um na

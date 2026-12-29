@@ -18,6 +18,7 @@
     "ServerEntityPairingMixin",
     "AttachmentHolderMixin",
     "AttachmentReadMixin",
+    "LevelAttachmentReadMixin",
     "ReloadableServerResourcesMixin",
     "ChunkEventsMixins$Data",
     "ChunkEventsMixins$Tickets",
