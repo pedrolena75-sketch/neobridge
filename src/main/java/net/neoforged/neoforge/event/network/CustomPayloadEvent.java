@@ -56,7 +56,8 @@ public class CustomPayloadEvent extends net.neoforged.bus.api.Event {
       public Context(IPayloadContext context) {
          this.context = context;
          this.serverSide = context.flow() == PacketFlow.SERVERBOUND;
-         Player player = context.player();
+         // antes de o jogador entrar (configuracao) nao ha jogador de nenhum dos lados
+         Player player = context.protocol() == net.minecraft.network.ConnectionProtocol.PLAY ? context.player() : null;
          this.sender = player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
       }
 

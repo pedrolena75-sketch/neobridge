@@ -51,7 +51,27 @@ public abstract class Channel<MSG> {
       return connection == null || NetworkBridge.hasChannel(connection, this.name);
    }
 
+   /** Ainda na fase de configuracao nao ha jogador: a mensagem vai direta pela ligacao. */
+   private boolean neobridge$sendConfiguring(MSG message, Connection connection) {
+      if (connection == null || connection.getPacketListener() == null
+         || connection.getPacketListener().protocol() != net.minecraft.network.ConnectionProtocol.CONFIGURATION) {
+         return false;
+      }
+
+      boolean clientSide = ForgePacketDistributor.isClientSide(connection);
+      CustomPacketPayload payload = clientSide || NetworkBridge.hasChannel(connection, this.name) ? this.neobridge$payload(message) : null;
+      if (payload != null) {
+         connection.send(packet(payload, clientSide));
+      }
+
+      return true;
+   }
+
    public void send(MSG message, Connection connection) {
+      if (this.neobridge$sendConfiguring(message, connection)) {
+         return;
+      }
+
       this.neobridge$sendTo(message, ForgePacketDistributor.playerFor(connection), ForgePacketDistributor.isClientSide(connection));
    }
 
@@ -73,6 +93,10 @@ public abstract class Channel<MSG> {
    }
 
    public void reply(MSG message, CustomPayloadEvent.Context context) {
+      if (context != null && this.neobridge$sendConfiguring(message, context.getConnection())) {
+         return;
+      }
+
       this.neobridge$sendTo(message, context == null ? null : context.getSender(), context != null && context.isClientSide());
    }
 

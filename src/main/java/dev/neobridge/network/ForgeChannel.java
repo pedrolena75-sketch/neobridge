@@ -32,6 +32,9 @@ public final class ForgeChannel {
       StreamCodec<FriendlyByteBuf, ForgeRawPayload> codec = ForgeRawPayload.codec(this.type);
       NetworkBridge.registerToClient(this.type, codec, this::deliver);
       NetworkBridge.registerToServer(this.type, codec, this::deliver);
+      // no Forge o mesmo canal serve antes de o jogador entrar (o GlitchCore manda por la as configuracoes)
+      ConfigurationBridge.registerToClient(this.type, codec, this::deliver);
+      ConfigurationBridge.registerToServer(this.type, codec, this::deliver);
    }
 
    /** O canal com este id, criado a primeira vez que alguem o pede. */

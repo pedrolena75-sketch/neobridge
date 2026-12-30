@@ -8,6 +8,7 @@
 - Forge: as 339 listas de etiquetas `forge:` (minerios, lingotes, vidros...) e 105 constantes de Tags. Faltavam todas, e as receitas que as pedem ficavam vazias.
 - Forge: chamadas a classes que num lado sao interface e no outro nao (Lazy) deixam de ser recusadas pelo Java.
 - Forge: ShulkerBoxTooltip e XaeroPlus faziam cair o arranque, e o aviso de um metodo em falta dado cedo de mais (Inventory Profiles Next) tambem.
+- Forge: os construtores com fornecedores (baldes, baldes com peixe, liquidos), as configuracoes do Iceberg e os canais de rede usados antes de o jogador entrar (GlitchCore) funcionam. Sem o ultimo, o jogador ficava preso a entrar no mundo.
 - Um jar para varios carregadores posto em neoforge-mods/ ou forge-mods/ carrega como mod dessa pasta. Antes era mandado para a mods/ so por trazer um fabric.mod.json, e ha mods (JourneyMap) que so o trazem para avisar que se enganaram no carregador.
 - Os mixins dos mods declaram o nivel do Mixin que o NeoForge traz. Sem isso o Fabric tratava-os como se fossem de hoje, e um aviso no NeoForge parava aqui o jogo.
 - Um mixin que conte com um campo ou metodo que so existe no Minecraft do NeoForge ja nao fecha o jogo.

@@ -209,8 +209,8 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
       return "DeferredHolder{" + this.key + "}";
    }
 
-   /** Forge: o holder do jogo, se o objeto ja estiver registado. */
+   /** Forge: o holder do proprio registo (ha mods que o convertem para Holder.Reference), se o objeto ja estiver registado. */
    public Optional<Holder<T>> getHolder() {
-      return this.isBound() ? Optional.of((Holder<T>)(Holder<?>)this) : Optional.empty();
+      return this.isBound() ? Optional.of((Holder<T>)(Holder<?>)this.getDelegate()) : Optional.empty();
    }
 }
