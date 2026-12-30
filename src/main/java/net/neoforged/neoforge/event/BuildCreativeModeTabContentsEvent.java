@@ -69,6 +69,79 @@ public final class BuildCreativeModeTabContentsEvent extends Event implements IM
       }
    }
 
+   /** Do Forge: a aba vista como um mapa ordenado. Le e escreve na propria aba. */
+   public net.neoforged.neoforge.common.util.MutableHashedLinkedMap<ItemStack, TabVisibility> getEntries() {
+      BuildCreativeModeTabContentsEvent event = this;
+      return new net.neoforged.neoforge.common.util.MutableHashedLinkedMap<>() {
+         @Override
+         public TabVisibility get(ItemStack key) {
+            boolean parent = has(event.entries.getDisplayStacks(), key);
+            boolean search = has(event.entries.getSearchTabStacks(), key);
+            return parent ? search ? TabVisibility.PARENT_AND_SEARCH_TABS : TabVisibility.PARENT_TAB_ONLY : search ? TabVisibility.SEARCH_TAB_ONLY : null;
+         }
+
+         private static boolean has(List<ItemStack> stacks, ItemStack key) {
+            return stacks.stream().anyMatch(s -> ItemStack.isSameItemSameComponents(s, key));
+         }
+
+         @Override
+         public boolean contains(ItemStack key) {
+            return this.get(key) != null;
+         }
+
+         @Override
+         public boolean isEmpty() {
+            return event.entries.getDisplayStacks().isEmpty() && event.entries.getSearchTabStacks().isEmpty();
+         }
+
+         @Override
+         public TabVisibility remove(ItemStack key) {
+            TabVisibility old = this.get(key);
+            event.remove(key, TabVisibility.PARENT_AND_SEARCH_TABS);
+            return old;
+         }
+
+         @Override
+         public TabVisibility put(ItemStack key, TabVisibility value) {
+            TabVisibility old = this.get(key);
+            if (old == null) {
+               event.accept(key, value);
+            }
+
+            return old;
+         }
+
+         @Override
+         public TabVisibility putFirst(ItemStack key, TabVisibility value) {
+            TabVisibility old = this.remove(key);
+            event.insertFirst(key, value);
+            return old;
+         }
+
+         @Override
+         public TabVisibility putAfter(ItemStack after, ItemStack key, TabVisibility value) {
+            TabVisibility old = this.remove(key);
+            event.insertAfter(after, key, value);
+            return old;
+         }
+
+         @Override
+         public TabVisibility putBefore(ItemStack before, ItemStack key, TabVisibility value) {
+            TabVisibility old = this.remove(key);
+            event.insertBefore(before, key, value);
+            return old;
+         }
+
+         @Override
+         public java.util.Iterator<java.util.Map.Entry<ItemStack, TabVisibility>> iterator() {
+            java.util.Map<ItemStack, TabVisibility> all = new java.util.LinkedHashMap<>();
+            event.entries.getDisplayStacks().forEach(s -> all.put(s, this.get(s)));
+            event.entries.getSearchTabStacks().stream().filter(s -> !has(event.entries.getDisplayStacks(), s)).forEach(s -> all.put(s, TabVisibility.SEARCH_TAB_ONLY));
+            return all.entrySet().iterator();
+         }
+      };
+   }
+
    /** Do Forge. */
    public void accept(java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item, TabVisibility visibility) {
       this.accept(new ItemStack(item.get()), visibility);

@@ -108,7 +108,7 @@ public final class BridgeEventBus implements IEventBus {
 
                m.setAccessible(true);
                Object receiver = isStatic ? null : target;
-               this.add(ann.priority(), ann.receiveCanceled(), m.getParameterTypes()[0], handler(m, receiver), target);
+               this.add(ann.priority(), ann.receiveCanceled(), m.getParameterTypes()[0], onlyGeneric(m, handler(m, receiver)), target);
                found = true;
             }
          }
@@ -118,6 +118,23 @@ public final class BridgeEventBus implements IEventBus {
          // o bus do Forge aceita calado um objeto sem handlers; rebentar aqui desligava o mod inteiro por nada
          NeoBridge.LOG.warn("{} nao tem metodos @SubscribeEvent {}: nao ha nada para registar", cls.getName(), isStatic ? "estaticos" : "de instancia");
       }
+   }
+
+   /** AttachCapabilitiesEvent<BlockEntity>: no Forge o metodo so recebe os do tipo que escreveu entre < >. */
+   private static Consumer<Event> onlyGeneric(Method m, Consumer<Event> handler) {
+      if (net.neoforged.neoforge.event.AttachCapabilitiesEvent.class.isAssignableFrom(m.getParameterTypes()[0])
+         && m.getGenericParameterTypes()[0] instanceof java.lang.reflect.ParameterizedType p) {
+         java.lang.reflect.Type arg = p.getActualTypeArguments()[0];
+         if ((arg instanceof java.lang.reflect.ParameterizedType q ? q.getRawType() : arg) instanceof Class<?> wanted) {
+            return e -> {
+               if (((net.neoforged.neoforge.event.AttachCapabilitiesEvent<?>)e).getType() == wanted) {
+                  handler.accept(e);
+               }
+            };
+         }
+      }
+
+      return handler;
    }
 
    /**

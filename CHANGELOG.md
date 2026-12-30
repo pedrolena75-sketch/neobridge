@@ -1,3 +1,16 @@
+## 0.7.28
+
+Testado com 22 mods Forge verdadeiros da 1.21.1 (Biomes O' Plenty, Waystones, JEI, JourneyMap, Traveler's Backpack...).
+
+Corrigido:
+- Um mod Forge que le um campo que so o Forge tem (SuperMartijn642's Core Lib) impedia o jogo de arrancar.
+- O jogo fechava ao arrancar com o Fusion e, ja no mundo, com o Carry On e o Balm.
+- Mods que ficavam desativados: Balm, Waystones, Biomes O' Plenty, GlitchCore, Serene Seasons, Better Archeology,
+  Traveler's Backpack e Small Ships.
+- Receitas do Forge com condicao (Comforts) passam a ser lidas.
+- As etiquetas do Forge (forge:string, forge:leather...) existem quando ha mods Forge. Sem elas havia receitas impossiveis.
+- Registar o mesmo objeto duas vezes no bus de eventos vale uma so vez, como no Forge e no NeoForge.
+
 ## 0.7.27
 
 Mods Forge:
