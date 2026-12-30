@@ -16,7 +16,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 
 public class ConditionContext implements ICondition.IContext {
-    private final Map<ResourceKey<? extends Registry<?>>, HolderLookup.RegistryLookup<?>> pendingTags;
+    public final Map<ResourceKey<? extends Registry<?>>, HolderLookup.RegistryLookup<?>> pendingTags; // os mods abrem-no por AT (Universal Mod Core); o Fabric so aplica ATs ao Minecraft
     private final FeatureFlagSet enabledFeatures;
     private final RegistryAccess registryAccess;
 

@@ -31,6 +31,10 @@ public final class BlockEntityLoads {
    private final Queue<BlockEntity> pending = new ConcurrentLinkedQueue<>();
 
    public void loaded(BlockEntity blockEntity) {
+      if (blockEntity.getLevel() instanceof dev.neobridge.ext.FreshBlockEntities level) {
+         level.addFreshBlockEntities(java.util.List.of(blockEntity));
+      }
+
       if (FROM_NEOFORGE_MOD.get(blockEntity.getClass())) {
          this.pending.add(blockEntity);
       }

@@ -93,7 +93,9 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
                }
 
                for (JsonElement e : json.getAsJsonArray("entries")) {
-                  entries.add(ResourceLocation.parse(e.getAsString()));
+                  ResourceLocation entry = ResourceLocation.parse(e.getAsString());
+                  entries.remove(entry); // repetida: conta a posicao da ultima
+                  entries.add(entry);
                }
             }
          }
@@ -152,17 +154,19 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
     * datapack e no reload dos recursos ainda nao existem: um modifier com match_tool de silk touch ou de fortune nao se
     * conseguia ler la, e os seus drops nunca aconteciam.
     */
-   private static synchronized List<IGlobalLootModifier> parse(LootContext context) {
+   private static synchronized List<IGlobalLootModifier> parse(net.minecraft.core.RegistryAccess registries) {
       Map<ResourceLocation, JsonElement> raw = pending;
       if (raw.isEmpty()) {
          return modifiers;
       }
 
-      RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, context.getLevel().registryAccess());
+      RegistryOps<JsonElement> ops = new net.neoforged.neoforge.common.conditions.ConditionalOps<>(
+         RegistryOps.create(JsonOps.INSTANCE, registries), dev.neobridge.bridge.GameEventBridge.reloadConditions
+      );
       List<IGlobalLootModifier> loaded = new ArrayList<>();
       for (Map.Entry<ResourceLocation, JsonElement> e : raw.entrySet()) {
          try {
-            loaded.add(IGlobalLootModifier.DIRECT_CODEC.parse(ops, e.getValue()).getOrThrow());
+            IGlobalLootModifier.CONDITIONAL_CODEC.parse(ops, e.getValue()).getOrThrow().ifPresent(m -> loaded.add(m.carrier()));
          } catch (Exception ex) {
             NeoBridge.LOG.error("Global loot modifier {} invalido", e.getKey(), ex);
          }
@@ -175,8 +179,14 @@ public final class GlobalLootModifiers implements SimpleSynchronousResourceReloa
       return result;
    }
 
+   /** Os que estao em vigor, pela ordem dos pacotes (LootModifierManager.getAllLootMods). */
+   public static List<IGlobalLootModifier> all() {
+      net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+      return pending.isEmpty() || server == null ? modifiers : parse(server.registryAccess());
+   }
+
    public static ObjectArrayList<ItemStack> apply(LootTable table, ObjectArrayList<ItemStack> loot, LootContext context) {
-      List<IGlobalLootModifier> list = pending.isEmpty() ? modifiers : parse(context);
+      List<IGlobalLootModifier> list = pending.isEmpty() ? modifiers : parse(context.getLevel().registryAccess());
       if (list.isEmpty()) {
          return loot;
       }

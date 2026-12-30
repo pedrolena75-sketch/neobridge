@@ -76,28 +76,10 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoModManager.postToAll(c -> attributeModification, "juntar atributos");
          net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent.apply(addedAttributes);
          NeoModManager.postToAll(c -> new RegisterSpawnPlacementsEvent(), "registrar spawn placements");
-         NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
-         net.neoforged.neoforge.common.DeferredSpawnEggItem.registerDispenseBehavior();
-         dev.neobridge.FireBridge.install();
-         dev.neobridge.bridge.DispenserBridge.install();
-         NeoModManager.postToAll(c -> new RegisterCapabilitiesEvent(), "registrar capabilities");
-         if (NeoForgeMod.MILK.isBound()) {
-            new RegisterCapabilitiesEvent().registerItem(
-               net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM,
-               (stack, context) -> new net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper(stack), net.minecraft.world.item.Items.MILK_BUCKET
-            );
-         }
-
-         // as capabilities do Forge: o evento dele, e depois os blocos e itens dos mods Forge expostos as do NeoForge
-         NeoModManager.postToAll(c -> new net.neoforged.neoforge.common.capabilities.RegisterCapabilitiesEvent(), "registrar capabilities (Forge)");
-         dev.neobridge.capability.ForgeCapExports.install(new RegisterCapabilitiesEvent(), NeoModManager.forgeModIds());
-         dev.neobridge.capability.FabricExports.install();
-         NeoModManager.postToAll(c -> new RegisterDataMapTypesEvent(), "registrar data maps");
-         ForcedChunkManager.init();
-         NeoModManager.postToAll(InterModEnqueueEvent::new, "enviar IMC");
-         NeoModManager.postToAll(InterModProcessEvent::new, "processar IMC");
          if (client) {
             dev.neobridge.client.EarlyOptions.hide();
+         } else {
+            commonSetup();
          }
 
          NetworkBridge.install();
@@ -131,6 +113,33 @@ public final class NeoBridgeInit implements ModInitializer {
             NeoForge.EVENT_BUS.post(new RegisterBrewingRecipesEvent(builder, access));
          });
       }
+   }
+
+   /**
+    * Do common setup ao IMC. No cliente so corre na primeira recarga, antes do setup do cliente, como no NeoForge:
+    * o Immersive Railroading le la os seus ficheiros, e aqui o gestor de recursos ainda nem existe.
+    */
+   public static void commonSetup() {
+      NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
+      net.neoforged.neoforge.common.DeferredSpawnEggItem.registerDispenseBehavior();
+      dev.neobridge.FireBridge.install();
+      dev.neobridge.bridge.DispenserBridge.install();
+      NeoModManager.postToAll(c -> new RegisterCapabilitiesEvent(), "registrar capabilities");
+      if (NeoForgeMod.MILK.isBound()) {
+         new RegisterCapabilitiesEvent().registerItem(
+            net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM,
+            (stack, context) -> new net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper(stack), net.minecraft.world.item.Items.MILK_BUCKET
+         );
+      }
+
+      // as capabilities do Forge: o evento dele, e depois os blocos e itens dos mods Forge expostos as do NeoForge
+      NeoModManager.postToAll(c -> new net.neoforged.neoforge.common.capabilities.RegisterCapabilitiesEvent(), "registrar capabilities (Forge)");
+      dev.neobridge.capability.ForgeCapExports.install(new RegisterCapabilitiesEvent(), NeoModManager.forgeModIds());
+      dev.neobridge.capability.FabricExports.install();
+      NeoModManager.postToAll(c -> new RegisterDataMapTypesEvent(), "registrar data maps");
+      ForcedChunkManager.init();
+      NeoModManager.postToAll(InterModEnqueueEvent::new, "enviar IMC");
+      NeoModManager.postToAll(InterModProcessEvent::new, "processar IMC");
    }
 
    /** Condicoes, ingredientes e ingredientes de fluido que o proprio NeoForge registra. */

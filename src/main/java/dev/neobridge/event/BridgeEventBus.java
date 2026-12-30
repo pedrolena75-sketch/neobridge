@@ -20,7 +20,7 @@ import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 
-public final class BridgeEventBus implements IEventBus {
+public class BridgeEventBus implements IEventBus {
    private static final BridgeEventBus.Listener[] NONE = new BridgeEventBus.Listener[0];
    /**
     * Eventos em que a excecao de um listener so desliga esse listener (fica no log) em vez de interromper o evento:
@@ -31,8 +31,16 @@ public final class BridgeEventBus implements IEventBus {
    private final List<BridgeEventBus.Listener> listeners = new ArrayList<>();
    private final Map<Class<?>, BridgeEventBus.Listener[]> cache = new ConcurrentHashMap<>();
 
+   /** So nos buses criados com BusBuilder.startShutdown(): ate ao start() nao entregam nada. */
+   private volatile boolean stopped;
+
    public BridgeEventBus(String name) {
+      this(name, false);
+   }
+
+   protected BridgeEventBus(String name, boolean stopped) {
       this.name = name;
+      this.stopped = stopped;
    }
 
    private synchronized void add(EventPriority priority, boolean receiveCanceled, Class<?> type, Consumer<?> consumer, Object owner) {
@@ -242,10 +250,10 @@ public final class BridgeEventBus implements IEventBus {
       return this.dispatch(phase, event);
    }
 
-   private <T extends Event> T dispatch(EventPriority phase, T event) {
+   protected <T extends Event> T dispatch(EventPriority phase, T event) {
       Class<?> eventClass = event.getClass();
       BridgeEventBus.Listener[] targets = this.listenersFor(eventClass);
-      if (targets.length == 0) {
+      if (targets.length == 0 || this.stopped) {
          return event;
       } else {
          ICancellableEvent cancellable = event instanceof ICancellableEvent c ? c : null;
@@ -325,6 +333,7 @@ public final class BridgeEventBus implements IEventBus {
 
    @Override
    public void start() {
+      this.stopped = false;
    }
 
    @Override

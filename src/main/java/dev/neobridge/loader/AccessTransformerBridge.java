@@ -171,7 +171,8 @@ public final class AccessTransformerBridge {
                count++;
             }
          } else {
-            String member = parts[2];
+            // ha ATs com pontos nos tipos (Ljava.util.List;), que o NeoForge aceita (Paginated Advancements)
+            String member = parts[2].replace('.', '/');
             if (member.equals("*") || member.equals("*()")) {
                boolean allMethods = member.equals("*()");
                List<String[]> members = allMembers(tree, owner, runtimeOwner, runtimeNs, allMethods);

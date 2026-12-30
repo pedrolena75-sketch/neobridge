@@ -35,6 +35,10 @@ public final class CreativeModeTabRegistry {
    public CreativeModeTabRegistry() {
    }
 
+   /** Aqui a ordem calcula-se a cada pedido: nao ha nada guardado para refazer (o Universal Mod Core chama-o). */
+   public static void recalculateItemCreativeModeTabs() {
+   }
+
    /** Todos menos os fixos: barras guardadas, procura, operador e inventario. */
    public static List<CreativeModeTab> getSortedCreativeModeTabs() {
       List<CreativeModeTab> defaults = getDefaultTabs();

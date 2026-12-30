@@ -11,6 +11,13 @@ import net.neoforged.fml.ModContainer;
 
 /** Todos os contentores do NeoBridge sao FMLModContainer, como os mods Java no NeoForge. */
 public class FMLModContainer extends ModContainer {
+   /** As classes @Mod: ha mods que leem este campo pelo nome (InvMove). */
+   private final java.util.List<Class<?>> modClasses = new java.util.ArrayList<>();
+
+   public void neobridge$addModClass(Class<?> modClass) {
+      this.modClasses.add(modClass);
+   }
+
    public FMLModContainer(String modId, String displayName, String version, String description, IEventBus eventBus) {
       super(modId, displayName, version, description, eventBus);
    }

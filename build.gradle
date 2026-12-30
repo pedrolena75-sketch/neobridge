@@ -47,6 +47,8 @@ dependencies {
     implementation include('org.apache.maven:maven-artifact:3.9.16')
     // vem com o Forge; ha mods (ex.: GlitchCore) que o usam para saber o tipo de um lambda
     implementation include('net.jodah:typetools:0.6.3')
+    // o motor de JavaScript que o NeoForge traz (HammerLib, Solar Flux)
+    implementation include('org.openjdk.nashorn:nashorn-core:15.4')
 }
 
 java {

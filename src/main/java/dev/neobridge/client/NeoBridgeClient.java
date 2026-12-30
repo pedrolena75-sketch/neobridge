@@ -91,6 +91,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       }
 
       setupDone = true;
+      dev.neobridge.NeoBridgeInit.commonSetup();
       NeoModManager.postToAll(FMLClientSetupEvent::new, "client setup");
       NeoModManager.postToAll(FMLLoadCompleteEvent::new, "load complete");
       NeoModManager.registerPayloads();

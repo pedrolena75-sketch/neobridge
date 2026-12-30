@@ -241,7 +241,12 @@ public final class NeoModManager {
 
             for (ScannedJar.ModClass modClass : scanned.modClasses()) {
                if (modClass.modId().equals(e.info.modId()) && matchesDist(modClass.dists(), dist)) {
-                  construct(Class.forName(modClass.className(), true, cl), e.container);
+                  Class<?> mainClass = Class.forName(modClass.className(), true, cl);
+                  if (e.container instanceof net.neoforged.fml.javafmlmod.FMLModContainer java) {
+                     java.neobridge$addModClass(mainClass);
+                  }
+
+                  construct(mainClass, e.container);
                }
             }
 

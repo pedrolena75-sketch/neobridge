@@ -28,6 +28,12 @@ public final class FMLLoader {
       return FMLPaths.GAMEDIR.get();
    }
 
+   public static VersionInfo versionInfo() {
+      return new VersionInfo(
+         net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion.getVersion(), "6.0.18", net.minecraft.SharedConstants.getCurrentVersion().getName(), "20241203.161809"
+      );
+   }
+
    /** ForgeVersion.getVersion(): a API do Forge que a ponte imita. */
    public static String getVersion() {
       return "54.1.22";

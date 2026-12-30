@@ -881,4 +881,33 @@ public final class EventHooks {
     public static boolean onEffectRemoved(LivingEntity entity, MobEffectInstance effectInstance) {
         return NeoForge.EVENT_BUS.post(new MobEffectEvent.Remove(entity, effectInstance)).isCanceled();
     }
+
+    /** O jogo monta os separadores pelo CreativeTabBridge; isto e para mods que os montam eles (REI). */
+    public static void onCreativeModeTabBuildContents(CreativeModeTab tab, ResourceKey<CreativeModeTab> tabKey, CreativeModeTab.DisplayItemsGenerator originalGenerator, CreativeModeTab.ItemDisplayParameters params, CreativeModeTab.Output output) {
+        final var parentEntries = new InsertableLinkedOpenCustomHashSet<ItemStack>(ItemStackLinkedSet.TYPE_AND_TAG);
+        final var searchEntries = new InsertableLinkedOpenCustomHashSet<ItemStack>(ItemStackLinkedSet.TYPE_AND_TAG);
+
+        originalGenerator.accept(params, (stack, vis) -> {
+            if (stack.getCount() != 1)
+                throw new IllegalArgumentException("The stack count must be 1");
+
+            if (BuildCreativeModeTabContentsEvent.isParentTab(vis)) {
+                parentEntries.add(stack);
+            }
+
+            if (BuildCreativeModeTabContentsEvent.isSearchTab(vis)) {
+                searchEntries.add(stack);
+            }
+        });
+
+        ModLoader.postEvent(new BuildCreativeModeTabContentsEvent(tab, tabKey, params, parentEntries, searchEntries));
+
+        for (var entry : parentEntries) {
+            output.accept(entry, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+        }
+
+        for (var entry : searchEntries) {
+            output.accept(entry, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+        }
+    }
 }

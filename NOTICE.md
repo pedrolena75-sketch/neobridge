@@ -40,6 +40,7 @@ jar as `neobridge-<version>-sources.zip`.
 | JetBrains annotations 24.1.0 | Apache-2.0 | https://github.com/JetBrains/java-annotations |
 | Maven Artifact 3.9.16 | Apache-2.0 | https://github.com/apache/maven |
 | TypeTools 0.6.3 | Apache-2.0 | https://github.com/jhalterman/typetools |
+| Nashorn 15.4 | GPL-2.0 with the Classpath Exception | https://github.com/openjdk/nashorn |
 
 The LGPL-3.0 builds on the GPL-3.0, so both texts are included. Maven Artifact: Copyright 2001-2026 The Apache Software
 Foundation. This product includes software developed at The Apache Software Foundation (http://www.apache.org/).

@@ -24,7 +24,7 @@ import net.minecraft.util.ExtraCodecs;
  */
 public class ConditionalOps<T> extends RegistryOps<T> {
    public static final String DEFAULT_CONDITIONS_KEY = "neoforge:conditions";
-   private final ICondition.IContext context;
+   public final ICondition.IContext context;
 
    public ConditionalOps(RegistryOps<T> ops, ICondition.IContext context) {
       super(ops.delegate, ops.lookupProvider);

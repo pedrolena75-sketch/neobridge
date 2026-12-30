@@ -113,6 +113,17 @@
 - Os mods que mexem no desenho de cada casa do inventario (renderSlotContents) ou da barra de itens (renderHotbar) funcionam como no NeoForge: Item Borders, Inventory Profiles Next.
 - ScreenEvent.Render.Pre e Post saem no mesmo ponto do NeoForge, e cancelar o Pre impede o desenho. O JEI ja nao fica por cima da barra do FancyMenu.
 - Os mixins de mods que se prendem ao processBlockInfos do NeoForge (Structure Gel) sao aplicados.
+- O REI volta a listar todas as variantes do mesmo item (pocoes, livros encantados, quadros): o metodo do NeoForge com que ele le os separadores criativos nao existia, e ficava so uma de cada.
+- As regras de acesso (AT) dos mods com pontos nos tipos sao lidas: o ecra dos avancos do Paginated Advancements fechava o jogo.
+- O martelo do Just Hammers parte a area toda tambem em modo criativo.
+- Os mods que se prendem ao desenho do braco recebem o jogador; vinha vazio e a HammerLib fechava o jogo ao entrar no mundo. O brilho colorido dela tambem e aplicado.
+- Level.addFreshBlockEntities, FMLLoader.versionInfo, SidedThreadGroup.newThread e o BusBuilder (barramentos de eventos feitos pelos mods) existem.
+- O arranque comum dos mods (FMLCommonSetupEvent) corre no cliente ja com o jogo pronto, na primeira recarga, como no NeoForge.
+- Um registo de um mod sem o valor por omissao avisa em vez de fechar o jogo.
+- Os modificadores de saque respeitam as condicoes (neoforge:conditions) e a ordem do NeoForge, e o LootModifierManager existe.
+- O motor de JavaScript que o NeoForge traz (Nashorn) vem no jar, com a licenca dele.
+- Contornado um defeito da Fabric API que impedia o mundo de abrir quando um mod comparava ingredientes proprios.
+- O Universal Mod Core volta a registar as receitas dele: abre um campo do NeoForge que aqui era privado.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

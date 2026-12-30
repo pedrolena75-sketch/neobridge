@@ -297,7 +297,12 @@ public final class BehaviourMixins {
    }
 
    @Mixin(Level.class)
-   public abstract static class Levels implements MultipartLevel {
+   public abstract static class Levels implements MultipartLevel, dev.neobridge.ext.FreshBlockEntities {
+      /** So um sitio onde os mods se prendem: quem guarda os blocos ate ao onLoad e o BlockEntityLoads. */
+      @Override
+      public void addFreshBlockEntities(java.util.Collection<net.minecraft.world.level.block.entity.BlockEntity> blockEntities) {
+      }
+
       @Unique
       private final Map<Integer, PartEntity<?>> neobridge$parts = new ConcurrentHashMap<>();
 

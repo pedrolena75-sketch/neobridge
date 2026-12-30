@@ -7,7 +7,7 @@
 package net.neoforged.neoforge.common;
 
 public class NeoForgeEventHandler {
-   private static net.neoforged.neoforge.common.loot.LootModifierManager INSTANCE;
+   private static net.neoforged.neoforge.common.loot.LootModifierManager LOOT_MODIFIER_MANAGER = new net.neoforged.neoforge.common.loot.LootModifierManager();
    private static net.neoforged.neoforge.registries.DataMapLoader DATA_MAPS;
    public NeoForgeEventHandler() {
    }
@@ -34,7 +34,7 @@ public class NeoForgeEventHandler {
    public void onResourceReload(net.neoforged.neoforge.event.AddReloadListenerEvent p0) {
    }
    static net.neoforged.neoforge.common.loot.LootModifierManager getLootModifierManager() {
-      return (net.neoforged.neoforge.common.loot.LootModifierManager)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforge.common.loot.LootModifierManager.class, null, NeoForgeEventHandler.class, "net/neoforged/neoforge/common/NeoForgeEventHandler", "getLootModifierManager");
+      return LOOT_MODIFIER_MANAGER;
    }
    public void resourceReloadListeners(net.neoforged.neoforge.event.AddReloadListenerEvent p0) {
    }

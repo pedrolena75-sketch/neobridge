@@ -665,6 +665,13 @@ final class MixinTargets {
 
       for (int i = 0; i < from.length; i++) {
          Type t = args.get(i);
+         if (from[i] < 0 && t.getInternalName().equals("net/minecraft/client/player/AbstractClientPlayer")) {
+            // PlayerRenderer.renderRightHand/renderLeftHand: o braco na primeira pessoa e sempre o do proprio jogador
+            code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "net/minecraft/client/Minecraft", "getInstance", "()Lnet/minecraft/client/Minecraft;"));
+            code.add(new FieldInsnNode(Opcodes.GETFIELD, "net/minecraft/client/Minecraft", "player", "Lnet/minecraft/client/player/LocalPlayer;"));
+            continue;
+         }
+
          code.add(from[i] >= 0 ? new org.objectweb.asm.tree.VarInsnNode(t.getOpcode(Opcodes.ILOAD), slots[from[i]]) : switch (t.getSort()) {
             case Type.LONG -> new org.objectweb.asm.tree.InsnNode(Opcodes.LCONST_0);
             case Type.FLOAT -> new org.objectweb.asm.tree.InsnNode(Opcodes.FCONST_0);
@@ -909,6 +916,8 @@ final class MixinTargets {
       // no construtor do Minecraft os mods carregam-se logo antes de se escolherem os pacotes de recursos
       "ClientBootstrap;bootstrap", "Lnet/minecraft/client/Options;loadSelectedResourcePacks(Lnet/minecraft/server/packs/repository/PackRepository;)V",
       "UnbakedModelParser;parse(Ljava/io/Reader;)", "Lnet/minecraft/client/renderer/block/model/BlockModel;fromStream(Ljava/io/Reader;)Lnet/minecraft/client/renderer/block/model/BlockModel;",
+      // aqui o bloco sai antes de se saber se e criativo: um so sitio para as duas chamadas do NeoForge (Just Hammers)
+      "ServerPlayerGameMode;removeBlock(", "Lnet/minecraft/server/level/ServerLevel;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z",
       "GuiLayerManager;render(", "Lnet/minecraft/client/gui/LayeredDraw;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V",
       // o NeoForge so lhe junta o isHidden no fim
       "Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;", "Lnet/minecraft/server/packs/repository/Pack$Metadata;<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/server/packs/repository/PackCompatibility;Lnet/minecraft/world/flag/FeatureFlagSet;Ljava/util/List;)V"
