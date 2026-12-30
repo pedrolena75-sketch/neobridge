@@ -568,7 +568,7 @@ public final class LateLink {
          // nomes Mojang (Item$Properties) em vez dos intermediarios (class_1792$class_1793) que se veem em producao
          LateLink.Fallback fallback = new LateLink.Fallback(RuntimeNames.readable(member), RuntimeNames.readable(detail), caller);
          if (FALLBACKS.putIfAbsent(member, fallback) == null) {
-            String mod = NeoModManager.modIdOf(caller);
+            String mod = NeoBridge.modIdOf(caller);
             NeoBridge.LOG.warn("Tempo real: {} nao existe neste ambiente{}; {}", fallback.member(), mod == null ? "" : " (pedido por " + mod + ")", fallback.detail());
          }
       }

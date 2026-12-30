@@ -275,6 +275,16 @@ public class DeferredRegister<T> {
      * @param consumer A consumer that configures the provided RegistryBuilder during {@link NewRegistryEvent}
      * @return The {@link Registry} linked to {@link #getRegistryKey()}.
      */
+    /** A do Forge: o registo cria-se ja, com o nome deste DeferredRegister. */
+    public ForgeRegistryHolder<T> makeRegistry(final Supplier<RegistryBuilder<T>> builder) {
+        RegistryBuilder<T> made = builder.get();
+        made.neobridge$nameIfMissing(this.registryKey.location());
+        this.customRegistry = made.create();
+        this.registryHolder = new RegistryHolder<>(this.registryKey);
+        this.registryHolder.registry = this.customRegistry;
+        return new ForgeRegistryHolder<>(this.registryKey);
+    }
+
     public Registry<T> makeRegistry(final Consumer<RegistryBuilder<T>> consumer) {
         return makeRegistry(this.registryKey.location(), consumer);
     }

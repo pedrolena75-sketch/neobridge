@@ -185,7 +185,7 @@ public class ModConfigSpec implements IConfigSpec {
     @ApiStatus.Internal
     public void resetCaches(RestartType restartType) {
         forEachValue(getValues().valueMap().values(), configValue -> {
-            if (configValue.getSpec().restartType == restartType) {
+            if (configValue.getSpec().restartType() == restartType) {
                 configValue.clearCache();
             }
         });
@@ -319,6 +319,7 @@ public class ModConfigSpec implements IConfigSpec {
 
     public static class Builder {
         private final Config spec = Config.of(LinkedHashMap::new, InMemoryFormat.withUniversalSupport()); // Use LinkedHashMap for consistent ordering
+        private final Config storage = this.spec; // o nome do Forge, lido por reflexao (Iceberg)
         private BuilderContext context = new BuilderContext();
         private final Map<List<String>, String> levelComments = new HashMap<>();
         private final Map<List<String>, String> levelTranslationKeys = new HashMap<>();
@@ -1111,6 +1112,7 @@ public class ModConfigSpec implements IConfigSpec {
         private final Supplier<?> supplier;
         private final Predicate<Object> validator;
         private final RestartType restartType;
+        private final boolean worldRestart; // o nome do Forge, escrito por reflexao (Iceberg)
 
         private ValueSpec(Supplier<?> supplier, Predicate<Object> validator, BuilderContext context, List<String> path) {
             Objects.requireNonNull(supplier, "Default supplier can not be null");
@@ -1120,6 +1122,7 @@ public class ModConfigSpec implements IConfigSpec {
             this.langKey = context.getTranslationKey();
             this.range = context.getRange();
             this.restartType = context.restartType();
+            this.worldRestart = this.restartType == RestartType.WORLD;
             this.clazz = context.getClazz();
             this.supplier = supplier;
             this.validator = validator;
@@ -1142,7 +1145,8 @@ public class ModConfigSpec implements IConfigSpec {
         }
 
         public RestartType restartType() {
-            return restartType;
+            // criado sem construtor por um mod Forge: so traz o worldRestart
+            return restartType != null ? restartType : worldRestart ? RestartType.WORLD : RestartType.NONE;
         }
 
         @Nullable
@@ -1226,7 +1230,26 @@ public class ModConfigSpec implements IConfigSpec {
         private T cachedValue = null;
 
         @Nullable
-        private ModConfigSpec spec;
+        private Object spec; // Object: um mod Forge (Iceberg) poe aqui por Unsafe uma especificacao que nao e ModConfigSpec
+
+        @Nullable
+        private Config neobridge$config() {
+            if (spec instanceof ModConfigSpec own) {
+                return own.loadedConfig == null ? null : own.loadedConfig.config();
+            }
+
+            if (spec == null) {
+                return null;
+            }
+
+            try {
+                var child = spec.getClass().getDeclaredField("childConfig");
+                child.setAccessible(true);
+                return (Config) child.get(spec);
+            } catch (ReflectiveOperationException e) {
+                return null;
+            }
+        }
 
         ConfigValue(Builder parent, List<String> path, Supplier<T> defaultSupplier) {
             this.parent = parent;
@@ -1254,7 +1277,7 @@ public class ModConfigSpec implements IConfigSpec {
         public T get() {
             if (cachedValue == null) {
                 T raw = getRaw();
-                if (spec == null || spec.loadedConfig == null) return raw;
+                if (neobridge$config() == null) return raw;
                 cachedValue = raw;
             }
             return cachedValue;
@@ -1267,9 +1290,8 @@ public class ModConfigSpec implements IConfigSpec {
          */
         public T getRaw() {
             // o NeoForge lanca aqui; os mods Forge e os que correm mais cedo no Fabric ficam com o valor de origem
-            if (spec == null || spec.loadedConfig == null) return getDefault();
-            var loadedConfig = spec.loadedConfig;
-            return getRaw(loadedConfig.config(), path, defaultSupplier);
+            Config config = neobridge$config();
+            return config == null ? getDefault() : getRaw(config, path, defaultSupplier);
         }
 
         public T getRaw(Config config, List<String> path, Supplier<T> defaultSupplier) {
@@ -1289,8 +1311,12 @@ public class ModConfigSpec implements IConfigSpec {
 
         public void save() {
             Preconditions.checkNotNull(spec, "Cannot save config value before spec is built");
-            Preconditions.checkNotNull(spec.loadedConfig, "Cannot save config value without assigned Config object present");
-            spec.save();
+            Preconditions.checkNotNull(neobridge$config(), "Cannot save config value without assigned Config object present");
+            if (spec instanceof ModConfigSpec own) {
+                own.save();
+            } else if (neobridge$config() instanceof com.electronwill.nightconfig.core.file.FileConfig file) {
+                file.save();
+            }
         }
 
         /**
@@ -1299,11 +1325,11 @@ public class ModConfigSpec implements IConfigSpec {
          */
         public void set(T value) {
             Preconditions.checkNotNull(spec, "Cannot set config value before spec is built");
-            var loadedConfig = spec.loadedConfig;
-            Preconditions.checkNotNull(loadedConfig, "Cannot set config value without assigned Config object present");
-            loadedConfig.config().set(path, value);
+            Config config = neobridge$config();
+            Preconditions.checkNotNull(config, "Cannot set config value without assigned Config object present");
+            config.set(path, value);
 
-            if (getSpec().restartType == RestartType.NONE) {
+            if (getSpec().restartType() == RestartType.NONE) {
                 this.cachedValue = value;
             }
         }

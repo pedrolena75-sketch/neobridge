@@ -68,6 +68,11 @@ public class BonemealEvent extends Event implements ICancellableEvent {
     /**
      * {@return the state of the bone mealed block}
      */
+    /** O nome do Forge. */
+    public BlockState getBlock() {
+        return this.getState();
+    }
+
     public BlockState getState() {
         return this.state;
     }

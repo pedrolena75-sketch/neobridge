@@ -34,4 +34,11 @@ public class BrandingControl {
    }
    private static void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager p0) {
    }
+
+   /** Forge: o mesmo com os argumentos ao contrario. Aqui a marca do jogo e a do Fabric, por isso nao ha linhas. */
+   public static void forEachLine(boolean includeMC, boolean reverse, java.util.function.ObjIntConsumer<String> lineConsumer) {
+   }
+
+   public static void forEachAboveCopyrightLine(java.util.function.ObjIntConsumer<String> lineConsumer) {
+   }
 }

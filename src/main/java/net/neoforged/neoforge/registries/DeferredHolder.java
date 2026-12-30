@@ -208,4 +208,9 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
    public String toString() {
       return "DeferredHolder{" + this.key + "}";
    }
+
+   /** Forge: o holder do jogo, se o objeto ja estiver registado. */
+   public Optional<Holder<T>> getHolder() {
+      return this.isBound() ? Optional.of((Holder<T>)(Holder<?>)this) : Optional.empty();
+   }
 }

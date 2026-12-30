@@ -265,7 +265,9 @@ public final class PlayerEventsMixins {
       @WrapMethod(method = "startSleepInBed")
       private Either<Player.BedSleepingProblem, Unit> neobridge$sleep(BlockPos pos, Operation<Either<Player.BedSleepingProblem, Unit>> original) {
          ServerPlayer self = (ServerPlayer)(Object)this;
-         if (!BridgeEventBus.heard(CanPlayerSleepEvent.class)) {
+         if (!BridgeEventBus.heard(CanPlayerSleepEvent.class)
+            && !BridgeEventBus.heard(net.neoforged.neoforge.event.entity.player.PlayerSleepInBedEvent.class)
+            && !BridgeEventBus.heard(net.neoforged.neoforge.event.entity.player.SleepingTimeCheckEvent.class)) {
             return original.call(pos);
          }
 

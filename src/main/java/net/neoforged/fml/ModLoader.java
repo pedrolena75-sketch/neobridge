@@ -54,6 +54,18 @@ public final class ModLoader {
    private static final java.util.List<ModLoadingIssue> LOADING_ISSUES =
          java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
+   // ---- do Forge, onde o ModLoader e um objeto ----
+
+   private static final ModLoader INSTANCE = new ModLoader();
+
+   public static ModLoader get() {
+      return INSTANCE;
+   }
+
+   public void addWarning(ModLoadingWarning warning) {
+      addLoadingIssue(warning.neobridge$issue());
+   }
+
    public static void addLoadingIssue(ModLoadingIssue issue) {
       LOADING_ISSUES.add(issue);
    }

@@ -74,4 +74,18 @@ public class FinalizeSpawnEvent extends MobSpawnEvent implements ICancellableEve
         this.spawnData = spawnData;
         this.spawner = spawner;
     }
+
+    // ---- as formas do Forge ----
+
+    public FinalizeSpawnEvent(Mob entity, ServerLevelAccessor level, double x, double y, double z, DifficultyInstance difficulty, EntitySpawnReason spawnType, @Nullable SpawnGroupData spawnData, @Nullable net.minecraft.world.level.BaseSpawner spawner) {
+        this(entity, level, x, y, z, difficulty, spawnType, spawnData, spawner == null ? null : ((net.neoforged.neoforge.common.extensions.IOwnedSpawner)spawner).getOwner());
+    }
+
+    @Nullable
+    public net.minecraft.world.level.BaseSpawner neobridge$getSpawner() {
+        return this.spawner == null ? null : this.spawner.map(
+            block -> block instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner ? spawner.getSpawner() : null,
+            entity -> entity instanceof net.minecraft.world.entity.vehicle.MinecartSpawner cart ? cart.getSpawner() : null
+        );
+    }
 }

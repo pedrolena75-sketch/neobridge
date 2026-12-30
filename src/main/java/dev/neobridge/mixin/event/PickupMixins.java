@@ -19,7 +19,16 @@ public abstract class PickupMixins {
       if (!self.level().isClientSide && bus.hasListeners(ItemEntityPickupEvent.Pre.class)) {
          if (bus.post(new ItemEntityPickupEvent.Pre(player, self)).canPickup().isFalse()) {
             ci.cancel();
+            return;
          }
+      }
+
+      // o do Forge, que so corre quando o item ja se pode apanhar
+      if (!self.level().isClientSide
+         && !self.hasPickUpDelay()
+         && bus.hasListeners(net.neoforged.neoforge.event.entity.player.EntityItemPickupEvent.class)
+         && net.neoforged.neoforge.event.EventHooks.onItemPickup(self, player) < 0) {
+         ci.cancel();
       }
    }
 }

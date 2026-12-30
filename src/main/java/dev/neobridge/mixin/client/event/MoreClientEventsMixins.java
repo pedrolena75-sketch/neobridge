@@ -159,6 +159,18 @@ public final class MoreClientEventsMixins {
       private void neobridge$doRender(
          EntityRenderer<T, S> self, EntityRenderState state, Component name, PoseStack poseStack, MultiBufferSource buffers, int light, Operation<Void> original
       ) {
+         if (BridgeEventBus.heard(net.neoforged.neoforge.client.event.ForgeRenderNameTagEvent.class)) {
+            // shortcut: so corre para quem ja tem nome a vista; no Forge o ALLOW mostra tambem o de quem nao tem
+            var forge = NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.ForgeRenderNameTagEvent(
+               state, name, self, poseStack, buffers, light, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true)
+            ));
+            if (forge.neobridge$getResult() == net.neoforged.bus.api.Event.Result.DENY) {
+               return;
+            }
+
+            name = forge.getContent();
+         }
+
          if (!BridgeEventBus.heard(RenderNameTagEvent.DoRender.class)
             || !NeoForge.EVENT_BUS.post(new RenderNameTagEvent.DoRender(state, name, self, poseStack, buffers, light, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true))).isCanceled()) {
             original.call(self, state, name, poseStack, buffers, light);

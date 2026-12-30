@@ -10,7 +10,7 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.IModBusEvent;
 
-public abstract class ModConfigEvent extends Event implements IModBusEvent {
+public abstract class ModConfigEvent extends Event implements IModBusEvent, net.neoforged.fml.config.IConfigEvent {
    private final ModConfig config;
 
    protected ModConfigEvent(ModConfig config) {

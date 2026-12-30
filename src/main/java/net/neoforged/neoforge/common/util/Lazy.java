@@ -27,6 +27,11 @@ public final class Lazy<T> implements Supplier<T> {
     /**
      * Invalidates the cache, causing the supplier to be called again on the next access.
      */
+    // do Forge: aqui sao todos seguros entre threads
+    public static <T> Lazy<T> concurrentOf(Supplier<T> supplier) {
+        return of(supplier);
+    }
+
     public synchronized void invalidate() {
         this.cachedValue = null;
     }

@@ -276,6 +276,9 @@ public final class JarPatcher {
             "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)" + modelData);
       }
 
+      put(m, "net/minecraft/world/entity/npc/VillagerType", "registerBiomeType", "(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/entity/npc/VillagerType;)V", STATICS, "registerBiomeType", "(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/entity/npc/VillagerType;)V");
+      put(m, "net/minecraft/core/MappedRegistry", "unfreeze", "()V", STATICS, "unfreeze", "(Lnet/minecraft/core/MappedRegistry;)V");
+
       // No Forge o post devolve se o evento ficou cancelado; aqui devolve o evento, e sem isto a chamada do Forge nao
       // encontrava nada e virava uma chamada ignorada. So casa com mods Forge: os de NeoForge chamam (Event)Event.
       put(
@@ -666,7 +669,13 @@ public final class JarPatcher {
          "goalSpeed", "()D", "goalRange", "()F"
       }
    );
-   static final Map<String, String[]> CTOR_ARG_ADAPTERS = join(join(MODEL_CTOR_ADAPTERS, SPLIT_CTOR_ADAPTERS), Map.of(
+   /** Forge: os construtores que recebem fornecedores. O primeiro ajudante gasta os argumentos todos, os outros dao o resto por ordem. */
+   private static final Map<String, String[]> SUPPLIER_CTOR_ADAPTERS = Map.of(
+      "net/minecraft/world/item/BucketItem(Ljava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;)V", new String[]{STATICS, "suppliedFluid", "(Ljava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;)Lnet/minecraft/world/level/material/Fluid;", "(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/world/item/Item$Properties;)V", "nextItemProperties", "()Lnet/minecraft/world/item/Item$Properties;"},
+      "net/minecraft/world/item/MobBucketItem(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;)V", new String[]{STATICS, "suppliedEntityType", "(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/item/Item$Properties;)Lnet/minecraft/world/entity/EntityType;", "(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/item/Item$Properties;)V", "nextFluid", "()Lnet/minecraft/world/level/material/Fluid;", "nextSoundEvent", "()Lnet/minecraft/sounds/SoundEvent;", "nextItemProperties", "()Lnet/minecraft/world/item/Item$Properties;"},
+      "net/minecraft/world/level/block/LiquidBlock(Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", new String[]{STATICS, "suppliedFlowingFluid", "(Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/material/FlowingFluid;", "(Lnet/minecraft/world/level/material/FlowingFluid;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", "nextBlockProperties", "()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;"}
+   );
+   static final Map<String, String[]> CTOR_ARG_ADAPTERS = join(join(join(MODEL_CTOR_ADAPTERS, SPLIT_CTOR_ADAPTERS), SUPPLIER_CTOR_ADAPTERS), Map.of(
       "net/minecraft/world/level/block/FlowerPotBlock(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V",
       new String[]{"dev/neobridge/compat/FlowerPotExt", "flower", "(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;", "(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", "properties", "()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;"},
       "net/minecraft/world/level/block/FenceGateBlock(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundEvent;)V",

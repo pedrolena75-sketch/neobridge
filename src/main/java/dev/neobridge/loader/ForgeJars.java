@@ -40,6 +40,14 @@ public final class ForgeJars {
    private static final String SERVICES = "META-INF/services/";
    private static final Pattern CLIENT_ONLY = Pattern.compile("(?m)^\\s*clientSideOnly\\s*=\\s*true\\b");
    private static final Pattern TEXT_NAMES = Pattern.compile("net[./]minecraftforge[./][A-Za-z0-9_$]+([./][A-Za-z0-9_$]+)*");
+   /** Metodos que no NeoForge tem o mesmo nome e os mesmos argumentos mas devolvem outro tipo. */
+   private static final java.util.Set<String> OTHER_RETURN = java.util.Set.of(
+      "net/minecraftforge/registries/NewRegistryEvent.create(Lnet/minecraftforge/registries/RegistryBuilder;)Ljava/util/function/Supplier;",
+      "net/minecraftforge/event/entity/living/MobSpawnEvent$FinalizeSpawn.getSpawner()Lnet/minecraft/world/level/BaseSpawner;",
+      "net/minecraftforge/event/level/ExplosionEvent.getExplosion()Lnet/minecraft/world/level/Explosion;",
+      "net/minecraftforge/event/level/ExplosionEvent$Start.getExplosion()Lnet/minecraft/world/level/Explosion;",
+      "net/minecraftforge/event/level/ExplosionEvent$Detonate.getExplosion()Lnet/minecraft/world/level/Explosion;"
+   );
    private static final Remapper REMAPPER = new Remapper() {
       @Override
       public String map(String internalName) {
@@ -49,7 +57,9 @@ public final class ForgeJars {
       /** O resultado do Event do Forge: ver Event.neobridge$setResult. */
       @Override
       public String mapMethodName(String owner, String name, String descriptor) {
-         return descriptor.contains("Lnet/minecraftforge/eventbus/api/Event$Result;") && (name.equals("getResult") || name.equals("setResult"))
+         return descriptor.contains("Lnet/minecraftforge/eventbus/api/Event$Result;")
+               && (name.equals("getResult") || name.equals("setResult") || name.equals("getUseBlock") || name.equals("getUseItem"))
+            || OTHER_RETURN.contains(owner + "." + name + descriptor)
             ? "neobridge$" + name
             : name;
       }
@@ -153,6 +163,70 @@ public final class ForgeJars {
       }
    }
 
+   private static final java.util.Map<String, Boolean> IS_INTERFACE = new java.util.concurrent.ConcurrentHashMap<>();
+
+   /** true ou false se o NeoBridge traz a classe; null se nao for dele. */
+   private static Boolean isInterface(String owner) {
+      if (!owner.startsWith("net/neoforged/")) {
+         return null;
+      }
+
+      Boolean known = IS_INTERFACE.get(owner);
+      if (known == null) {
+         try (InputStream in = ForgeJars.class.getResourceAsStream("/" + owner + ".class")) {
+            if (in == null) {
+               return null;
+            }
+
+            known = (new ClassReader(in).getAccess() & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0;
+            IS_INTERFACE.put(owner, known);
+         } catch (IOException e) {
+            return null;
+         }
+      }
+
+      return known;
+   }
+
+   /** Ha classes que num lado sao interface e no outro nao (o Lazy): com a chamada do tipo errado a JVM recusa-a. */
+   private static final class KindFixer extends org.objectweb.asm.MethodVisitor {
+      private KindFixer(org.objectweb.asm.MethodVisitor next) {
+         super(org.objectweb.asm.Opcodes.ASM9, next);
+      }
+
+      @Override
+      public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean itf) {
+         Boolean real = isInterface(owner);
+         if (real != null && real != itf) {
+            itf = real;
+            if (opcode == org.objectweb.asm.Opcodes.INVOKEINTERFACE || opcode == org.objectweb.asm.Opcodes.INVOKEVIRTUAL) {
+               opcode = real ? org.objectweb.asm.Opcodes.INVOKEINTERFACE : org.objectweb.asm.Opcodes.INVOKEVIRTUAL;
+            }
+         }
+
+         super.visitMethodInsn(opcode, owner, name, descriptor, itf);
+      }
+
+      @Override
+      public void visitInvokeDynamicInsn(String name, String descriptor, org.objectweb.asm.Handle bootstrap, Object... args) {
+         for (int i = 0; i < args.length; i++) {
+            if (args[i] instanceof org.objectweb.asm.Handle handle) {
+               Boolean real = isInterface(handle.getOwner());
+               if (real != null && real != handle.isInterface()) {
+                  int tag = handle.getTag();
+                  if (tag == org.objectweb.asm.Opcodes.H_INVOKEINTERFACE || tag == org.objectweb.asm.Opcodes.H_INVOKEVIRTUAL) {
+                     tag = real ? org.objectweb.asm.Opcodes.H_INVOKEINTERFACE : org.objectweb.asm.Opcodes.H_INVOKEVIRTUAL;
+                  }
+
+                  args[i] = new org.objectweb.asm.Handle(tag, handle.getOwner(), handle.getName(), handle.getDesc(), real);
+               }
+            }
+         }
+
+         super.visitInvokeDynamicInsn(name, descriptor, bootstrap, args);
+      }
+   }
+
    private static void write(Path source, Path target) throws IOException {
       try (JarFile in = new JarFile(source.toFile());
            OutputStream fileOut = new java.io.BufferedOutputStream(Files.newOutputStream(target), 1 << 16);
@@ -174,6 +248,17 @@ public final class ForgeJars {
             if (name.endsWith(".class")) {
                ClassWriter writer = new ClassWriter(0);
                new ClassReader(bytes).accept(new ClassRemapper(writer, REMAPPER) {
+                  @Override
+                  public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                     return new org.objectweb.asm.commons.MethodRemapper(
+                        new KindFixer(this.cv.visitMethod(
+                           access, this.remapper.mapMethodName(this.className, name, descriptor), this.remapper.mapMethodDesc(descriptor),
+                           this.remapper.mapSignature(signature, false), exceptions == null ? null : this.remapper.mapTypes(exceptions)
+                        )),
+                        this.remapper
+                     );
+                  }
+
                   @Override
                   public void visitInnerClass(String name, String outerName, String innerName, int access) {
                      // uma classe interior do Forge pode ser uma classe solta no NeoForge: a relacao deixa de existir, e com os

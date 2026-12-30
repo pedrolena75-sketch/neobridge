@@ -4,6 +4,10 @@
 - Licencas em ordem: o codigo do NeoForge e do Forge que vai no jar esta identificado como LGPL-2.1, com os autores, os textos das licencas e um zip com as fontes. O codigo proprio do NeoBridge continua MIT.
 - Experimentado num servidor dedicado com 20 mods Forge e NeoForge verdadeiros ligados ao mesmo tempo (Biomes O' Plenty, Waystones, Jade, JEI, Iron Chest, JourneyMap, Xaero's Minimap, GeckoLib, TerraBlender, Collective e outros), sem erros no log.
 - A API que o NeoForge 21.4 mudou foi refeita: modelos de item, ouvintes de recarga, receitas enviadas ao cliente, dicas dos itens, armaduras.
+- Forge: mais API (de 66% para cerca de 73% dos membros publicos do 54.1.22). Entram a pancada antes da armadura (LivingHurtEvent), os eventos de dormir, de apanhar itens, do balde e do nome por cima das entidades, as camadas de ecra (AddGuiOverlayLayersEvent), as tarefas de entrada no servidor, os registos criados por mods (RegistryBuilder/makeRegistry do Forge) e o ForgeChunkManager.
+- Forge: as 339 listas de etiquetas `forge:` (minerios, lingotes, vidros...) e 105 constantes de Tags. Faltavam todas, e as receitas que as pedem ficavam vazias.
+- Forge: chamadas a classes que num lado sao interface e no outro nao (Lazy) deixam de ser recusadas pelo Java.
+- Forge: ShulkerBoxTooltip e XaeroPlus faziam cair o arranque, e o aviso de um metodo em falta dado cedo de mais (Inventory Profiles Next) tambem.
 - Um jar para varios carregadores posto em neoforge-mods/ ou forge-mods/ carrega como mod dessa pasta. Antes era mandado para a mods/ so por trazer um fabric.mod.json, e ha mods (JourneyMap) que so o trazem para avisar que se enganaram no carregador.
 - Os mixins dos mods declaram o nivel do Mixin que o NeoForge traz. Sem isso o Fabric tratava-os como se fossem de hoje, e um aviso no NeoForge parava aqui o jogo.
 - Um mixin que conte com um campo ou metodo que so existe no Minecraft do NeoForge ja nao fecha o jogo.

@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
+import net.neoforged.neoforge.network.config.ConfigurationTaskContext;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 
@@ -84,6 +85,9 @@ public final class ConfigurationBridge {
          }
 
          tasks.addAll(event.getConfigurationTasks());
+         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.network.GatherLoginConfigurationTasksEvent(
+            dev.neobridge.compat.VanillaStatics.connection(handler), tasks::add
+         ));
          if (tasks.isEmpty()) {
             return;
          }
@@ -107,7 +111,7 @@ public final class ConfigurationBridge {
    private record Guarded(ConfigurationTask task, ServerConfigurationPacketListenerImpl handler) implements ConfigurationTask {
       @Override
       public void start(Consumer<Packet<?>> sender) {
-         this.task.start(packet -> {
+         Consumer<Packet<?>> guarded = packet -> {
             if (packet instanceof ClientboundCustomPayloadPacket custom
                && !ServerConfigurationNetworking.canSend(this.handler, custom.payload().type())) {
                NeoBridge.LOG.debug("Tarefa de configuracao: o cliente nao aceita {}", custom.payload().type().id());
@@ -115,7 +119,21 @@ public final class ConfigurationBridge {
             }
 
             sender.accept(packet);
-         });
+         };
+         // no Forge a tarefa recebe um contexto em vez do envio, e e ela que diz quando acabou
+         java.lang.reflect.Method forge = org.apache.commons.lang3.reflect.MethodUtils.getAccessibleMethod(this.task.getClass(), "start", ConfigurationTaskContext.class);
+         if (forge == null) {
+            this.task.start(guarded);
+            return;
+         }
+
+         try {
+            forge.invoke(this.task, new ConfigurationTaskContext(
+               dev.neobridge.compat.VanillaStatics.connection(this.handler), guarded, this.handler::finishCurrentTask
+            ));
+         } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Tarefa de configuracao " + this.type() + " falhou", e);
+         }
       }
 
       @Override

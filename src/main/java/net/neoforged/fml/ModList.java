@@ -62,6 +62,21 @@ public final class ModList {
       return this.containers.values().stream().map(ModContainer::getModInfo).toList();
    }
 
+   // ---- do Forge ----
+
+   public List<ModContainer> getLoadedMods() {
+      return this.getSortedMods();
+   }
+
+   public Optional<? extends ModContainer> getModContainerByObject(Object mod) {
+      return this.containers.values().stream().filter(c -> c.neobridge$mod() == mod).findFirst();
+   }
+
+   @SuppressWarnings("unchecked")
+   public <T> Optional<T> getModObjectById(String modId) {
+      return this.getModContainerById(modId).map(c -> (T)c.neobridge$mod());
+   }
+
    public List<ModContainer> getSortedMods() {
       return List.copyOf(this.containers.values());
    }

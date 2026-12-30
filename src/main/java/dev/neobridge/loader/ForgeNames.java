@@ -54,6 +54,18 @@ public final class ForgeNames {
       EXACT.put("net/minecraftforge/event/entity/living/LivingAttackEvent", "net/neoforged/neoforge/event/entity/living/LivingIncomingDamageEvent");
       EXACT.put("net/minecraftforge/event/entity/living/ShieldBlockEvent", "net/neoforged/neoforge/event/entity/living/LivingShieldBlockEvent");
       EXACT.put("net/minecraftforge/event/brewing/BrewingRecipeRegisterEvent", "net/neoforged/neoforge/event/brewing/RegisterBrewingRecipesEvent");
+      EXACT.put("net/minecraftforge/event/entity/SpawnPlacementRegisterEvent", "net/neoforged/neoforge/event/entity/RegisterSpawnPlacementsEvent");
+      EXACT.put("net/minecraftforge/event/entity/living/LivingPackSizeEvent", "net/neoforged/neoforge/event/entity/living/SpawnClusterSizeEvent");
+      EXACT.put("net/minecraftforge/client/model/ForgeFaceData", "net/neoforged/neoforge/client/model/ExtraFaceData");
+      EXACT.put("net/minecraftforge/fluids/ForgeFlowingFluid", "net/neoforged/neoforge/fluids/BaseFlowingFluid");
+      EXACT.put("net/minecraftforge/client/gui/widget/ForgeSlider", "net/neoforged/neoforge/client/gui/widget/ExtendedSlider");
+      EXACT.put("net/minecraftforge/items/wrapper/EmptyHandler", "net/neoforged/neoforge/items/wrapper/EmptyItemHandler");
+      EXACT.put("net/minecraftforge/common/crafting/conditions/TrueCondition", "net/neoforged/neoforge/common/conditions/AlwaysCondition");
+      EXACT.put("net/minecraftforge/common/crafting/conditions/FalseCondition", "net/neoforged/neoforge/common/conditions/NeverCondition");
+      EXACT.put("net/minecraftforge/common/util/ForgeSoundType", "net/neoforged/neoforge/common/util/DeferredSoundType");
+      EXACT.put("net/minecraftforge/client/event/RenderNameTagEvent", "net/neoforged/neoforge/client/event/ForgeRenderNameTagEvent");
+      EXACT.put("net/minecraftforge/common/util/MavenVersionStringHelper", "net/neoforged/fml/i18n/MavenVersionTranslator");
+      EXACT.put("net/minecraftforge/common/util/ClearableLazy", "net/neoforged/neoforge/common/util/Lazy");
       EXACT.put("net/minecraftforge/registries/RegistryObject", "net/neoforged/neoforge/registries/DeferredHolder");
       EXACT.put("net/minecraftforge/versions/forge/ForgeVersion", "net/neoforged/fml/loading/FMLLoader");
       EXACT.put("net/minecraftforge/gametest/ForgeGameTestHooks", "net/neoforged/neoforge/gametest/GameTestHooks");
@@ -76,7 +88,6 @@ public final class ForgeNames {
       EXACT.put("net/minecraftforge/client/ForgeRenderTypes", "net/neoforged/neoforge/client/NeoForgeRenderTypes");
       EXACT.put("net/minecraftforge/client/loading/ForgeLoadingOverlay", "net/neoforged/neoforge/client/loading/NeoForgeLoadingOverlay");
       EXACT.put("net/minecraftforge/client/extensions/IForgeBlockAndTintGetter", "net/neoforged/neoforge/common/extensions/IBlockAndTintGetterExtension");
-      EXACT.put("net/minecraftforge/client/gui/overlay/ForgeLayeredDraw", "net/neoforged/neoforge/client/gui/LayeredDraw");
       EXACT.put("net/minecraftforge/server/command/ForgeCommand", "net/neoforged/neoforge/server/command/NeoForgeCommand");
    }
 

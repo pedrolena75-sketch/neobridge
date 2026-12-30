@@ -31,6 +31,14 @@ public class ExistingFileHelper {
    public void trackGenerated(ResourceLocation loc, PackType packType, String pathSuffix, String pathPrefix) {
    }
 
+   public net.minecraft.server.packs.resources.Resource getResource(ResourceLocation loc, PackType packType, String pathSuffix, String pathPrefix) {
+      throw unsupported();
+   }
+
+   public net.minecraft.server.packs.resources.Resource getResource(ResourceLocation loc, PackType packType) {
+      throw unsupported();
+   }
+
    public boolean isEnabled() {
       return false;
    }

@@ -66,6 +66,11 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
       }
 
       @SuppressWarnings("unchecked")
+      /** O nome do Forge. */
+      public <R extends net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player, ?>> R getPlayerSkin(net.minecraft.client.resources.PlayerSkin.Model skinName) {
+         return this.getSkin(skinName);
+      }
+
       public <R extends net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player, ?>> R getSkin(net.minecraft.client.resources.PlayerSkin.Model skinName) {
          return (R)this.skinMap.get(skinName);
       }

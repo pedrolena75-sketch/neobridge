@@ -175,6 +175,14 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
         /**
          * @return If {@link Block#use(BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)} should be called
          */
+        public net.neoforged.bus.api.Event.Result neobridge$getUseBlock() {
+            return neobridge$result(this.getUseBlock());
+        }
+
+        public net.neoforged.bus.api.Event.Result neobridge$getUseItem() {
+            return neobridge$result(this.getUseItem());
+        }
+
         public TriState getUseBlock() {
             return useBlock;
         }
@@ -199,6 +207,15 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
          * Note that default activation can be blocked if the user is sneaking and holding an item that does not return true to {@link Item#doesSneakBypassUse}. <br>
          * TRUE: {@link Block#updateOrDestroy(BlockState, BlockState, LevelAccessor, BlockPos, int, int)} will always be called, unless {@link Item#onItemUseFirst} does not pass. <br>
          */
+        /** O do Forge: ALLOW, DEFAULT ou DENY. */
+        public void setUseBlock(net.neoforged.bus.api.Event.Result result) {
+            this.setUseBlock(neobridge$triState(result));
+        }
+
+        public void setUseItem(net.neoforged.bus.api.Event.Result result) {
+            this.setUseItem(neobridge$triState(result));
+        }
+
         public void setUseBlock(TriState triggerBlock) {
             this.useBlock = triggerBlock;
         }
@@ -311,6 +328,14 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
         /**
          * @return If {@link Block#attack(BlockState, Level, BlockPos, Player)} should be called. Changing this has no effect in creative mode
          */
+        public net.neoforged.bus.api.Event.Result neobridge$getUseBlock() {
+            return neobridge$result(this.getUseBlock());
+        }
+
+        public net.neoforged.bus.api.Event.Result neobridge$getUseItem() {
+            return neobridge$result(this.getUseItem());
+        }
+
         public TriState getUseBlock() {
             return useBlock;
         }
@@ -327,6 +352,15 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
          */
         public Action getAction() {
             return this.action;
+        }
+
+        /** O do Forge: ALLOW, DEFAULT ou DENY. */
+        public void setUseBlock(net.neoforged.bus.api.Event.Result result) {
+            this.setUseBlock(neobridge$triState(result));
+        }
+
+        public void setUseItem(net.neoforged.bus.api.Event.Result result) {
+            this.setUseItem(neobridge$triState(result));
         }
 
         public void setUseBlock(TriState triggerBlock) {
@@ -433,5 +467,17 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
      */
     public LogicalSide getSide() {
         return getLevel().isClientSide ? LogicalSide.CLIENT : LogicalSide.SERVER;
+    }
+
+    private static TriState neobridge$triState(net.neoforged.bus.api.Event.Result result) {
+        return switch (result) {
+            case ALLOW -> TriState.TRUE;
+            case DEFAULT -> TriState.DEFAULT;
+            case DENY -> TriState.FALSE;
+        };
+    }
+
+    static net.neoforged.bus.api.Event.Result neobridge$result(TriState state) {
+        return state.isTrue() ? net.neoforged.bus.api.Event.Result.ALLOW : state.isFalse() ? net.neoforged.bus.api.Event.Result.DENY : net.neoforged.bus.api.Event.Result.DEFAULT;
     }
 }

@@ -156,6 +156,15 @@ public abstract class InputEvent extends Event {
         /**
          * {@return the amount of change / delta of the mouse scroll on the X axis}
          */
+        // os nomes do Forge
+        public double getDeltaX() {
+            return this.scrollDeltaX;
+        }
+
+        public double getDeltaY() {
+            return this.scrollDeltaY;
+        }
+
         public double getScrollDeltaX() {
             return this.scrollDeltaX;
         }

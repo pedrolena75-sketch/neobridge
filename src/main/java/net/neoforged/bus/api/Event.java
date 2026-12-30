@@ -62,6 +62,11 @@ public abstract class Event {
       return this instanceof ICancellableEvent;
    }
 
+   /** No Forge marca os eventos com resultado; aqui todos o tem. */
+   @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+   public @interface HasResult {
+   }
+
    public enum Result {
       DENY,
       DEFAULT,

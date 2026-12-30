@@ -266,6 +266,7 @@
     "event.ItemExpireMixin",
     "event.LivingEntityEventsMixin",
     "event.MobTargetMixin",
+    "event.BucketMixin",
     "event.PickupMixins",
     "event.PlayerAttributesMixin",
     "event.PlayerBreakSpeedMixin",

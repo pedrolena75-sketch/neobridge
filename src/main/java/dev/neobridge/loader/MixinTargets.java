@@ -119,6 +119,7 @@ final class MixinTargets {
                      changed |= fixInjector(node, handler, a, targets);
                      MethodNode bridge = argumentBridge(node, handler, a, list, targets);
                      bridge = bridge != null ? bridge : localsBridge(node, handler, a, list, targets);
+                     bridge = bridge != null ? bridge : slotTooltipBridge(node, handler, a, list);
                      if (bridge != null) {
                         bridges.add(bridge);
                         RELAXED.get().removeIf(warning -> warning.startsWith(node.name.replace('/', '.') + "." + handler.name + ":"));
@@ -604,6 +605,11 @@ final class MixinTargets {
 
       List<Type> given = new ArrayList<>(vanilla);
       given.addAll(args.subList(neo.length, args.size()));
+      if (Type.getReturnType(vanillaDesc) == Type.VOID_TYPE) {
+         // no Forge o metodo devolve alguma coisa e na vanilla nao (renderBlockEntities): o CallbackInfo e o simples
+         given.replaceAll(t -> t.getInternalName().equals("org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable") ? Type.getObjectType("org/spongepowered/asm/mixin/injection/callback/CallbackInfo") : t);
+      }
+
       boolean[] used = new boolean[vanilla.size()];
       int[] from = new int[args.size()];
       for (int i = 0; i < from.length; i++) {
@@ -626,7 +632,7 @@ final class MixinTargets {
     * Iceberg): as outras vem pela mesma ordem, por isso a ponte recebe-as sem essa e o handler leva-a vazia.
     */
    private static MethodNode localsBridge(ClassNode mixin, MethodNode handler, AnnotationNode a, List<AnnotationNode> list, List<String> targets) {
-      if (!INJECT.equals(a.desc) || value(a, "locals") == null || targets.stream().noneMatch(MixinTargets::isVanilla)) {
+      if (!INJECT.equals(a.desc) || value(a, "locals") == null || targets.stream().noneMatch(MixinTargets::isVanilla) || hasPlainTwin(mixin, handler)) {
          return null;
       }
 
@@ -645,6 +651,52 @@ final class MixinTargets {
       }
 
       return given.size() == from.length ? null : bridge(mixin, handler, a, list, given, from);
+   }
+
+   /** A caixa de dicas de um espaco: no Forge a chamada nao leva o estilo no fim, e o handler dele (ShulkerBoxTooltip) tambem nao. */
+   private static MethodNode slotTooltipBridge(ClassNode mixin, MethodNode handler, AnnotationNode a, List<AnnotationNode> list) {
+      String forge = "(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;II)V";
+      if (!a.desc.endsWith("/injection/Redirect;") || !handler.desc.equals(forge)) {
+         return null;
+      }
+
+      List<Type> given = new ArrayList<>(List.of(Type.getArgumentTypes(handler.desc)));
+      given.add(Type.getObjectType("net/minecraft/resources/ResourceLocation"));
+      return bridge(mixin, handler, a, list, given, new int[]{0, 1, 2, 3, 4, 5, 6});
+   }
+
+   private static String group(MethodNode m) {
+      for (List<AnnotationNode> list : java.util.Arrays.asList(m.visibleAnnotations, m.invisibleAnnotations)) {
+         for (AnnotationNode a : list == null ? List.<AnnotationNode>of() : list) {
+            if (a.desc.endsWith("/injection/Group;")) {
+               return String.valueOf(value(a, "name"));
+            }
+         }
+      }
+
+      return null;
+   }
+
+   private static final ThreadLocal<java.util.Set<String>> BRIDGED = ThreadLocal.withInitial(java.util.HashSet::new);
+
+   /** Outro handler do mesmo @Group ja serve o corpo da vanilla (o Iceberg para Forge): adaptar este ligava os dois. */
+   private static boolean hasPlainTwin(ClassNode mixin, MethodNode handler) {
+      String group = group(handler);
+      if (group == null) {
+         return false;
+      }
+
+      // nenhum serve tal como esta (um leva o evento, o outro o tipo base dele): adapta-se so o primeiro
+      int own = mixin.methods.indexOf(handler);
+      for (int i = 0; i < mixin.methods.size(); i++) {
+         MethodNode m = mixin.methods.get(i);
+         if (i != own && (i < own || !m.desc.contains("Lnet/neoforged/")) && (group.equals(group(m)) || i < own && BRIDGED.get().contains(mixin.name + ":" + group))) {
+            return true;
+         }
+      }
+
+      BRIDGED.get().add(mixin.name + ":" + group);
+      return false;
    }
 
    /** Metodo com os argumentos dados que chama o handler (from: qual serve a cada um; -1 = vazio) e lhe fica com a anotacao. */
@@ -672,6 +724,16 @@ final class MixinTargets {
             continue;
          }
 
+         if (from[i] >= 0 && t.getInternalName().equals("org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable") && !given.get(from[i]).equals(t)) {
+            // shortcut: o handler ganha um so para ele, e cancelar por la nao tem efeito; ligar os dois quando um mod o fizer
+            code.add(new org.objectweb.asm.tree.TypeInsnNode(Opcodes.NEW, t.getInternalName()));
+            code.add(new org.objectweb.asm.tree.InsnNode(Opcodes.DUP));
+            code.add(new org.objectweb.asm.tree.LdcInsnNode(handler.name));
+            code.add(new org.objectweb.asm.tree.InsnNode(Opcodes.ICONST_1));
+            code.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, t.getInternalName(), "<init>", "(Ljava/lang/String;Z)V", false));
+            continue;
+         }
+
          code.add(from[i] >= 0 ? new org.objectweb.asm.tree.VarInsnNode(t.getOpcode(Opcodes.ILOAD), slots[from[i]]) : switch (t.getSort()) {
             case Type.LONG -> new org.objectweb.asm.tree.InsnNode(Opcodes.LCONST_0);
             case Type.FLOAT -> new org.objectweb.asm.tree.InsnNode(Opcodes.FCONST_0);
@@ -689,7 +751,7 @@ final class MixinTargets {
       );
       bridge.instructions = code;
       bridge.maxLocals = local;
-      bridge.maxStack = 1 + 2 * from.length;
+      bridge.maxStack = 5 + 2 * from.length;
       list.remove(a);
       if (list == handler.visibleAnnotations) {
          bridge.visibleAnnotations = new ArrayList<>(List.of(a));

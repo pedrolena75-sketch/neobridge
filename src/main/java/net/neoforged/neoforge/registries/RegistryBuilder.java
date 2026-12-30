@@ -26,7 +26,7 @@ import net.neoforged.neoforge.registries.callback.RegistryCallback;
 /** Registros novos de mods NeoForge viram registros do Fabric (FabricRegistryBuilder), sincronizados quando pedido. */
 public class RegistryBuilder<T> {
    private static final List<Runnable> BAKE_CALLBACKS = new ArrayList<>();
-   private final ResourceKey<? extends Registry<T>> registryKey;
+   private ResourceKey<? extends Registry<T>> registryKey;
    private final List<RegistryCallback<T>> callbacks = new ArrayList<>();
    private ResourceLocation defaultKey;
    private boolean sync;
@@ -34,6 +34,83 @@ public class RegistryBuilder<T> {
 
    public RegistryBuilder(ResourceKey<? extends Registry<T>> registryKey) {
       this.registryKey = registryKey;
+   }
+
+   // ---- do Forge. Os numeros, a gravacao e o que substitui o que ja la esta ficam com o Fabric: nao tem efeito aqui ----
+
+   public RegistryBuilder() {
+      this.sync = true;
+   }
+
+   public static <T> RegistryBuilder<T> of() {
+      return new RegistryBuilder<>();
+   }
+
+   public static <T> RegistryBuilder<T> of(String name) {
+      return of(ResourceLocation.parse(name));
+   }
+
+   public static <T> RegistryBuilder<T> of(ResourceLocation name) {
+      return new RegistryBuilder<T>().setName(name);
+   }
+
+   public RegistryBuilder<T> setName(ResourceLocation name) {
+      this.registryKey = ResourceKey.createRegistryKey(name);
+      return this;
+   }
+
+   void neobridge$nameIfMissing(ResourceLocation name) {
+      if (this.registryKey == null) {
+         this.setName(name);
+      }
+   }
+
+   public RegistryBuilder<T> setDefaultKey(ResourceLocation key) {
+      return this.defaultKey(key);
+   }
+
+   public RegistryBuilder<T> setIDRange(int min, int max) {
+      return this;
+   }
+
+   public RegistryBuilder<T> setMaxID(int max) {
+      return this;
+   }
+
+   public RegistryBuilder<T> disableSaving() {
+      return this;
+   }
+
+   public RegistryBuilder<T> disableSync() {
+      return this.sync(false);
+   }
+
+   public RegistryBuilder<T> disableOverrides() {
+      return this;
+   }
+
+   public RegistryBuilder<T> allowModification() {
+      return this;
+   }
+
+   public RegistryBuilder<T> legacyName(String name) {
+      return this;
+   }
+
+   public RegistryBuilder<T> legacyName(ResourceLocation name) {
+      return this;
+   }
+
+   public RegistryBuilder<T> hasTags() {
+      return this;
+   }
+
+   public ResourceLocation getDefault() {
+      return this.defaultKey;
+   }
+
+   public boolean getSync() {
+      return this.sync;
    }
 
    public RegistryBuilder<T> defaultKey(ResourceLocation key) {

@@ -15,6 +15,34 @@ public class RegistryManager {
    private static java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.registries.RegistrySnapshot> frozenSnapshot;
    private static java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<?>>, java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.registries.datamaps.DataMapType<?, ?>>> dataMaps;
    public static final io.netty.util.AttributeKey<java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.Collection<net.minecraft.resources.ResourceLocation>>> ATTRIBUTE_KNOWN_DATA_MAPS = null;
+   // ---- do Forge: tres vistas do mesmo registo ----
+   public static final RegistryManager ACTIVE = new RegistryManager("ACTIVE");
+   public static final RegistryManager VANILLA = new RegistryManager("VANILLA");
+   public static final RegistryManager FROZEN = new RegistryManager("FROZEN");
+   private String name = "";
+
+   public RegistryManager(String name) {
+      this.name = name;
+   }
+
+   public String getName() {
+      return this.name;
+   }
+
+   @SuppressWarnings("unchecked")
+   public <V> ForgeRegistry<V> getRegistry(net.minecraft.resources.ResourceLocation name) {
+      net.minecraft.core.Registry<V> found = (net.minecraft.core.Registry<V>)net.minecraft.core.registries.BuiltInRegistries.REGISTRY.getValue(name);
+      return found == null ? null : new ForgeRegistry<>(found);
+   }
+
+   public <V> ForgeRegistry<V> getRegistry(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<V>> key) {
+      return this.getRegistry(key.location());
+   }
+
+   public <V> net.minecraft.resources.ResourceLocation getName(IForgeRegistry<V> registry) {
+      return registry.getRegistryName();
+   }
+
    public RegistryManager() {
    }
    static synchronized void trackModdedRegistry(net.minecraft.resources.ResourceLocation p0) {

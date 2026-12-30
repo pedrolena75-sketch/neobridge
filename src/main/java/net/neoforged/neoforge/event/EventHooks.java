@@ -548,13 +548,94 @@ public final class EventHooks {
     }
 
     public static Either<BedSleepingProblem, Unit> canPlayerStartSleeping(ServerPlayer player, BlockPos pos, Either<BedSleepingProblem, Unit> vanillaResult) {
-        CanPlayerSleepEvent event = new CanPlayerSleepEvent(player, pos, vanillaResult.left().orElse(null));
+        BedSleepingProblem refused = onPlayerSleepInBed(player, Optional.of(pos));
+        if (refused != null) {
+            return Either.left(refused);
+        }
+
+        BedSleepingProblem problem = sleepingTime(player, Optional.of(pos), vanillaResult.left().orElse(null));
+        CanPlayerSleepEvent event = new CanPlayerSleepEvent(player, pos, problem);
         NeoForge.EVENT_BUS.post(event);
         return event.getProblem() != null ? Either.left(event.getProblem()) : Either.right(Unit.INSTANCE);
     }
 
     public static boolean canEntityContinueSleeping(LivingEntity sleeper, @Nullable BedSleepingProblem problem) {
+        if (problem != BedSleepingProblem.NOT_POSSIBLE_HERE && sleeper instanceof Player player) {
+            problem = sleepingTime(player, player.getSleepingPos(), problem);
+        }
+
         return NeoForge.EVENT_BUS.post(new CanContinueSleepingEvent(sleeper, problem)).mayContinueSleeping();
+    }
+
+    // ---- os eventos de dormir do Forge, que o NeoForge juntou nos dois de cima ----
+
+    @Nullable
+    public static BedSleepingProblem onPlayerSleepInBed(Player player, Optional<BlockPos> pos) {
+        return NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerSleepInBedEvent(player, pos)).getResultStatus();
+    }
+
+    public static boolean onSleepingTimeCheck(Player player, Optional<BlockPos> pos) {
+        return sleepingTime(player, pos, player.level().isDay() ? BedSleepingProblem.NOT_POSSIBLE_NOW : null) == null;
+    }
+
+    /** So mexe no "ainda e de dia": os outros motivos para nao dormir ficam. */
+    @Nullable
+    private static BedSleepingProblem sleepingTime(Player player, Optional<BlockPos> pos, @Nullable BedSleepingProblem problem) {
+        if (problem != null && problem != BedSleepingProblem.NOT_POSSIBLE_NOW) {
+            return problem;
+        }
+
+        return switch (NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.SleepingTimeCheckEvent(player, pos)).neobridge$getResult()) {
+            case ALLOW -> null;
+            case DENY -> BedSleepingProblem.NOT_POSSIBLE_NOW;
+            case DEFAULT -> problem;
+        };
+    }
+
+    public static boolean fireSleepingLocationCheck(LivingEntity entity, BlockPos pos) {
+        return bedCheck(entity, pos, ((net.neoforged.neoforge.common.extensions.IBlockStateExtension)entity.level().getBlockState(pos)).isBed(entity.level(), pos, entity));
+    }
+
+    public static boolean bedCheck(LivingEntity entity, BlockPos pos, boolean bed) {
+        return switch (NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.SleepingLocationCheckEvent(entity, pos)).neobridge$getResult()) {
+            case ALLOW -> true;
+            case DENY -> false;
+            case DEFAULT -> bed;
+        };
+    }
+
+    /** Forge: -1 nao apanha, 1 ja foi tratado por um mod, 0 segue o normal. */
+    public static int onItemPickup(ItemEntity item, Player player) {
+        var event = NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.EntityItemPickupEvent(player, item));
+        return event.isCanceled() ? -1 : event.neobridge$getResult() == net.neoforged.bus.api.Event.Result.ALLOW ? 1 : 0;
+    }
+
+    @Nullable
+    public static InteractionResult onBucketUse(Player player, Level level, ItemStack stack, @Nullable net.minecraft.world.phys.HitResult target) {
+        var event = NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.FillBucketEvent(player, stack, level, target));
+        if (event.isCanceled()) {
+            return InteractionResult.FAIL;
+        }
+
+        if (event.neobridge$getResult() != net.neoforged.bus.api.Event.Result.ALLOW) {
+            return null;
+        }
+
+        ItemStack filled = event.getFilledBucket() == null ? ItemStack.EMPTY : event.getFilledBucket();
+        if (player.getAbilities().instabuild) {
+            return InteractionResult.SUCCESS;
+        }
+
+        stack.shrink(1);
+        if (stack.isEmpty()) {
+            return InteractionResult.SUCCESS.heldItemTransformedTo(filled);
+        }
+
+        if (!player.getInventory().add(filled)) {
+            player.drop(filled, false);
+        }
+
+        return InteractionResult.SUCCESS;
     }
 
     public static InteractionResult onArrowNock(ItemStack item, Level level, Player player, InteractionHand hand, boolean hasAmmo) {
@@ -909,5 +990,17 @@ public final class EventHooks {
         for (var entry : searchEntries) {
             output.accept(entry, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
         }
+    }
+
+    public static net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock onLeftClickBlock(Player player, BlockPos pos, Direction face, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action action) {
+        return net.neoforged.neoforge.common.CommonHooks.onLeftClickBlock(player, pos, face, action);
+    }
+
+    public static net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock onLeftClickBlockHold(Player player, BlockPos pos, Direction face) {
+        return net.neoforged.neoforge.common.CommonHooks.onClientMineHold(player, pos, face);
+    }
+
+    public static void onLevelUnload(Level level) {
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.LevelEvent.Unload(level));
     }
 }

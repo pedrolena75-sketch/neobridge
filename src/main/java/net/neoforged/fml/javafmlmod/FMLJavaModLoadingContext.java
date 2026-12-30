@@ -37,7 +37,7 @@ public class FMLJavaModLoadingContext extends ModLoadingContext {
    }
 
    @Override
-   public ModContainer getContainer() {
-      return this.container;
+   public FMLModContainer getContainer() {
+      return (FMLModContainer)this.container;
    }
 }

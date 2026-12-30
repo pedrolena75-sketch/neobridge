@@ -74,6 +74,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       registerKeys(Minecraft.getInstance().options);
       net.neoforged.neoforge.client.RecipeBookManager.init();
       NeoModManager.postToAll(c -> new RegisterGuiLayersEvent(), "registrar camadas de HUD");
+      ForgeGuiLayers.register();
       net.neoforged.neoforge.client.DimensionSpecialEffectsManager.init();
       net.neoforged.neoforge.client.NamedRenderTypeManager.init();
       net.neoforged.neoforge.client.ColorResolverManager.init();
@@ -168,6 +169,7 @@ public final class NeoBridgeClient implements ClientModInitializer {
       );
       var blockRenderers = new java.util.HashMap<>(net.minecraft.client.renderer.special.SpecialModelRenderers.STATIC_BLOCK_MAPPING);
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterSpecialBlockModelRendererEvent(blockRenderers), "registrar modelos especiais de blocos");
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.CreateSpecialBlockRendererEvent(blockRenderers));
       net.minecraft.client.renderer.special.SpecialModelRenderers.STATIC_BLOCK_MAPPING = blockRenderers;
       var states = new net.neoforged.neoforge.client.event.ModelEvent.RegisterModelStateDefinitions();
       NeoModManager.postToAll(c -> states, "registrar estados de modelo");

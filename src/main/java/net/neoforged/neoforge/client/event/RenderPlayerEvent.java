@@ -30,6 +30,11 @@ public abstract class RenderPlayerEvent extends RenderLivingEvent<AbstractClient
         super(renderState, renderer, partialTick, poseStack, multiBufferSource, packedLight);
     }
 
+    /** O nome do Forge. */
+    public PlayerRenderState getState() {
+        return this.getRenderState();
+    }
+
     @Override
     public PlayerRenderer getRenderer() {
         return (PlayerRenderer) super.getRenderer();

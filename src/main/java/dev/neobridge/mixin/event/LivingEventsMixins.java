@@ -230,6 +230,10 @@ public final class LivingEventsMixins {
       private boolean neobridge$keepSleeping(boolean bed) {
          LivingEntity self = (LivingEntity)(Object)this;
          bed = bed || self.getSleepingPos().map(pos -> ((IBlockStateExtension)self.level().getBlockState(pos)).isBed(self.level(), pos, self)).orElse(false);
+         if (self.getSleepingPos().isPresent()) {
+            bed = EventHooks.bedCheck(self, self.getSleepingPos().get(), bed);
+         }
+
          return EventHooks.canEntityContinueSleeping(self, bed ? null : Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
       }
    }

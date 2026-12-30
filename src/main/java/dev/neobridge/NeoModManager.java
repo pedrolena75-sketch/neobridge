@@ -332,7 +332,7 @@ public final class NeoModManager {
 
          if (ok) {
             ctor.setAccessible(true);
-            ctor.newInstance(args);
+            container.neobridge$mod(ctor.newInstance(args));
             return;
          }
       }
@@ -746,30 +746,7 @@ public final class NeoModManager {
     * Registrate) o nome do ficheiro. Null para classes do jogo, do Fabric ou do proprio NeoBridge.
     */
    public static String modIdOf(Class<?> cls) {
-      if (cls == null) {
-         return null;
-      }
-
-      try {
-         java.security.CodeSource source = cls.getProtectionDomain().getCodeSource();
-         if (source == null || source.getLocation() == null) {
-            return null;
-         }
-
-         // os jars traduzidos tem nomes unicos (nome-hash.jar): basta comparar o nome
-         String file = java.nio.file.Path.of(source.getLocation().toURI()).getFileName().toString();
-         for (LoadedJar jar : NeoBridge.jars()) {
-            if (jar.runtimeJar().getFileName().toString().equals(file)) {
-               return jar.scanned().mods().isEmpty()
-                  ? jar.scanned().source().getFileName().toString().replaceAll("\\.jar$", "")
-                  : jar.scanned().mods().get(0).modId();
-            }
-         }
-      } catch (java.net.URISyntaxException | RuntimeException | LinkageError e) {
-         // CodeSource ilegivel: fica por saber
-      }
-
-      return null;
+      return NeoBridge.modIdOf(cls);
    }
 
    /** Dependencias obrigatorias do neoforge.mods.toml que nao estao instaladas (ex.: Draconic sem BrandonsCore). */

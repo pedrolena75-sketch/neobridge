@@ -95,6 +95,11 @@ public interface IModInfo {
     interface ModVersion {
         String getModId();
 
+        /** Do Forge. */
+        default boolean isMandatory() {
+            return this.getType() == DependencyType.REQUIRED;
+        }
+
         VersionRange getVersionRange();
 
         DependencyType getType();

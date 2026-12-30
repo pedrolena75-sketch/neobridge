@@ -40,6 +40,15 @@ public class SpawnClusterSizeEvent extends LivingEvent {
         this.size = size;
     }
 
+    // os nomes do Forge (LivingPackSizeEvent)
+    public int getMaxPackSize() {
+        return this.size;
+    }
+
+    public void setMaxPackSize(int size) {
+        this.size = size;
+    }
+
     @Override
     public Mob getEntity() {
         return (Mob) super.getEntity();

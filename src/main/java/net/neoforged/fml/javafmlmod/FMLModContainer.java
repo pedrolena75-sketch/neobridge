@@ -14,6 +14,19 @@ public class FMLModContainer extends ModContainer {
    /** As classes @Mod: ha mods que leem este campo pelo nome (InvMove). */
    private final java.util.List<Class<?>> modClasses = new java.util.ArrayList<>();
 
+   private Object mod;
+
+   /** O objeto @Mod, que os mods Forge pedem a ModList. */
+   @Override
+   public Object neobridge$mod() {
+      return this.mod;
+   }
+
+   @Override
+   public void neobridge$mod(Object mod) {
+      this.mod = this.mod == null ? mod : this.mod;
+   }
+
    public void neobridge$addModClass(Class<?> modClass) {
       this.modClasses.add(modClass);
    }

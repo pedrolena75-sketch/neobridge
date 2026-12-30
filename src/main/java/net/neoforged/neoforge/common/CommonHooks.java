@@ -236,6 +236,11 @@ public final class CommonHooks {
       return stack.isEmpty() || !((net.neoforged.neoforge.common.extensions.IItemExtension)stack.getItem()).onLeftClickEntity(stack, player, target);
    }
 
+   /** Forge: a experiencia a largar, ou -1 se um mod nao deixou partir. */
+   public static int onBlockBreakEvent(Level level, net.minecraft.world.level.GameType gameType, net.minecraft.server.level.ServerPlayer player, BlockPos pos) {
+      return fireBlockBreak(level, gameType, player, pos, level.getBlockState(pos)).isCanceled() ? -1 : 0;
+   }
+
    public static net.neoforged.neoforge.event.level.BlockEvent.BreakEvent fireBlockBreak(
       Level level, net.minecraft.world.level.GameType gameType, net.minecraft.server.level.ServerPlayer player, BlockPos pos, BlockState state
    ) {

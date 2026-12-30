@@ -1236,6 +1236,7 @@ accessible	method	net/minecraft/core/Holder$Reference	bindValue	(Ljava/lang/Obje
 accessible	method	net/minecraft/core/HolderSet$Named	<init>	(Lnet/minecraft/core/HolderOwner;Lnet/minecraft/tags/TagKey;)V
 accessible	method	net/minecraft/core/HolderSet$Named	bind	(Ljava/util/List;)V
 accessible	field	net/minecraft/core/MappedRegistry	unregisteredIntrusiveHolders	Ljava/util/Map;
+accessible	field	net/minecraft/core/MappedRegistry	frozen	Z
 extendable	method	net/minecraft/core/MappedRegistry	getOrCreateHolderOrThrow	(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder$Reference;
 extendable	method	net/minecraft/core/MappedRegistry	getOrCreateTagForRegistration	(Lnet/minecraft/tags/TagKey;)Lnet/minecraft/core/HolderSet$Named;
 accessible	class	net/minecraft/core/MappedRegistry$TagSet
@@ -1298,3 +1299,12 @@ accessible method net/minecraft/client/resources/language/I18n setLanguage (Lnet
 accessible field net/minecraft/world/item/ShovelItem FLATTENABLES Ljava/util/Map;
 accessible method net/minecraft/world/level/block/CropBlock getGrowthSpeed (Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F
 accessible	method	net/minecraft/client/gui/screens/MenuScreens	getConstructor	(Lnet/minecraft/world/inventory/MenuType;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
+accessible	field	net/minecraft/core/MappedRegistry	allTags	Lnet/minecraft/core/MappedRegistry$TagSet;
+accessible	field	net/minecraft/client/renderer/BiomeColors	GRASS_COLOR_RESOLVER	Lnet/minecraft/world/level/ColorResolver;
+mutable	field	net/minecraft/client/renderer/BiomeColors	GRASS_COLOR_RESOLVER	Lnet/minecraft/world/level/ColorResolver;
+accessible	field	net/minecraft/client/renderer/BiomeColors	FOLIAGE_COLOR_RESOLVER	Lnet/minecraft/world/level/ColorResolver;
+mutable	field	net/minecraft/client/renderer/BiomeColors	FOLIAGE_COLOR_RESOLVER	Lnet/minecraft/world/level/ColorResolver;
+accessible	field	net/minecraft/client/renderer/BiomeColors	WATER_COLOR_RESOLVER	Lnet/minecraft/world/level/ColorResolver;
+mutable	field	net/minecraft/client/renderer/BiomeColors	WATER_COLOR_RESOLVER	Lnet/minecraft/world/level/ColorResolver;
+accessible	field	net/minecraft/client/gui/screens/Screen	children	Ljava/util/List;
+accessible	field	net/minecraft/world/entity/npc/VillagerType	BY_BIOME	Ljava/util/Map;

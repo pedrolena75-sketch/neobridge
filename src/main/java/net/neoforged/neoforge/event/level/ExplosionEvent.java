@@ -38,6 +38,11 @@ public abstract class ExplosionEvent extends Event {
         return level;
     }
 
+    /** A do Forge. */
+    public net.minecraft.world.level.Explosion neobridge$getExplosion() {
+        return this.getExplosion();
+    }
+
     public ServerExplosion getExplosion() {
         return explosion;
     }

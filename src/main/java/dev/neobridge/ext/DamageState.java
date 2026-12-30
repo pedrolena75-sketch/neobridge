@@ -11,6 +11,7 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.common.damagesource.DamageContainer.Reduction;
 import net.neoforged.neoforge.common.extensions.ILivingEntityExtension;
 import net.neoforged.neoforge.event.entity.living.ForgeLivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 
@@ -86,6 +87,11 @@ public final class DamageState {
       // um mod Fabric mudou a quantia a entrada do actuallyHurt
       if (amount != state.passed) {
          container.setNewDamage(amount);
+      }
+
+      if (BridgeEventBus.heard(LivingHurtEvent.class)) {
+         LivingHurtEvent event = NeoForge.EVENT_BUS.post(new LivingHurtEvent(entity, source, container.getNewDamage()));
+         container.setNewDamage(event.isCanceled() ? 0.0F : Math.max(0.0F, event.getAmount()));
       }
 
       float before = container.getNewDamage();

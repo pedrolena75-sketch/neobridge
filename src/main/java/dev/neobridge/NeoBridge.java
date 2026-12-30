@@ -23,4 +23,32 @@ public final class NeoBridge {
    public static List<LoadedJar> jars() {
       return Collections.unmodifiableList(JARS);
    }
+
+   /** Aqui e nao no NeoModManager: um aviso dado enquanto os mixins se preparam nao pode carregar classes do jogo. */
+   public static String modIdOf(Class<?> cls) {
+      if (cls == null) {
+         return null;
+      }
+
+      try {
+         java.security.CodeSource source = cls.getProtectionDomain().getCodeSource();
+         if (source == null || source.getLocation() == null) {
+            return null;
+         }
+
+         // os jars traduzidos tem nomes unicos (nome-hash.jar): basta comparar o nome
+         String file = java.nio.file.Path.of(source.getLocation().toURI()).getFileName().toString();
+         for (LoadedJar jar : jars()) {
+            if (jar.runtimeJar().getFileName().toString().equals(file)) {
+               return jar.scanned().mods().isEmpty()
+                  ? jar.scanned().source().getFileName().toString().replaceAll("\\.jar$", "")
+                  : jar.scanned().mods().get(0).modId();
+            }
+         }
+      } catch (java.net.URISyntaxException | RuntimeException | LinkageError e) {
+         // CodeSource ilegivel: fica por saber
+      }
+
+      return null;
+   }
 }

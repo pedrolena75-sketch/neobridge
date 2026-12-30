@@ -123,4 +123,11 @@ public class ModContainer {
    public void registerDisplayTest(Supplier<String> version, java.util.function.BiPredicate<String, Boolean> remoteVersionTest) {
       this.registerDisplayTest(new IExtensionPoint.DisplayTest(version, remoteVersionTest));
    }
+
+   public Object neobridge$mod() {
+      return null;
+   }
+
+   public void neobridge$mod(Object mod) {
+   }
 }

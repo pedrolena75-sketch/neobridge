@@ -50,6 +50,15 @@ public record ExtraFaceData(int color, int blockLight, int skyLight, boolean amb
      * @throws JsonParseException
      */
     @Nullable
+    /** A forma do Forge, com o calculateNormals que aqui nao tem efeito. */
+    public ExtraFaceData(int color, int blockLight, int skyLight, boolean ambientOcclusion, boolean calculateNormals) {
+        this(color, blockLight, skyLight, ambientOcclusion);
+    }
+
+    public boolean calculateNormals() {
+        return false;
+    }
+
     public static ExtraFaceData read(@Nullable JsonElement obj, @Nullable ExtraFaceData fallback) throws JsonParseException {
         if (obj == null) {
             return fallback;

@@ -308,6 +308,55 @@ public final class VanillaStatics {
    }
 
    /** ServerCommonPacketListenerImpl.getConnection(), adicionado pelo NeoForge. */
+   private static final ThreadLocal<java.util.ArrayDeque<Object>> CTOR_REST = ThreadLocal.withInitial(java.util.ArrayDeque::new);
+
+   public static net.minecraft.world.level.material.Fluid suppliedFluid(java.util.function.Supplier<?> fluid, net.minecraft.world.item.Item.Properties properties) {
+      CTOR_REST.get().push(properties);
+      return (net.minecraft.world.level.material.Fluid)fluid.get();
+   }
+
+   public static net.minecraft.world.level.material.FlowingFluid suppliedFlowingFluid(java.util.function.Supplier<?> fluid, net.minecraft.world.level.block.state.BlockBehaviour.Properties properties) {
+      CTOR_REST.get().push(properties);
+      return (net.minecraft.world.level.material.FlowingFluid)fluid.get();
+   }
+
+   public static net.minecraft.world.entity.EntityType<?> suppliedEntityType(java.util.function.Supplier<?> type, java.util.function.Supplier<?> fluid, java.util.function.Supplier<?> sound, net.minecraft.world.item.Item.Properties properties) {
+      Object fluidValue = fluid.get();
+      Object soundValue = sound.get();
+      Object typeValue = type.get();
+      CTOR_REST.get().push(properties);
+      CTOR_REST.get().push(soundValue);
+      CTOR_REST.get().push(fluidValue);
+      return (net.minecraft.world.entity.EntityType<?>)typeValue;
+   }
+
+   public static net.minecraft.world.level.material.Fluid nextFluid() {
+      return (net.minecraft.world.level.material.Fluid)CTOR_REST.get().pop();
+   }
+
+   public static net.minecraft.sounds.SoundEvent nextSoundEvent() {
+      return (net.minecraft.sounds.SoundEvent)CTOR_REST.get().pop();
+   }
+
+   public static net.minecraft.world.item.Item.Properties nextItemProperties() {
+      return (net.minecraft.world.item.Item.Properties)CTOR_REST.get().pop();
+   }
+
+   public static net.minecraft.world.level.block.state.BlockBehaviour.Properties nextBlockProperties() {
+      return (net.minecraft.world.level.block.state.BlockBehaviour.Properties)CTOR_REST.get().pop();
+   }
+
+   /** Forge: o aspeto dos aldeoes de um bioma. */
+   public static void registerBiomeType(net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome, net.minecraft.world.entity.npc.VillagerType type) {
+      net.minecraft.world.entity.npc.VillagerType.BY_BIOME.put(biome, type);
+   }
+
+   /** Forge: abre outra vez um registo ja fechado. */
+   public static void unfreeze(net.minecraft.core.MappedRegistry<?> registry) {
+      registry.frozen = false;
+      registry.allTags = net.minecraft.core.MappedRegistry.TagSet.unbound();
+   }
+
    public static net.minecraft.network.Connection connection(net.minecraft.server.network.ServerCommonPacketListenerImpl listener) {
       return listener.connection;
    }
