@@ -57,6 +57,11 @@ public class ModConfig {
       return FabricLoader.getInstance().getConfigDir().resolve(this.fileName);
    }
 
+   /** Do Forge: os valores lidos do ficheiro. */
+   public com.electronwill.nightconfig.core.CommentedConfig getConfigData() {
+      return this.spec instanceof net.neoforged.neoforge.common.ModConfigSpec s ? s.neobridge$snapshot() : null;
+   }
+
    public static enum Type {
       COMMON,
       CLIENT,

@@ -35,6 +35,13 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
       return new DeferredHolder<>(key);
    }
 
+   /** Ja com o valor, para o que nao passa por um registo. */
+   public static <R, T extends R> DeferredHolder<R, T> neobridge$of(ResourceKey<R> key, T value) {
+      DeferredHolder<R, T> made = new DeferredHolder<>(key);
+      made.holder = Holder.direct(value);
+      return made;
+   }
+
    // o Holder recebe isto pelo JarPatcher; mods chamam-no tambem em subclasses desta classe
    @SuppressWarnings("unchecked")
    public <D> D getData(net.neoforged.neoforge.registries.datamaps.DataMapType<R, D> type) {

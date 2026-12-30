@@ -40,6 +40,12 @@ public final class ForgeRegistries {
    public static final DeferredRegister.RegistryHolder<net.neoforged.neoforge.fluids.FluidType> FLUID_TYPES =
       new DeferredRegister.RegistryHolder<>(Keys.FLUID_TYPES, NeoForgeRegistries.FLUID_TYPES);
 
+   public static final IForgeRegistry<net.minecraft.world.entity.ai.village.poi.PoiType> POI_TYPES = of(BuiltInRegistries.POINT_OF_INTEREST_TYPE);
+   public static final DeferredRegister.RegistryHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
+      new DeferredRegister.RegistryHolder<>(Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, NeoForgeRegistries.GLOBAL_LOOT_MODIFIER_SERIALIZERS);
+   public static final DeferredRegister.RegistryHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.BiomeModifier>> BIOME_MODIFIER_SERIALIZERS =
+      new DeferredRegister.RegistryHolder<>(Keys.BIOME_MODIFIER_SERIALIZERS, NeoForgeRegistries.BIOME_MODIFIER_SERIALIZERS);
+
    private ForgeRegistries() {
    }
 

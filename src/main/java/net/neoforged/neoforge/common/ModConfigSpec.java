@@ -104,6 +104,20 @@ public class ModConfigSpec implements IConfigSpec {
       return Config.of(LinkedHashMap::new, InMemoryFormat.withUniversalSupport());
    }
 
+   /**
+    * Os valores de agora (ModConfig.getConfigData do Forge).
+    * shortcut: e uma copia, o que o mod la escrever nao vai para o ficheiro; ligar ao ConfigIO se um mod precisar.
+    */
+   public CommentedConfig neobridge$snapshot() {
+      CommentedConfig copy = CommentedConfig.copy(tree());
+      for (ModConfigSpec.ConfigValue<?> v : this.values) {
+         Object now = v.get();
+         copy.set(v.getPath(), now instanceof Enum<?> e ? e.name() : now);
+      }
+
+      return copy;
+   }
+
    /** Como {@link #correct}, devolvendo quantos valores foram repostos. */
    public int neobridge$correct(CommentedConfig config) {
       int fixed = 0;

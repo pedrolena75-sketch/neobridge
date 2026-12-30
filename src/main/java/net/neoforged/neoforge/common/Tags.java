@@ -535,6 +535,11 @@ public final class Tags {
       public static final TagKey<Item> STORAGE_BLOCKS_SLIME = Tags.key(Registries.ITEM, "c", "storage_blocks/slime");
       public static final TagKey<Item> STORAGE_BLOCKS_WHEAT = Tags.key(Registries.ITEM, "c", "storage_blocks/wheat");
       public static final TagKey<Item> STRINGS = Tags.key(Registries.ITEM, "c", "strings");
+      /** Nomes do Forge. */
+      public static final TagKey<Item> STRING = Tags.key(Registries.ITEM, "c", "strings");
+      public static final TagKey<Item> SAND = Tags.key(Registries.ITEM, "c", "sands");
+      public static final TagKey<Item> GUNPOWDER = Tags.key(Registries.ITEM, "c", "gunpowders");
+      public static final TagKey<Item> NETHERRACK = Tags.key(Registries.ITEM, "c", "netherracks");
       public static final TagKey<Item> STRIPPED_LOGS = Tags.key(Registries.ITEM, "c", "stripped_logs");
       public static final TagKey<Item> STRIPPED_WOODS = Tags.key(Registries.ITEM, "c", "stripped_woods");
       public static final TagKey<Item> VILLAGER_JOB_SITES = Tags.key(Registries.ITEM, "c", "villager_job_sites");

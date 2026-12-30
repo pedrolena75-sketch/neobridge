@@ -26,9 +26,15 @@ public final class NeoForgeMod {
    public static final Holder<Attribute> SWIM_SPEED = attribute("swim_speed", new RangedAttribute("neoforge.swim_speed", 1.0, 0.0, 1024.0).setSyncable(true));
    public static final Holder<Attribute> NAMETAG_DISTANCE = attribute("nametag_distance", new RangedAttribute("neoforge.name_tag_distance", 64.0, 0.0, 64.0).setSyncable(true));
    public static final Holder<Attribute> CREATIVE_FLIGHT = attribute("creative_flight", new RangedAttribute("neoforge.creative_flight", 0.0, 0.0, 1.0).setSyncable(true));
-   public static final Holder<FluidType> EMPTY_TYPE = Holder.direct(FluidType.of(Fluids.EMPTY));
-   public static final Holder<FluidType> WATER_TYPE = Holder.direct(FluidType.of(Fluids.WATER));
-   public static final Holder<FluidType> LAVA_TYPE = Holder.direct(FluidType.of(Fluids.LAVA));
+   public static final Holder<FluidType> EMPTY_TYPE = DeferredHolder.neobridge$of(
+      ResourceKey.create(NeoForgeRegistries.Keys.FLUID_TYPES, ResourceLocation.withDefaultNamespace("empty")), FluidType.of(Fluids.EMPTY)
+   );
+   public static final Holder<FluidType> WATER_TYPE = DeferredHolder.neobridge$of(
+      ResourceKey.create(NeoForgeRegistries.Keys.FLUID_TYPES, ResourceLocation.withDefaultNamespace("water")), FluidType.of(Fluids.WATER)
+   );
+   public static final Holder<FluidType> LAVA_TYPE = DeferredHolder.neobridge$of(
+      ResourceKey.create(NeoForgeRegistries.Keys.FLUID_TYPES, ResourceLocation.withDefaultNamespace("lava")), FluidType.of(Fluids.LAVA)
+   );
    public static final DeferredHolder<FluidType, FluidType> MILK_TYPE = DeferredHolder.create(NeoForgeRegistries.Keys.FLUID_TYPES, id("milk"));
    public static final DeferredHolder<Fluid, Fluid> MILK = DeferredHolder.create(Registries.FLUID, id("milk"));
    public static final DeferredHolder<Fluid, Fluid> FLOWING_MILK = DeferredHolder.create(Registries.FLUID, id("flowing_milk"));
