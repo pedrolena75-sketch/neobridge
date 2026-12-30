@@ -20,6 +20,13 @@ public final class ClientHooks {
    private ClientHooks() {
    }
 
+   /** Do Forge: o mesmo que o evento, sem evento. */
+   public static void registerLayerDefinition(
+      net.minecraft.client.model.geom.ModelLayerLocation layerLocation, java.util.function.Supplier<net.minecraft.client.model.geom.builders.LayerDefinition> supplier
+   ) {
+      new net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions().registerLayerDefinition(layerLocation, supplier);
+   }
+
    public static void pushGuiLayer(net.minecraft.client.Minecraft minecraft, net.minecraft.client.gui.screens.Screen screen) {
       dev.neobridge.client.GuiLayers.push(minecraft, screen);
    }

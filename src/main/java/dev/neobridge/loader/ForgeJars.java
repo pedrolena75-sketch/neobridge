@@ -85,6 +85,7 @@ public final class ForgeJars {
          String base = name.endsWith(".jar") ? name.substring(0, name.length() - 4) : name;
          Path out = dir.resolve(base + "-" + hash(source) + ".jar");
          CONVERTED.add(out);
+         ForgeNames.used = true;
          if (Files.exists(out)) {
             return out;
          }

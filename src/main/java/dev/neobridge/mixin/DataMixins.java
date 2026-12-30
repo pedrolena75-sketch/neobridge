@@ -49,6 +49,34 @@ public final class DataMixins {
    private DataMixins() {
    }
 
+   /**
+    * O Forge traz as etiquetas forge:..., com o que nas c: tem quase o mesmo nome (forge:string, c:strings). Com mods Forge
+    * instalados, cada etiqueta c: passa a existir tambem com esses nomes, junta ao que os mods la puserem.
+    */
+   @Mixin(TagLoader.class)
+   public abstract static class ForgeTags {
+      @Inject(method = "build(Ljava/util/Map;)Ljava/util/Map;", at = @At("HEAD"))
+      private void neobridge$forgeNames(java.util.Map<ResourceLocation, List<TagLoader.EntryWithSource>> tags, CallbackInfoReturnable<java.util.Map<?, ?>> cir) {
+         if (!dev.neobridge.loader.ForgeNames.used) {
+            return;
+         }
+
+         for (ResourceLocation id : List.copyOf(tags.keySet())) {
+            if (id.getNamespace().equals("c")) {
+               String path = id.getPath();
+               int cut = path.indexOf('/');
+               String first = cut < 0 ? path : path.substring(0, cut);
+               TagLoader.EntryWithSource entry = new TagLoader.EntryWithSource(TagEntry.optionalTag(id), "neobridge");
+               tags.computeIfAbsent(ResourceLocation.fromNamespaceAndPath("forge", path), k -> new ArrayList<>()).add(entry);
+               if (first.endsWith("s") && !first.endsWith("ss")) {
+                  String one = first.substring(0, first.length() - 1) + path.substring(first.length());
+                  tags.computeIfAbsent(ResourceLocation.fromNamespaceAndPath("forge", one), k -> new ArrayList<>()).add(entry);
+               }
+            }
+         }
+      }
+   }
+
    @Mixin(TagEntry.class)
    public abstract static class TagRemoval implements RemovedTag {
       @Shadow

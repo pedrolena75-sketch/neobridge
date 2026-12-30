@@ -66,6 +66,11 @@ public class RenderLevelStageEvent extends Event {
       return this.renderTick;
    }
 
+   /** O getPartialTick do Forge, que responde ja o numero. */
+   public float neobridge$partialTick() {
+      return this.getPartialTick().getGameTimeDeltaPartialTick(false);
+   }
+
    public DeltaTracker getPartialTick() {
       return this.partialTick;
    }

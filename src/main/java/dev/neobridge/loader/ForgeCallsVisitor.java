@@ -13,6 +13,7 @@ final class ForgeCallsVisitor extends ClassVisitor {
    private static final String CONTEXT = "Lnet/neoforged/neoforge/common/conditions/ICondition$IContext;";
    private static final String OLD_TEST = "(" + CONTEXT + "Lcom/mojang/serialization/DynamicOps;)Z";
    private static final String NEW_TEST = "(" + CONTEXT + ")Z";
+   private static final String STAGE = "net/neoforged/neoforge/client/event/RenderLevelStageEvent";
    private String name;
    private boolean isInterface;
    private boolean oldTest;
@@ -45,6 +46,10 @@ final class ForgeCallsVisitor extends ClassVisitor {
                super.visitMethodInsn(Opcodes.INVOKESTATIC, CALLS, "getResult", "(" + EVENT + ")" + RESULT, false);
             } else if (opcode == Opcodes.INVOKEVIRTUAL && name.equals("setResult") && desc.equals("(" + RESULT + ")V")) {
                super.visitMethodInsn(Opcodes.INVOKESTATIC, CALLS, "setResult", "(" + EVENT + RESULT + ")V", false);
+            } else if (owner.equals(STAGE) && name.equals("getPoseStack") && desc.equals("()Lorg/joml/Matrix4f;")) {
+               super.visitMethodInsn(opcode, owner, "getModelViewMatrix", desc, itf);
+            } else if (owner.equals(STAGE) && name.equals("getPartialTick") && desc.equals("()F")) {
+               super.visitMethodInsn(opcode, owner, "neobridge$partialTick", desc, itf);
             } else {
                super.visitMethodInsn(opcode, owner, name, desc, itf);
             }

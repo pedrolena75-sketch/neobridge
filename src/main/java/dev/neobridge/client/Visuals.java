@@ -43,6 +43,7 @@ public final class Visuals {
       NeoModManager.postToAll(
          c -> new RegisterNamedRenderTypesEvent(net.neoforged.neoforge.client.NamedRenderTypeManager.NEOBRIDGE$NAMED), "registrar camadas com nome"
       );
+      net.neoforged.neoforge.client.NamedRenderTypeManager.neobridge$ready();
       NeoModManager.postToAll(c -> new RegisterEntitySpectatorShadersEvent(SPECTATOR_SHADERS), "registrar shaders de espectador");
    }
 

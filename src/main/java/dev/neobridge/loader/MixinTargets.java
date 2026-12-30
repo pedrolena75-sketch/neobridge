@@ -495,12 +495,19 @@ final class MixinTargets {
          String at = missingInjectionPoint(a, found);
          if (at != null) {
             reason = "a chamada/campo " + at + " nao aparece em " + found.get(0).name + " no Minecraft sem NeoForge";
+         } else if (lastCall(a, found)) {
+            reason = "ha menos chamadas em " + found.get(0).name + " do que no NeoForge; usa a ultima";
          }
       }
 
       // o corpo do NeoBridge nao e o do NeoForge: entrar no inicio ou no fim serve, a meio pode nao haver onde
       if (ours && reason == null && !atEdges(a)) {
          reason = "o alvo existe com outro corpo e a injecao e a meio dele";
+      }
+
+      changed |= reason != null && reason.endsWith("usa a ultima");
+      if (reason == null && targets.stream().allMatch(t -> t.contains("net/neoforged/"))) {
+         reason = "a classe do NeoForge aqui e a do NeoBridge, com outro corpo";
       }
 
       if (reason != null && !(value(a, "require") instanceof Integer r && r == 0)) {
@@ -848,6 +855,48 @@ final class MixinTargets {
    }
 
    /** Primeiro @At (INVOKE, FIELD, NEW) que nao aparece em nenhum dos metodos alvo, ou null se esta tudo bem. */
+   /** O Forge junta chamadas ao corpo dos metodos, e "a segunda" de la pode ser a unica daqui: fica a ultima que houver. */
+   private static boolean lastCall(AnnotationNode injector, List<MethodNode> methods) {
+      List<AnnotationNode> points = new ArrayList<>();
+      Object at = value(injector, "at");
+      if (at instanceof AnnotationNode single) {
+         points.add(single);
+      } else if (at instanceof List<?> list) {
+         list.forEach(o -> points.add((AnnotationNode)o));
+      }
+
+      // com slice a conta e outra; com varios pontos ha alternativas
+      if (points.size() != 1 || value(injector, "slice") != null) {
+         return false;
+      }
+
+      AnnotationNode point = points.get(0);
+      if (!(value(point, "ordinal") instanceof Integer ordinal) || ordinal < 1
+         || !String.valueOf(value(point, "value")).startsWith("INVOKE") || !(value(point, "target") instanceof String target)) {
+         return false;
+      }
+
+      Member member = Member.parse(target, false);
+      int most = 0;
+      for (MethodNode m : methods) {
+         int calls = 0;
+         for (AbstractInsnNode insn : m.instructions) {
+            if (member != null && insn instanceof MethodInsnNode mi && member.matches(mi.owner, mi.name, mi.desc)) {
+               calls++;
+            }
+         }
+
+         most = Math.max(most, calls);
+      }
+
+      if (most == 0 || ordinal < most) {
+         return false;
+      }
+
+      set(point, "ordinal", most - 1);
+      return true;
+   }
+
    private static String missingInjectionPoint(AnnotationNode injector, List<MethodNode> methods) {
       List<AnnotationNode> points = new ArrayList<>();
       Object at = value(injector, "at");

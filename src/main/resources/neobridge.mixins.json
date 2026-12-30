@@ -70,6 +70,7 @@
     "RegistryAliasMixin",
     "event.EntityJoinMixin",
     "event.BonemealMixin",
+    "DataMixins$ForgeTags",
     "event.ForgeWorldMixins$Crops",
     "event.ForgeWorldMixins$Trees",
     "event.ForgeWorldMixins$Beds",

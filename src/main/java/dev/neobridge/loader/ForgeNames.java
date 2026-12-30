@@ -72,6 +72,9 @@ public final class ForgeNames {
       EXACT.put("net/minecraftforge/server/command/ForgeCommand", "net/neoforged/neoforge/server/command/NeoForgeCommand");
    }
 
+   /** Ha pelo menos um mod Forge instalado. */
+   public static volatile boolean used;
+
    private ForgeNames() {
    }
 

@@ -68,6 +68,13 @@ public final class BridgeEventBus implements IEventBus {
 
    @Override
    public void register(Object target) {
+      synchronized (this) {
+         // registar duas vezes o mesmo objeto vale uma, como no Forge e no NeoForge
+         if (this.listeners.stream().anyMatch(l -> l.owner == target)) {
+            return;
+         }
+      }
+
       this.register(target, type -> true, true);
    }
 

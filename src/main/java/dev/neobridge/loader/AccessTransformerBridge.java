@@ -398,6 +398,18 @@ public final class AccessTransformerBridge {
          int dst = tree.getNamespaceId(runtimeNs);
          MappingTree.ClassMapping cls = tree.getClass(owner, src);
          MappingTree.FieldMapping f = cls == null ? null : cls.getField(name, null, src);
+         if (f == null && cls != null) {
+            // o nome pode vir de um comentario do Forge, as vezes abreviado (GRASS_COLOR): vale se so houver um que comece assim
+            List<MappingTree.FieldMapping> close = new ArrayList<>();
+            for (MappingTree.FieldMapping each : cls.getFields()) {
+               if (each.getName(src) != null && each.getName(src).startsWith(name + "_")) {
+                  close.add(each);
+               }
+            }
+
+            f = close.size() == 1 ? close.get(0) : null;
+         }
+
          return f == null ? null : new String[]{f.getName(dst), f.getDesc(dst)};
       }
 
