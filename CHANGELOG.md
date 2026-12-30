@@ -1,3 +1,19 @@
+## 0.7.27
+
+Mods Forge:
+- Mods com o construtor que o Forge 1.21.1 recomenda (FMLJavaModLoadingContext) passam a arrancar. Antes eram desativados:
+  era quase metade dos mods Forge de amostra.
+- O codigo que um mod so corre no cliente ou so no servidor (DistExecutor) passa a correr. Antes nao fazia nada.
+- O botao de configurar abre o ecra dos mods Forge (ConfigScreenHandler).
+- Rede: canais de payloads, versoes aceites, mensagens com codec, alvos por distancia.
+- Ticks Pre/Post, camadas do HUD, trabalho adiado do arranque e FMLConstructModEvent.
+- Dano (LivingHurt, LivingDamage), tick dos bichos, camas, plantacoes, arvores e ferramentas.
+- Modificadores de bioma, loot e condicoes nas pastas "forge" dos mods.
+
+Mods NeoForge:
+- Eventos que nunca disparavam: plantacoes, arvores, dormir e ferramentas. Um bloco de mod que se descasca ou lavra
+  (getToolModifiedState) passa a mudar com o machado, a pa e a enxada.
+
 ## 0.7.26
 
 Corrigido:

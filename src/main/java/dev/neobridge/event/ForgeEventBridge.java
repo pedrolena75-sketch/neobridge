@@ -3,12 +3,20 @@ package dev.neobridge.event;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.bus.api.Event;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.living.LivingHurtEvent;
@@ -115,5 +123,43 @@ public final class ForgeEventBridge {
          case DENY -> TriState.FALSE;
          case DEFAULT -> TriState.DEFAULT;
       };
+   }
+
+   /** O bloco em que esta ferramenta torna este: null se um mod recusou, o mesmo se ninguem disse nada e o jogo decide. */
+   public static BlockState toolChange(BlockState state, UseOnContext context, ItemAbility ability) {
+      BlockState changed = EventHooks.onToolUse(state, context, ability, false);
+      if (changed == state && dev.neobridge.compat.Overrides.has(state.getBlock(), "getToolModifiedState")) {
+         BlockState own = ((IBlockExtension)state.getBlock()).getToolModifiedState(state, context, ability, false);
+         return own == null ? state : own;
+      }
+
+      return changed;
+   }
+
+   /** O mesmo ja feito no mundo. Null quer dizer que o jogo deve seguir como sempre. */
+   public static InteractionResult useTool(UseOnContext context, ItemAbility ability, SoundEvent sound) {
+      Level level = context.getLevel();
+      BlockPos pos = context.getClickedPos();
+      BlockState state = level.getBlockState(pos);
+      BlockState changed = toolChange(state, context, ability);
+      if (changed == null) {
+         return InteractionResult.PASS;
+      }
+
+      if (changed == state) {
+         return null;
+      }
+
+      Player player = context.getPlayer();
+      level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+      if (!level.isClientSide) {
+         level.setBlock(pos, changed, 11);
+         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, changed));
+         if (player != null) {
+            context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+         }
+      }
+
+      return InteractionResult.sidedSuccess(level.isClientSide);
    }
 }

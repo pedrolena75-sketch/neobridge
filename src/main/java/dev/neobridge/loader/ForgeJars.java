@@ -38,6 +38,8 @@ public final class ForgeJars {
    private static final String SERVICES = "META-INF/services/";
    private static final Pattern CLIENT_ONLY = Pattern.compile("(?m)^\\s*clientSideOnly\\s*=\\s*true\\b");
    private static final Pattern TEXT_NAMES = Pattern.compile("net[./]minecraftforge[./][A-Za-z0-9_$]+([./][A-Za-z0-9_$]+)*");
+   private static final Pattern DATA_IDS = Pattern.compile("\"(type|loader)\"(\\s*:\\s*)\"forge:");
+   private static final Pattern MODIFIERS = Pattern.compile("^data/([^/]+)/forge/(biome_modifier|structure_modifier)/");
    private static final Remapper REMAPPER = new Remapper() {
       @Override
       public String map(String internalName) {
@@ -132,7 +134,7 @@ public final class ForgeJars {
             String name = entry.getName();
             if (name.endsWith(".class")) {
                ClassWriter writer = new ClassWriter(0);
-               new ClassReader(bytes).accept(new ClassRemapper(writer, REMAPPER) {
+               new ClassReader(bytes).accept(new ClassRemapper(new ForgeCallsVisitor(writer), REMAPPER) {
                   @Override
                   public void visitInnerClass(String name, String outerName, String innerName, int access) {
                      // uma classe interior do Forge pode ser uma classe solta no NeoForge: a relacao deixa de existir, e com os
@@ -146,6 +148,10 @@ public final class ForgeJars {
                name = ForgeNames.map(name.substring(0, name.length() - 6)) + ".class";
             } else if (FORGE_TOML.equals(name)) {
                name = NeoModScanner.MODS_TOML;
+            } else if (name.endsWith(".json") && (name.startsWith("data/") || name.startsWith("assets/"))) {
+               bytes = data(new String(bytes, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
+               name = MODIFIERS.matcher(name).replaceFirst("data/$1/neoforge/$2/");
+               name = name.startsWith("data/forge/loot_modifiers/") ? "data/neoforge" + name.substring("data/forge".length()) : name;
             } else if (isText(name)) {
                // mixins.json ("plugin"), META-INF/services, ... tambem nomeiam classes. So o conteudo: o nome da
                // entrada e um caminho (assets/.../en_us.json, META-INF/accesstransformer.cfg) e tem de ficar igual.
@@ -169,6 +175,34 @@ public final class ForgeJars {
       }
 
       return name.endsWith(".json") || name.endsWith(".cfg") || name.endsWith(".toml") || name.startsWith(SERVICES);
+   }
+
+   /**
+    * Os ids do Forge que ha tambem no NeoForge: os tipos ("type": "forge:add_features"), os carregadores de modelos e a
+    * condicao de um ficheiro. As etiquetas (#forge:...) sao dados dos mods e ficam como estao.
+    */
+   private static String data(String json) {
+      if (!json.contains("forge:")) {
+         return json;
+      }
+
+      String text = DATA_IDS.matcher(json).replaceAll("\"$1\"$2\"neoforge:");
+      if (text.contains("\"forge:condition\"")) {
+         try {
+            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+            com.google.gson.JsonElement condition = root.remove("forge:condition");
+            if (condition != null) {
+               com.google.gson.JsonArray all = new com.google.gson.JsonArray();
+               all.add(condition);
+               root.add("neoforge:conditions", all);
+               return root.toString();
+            }
+         } catch (RuntimeException e) {
+            NeoBridge.LOG.debug("Condicao do Forge que nao se consegue ler", e);
+         }
+      }
+
+      return text;
    }
 
    private static String replaceNames(String text) {
