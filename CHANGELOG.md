@@ -11,6 +11,7 @@
 - Forge: os construtores com fornecedores (baldes, baldes com peixe, liquidos), as configuracoes do Iceberg e os canais de rede usados antes de o jogador entrar (GlitchCore) funcionam. Sem o ultimo, o jogador ficava preso a entrar no mundo.
 - Mods que procuram classes, campos e metodos do jogo pelo nome oficial, escrito em texto, passam a encontra-los (os mapas do Xaero deitavam a ligacao abaixo ao entrar no mundo).
 - Forge: um @SubscribeEvent para AttachCapabilitiesEvent<BlockEntity> so recebe blocos. Recebia tambem entidades, e o Balm para Forge caia.
+- Forge: abrir um menu de um mod que usa o Balm para Forge fazia cair o jogo.
 - Um jar para varios carregadores posto em neoforge-mods/ ou forge-mods/ carrega como mod dessa pasta. Antes era mandado para a mods/ so por trazer um fabric.mod.json, e ha mods (JourneyMap) que so o trazem para avisar que se enganaram no carregador.
 - Os mixins dos mods declaram o nivel do Mixin que o NeoForge traz. Sem isso o Fabric tratava-os como se fossem de hoje, e um aviso no NeoForge parava aqui o jogo.
 - Um mixin que conte com um campo ou metodo que so existe no Minecraft do NeoForge ja nao fecha o jogo.

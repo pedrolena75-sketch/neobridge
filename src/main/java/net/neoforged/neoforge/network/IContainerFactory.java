@@ -12,10 +12,15 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 public interface IContainerFactory<T extends AbstractContainerMenu> extends MenuType.MenuSupplier<T> {
-   T create(int windowId, Inventory inv, RegistryFriendlyByteBuf data);
+   /** A forma do Forge. Um lambda feito para la so traz esta, e um do NeoForge so traz a de baixo: o jogo chama a de baixo. */
+   T create(int windowId, Inventory inv, net.minecraft.network.FriendlyByteBuf data);
+
+   default T create(int windowId, Inventory inv, RegistryFriendlyByteBuf data) {
+      return this.create(windowId, inv, (net.minecraft.network.FriendlyByteBuf)data);
+   }
 
    @Override
    default T create(int windowId, Inventory inv) {
-      return this.create(windowId, inv, null);
+      return this.create(windowId, inv, (RegistryFriendlyByteBuf)null);
    }
 }
