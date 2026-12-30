@@ -8,7 +8,7 @@ from all three loaders side by side.
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | [1.21.1](https://github.com/pedrolena75-sketch/neobridge/releases/latest) · [1.21.4](https://github.com/pedrolena75-sketch/neobridge/releases/tag/v0.7.21%2B1.21.4) (test version) |
 | Loader | Fabric Loader 0.16.0 or newer |
 | Required | Fabric API |
 | Java | 21 or newer |
@@ -17,7 +17,7 @@ Works on client and server.
 
 ## 1. Install NeoBridge
 
-1. Install **Fabric Loader** for 1.21.1 (fabricmc.net/use).
+1. Install **Fabric Loader** for your Minecraft version (fabricmc.net/use).
 2. Drop **Fabric API** into `mods/`.
 3. Drop the **NeoBridge jar** (`neobridge-0.7.7.jar` or newer) into `mods/`.
 4. Launch the game once. NeoBridge creates the folders it needs and then closes down

@@ -1,7 +1,7 @@
 # NeoBridge
 
 **Run NeoForge and Forge mods on Fabric.** NeoBridge loads them and translates their APIs, so
-they work next to your Fabric mods in the same game. Minecraft **1.21.1** only, client and
+they work next to your Fabric mods in the same game. Minecraft **1.21.1** and **1.21.4** (test version), client and
 dedicated server.
 
 **Português:** [salta para o guia em português](#português) · Guias completos:
@@ -15,14 +15,14 @@ dedicated server.
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | [1.21.1](https://github.com/pedrolena75-sketch/neobridge/releases/latest) · [1.21.4](https://github.com/pedrolena75-sketch/neobridge/releases/tag/v0.7.21%2B1.21.4) (test version) |
 | Loader | Fabric Loader 0.16.0 or newer |
 | Required | Fabric API |
 | Java | 21 or newer |
 
 ### How to install a NeoForge or Forge mod
 
-1. Install **Fabric Loader** for 1.21.1 and drop **Fabric API** into `mods/`.
+1. Install **Fabric Loader** for your Minecraft version and drop **Fabric API** into `mods/`.
 2. Drop the **NeoBridge jar** into `mods/`, next to Fabric API.
 3. Start the game once and close it. NeoBridge creates the folders it needs.
 4. Put your mods in the folders below and start the game again.
@@ -88,14 +88,14 @@ Longer version with every step spelled out: **[docs/INSTALL-en.md](docs/INSTALL-
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | [1.21.1](https://github.com/pedrolena75-sketch/neobridge/releases/latest) · [1.21.4](https://github.com/pedrolena75-sketch/neobridge/releases/tag/v0.7.21%2B1.21.4) (versão de teste) |
 | Loader | Fabric Loader 0.16.0 ou mais recente |
 | Obrigatório | Fabric API |
 | Java | 21 ou mais recente |
 
 ### Como instalar um mod NeoForge ou Forge
 
-1. Instala o **Fabric Loader** para 1.21.1 e põe a **Fabric API** na pasta `mods/`.
+1. Instala o **Fabric Loader** para a tua versão do Minecraft e põe a **Fabric API** na pasta `mods/`.
 2. Põe o **jar do NeoBridge** na `mods/`, ao lado da Fabric API.
 3. Abre o jogo uma vez e fecha. O NeoBridge cria sozinho as pastas de que precisa.
 4. Põe os teus mods nas pastas abaixo e abre o jogo outra vez.

@@ -8,7 +8,7 @@ correr mods dos tres loaders ao mesmo tempo.
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
+| Minecraft | [1.21.1](https://github.com/pedrolena75-sketch/neobridge/releases/latest) · [1.21.4](https://github.com/pedrolena75-sketch/neobridge/releases/tag/v0.7.21%2B1.21.4) (versão de teste) |
 | Loader | Fabric Loader 0.16.0 ou mais recente |
 | Obrigatorio | Fabric API |
 | Java | 21 ou mais recente |
@@ -17,7 +17,7 @@ Funciona no cliente e no servidor.
 
 ## 1. Instalar o NeoBridge
 
-1. Instala o **Fabric Loader** para 1.21.1 (fabricmc.net/use).
+1. Instala o **Fabric Loader** para a tua versão do Minecraft (fabricmc.net/use).
 2. Poe a **Fabric API** na pasta `mods/`.
 3. Poe o **jar do NeoBridge** (`neobridge-0.7.7.jar` ou mais recente) na pasta `mods/`.
 4. Abre o jogo uma vez. O NeoBridge cria as pastas de que precisa e, se faltar alguma coisa,
