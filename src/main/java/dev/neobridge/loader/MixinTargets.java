@@ -83,6 +83,9 @@ final class MixinTargets {
    static final ThreadLocal<int[]> GUARDED = ThreadLocal.withInitial(() -> new int[1]);
    static final ThreadLocal<List<String>> RELAXED = ThreadLocal.withInitial(ArrayList::new);
 
+   /** Interfaces criadas ao lado de mixins deste jar: nome da entrada -> bytes. */
+   static final ThreadLocal<Map<String, byte[]>> EXTRA = ThreadLocal.withInitial(HashMap::new);
+
    private MixinTargets() {
    }
 
@@ -138,6 +141,7 @@ final class MixinTargets {
          return bytes;
       }
 
+      moveLateAccessors(node);
       node.methods.addAll(bridges);
       // mudam anotacoes e entram codigos sem saltos: as frames que ja existiam ficam como estavam
       ClassWriter writer = new ClassWriter(0);
@@ -681,6 +685,44 @@ final class MixinTargets {
     * em execucao (acrescentado por outro mixin) usa-o, senao valor seguro. Sem isto o Mixin para o jogo no arranque.
     * Quando a anotacao deve sair, muda-lhe o desc para "" e devolve true.
     */
+   /**
+    * O Mixin so deixa uma interface apontar a uma classe se todos os metodos forem Accessor/Invoker. Os que passaram a ter
+    * corpo mudam-se para uma interface mae, fora do pacote dos mixins, e o alvo herda-os.
+    * shortcut: um accessor estatico em falta fica onde esta (nao se herda); tratar se aparecer um mod que o use.
+    */
+   private static void moveLateAccessors(ClassNode mixin) {
+      if ((mixin.access & Opcodes.ACC_INTERFACE) == 0) {
+         return;
+      }
+
+      List<MethodNode> late = new ArrayList<>();
+      for (MethodNode m : mixin.methods) {
+         if (m.instructions.size() > 0 && m.instructions.getLast().getPrevious() instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy
+            && JarPatcher.LATE_LINK_BSM.equals(indy.bsm)) {
+            if ((m.access & Opcodes.ACC_STATIC) == 0) {
+               late.add(m);
+            }
+         } else if (annotation(ACCESSOR, m.visibleAnnotations, m.invisibleAnnotations) == null
+            && annotation(INVOKER, m.visibleAnnotations, m.invisibleAnnotations) == null) {
+            return; // ja era uma interface com codigo proprio
+         }
+      }
+
+      if (late.isEmpty()) {
+         return;
+      }
+
+      ClassNode parent = new ClassNode();
+      parent.visit(mixin.version, Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT, "neobridge_late/" + mixin.name, null, "java/lang/Object", null);
+      parent.methods.addAll(late);
+      mixin.methods.removeAll(late);
+      mixin.interfaces.add(parent.name);
+      mixin.signature = null;
+      ClassWriter writer = new ClassWriter(0);
+      parent.accept(writer);
+      EXTRA.get().put(parent.name + ".class", writer.toByteArray());
+   }
+
    private static boolean fixAccessor(ClassNode mixin, MethodNode m, AnnotationNode a, List<String> targets) {
       if (targets.size() != 1 || !isVanilla(targets.get(0))) {
          return false;

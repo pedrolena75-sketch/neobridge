@@ -909,6 +909,7 @@ public final class JarPatcher {
          MixinTargets.RENAMED.get()[0] = 0;
          MixinTargets.GUARDED.get()[0] = 0;
          MixinTargets.RELAXED.get().clear();
+         MixinTargets.EXTRA.get().clear();
 
          Enumeration<JarEntry> entries = jar.entries();
 
@@ -931,6 +932,12 @@ public final class JarPatcher {
                out.write(bytes);
                out.closeEntry();
             }
+         }
+
+         for (Map.Entry<String, byte[]> extra : MixinTargets.EXTRA.get().entrySet()) {
+            out.putNextEntry(new JarEntry(extra.getKey()));
+            out.write(extra.getValue());
+            out.closeEntry();
          }
       }
 
