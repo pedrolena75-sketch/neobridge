@@ -38,7 +38,11 @@ public final class VersionChecker {
       }
 
       public boolean isAnimated() {
-         return false;
+         return this.shouldDraw();
+      }
+
+      public int getSheetOffset() {
+         return this.shouldDraw() ? this.ordinal() : 0;
       }
    }
 }

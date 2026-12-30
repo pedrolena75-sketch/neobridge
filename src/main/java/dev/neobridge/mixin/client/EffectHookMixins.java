@@ -1,5 +1,10 @@
 package dev.neobridge.mixin.client;
 
+import dev.neobridge.ext.ParticlePhase;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LevelTargetBundle;
+import net.minecraft.client.renderer.RenderBuffers;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -68,15 +73,65 @@ public final class EffectHookMixins {
       )
       private void neobridge$modTypes(Camera camera, float partialTick, MultiBufferSource.BufferSource buffers, CallbackInfo ci) {
          this.particles.forEach((type, queue) -> {
-            if (type.renderType() != null && !queue.isEmpty() && !RENDER_ORDER.contains(type)) {
+            if (!ParticlePhase.skips(type) && type.renderType() != null && !queue.isEmpty() && !RENDER_ORDER.contains(type)) {
                renderParticleType(camera, partialTick, buffers, type, queue);
             }
          });
       }
 
+      @WrapOperation(
+         method = "render(Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/MultiBufferSource$BufferSource;)V",
+         at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;", remap = false)
+      )
+      private Object neobridge$phase(Map<?, ?> particles, Object type, Operation<Object> original) {
+         return ParticlePhase.skips(type) ? null : original.call(particles, type);
+      }
+
       @ModifyExpressionValue(method = "destroy", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;shouldSpawnTerrainParticles()Z"))
       private boolean neobridge$destroy(boolean vanilla, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) BlockState state) {
          return !IClientBlockExtensions.of(state).addDestroyEffects(state, this.level, pos, (ParticleEngine)(Object)this);
+      }
+   }
+
+   @Mixin(LevelRenderer.class)
+   public abstract static class SolidBeforeWater {
+      @Shadow
+      @Final
+      private Minecraft minecraft;
+      @Shadow
+      @Final
+      private RenderBuffers renderBuffers;
+      @Shadow
+      @Final
+      private LevelTargetBundle targets;
+
+      @Inject(
+         method = "method_62214",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endBatch()V", ordinal = 0),
+         slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;waterMask()Lnet/minecraft/client/renderer/RenderType;"))
+      )
+      private void neobridge$solid(CallbackInfo ci, @Local(argsOnly = true) Camera camera, @Local(argsOnly = true) DeltaTracker delta) {
+         if (this.targets.particles == null) {
+            ParticlePhase.solid = true;
+            try {
+               this.minecraft.particleEngine.render(camera, delta.getGameTimeDeltaPartialTick(false), this.renderBuffers.bufferSource());
+            } finally {
+               ParticlePhase.solid = null;
+            }
+         }
+      }
+
+      @WrapOperation(
+         method = "method_62213",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleEngine;render(Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/MultiBufferSource$BufferSource;)V")
+      )
+      private void neobridge$others(ParticleEngine engine, Camera camera, float partialTick, MultiBufferSource.BufferSource buffers, Operation<Void> original) {
+         ParticlePhase.solid = this.targets.particles == null ? false : null;
+         try {
+            original.call(engine, camera, partialTick, buffers);
+         } finally {
+            ParticlePhase.solid = null;
+         }
       }
    }
 

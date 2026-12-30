@@ -23,9 +23,6 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class GuiLayerBridge {
    private static final List<GuiLayerBridge.Entry> LAYERS = new ArrayList<>();
-   private static final Set<ResourceLocation> BARS = Set.of(
-      VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL, VanillaGuiLayers.VEHICLE_HEALTH, VanillaGuiLayers.AIR_LEVEL
-   );
    /** As camadas do jogo que ja passaram neste frame, e ate onde ja se desenhou a lista. */
    private static final Set<ResourceLocation> PASSED = new HashSet<>();
    private static int next;
@@ -102,8 +99,10 @@ public final class GuiLayerBridge {
       }
 
       int index = indexOf(id);
-      if (!BARS.contains(id)) {
-         // as barras a volta da hotbar vem noutra ordem na vanilla: o que os mods meteram entre elas fica para depois de todas
+      if (id == VanillaGuiLayers.AIR_LEVEL) {
+         // a vanilla desenha o ar antes da vida da montada, o NeoForge depois: o que esta entre os dois fica para mais tarde
+         upTo(indexOf(VanillaGuiLayers.VEHICLE_HEALTH), graphics);
+      } else {
          upTo(index, graphics);
          next = Math.max(next, index + 1);
       }

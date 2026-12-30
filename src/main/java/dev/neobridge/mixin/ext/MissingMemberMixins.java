@@ -21,6 +21,7 @@ import dev.neobridge.ext.FluidPhysics;
 import dev.neobridge.ext.LevelCurve;
 import dev.neobridge.ext.LightningDamage;
 import dev.neobridge.ext.ModWeapons;
+import dev.neobridge.ext.HiddenPack;
 import dev.neobridge.ext.RemovedTag;
 import dev.neobridge.loot.GlobalLootModifiers;
 import dev.neobridge.pack.NeoModPackSource;
@@ -459,6 +460,22 @@ public final class MissingMemberMixins {
       @WrapOperation(method = "method_52429", at = @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;listOf()Lcom/mojang/serialization/Codec;", remap = false))
       private static <T> Codec<List<T>> neobridge$conditions(Codec<T> element, Operation<Codec<List<T>>> original) {
          return ConditionalOps.decodeListWithElementConditions(element);
+      }
+   }
+
+   @Mixin(Pack.class)
+   public abstract static class PackHiding implements HiddenPack {
+      @Unique
+      private boolean neobridge$hidden;
+
+      @Override
+      public boolean neobridge$hidden() {
+         return this.neobridge$hidden;
+      }
+
+      @Override
+      public void neobridge$hide() {
+         this.neobridge$hidden = true;
       }
    }
 

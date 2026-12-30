@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -21,6 +22,8 @@ public abstract class PackRepositoryMixin {
    @Final
    @Mutable
    private Set<RepositorySource> sources;
+   @Unique
+   private PackType neobridge$unannounced;
 
    public synchronized void addPackFinder(RepositorySource packFinder) {
       this.sources.add(packFinder);
@@ -41,10 +44,17 @@ public abstract class PackRepositoryMixin {
       }
 
       withNeoMods.add(new NeoModPackSource(type == null ? PackType.SERVER_DATA : type));
-      if (type != null && dev.neobridge.NeoModManager.hasMods()) {
-         net.neoforged.fml.ModLoader.postEvent(new net.neoforged.neoforge.event.AddPackFindersEvent(type, withNeoMods::add));
-      }
-
+      this.neobridge$unannounced = type;
       this.sources = withNeoMods;
+   }
+
+   /** So na primeira recarga: o jogo cria a lista dos pacotes de recursos antes de os mods existirem. */
+   @Inject(method = "reload", at = @At("HEAD"))
+   private void neobridge$askMods(CallbackInfo ci) {
+      PackType type = this.neobridge$unannounced;
+      this.neobridge$unannounced = null;
+      if (type != null && dev.neobridge.NeoModManager.hasMods()) {
+         net.neoforged.fml.ModLoader.postEvent(new net.neoforged.neoforge.event.AddPackFindersEvent(type, this.sources::add));
+      }
    }
 }

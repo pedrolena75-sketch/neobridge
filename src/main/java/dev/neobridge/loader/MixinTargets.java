@@ -918,6 +918,8 @@ final class MixinTargets {
    private static final Map<String, String[]> MOVED_BODIES = Map.of(
       "net/minecraft/client/particle/ParticleEngine.makeParticle Lnet/minecraft/core/Registry;getKey(Ljava/lang/Object;)",
       new String[]{"neobridge$particleKey", null},
+      "net/minecraft/client/renderer/GameRenderer.render Lnet/neoforged/neoforge/client/ClientHooks;drawScreen(",
+      new String[]{"neobridge$drawScreen", null},
       "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.renderTooltip Lnet/minecraft/client/gui/GuiGraphics;renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;",
       new String[]{"neobridge$slotTooltip", "Ldev/neobridge/compat/client/ModelExt;slotTooltip(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;Lnet/minecraft/world/item/ItemStack;IILnet/minecraft/resources/ResourceLocation;)V"}
    );

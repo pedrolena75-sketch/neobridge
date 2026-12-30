@@ -9,6 +9,7 @@ public final class NeoBridgeServer implements DedicatedServerModInitializer {
       if (NeoModManager.hasMods()) {
          NeoModManager.postToAll(FMLDedicatedServerSetupEvent::new, "server setup");
          NeoModManager.postToAll(FMLLoadCompleteEvent::new, "load complete");
+         NeoModManager.registerPayloads();
       }
    }
 }

@@ -1,8 +1,10 @@
 package dev.neobridge.mixin.client;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.neobridge.compat.client.ModelExt;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -135,11 +137,8 @@ public final class ClientMembersMixins {
       @Unique
       private boolean neobridge$drawn;
 
+      /** Tem o nome do NeoForge porque ha mixins de mods que injetam aqui. */
       protected void renderSlotContents(GuiGraphics graphics, ItemStack stack, Slot slot, @Nullable String count) {
-         if (this.neobridge$drawn) {
-            return;
-         }
-
          int seed = slot.x + slot.y * this.imageWidth;
          if (slot.isFake()) {
             graphics.renderFakeItem(stack, slot.x, slot.y, seed);
@@ -150,29 +149,33 @@ public final class ClientMembersMixins {
          graphics.renderItemDecorations(this.font, stack, slot.x, slot.y, count);
       }
 
-      @Inject(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;isFake()Z"), cancellable = true)
+      @Inject(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;isFake()Z"))
       private void neobridge$contents(
          GuiGraphics graphics, Slot slot, CallbackInfo ci, @Local(ordinal = 0) ItemStack stack, @Local @Nullable String count
       ) {
-         if (ModelExt.drawsSlotContents(this.getClass())) {
+         this.neobridge$drawn = ModelExt.drawsSlotContents(this.getClass());
+         if (this.neobridge$drawn) {
             this.renderSlotContents(graphics, stack, slot, count);
-            graphics.pose().popPose();
-            ci.cancel();
          }
       }
 
-      /** O jogo ja desenhou a casa: chama-se so pelos mixins dos mods que la injetam (a marca de item novo do Highlighter). */
-      // shortcut: quem injete no HEAD e cancele ja nao impede o desenho; mudar se algum mod o fizer
-      @Inject(
+      @WrapWithCondition(
          method = "renderSlot",
-         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", shift = At.Shift.AFTER)
+         at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderFakeItem(Lnet/minecraft/world/item/ItemStack;III)V"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItem(Lnet/minecraft/world/item/ItemStack;III)V")
+         }
       )
-      private void neobridge$contentsDrawn(
-         GuiGraphics graphics, Slot slot, CallbackInfo ci, @Local(ordinal = 0) ItemStack stack, @Local @Nullable String count
-      ) {
-         this.neobridge$drawn = true;
-         this.renderSlotContents(graphics, stack, slot, count);
-         this.neobridge$drawn = false;
+      private boolean neobridge$item(GuiGraphics graphics, ItemStack stack, int x, int y, int seed) {
+         return !this.neobridge$drawn;
+      }
+
+      @WrapWithCondition(
+         method = "renderSlot",
+         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
+      )
+      private boolean neobridge$decorations(GuiGraphics graphics, Font font, ItemStack stack, int x, int y, String count) {
+         return !this.neobridge$drawn;
       }
    }
 }

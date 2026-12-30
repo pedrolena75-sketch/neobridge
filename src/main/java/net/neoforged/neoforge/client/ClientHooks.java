@@ -367,20 +367,29 @@ public final class ClientHooks {
    public static void drawScreen(net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       graphics.pose().pushPose();
       drawGuiLayers(graphics, partialTick);
-      if (neobridge$drawTop != null) {
-         neobridge$drawTop.run();
-      } else {
-         screen.renderWithTooltip(graphics, mouseX, mouseY, partialTick);
+      drawScreenInternal(screen, graphics, mouseX, mouseY, partialTick, neobridge$drawTop);
+      graphics.pose().popPose();
+   }
+
+   private static void drawScreenInternal(
+      net.minecraft.client.gui.screens.Screen screen, net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick, Runnable draw
+   ) {
+      if (!NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre(screen, graphics, mouseX, mouseY, partialTick)).isCanceled()) {
+         if (draw != null) {
+            draw.run();
+         } else {
+            screen.renderWithTooltip(graphics, mouseX, mouseY, partialTick);
+         }
       }
 
-      graphics.pose().popPose();
+      NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.ScreenEvent.Render.Post(screen, graphics, mouseX, mouseY, partialTick));
    }
 
    /** Desenha os ecras de baixo, sem rato, e deixa a profundidade pronta para o de cima. */
    public static void drawGuiLayers(net.minecraft.client.gui.GuiGraphics graphics, float partialTick) {
       float depth = 10000.0F / (GUI_LAYERS.size() + 1); // cabem todos na profundidade que o jogo da ao GUI
       for (net.minecraft.client.gui.screens.Screen layer : GUI_LAYERS) {
-         layer.renderWithTooltip(graphics, Integer.MAX_VALUE, Integer.MAX_VALUE, partialTick);
+         drawScreenInternal(layer, graphics, Integer.MAX_VALUE, Integer.MAX_VALUE, partialTick, null);
          graphics.pose().translate(0.0F, 0.0F, depth);
       }
    }

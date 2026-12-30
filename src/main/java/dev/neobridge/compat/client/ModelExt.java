@@ -78,9 +78,31 @@ public final class ModelExt {
             }
          }
 
-         return false;
+         return SlotMixins.PRESENT;
       }
    };
+
+   /** Se algum mixin de um mod injeta no renderSlotContents do NeoForge: entao e por ele que se desenha. */
+   private static final class SlotMixins {
+      static final boolean PRESENT = find();
+
+      private static boolean find() {
+         Class<?> screen = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class;
+         return java.util.Arrays.stream(screen.getDeclaredMethods())
+            .map(m -> m.getAnnotation(org.spongepowered.asm.mixin.transformer.meta.MixinMerged.class))
+            .filter(java.util.Objects::nonNull)
+            .map(org.spongepowered.asm.mixin.transformer.meta.MixinMerged::mixin)
+            .filter(name -> !name.startsWith("dev.neobridge."))
+            .distinct()
+            .anyMatch(name -> {
+               try (java.io.InputStream in = screen.getClassLoader().getResourceAsStream(name.replace('.', '/') + ".class")) {
+                  return in != null && new String(in.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1).contains("renderSlotContents");
+               } catch (java.io.IOException e) {
+                  return false;
+               }
+            });
+      }
+   }
 
    public static boolean drawsSlotContents(Class<?> screen) {
       return SLOT_CONTENTS.get(screen);

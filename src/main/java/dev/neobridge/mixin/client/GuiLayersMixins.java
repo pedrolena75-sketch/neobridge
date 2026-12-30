@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -51,10 +52,16 @@ public final class GuiLayersMixins {
       private void neobridge$layers(Screen screen, GuiGraphics graphics, int mouseX, int mouseY, float partialTick, Operation<Void> original) {
          ClientHooks.neobridge$drawTop = () -> original.call(screen, graphics, mouseX, mouseY, partialTick);
          try {
-            ClientHooks.drawScreen(screen, graphics, mouseX, mouseY, partialTick);
+            this.neobridge$drawScreen(screen, graphics, mouseX, mouseY, partialTick);
          } finally {
             ClientHooks.neobridge$drawTop = null;
          }
+      }
+
+      /** A parte: e aqui que ficam os mixins dos mods que procuram esta chamada no GameRenderer (ver MixinTargets.MOVED_BODIES). */
+      @Unique
+      private void neobridge$drawScreen(Screen screen, GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+         ClientHooks.drawScreen(screen, graphics, mouseX, mouseY, partialTick);
       }
    }
 }

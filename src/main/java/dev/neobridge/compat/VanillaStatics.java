@@ -294,26 +294,9 @@ public final class VanillaStatics {
       };
    }
 
-   private static final ThreadLocal<net.minecraft.world.item.component.Tool> PENDING_TOOL = new ThreadLocal<>();
-
-   /**
-    * SwordItem(Tier, Properties, Tool) do NeoForge vira o construtor vanilla de 2 argumentos; o Tool fica guardado e
-    * o SwordItemMixin troca o Tool padrao que o construtor vanilla poe nas propriedades.
-    */
    /** O nome de uma tarefa de configuracao: no NeoForge e um ResourceLocation, no vanilla e texto. */
    public static String configurationTaskId(net.minecraft.resources.ResourceLocation id) {
       return id.toString();
-   }
-
-   public static Item.Properties toolProperties(Item.Properties properties, net.minecraft.world.item.component.Tool tool) {
-      PENDING_TOOL.set(tool);
-      return properties;
-   }
-
-   public static net.minecraft.world.item.component.Tool takePendingTool() {
-      net.minecraft.world.item.component.Tool tool = PENDING_TOOL.get();
-      PENDING_TOOL.remove();
-      return tool;
    }
 
    /** BlockAndTintGetter.getModelData(pos): ModelData do block entity nessa posicao. */
@@ -371,6 +354,16 @@ public final class VanillaStatics {
    // ---- outros membros que o NeoForge acrescenta ----
 
    /** BuiltInPackSource.fromName(fn): um ResourcesSupplier que abre o pack com a funcao. */
+   public static net.minecraft.server.packs.repository.Pack hiddenPack(net.minecraft.server.packs.repository.Pack pack) {
+      net.minecraft.server.packs.repository.Pack hidden = new net.minecraft.server.packs.repository.Pack(pack.location(), pack.resources, pack.metadata, pack.selectionConfig());
+      ((dev.neobridge.ext.HiddenPack)hidden).neobridge$hide();
+      return hidden;
+   }
+
+   public static boolean isHiddenPack(net.minecraft.server.packs.repository.Pack pack) {
+      return ((dev.neobridge.ext.HiddenPack)pack).neobridge$hidden();
+   }
+
    public static net.minecraft.server.packs.repository.Pack.ResourcesSupplier packFromName(
       java.util.function.Function<net.minecraft.server.packs.PackLocationInfo, net.minecraft.server.packs.PackResources> open
    ) {
@@ -778,5 +771,22 @@ public final class VanillaStatics {
 
    public static float goalRange() {
       return (float)GOAL.get()[2];
+   }
+
+   /** Marca, por identidade, a espada feita com as propriedades ja prontas (ver JarPatcher.CTOR_ARG_ADAPTERS). */
+   public static final net.minecraft.world.item.ToolMaterial READY_SWORD = new net.minecraft.world.item.ToolMaterial(null, 0, 0.0F, 0.0F, 0, null);
+   private static final ThreadLocal<net.minecraft.world.item.Item.Properties> SWORD = new ThreadLocal<>();
+
+   public static net.minecraft.world.item.ToolMaterial swordMaterial(net.minecraft.world.item.Item.Properties properties) {
+      SWORD.set(properties);
+      return READY_SWORD;
+   }
+
+   public static float noDamage() {
+      return 0.0F;
+   }
+
+   public static net.minecraft.world.item.Item.Properties swordProperties() {
+      return SWORD.get();
    }
 }

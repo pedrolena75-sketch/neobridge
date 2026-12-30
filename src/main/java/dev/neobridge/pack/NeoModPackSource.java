@@ -15,6 +15,9 @@ import dev.neobridge.loader.ScannedJar;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.impl.resource.loader.FabricResourcePackProfile;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.neoforged.neoforge.resource.EmptyPackResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
@@ -41,6 +44,11 @@ public final class NeoModPackSource implements RepositorySource {
    }
 
    public void loadPacks(Consumer<Pack> onLoad) {
+      // como no NeoForge: no ecra dos pacotes ha uma so linha para todos os mods, e os deles andam atras dela
+      // shortcut: ignora o showAsResourcePack/showAsDataPack do mods.toml, ate aparecer um mod que o ligue
+      boolean client = this.type == PackType.CLIENT_RESOURCES;
+      String parent = client ? "mod_resources" : "mod_data";
+      List<Pack> packs = new ArrayList<>();
       for (LoadedJar jar : NeoBridge.jars()) {
          if (jar.scanned().hasResources()) {
             ScannedJar.ModInfo info = jar.scanned().mods().get(0);
@@ -63,11 +71,26 @@ public final class NeoModPackSource implements RepositorySource {
                Pack.ResourcesSupplier resources = new PathResourcesSupplier(jar.root());
                Metadata metadata = this.metadata(location, resources);
                PackSelectionConfig selection = new PackSelectionConfig(true, Position.TOP, false);
-               onLoad.accept(new Pack(location, resources, metadata, selection));
+               Pack pack = new Pack(location, resources, metadata, selection);
+               ((FabricResourcePackProfile)pack).fabric_setParentsPredicate(enabled -> enabled.contains(parent));
+               packs.add(pack);
             } catch (Exception var8) {
                NeoBridge.LOG.error("Falha ao criar resource pack de {}", info.modId(), var8);
             }
          }
+      }
+
+      if (!packs.isEmpty()) {
+         onLoad.accept(Pack.readMetaAndCreate(
+            new PackLocationInfo(parent, Component.literal(client ? "Mod Resources" : "Mod Data"), PackSource.DEFAULT, Optional.empty()),
+            new EmptyPackResources.EmptyResourcesSupplier(new PackMetadataSection(
+               Component.translatable(client ? "fml.resources.modresources" : "fml.resources.moddata", packs.size()),
+               SharedConstants.getCurrentVersion().getPackVersion(this.type), Optional.empty()
+            )),
+            this.type,
+            new PackSelectionConfig(true, Position.TOP, false)
+         ));
+         packs.forEach(onLoad);
       }
    }
 

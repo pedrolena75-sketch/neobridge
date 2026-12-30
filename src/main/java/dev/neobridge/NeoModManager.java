@@ -534,6 +534,11 @@ public final class NeoModManager {
       }
    }
 
+   /** O ultimo passo da carga no NeoForge: ha mods (XaeroLib) que so fecham a lista de pacotes no setup do cliente ou do servidor. */
+   public static void registerPayloads() {
+      postToAll(c -> new net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent(), "registrar pacotes de rede");
+   }
+
    public static void postToAll(Function<ModContainer, ? extends Event> factory, String stage) {
       List<DeferredWork> previous = deferred;
       List<DeferredWork> work = deferred = new ArrayList<>();
@@ -815,7 +820,7 @@ public final class NeoModManager {
                }
             }
 
-            return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(modId);
+            return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(modId) || dev.neobridge.loader.NeoBridgeLoader.isForgifiedFabricApi(modId);
       }
    }
 

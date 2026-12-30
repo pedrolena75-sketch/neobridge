@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 /** Os processadores de estruturas do NeoForge recebem tambem a estrutura e podem mexer nas criaturas dela. */
 public final class StructureHooks {
    public static final ThreadLocal<StructureTemplate> TEMPLATE = new ThreadLocal<>();
+   public static final ThreadLocal<com.llamalad7.mixinextras.injector.wrapoperation.Operation<java.util.List<StructureTemplate.StructureBlockInfo>>> CALL = new ThreadLocal<>();
 
    private StructureHooks() {
    }

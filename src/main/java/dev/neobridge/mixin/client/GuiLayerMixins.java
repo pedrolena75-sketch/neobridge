@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.neobridge.client.GuiLayerBridge;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.BossHealthOverlay;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.components.spectator.SpectatorGui;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /** Cada metodo que a vanilla usa para uma parte do HUD e uma camada do NeoForge; as barras estao no HudLevelsMixin. */
@@ -33,9 +35,18 @@ public final class GuiLayerMixins {
          GuiLayerBridge.vanilla(VanillaGuiLayers.CROSSHAIR, graphics, () -> original.call(graphics, delta));
       }
 
+      @Unique
+      private Runnable neobridge$hotbar;
+
+      /** Com o nome do NeoForge: ha mixins de mods que injetam aqui (o Inventory Profiles Next). */
+      private void renderHotbar(GuiGraphics graphics, DeltaTracker delta) {
+         this.neobridge$hotbar.run();
+      }
+
       @WrapMethod(method = "renderItemHotbar")
-      private void neobridge$hotbar(GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
-         GuiLayerBridge.vanilla(VanillaGuiLayers.HOTBAR, graphics, () -> original.call(graphics, delta));
+      private void neobridge$itemHotbar(GuiGraphics graphics, DeltaTracker delta, Operation<Void> original) {
+         this.neobridge$hotbar = () -> original.call(graphics, delta);
+         GuiLayerBridge.vanilla(VanillaGuiLayers.HOTBAR, graphics, () -> this.renderHotbar(graphics, delta));
       }
 
       @WrapMethod(method = "renderExperienceLevel")
@@ -110,7 +121,8 @@ public final class GuiLayerMixins {
 
       @WrapOperation(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/spectator/SpectatorGui;renderHotbar(Lnet/minecraft/client/gui/GuiGraphics;)V"))
       private void neobridge$spectatorHotbar(SpectatorGui spectator, GuiGraphics graphics, Operation<Void> original) {
-         GuiLayerBridge.vanilla(VanillaGuiLayers.HOTBAR, graphics, () -> original.call(spectator, graphics));
+         this.neobridge$hotbar = () -> original.call(spectator, graphics);
+         GuiLayerBridge.vanilla(VanillaGuiLayers.HOTBAR, graphics, () -> this.renderHotbar(graphics, Minecraft.getInstance().getDeltaTracker()));
       }
 
       @WrapOperation(method = "renderHotbarAndDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/spectator/SpectatorGui;renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;)V"))

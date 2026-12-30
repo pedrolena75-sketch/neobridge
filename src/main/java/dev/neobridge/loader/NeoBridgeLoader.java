@@ -334,12 +334,22 @@ public final class NeoBridgeLoader {
       }
    }
 
+   /** A Forgified Fabric API (Sinytra), que ha mods NeoForge que trazem dentro: sao as mesmas classes net.fabricmc da API que ja ca esta. */
+   public static boolean isForgifiedFabricApi(String modId) {
+      return modId.startsWith("fabric_") && FabricLoader.getInstance().isModLoaded(modId.replace('_', '-'));
+   }
+
    /**
     * O mesmo mod duas vezes registaria tudo duas vezes (o jogo para com "chave duplicada"). Se ja existe a versao Fabric
     * (pasta mods), fica essa, que e nativa; se o mesmo mod NeoForge aparece em dois ficheiros, carrega-se o primeiro.
     */
    private static boolean isDuplicate(ScannedJar jar, Path file, FabricLoader fabric, Map<String, Path> neoIds) {
       for (ScannedJar.ModInfo info : jar.mods()) {
+         if (isForgifiedFabricApi(info.modId())) {
+            NeoBridge.LOG.info("{}: e uma peca da Fabric API convertida para NeoForge; fica a verdadeira", file.getFileName());
+            return true;
+         }
+
          if (fabric.isModLoaded(info.modId())) {
             String fabricVersion = fabric.getModContainer(info.modId()).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
             NeoBridge.LOG.warn(

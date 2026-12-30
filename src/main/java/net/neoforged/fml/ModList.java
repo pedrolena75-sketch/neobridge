@@ -28,6 +28,7 @@ public final class ModList {
    /** O jogo e o NeoForge acham-se pelo id (e daqui que sai o nome por baixo dos itens), mas nao entram nas listas:
     * nao tem jar, e o owo pede o de todos os que la estao. */
    private final Map<String, ModContainer> system = new LinkedHashMap<>();
+   private final Map<String, net.neoforged.fml.loading.moddiscovery.ModFileInfo> systemFiles = new java.util.concurrent.ConcurrentHashMap<>();
 
    private ModList() {
       this.system.put("minecraft", new ModContainer("minecraft", "Minecraft", net.minecraft.SharedConstants.VERSION_STRING, "Minecraft", null));
@@ -45,7 +46,8 @@ public final class ModList {
    public boolean isLoaded(String modId) {
       // um mod que o NeoBridge desativou (falhou ao arrancar) nao conta: as compatibilidades dos outros mods
       // (receitas com condicao mod_loaded, integracoes) desligam-se em vez de partir
-      return this.containers.containsKey(modId) && !dev.neobridge.NeoModManager.isDisabled(modId) || this.system.containsKey(modId);
+      return this.containers.containsKey(modId) && !dev.neobridge.NeoModManager.isDisabled(modId) || this.system.containsKey(modId)
+         || dev.neobridge.loader.NeoBridgeLoader.isForgifiedFabricApi(modId);
    }
 
    public Optional<? extends ModContainer> getModContainerById(String modId) {
@@ -112,7 +114,25 @@ public final class ModList {
          }
       }
 
-      return null;
+      return this.system.containsKey(modId) ? this.systemFiles.computeIfAbsent(modId, this::systemFile) : null;
+   }
+
+   /** O ficheiro do jogo e o do NeoForge: ha mods que so ligam os seus mixins se acharem os dois (o Inventory Profiles Next). */
+   private net.neoforged.fml.loading.moddiscovery.ModFileInfo systemFile(String modId) {
+      IModInfo info = this.system.get(modId).getModInfo();
+      java.nio.file.Path jar = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(modId.equals("neoforge") ? "neobridge" : modId)
+         .map(net.fabricmc.loader.api.ModContainer::getOrigin)
+         .filter(origin -> origin.getKind() == net.fabricmc.loader.api.metadata.ModOrigin.Kind.PATH)
+         .map(origin -> origin.getPaths().get(0))
+         .orElse(java.nio.file.Path.of(modId + ".jar"));
+      return new net.neoforged.fml.loading.moddiscovery.ModFileInfo(new dev.neobridge.loader.LoadedJar(
+         new dev.neobridge.loader.ScannedJar(
+            jar,
+            List.of(new dev.neobridge.loader.ScannedJar.ModInfo(modId, info.getVersion().toString(), info.getDisplayName(), info.getDisplayName())),
+            List.of(), List.of(), List.of(), false, false, true
+         ),
+         jar, java.util.Set.of()
+      ));
    }
 
    public synchronized List<ModFileScanData> getAllScanData() {

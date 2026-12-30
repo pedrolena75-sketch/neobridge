@@ -445,7 +445,7 @@ public final class WorldRuleMixins {
       private List<StructureTemplate.StructureEntityInfo> entityInfoList;
 
       @WrapOperation(
-         method = "processBlockInfos",
+         method = "processBlockInfos(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Ljava/util/List;)Ljava/util/List;",
          at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureProcessor;processBlock(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureBlockInfo;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureBlockInfo;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;)Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate$StructureBlockInfo;")
       )
       private static StructureTemplate.StructureBlockInfo neobridge$process(
@@ -453,6 +453,14 @@ public final class WorldRuleMixins {
          StructureTemplate.StructureBlockInfo current, StructurePlaceSettings settings, Operation<StructureTemplate.StructureBlockInfo> call
       ) {
          return ((StructureHooks.Processor)processor).process(level, offset, pos, original, current, settings, StructureHooks.TEMPLATE.get());
+      }
+
+      /** A versao do NeoForge, com o modelo: e nela que injetam os mixins dos mods (o Structure Gel). */
+      private static List<StructureTemplate.StructureBlockInfo> processBlockInfos(
+         ServerLevelAccessor level, BlockPos offset, BlockPos pos, StructurePlaceSettings settings, List<StructureTemplate.StructureBlockInfo> blocks,
+         StructureTemplate template
+      ) {
+         return StructureHooks.CALL.get().call(level, offset, pos, settings, blocks);
       }
 
       @WrapOperation(
@@ -464,10 +472,13 @@ public final class WorldRuleMixins {
          Operation<List<StructureTemplate.StructureBlockInfo>> original
       ) {
          StructureTemplate before = StructureHooks.TEMPLATE.get();
+         Operation<List<StructureTemplate.StructureBlockInfo>> call = StructureHooks.CALL.get();
          StructureHooks.TEMPLATE.set((StructureTemplate)(Object)this);
+         StructureHooks.CALL.set(original);
          try {
-            return original.call(level, offset, pos, settings, blocks);
+            return processBlockInfos(level, offset, pos, settings, blocks, (StructureTemplate)(Object)this);
          } finally {
+            StructureHooks.CALL.set(call);
             StructureHooks.TEMPLATE.set(before);
          }
       }

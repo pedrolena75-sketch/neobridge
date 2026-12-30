@@ -29,4 +29,33 @@ public interface IModFile {
    List<IModInfo> getModInfos();
 
    IModFileInfo getModFileInfo();
+
+   default cpw.mods.jarhandling.SecureJar getSecureJar() {
+      return new cpw.mods.jarhandling.SecureJar() {
+         @Override
+         public Path getPrimaryPath() {
+            return IModFile.this.getFilePath();
+         }
+
+         @Override
+         public Path getRootPath() {
+            return IModFile.this.findResource("");
+         }
+
+         @Override
+         public String name() {
+            return IModFile.this.getModFileInfo().moduleName();
+         }
+      };
+   }
+
+   default Type getType() {
+      return Type.MOD;
+   }
+
+   enum Type {
+      MOD,
+      LIBRARY,
+      GAMELIBRARY
+   }
 }

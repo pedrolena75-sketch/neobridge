@@ -196,6 +196,8 @@ accessible	method	net/minecraft/server/packs/FilePackResources$SharedZipFileAcce
 accessible	field	net/minecraft/server/packs/OverlayMetadataSection$OverlayEntry	CODEC	Lcom/mojang/serialization/Codec;
 accessible	method	net/minecraft/server/packs/repository/BuiltInPackSource	fixedResources	(Lnet/minecraft/server/packs/PackResources;)Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;
 accessible	method	net/minecraft/server/packs/repository/Pack	getDeclaredPackVersions	(Ljava/lang/String;Lnet/minecraft/server/packs/metadata/pack/PackMetadataSection;)Lnet/minecraft/util/InclusiveRange;
+accessible	field	net/minecraft/server/packs/repository/Pack	resources	Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;
+accessible	field	net/minecraft/server/packs/repository/Pack	metadata	Lnet/minecraft/server/packs/repository/Pack$Metadata;
 accessible	method	net/minecraft/server/packs/repository/PackRepository	rebuildSelected	(Ljava/util/Collection;)Ljava/util/List;
 accessible	field	net/minecraft/server/packs/resources/FallbackResourceManager	fallbacks	Ljava/util/List;
 accessible	class	net/minecraft/util/datafix/fixes/StructuresBecomeConfiguredFix$Conversion

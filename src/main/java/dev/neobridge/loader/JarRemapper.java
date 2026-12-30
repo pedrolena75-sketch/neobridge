@@ -61,6 +61,7 @@ public final class JarRemapper {
       Map<net.fabricmc.tinyremapper.IMappingProvider.Member, String> extraMethods
    ) throws IOException {
       net.fabricmc.tinyremapper.IMappingProvider base = Mappings.provider(tree, from, to);
+      DoubleNames.Index names = new DoubleNames.Index(tree, from, to);
       TinyRemapper remapper = TinyRemapper.newRemapper(LOGGER)
          .withMappings(acceptor -> {
             base.load(acceptor);
@@ -70,7 +71,7 @@ public final class JarRemapper {
          .renameInvalidLocals(true)
          .rebuildSourceFilenames(false)
          .ignoreConflicts(true)
-         .extraPostApplyVisitor((cls, next) -> new KotlinMetadata(next, cls.getEnvironment().getRemapper()))
+         .extraPostApplyVisitor((cls, next) -> new DoubleNames(new KotlinMetadata(next, cls.getEnvironment().getRemapper()), cls, names))
          .extension(new MixinExtension())
          .build();
 

@@ -6,56 +6,114 @@
 
 package net.neoforged.neoforge.client.gui.widget;
 
-public class ModListWidget extends net.minecraft.client.gui.components.ObjectSelectionList<net.neoforged.neoforge.client.gui.widget.ModListWidget.ModEntry> {
-   private static final net.minecraft.resources.ResourceLocation VERSION_CHECK_ICONS = null;
-   private int listWidth;
-   private net.neoforged.neoforge.client.gui.ModListScreen parent;
-   public ModListWidget(net.neoforged.neoforge.client.gui.ModListScreen p0, int p1, int p2, int p3) {
-      super((net.minecraft.client.Minecraft)null, 0, 0, 0, 0);
-      this.listWidth = p1;
-   }
-   private static java.lang.String stripControlCodes(java.lang.String p0) {
-      return (java.lang.String)dev.neobridge.runtime.LateLink.stub(java.lang.String.class, null, ModListWidget.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget", "stripControlCodes");
-   }
-   protected int getScrollbarPosition() {
-      return 0;
-   }
-   public int getRowWidth() {
-      return 0;
-   }
-   public void refreshList() {
-   }
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.VersionChecker;
+import net.neoforged.fml.i18n.MavenVersionTranslator;
+import net.neoforged.neoforge.client.gui.ModListScreen;
+import net.neoforged.neoforge.internal.versions.neoforge.NeoForgeVersion;
+import net.neoforged.neoforgespi.language.IModInfo;
 
-   public static class ModEntry extends net.minecraft.client.gui.components.ObjectSelectionList.Entry<net.neoforged.neoforge.client.gui.widget.ModListWidget.ModEntry> {
-      private net.neoforged.fml.ModContainer container;
-      private net.neoforged.neoforge.client.gui.ModListScreen parent;
-      ModEntry(net.neoforged.neoforge.client.gui.widget.ModListWidget p0, net.neoforged.fml.ModContainer p1, net.neoforged.neoforge.client.gui.ModListScreen p2) {
-         this.container = p1;
-         this.parent = p2;
-      }
-      public net.minecraft.network.chat.Component getNarration() {
-         return (net.minecraft.network.chat.Component)dev.neobridge.runtime.LateLink.stub(net.minecraft.network.chat.Component.class, this, ModListWidget.ModEntry.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget$ModEntry", "getNarration");
-      }
-      public void render(net.minecraft.client.gui.GuiGraphics p0, int p1, int p2, int p3, int p4, int p5, int p6, int p7, boolean p8, float p9) {
-      }
-      public boolean mouseClicked(double p0, double p1, int p2) {
-         return false;
-      }
-      public void setFocused(boolean p0) {
-      }
-      public boolean isFocused() {
-         return false;
-      }
-      public net.neoforged.neoforgespi.language.IModInfo getInfo() {
-         return (net.neoforged.neoforgespi.language.IModInfo)dev.neobridge.runtime.LateLink.stub(net.neoforged.neoforgespi.language.IModInfo.class, this, ModListWidget.ModEntry.class, "net/neoforged/neoforge/client/gui/widget/ModListWidget$ModEntry", "getInfo");
-      }
-      public net.neoforged.fml.ModContainer getContainer() {
-         return this.container;
-      }
-   }
+public class ModListWidget extends ObjectSelectionList<ModListWidget.ModEntry> {
+    private static String stripControlCodes(String value) {
+        return net.minecraft.util.StringUtil.stripColor(value);
+    }
+
+    private static final ResourceLocation VERSION_CHECK_ICONS = ResourceLocation.fromNamespaceAndPath(NeoForgeVersion.MOD_ID, "textures/gui/version_check_icons.png");
+    private final int listWidth;
+
+    private ModListScreen parent;
+
+    public ModListWidget(ModListScreen parent, int listWidth, int top, int bottom) {
+        super(parent.getMinecraftInstance(), listWidth, bottom - top, top, parent.getFontRenderer().lineHeight * 2 + 8);
+        this.parent = parent;
+        this.listWidth = listWidth;
+        //this.setRenderBackground(false); // Porting 1.20.5 still needed?
+        this.refreshList();
+    }
 
     @Override
     protected int scrollBarX() {
         return this.listWidth;
+    }
+
+    @Override
+    public int getRowWidth() {
+        return this.listWidth;
+    }
+
+    public void refreshList() {
+        this.clearEntries();
+        parent.buildModList(this::addEntry, mod -> new ModEntry(mod, this.parent));
+    }
+
+    public class ModEntry extends ObjectSelectionList.Entry<ModEntry> {
+        private final ModContainer container;
+        private final ModListScreen parent;
+
+        ModEntry(ModContainer info, ModListScreen parent) {
+            this.container = info;
+            this.parent = parent;
+        }
+
+        @Override
+        public Component getNarration() {
+            return Component.translatable("narrator.select", container.getModInfo().getDisplayName());
+        }
+
+        @Override
+        public void render(GuiGraphics guiGraphics, int entryIdx, int top, int left, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean isMouseOver, float partialTick) {
+            Component name = Component.literal(stripControlCodes(container.getModInfo().getDisplayName()));
+            Component version = Component.literal(stripControlCodes(MavenVersionTranslator.artifactVersionToString(container.getModInfo().getVersion())));
+            VersionChecker.CheckResult vercheck = VersionChecker.getResult(container.getModInfo());
+            Font font = this.parent.getFontRenderer();
+            guiGraphics.drawString(font, Language.getInstance().getVisualOrder(FormattedText.composite(font.substrByWidth(name, listWidth))), left + 3, top + 2, 0xFFFFFF, false);
+            guiGraphics.drawString(font, Language.getInstance().getVisualOrder(FormattedText.composite(font.substrByWidth(version, listWidth))), left + 3, top + 2 + font.lineHeight, 0xCCCCCC, false);
+            if (vercheck.status().shouldDraw()) {
+                //TODO: Consider adding more icons for visualization
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+                guiGraphics.pose().pushPose();
+                guiGraphics.blit(RenderType::guiTextured, VERSION_CHECK_ICONS, getX() + width - 12, top + entryHeight / 4, vercheck.status().getSheetOffset() * 8, (vercheck.status().isAnimated() && ((System.currentTimeMillis() / 800 & 1)) == 1) ? 8 : 0, 8, 8, 64, 16);
+                guiGraphics.pose().popPose();
+            }
+        }
+
+        @Override
+        public boolean mouseClicked(double p_mouseClicked_1_, double p_mouseClicked_3_, int p_mouseClicked_5_) {
+            // clicking on a selected item a second time unselects it
+            parent.setSelected(isFocused() ? null : this);
+            ModListWidget.this.setSelected(isFocused() ? null : this);
+            return false;
+        }
+
+        @Override
+        public void setFocused(boolean focused) {
+            // ignore focus loss so the item stays selected when tabbing to the config button
+            if (focused) {
+                parent.setSelected(this);
+                ModListWidget.this.setSelected(this);
+            }
+        }
+
+        @Override
+        public boolean isFocused() {
+            return ModListWidget.this.getSelected() == this;
+        }
+
+        public IModInfo getInfo() {
+            return container.getModInfo();
+        }
+
+        public ModContainer getContainer() {
+            return container;
+        }
     }
 }

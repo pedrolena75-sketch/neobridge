@@ -184,6 +184,9 @@ public final class JarPatcher {
       put(m, "net/minecraft/core/Registry", "addCallback", "(Ljava/lang/Class;" + cbk + ")V", rb, "neobridge$addCallback", "(Lnet/minecraft/core/Registry;Ljava/lang/Class;" + cbk + ")V");
       put(m, "net/minecraft/server/packs/repository/BuiltInPackSource", "fromName", "(Ljava/util/function/Function;)Lnet/minecraft/server/packs/repository/Pack$ResourcesSupplier;",
          STATICS, "packFromName", null);
+      String pack = "net/minecraft/server/packs/repository/Pack";
+      put(m, pack, "hidden", "()L" + pack + ";", STATICS, "hiddenPack", "(L" + pack + ";)L" + pack + ";");
+      put(m, pack, "isHidden", "()Z", STATICS, "isHiddenPack", "(L" + pack + ";)Z");
       put(m, "net/minecraft/world/item/ShovelItem", "getShovelPathingState",
          "(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/state/BlockState;", STATICS, "shovelPathingState", null);
       put(m, "net/minecraft/world/entity/projectile/ProjectileUtil", "getWeaponHoldingHand",
@@ -700,12 +703,11 @@ public final class JarPatcher {
          "(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/String;",
          "(Ljava/lang/String;)V"
       },
-      "net/minecraft/world/item/SwordItem(Lnet/minecraft/world/item/Tier;Lnet/minecraft/world/item/Item$Properties;Lnet/minecraft/world/item/component/Tool;)V",
+      // a espada do NeoForge que ja traz as propriedades prontas: o ToolMaterialMixin nao lhes junta nada
+      "net/minecraft/world/item/SwordItem(Lnet/minecraft/world/item/Item$Properties;)V",
       new String[]{
-         STATICS,
-         "toolProperties",
-         "(Lnet/minecraft/world/item/Item$Properties;Lnet/minecraft/world/item/component/Tool;)Lnet/minecraft/world/item/Item$Properties;",
-         "(Lnet/minecraft/world/item/Tier;Lnet/minecraft/world/item/Item$Properties;)V"
+         STATICS, "swordMaterial", "(Lnet/minecraft/world/item/Item$Properties;)Lnet/minecraft/world/item/ToolMaterial;", "(Lnet/minecraft/world/item/ToolMaterial;FFLnet/minecraft/world/item/Item$Properties;)V",
+         "noDamage", "()F", "noDamage", "()F", "swordProperties", "()Lnet/minecraft/world/item/Item$Properties;"
       }
    ));
 
@@ -1082,6 +1084,51 @@ public final class JarPatcher {
    /** Servidor dedicado: remove membros @OnlyIn(Dist.CLIENT), como o FML faz. */
    public static volatile boolean stripClientOnly;
 
+   /** Classes que o NeoForge mete por cima das do jogo (Entity extends AttachmentHolder); aqui as do jogo nao herdam delas. */
+   private static final Set<String> NEOFORGE_PARENTS = Set.of(
+      "net/neoforged/neoforge/attachment/AttachmentHolder",
+      "net/neoforged/neoforge/client/renderstate/BaseRenderState",
+      "net/neoforged/neoforge/registries/BaseMappedRegistry",
+      "net/neoforged/neoforge/resource/ContextAwareReloadListener"
+   );
+
+   /**
+    * O compilador junta dois ramos (player?.x do Kotlin) no pai comum, e nas tabelas de verificacao fica a classe do
+    * NeoForge: VerifyError. Se o metodo nao a usa para nada mais, Object serve.
+    */
+   private static byte[] loosenFrames(byte[] bytes) {
+      ClassNode node = new ClassNode();
+      new ClassReader(bytes).accept(node, 0);
+      boolean changed = false;
+      for (MethodNode method : node.methods) {
+         Set<String> loose = new java.util.HashSet<>(NEOFORGE_PARENTS);
+         for (AbstractInsnNode insn : method.instructions) {
+            if (insn instanceof MethodInsnNode call) {
+               loose.remove(call.owner);
+            }
+         }
+
+         for (AbstractInsnNode insn : method.instructions) {
+            if (insn instanceof FrameNode frame) {
+               for (List<Object> types : java.util.Arrays.asList(frame.local, frame.stack)) {
+                  if (types != null && types.stream().anyMatch(loose::contains)) {
+                     types.replaceAll(type -> loose.contains(type) ? "java/lang/Object" : type);
+                     changed = true;
+                  }
+               }
+            }
+         }
+      }
+
+      if (!changed) {
+         return bytes;
+      }
+
+      ClassWriter writer = new ClassWriter(0);
+      node.accept(writer);
+      return writer.toByteArray();
+   }
+
    static byte[] patchClass(byte[] bytes) {
       if (stripClientOnly) {
          bytes = DistCleaner.stripClient(bytes);
@@ -1089,6 +1136,11 @@ public final class JarPatcher {
 
       if (ApiIndex.enabled && MixinTargets.isMixin(bytes)) {
          bytes = MixinTargets.fix(bytes);
+      }
+
+      String pool = new String(bytes, StandardCharsets.ISO_8859_1);
+      if (NEOFORGE_PARENTS.stream().anyMatch(pool::contains)) {
+         bytes = loosenFrames(bytes);
       }
 
       if (mayUseConstructorRedirects(bytes)) {

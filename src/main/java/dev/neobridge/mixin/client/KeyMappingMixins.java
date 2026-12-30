@@ -1,5 +1,6 @@
 package dev.neobridge.mixin.client;
 
+import net.minecraft.client.resources.language.I18n;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -65,6 +66,14 @@ public final class KeyMappingMixins {
       /** O contexto das teclas do jogo so conta para dizer se duas se atropelam: ha mods Fabric que andam com um ecra aberto. */
       @Unique
       private IKeyConflictContext neobridge$comparedContext;
+
+      /** Uma categoria que o jogo nao conhece vai para o fim: sem isto o ecra dos controlos rebentava. */
+      @WrapOperation(method = "compareTo(Lnet/minecraft/client/KeyMapping;)I", at = @At(value = "INVOKE", target = "Ljava/lang/Integer;compareTo(Ljava/lang/Integer;)I", remap = false))
+      private int neobridge$unknownCategory(Integer mine, Integer other, Operation<Integer> original, @Local(argsOnly = true) KeyMapping key) {
+         return mine != null && other != null ? original.call(mine, other)
+            : mine == null && other == null ? I18n.get(((KeyMapping)(Object)this).getCategory()).compareTo(I18n.get(key.getCategory()))
+            : mine == null ? 1 : -1;
+      }
 
       @Inject(method = "<init>(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V", at = @At("TAIL"))
       private void neobridge$created(CallbackInfo ci) {
@@ -251,14 +260,11 @@ public final class KeyMappingMixins {
       public long lastKeySelection;
       @Shadow
       private KeyBindsList keyBindsList;
-      @Unique
-      private InputConstants.Key neobridge$pressed = InputConstants.UNKNOWN;
-      @Unique
-      private InputConstants.Key neobridge$pressedModifier = InputConstants.UNKNOWN;
-      @Unique
-      private boolean neobridge$keyHeld;
-      @Unique
-      private boolean neobridge$modifierHeld;
+      // com os nomes do NeoForge: o Controlling vai busca-los
+      private InputConstants.Key lastPressedKey = InputConstants.UNKNOWN;
+      private InputConstants.Key lastPressedModifier = InputConstants.UNKNOWN;
+      private boolean isLastKeyHeldDown;
+      private boolean isLastModifierHeldDown;
 
       private Screen() {
          super(null, null, null);
@@ -271,12 +277,12 @@ public final class KeyMappingMixins {
          }
 
          InputConstants.Key key = InputConstants.getKey(code, scan);
-         if (this.neobridge$pressedModifier == InputConstants.UNKNOWN && KeyModifier.isKeyCodeModifier(key)) {
-            this.neobridge$pressedModifier = key;
-            this.neobridge$modifierHeld = true;
+         if (this.lastPressedModifier == InputConstants.UNKNOWN && KeyModifier.isKeyCodeModifier(key)) {
+            this.lastPressedModifier = key;
+            this.isLastModifierHeldDown = true;
          } else {
-            this.neobridge$pressed = key;
-            this.neobridge$keyHeld = true;
+            this.lastPressedKey = key;
+            this.isLastKeyHeldDown = true;
          }
 
          cir.setReturnValue(true);
@@ -292,28 +298,28 @@ public final class KeyMappingMixins {
          IKeyMappingExtension mapping = (IKeyMappingExtension)this.selectedKey;
          if (code == InputConstants.KEY_ESCAPE) {
             mapping.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.UNKNOWN);
-            this.neobridge$keyHeld = false;
-            this.neobridge$modifierHeld = false;
+            this.isLastKeyHeldDown = false;
+            this.isLastModifierHeldDown = false;
          } else {
             InputConstants.Key key = InputConstants.getKey(code, scan);
-            if (this.neobridge$pressed.equals(key)) {
-               this.neobridge$keyHeld = false;
-            } else if (this.neobridge$pressedModifier.equals(key)) {
-               this.neobridge$modifierHeld = false;
+            if (this.lastPressedKey.equals(key)) {
+               this.isLastKeyHeldDown = false;
+            } else if (this.lastPressedModifier.equals(key)) {
+               this.isLastModifierHeldDown = false;
             }
 
-            if (this.neobridge$keyHeld || this.neobridge$modifierHeld) {
+            if (this.isLastKeyHeldDown || this.isLastModifierHeldDown) {
                return true;
             }
 
-            boolean alone = this.neobridge$pressed.equals(InputConstants.UNKNOWN);
+            boolean alone = this.lastPressedKey.equals(InputConstants.UNKNOWN);
             mapping.setKeyModifierAndCode(
-               alone ? KeyModifier.NONE : KeyModifier.getKeyModifier(this.neobridge$pressedModifier), alone ? this.neobridge$pressedModifier : this.neobridge$pressed
+               alone ? KeyModifier.NONE : KeyModifier.getKeyModifier(this.lastPressedModifier), alone ? this.lastPressedModifier : this.lastPressedKey
             );
          }
 
-         this.neobridge$pressed = InputConstants.UNKNOWN;
-         this.neobridge$pressedModifier = InputConstants.UNKNOWN;
+         this.lastPressedKey = InputConstants.UNKNOWN;
+         this.lastPressedModifier = InputConstants.UNKNOWN;
          this.selectedKey = null;
          this.lastKeySelection = Util.getMillis();
          this.keyBindsList.resetMappingAndUpdateButtons();

@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 public final class NeoBridgeClient implements ClientModInitializer {
    private static boolean hooksDone;
+   private static boolean setupDone;
 
    /**
     * Registos do cliente, no mesmo ponto em que o NeoForge os faz ({@code ClientHooks.initClientHooks}, no construtor
@@ -81,8 +82,18 @@ public final class NeoBridgeClient implements ClientModInitializer {
       net.neoforged.neoforge.client.gui.map.MapDecorationRendererManager.init();
       net.neoforged.neoforge.client.DimensionTransitionScreenManager.init();
       net.neoforged.neoforge.client.entity.animation.json.AnimationTypeManager.init();
+   }
+
+   /** O NeoForge corre o setup na primeira recarga, com os recursos ja abertos (ReloadableResourceManagerMixin): o Xaero le la ficheiros seus. */
+   public static void clientSetup() {
+      if (!hooksDone || setupDone) {
+         return;
+      }
+
+      setupDone = true;
       NeoModManager.postToAll(FMLClientSetupEvent::new, "client setup");
       NeoModManager.postToAll(FMLLoadCompleteEvent::new, "load complete");
+      NeoModManager.registerPayloads();
    }
 
    /** As teclas dos mods entram nas opcoes ja criadas, e as opcoes leem-se outra vez para lhes dar o que o jogador gravou. */

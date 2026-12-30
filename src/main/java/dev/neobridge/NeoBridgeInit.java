@@ -102,7 +102,6 @@ public final class NeoBridgeInit implements ModInitializer {
 
          NetworkBridge.install();
          dev.neobridge.network.ConfigurationBridge.install();
-         NeoModManager.postToAll(c -> new RegisterPayloadHandlersEvent(), "registrar pacotes de rede");
          GameEventBridge.install();
          dev.neobridge.event.ForgeTickBridge.install();
          net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {

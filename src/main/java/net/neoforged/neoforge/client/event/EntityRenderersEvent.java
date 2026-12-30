@@ -36,8 +36,13 @@ public abstract class EntityRenderersEvent extends Event implements IModBusEvent
    }
 
    public static class RegisterLayerDefinitions extends EntityRenderersEvent {
+      private static final java.util.Map<ModelLayerLocation, Supplier<LayerDefinition>> LAYERS = new java.util.concurrent.ConcurrentHashMap<>();
+
       public void registerLayerDefinition(ModelLayerLocation layerLocation, Supplier<LayerDefinition> supplier) {
-         EntityModelLayerRegistry.registerModelLayer(layerLocation, supplier::get);
+         // o Fabric recusa a segunda vez; no NeoForge vale a ultima
+         if (LAYERS.put(layerLocation, supplier) == null) {
+            EntityModelLayerRegistry.registerModelLayer(layerLocation, () -> LAYERS.get(layerLocation).get());
+         }
       }
    }
 

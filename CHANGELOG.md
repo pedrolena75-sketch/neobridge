@@ -94,6 +94,25 @@
 - Cada parte do HUD do jogo (coracoes, efeitos, chat, titulo...) e uma camada do NeoForge: um mod pode esconde-la, troca-la, ou desenhar a dele por baixo ou por cima.
 - As plantas em cruz, e tudo o que tem faces rodadas, tem na mao e no inventario a mesma luz que no NeoForge; ficavam escuras.
 - Um mod pode juntar grupos a uma tabela de saque quando ela carrega, criar blocos quando os outros se registam (Easy Anvils) e perguntar pelo servidor nos modificadores de bioma. Cada uma destas impedia o mundo de abrir.
+- Mais de 90 mods NeoForge novos abrem e jogam-se ao mesmo tempo (Xaero's World Map, Puzzles Lib, Curios, YUNG's, Easy Villagers, Butchery, Inventory Profiles Next, FancyMenu e outros).
+- No ecra dos pacotes de recursos ha uma so linha para todos os mods, "Mod Resources", como no NeoForge, e os pacotes do jogador ficam por cima dela mesmo quando se junta um mod novo. Um pacote que um mod esconde (Pack.hidden) nao aparece.
+- Os mods arrancam a parte do cliente quando ja ha recursos (FMLClientSetupEvent), e registam os pacotes de rede depois de tudo carregado. O Xaero's World Map parava o jogo e o XaeroLib nao arrancava.
+- Uma espada criada so com as propriedades (new SwordItem(properties)) funciona.
+- Os mods que trazem la dentro a Fabric API convertida para NeoForge usam a verdadeira. O jogador nao conseguia entrar no mundo.
+- O Inventory Profiles Next, e outros mods em Kotlin, ja nao falham a cada instante com VerifyError.
+- Um bloco de um mod que e ao mesmo tempo uma arca e a entrada de uma receita (o alto-forno do Ultimate Car Mod, o talho do Butchery) ja nao rebenta com AbstractMethodError ao ser pousado nem desliga o jogador ao abrir o menu.
+- O ecra dos controlos abre quando um mod usa uma categoria de teclas que o jogo nao conhece, e o Controlling guarda as teclas com Ctrl, Shift e Alt.
+- O botao "Mods" do NeoForge esta no titulo e na pausa, com o ecra dele: a lista dos mods, os dados de cada um e o botao de configurar. Com o Mod Menu instalado fica so o do Mod Menu.
+- Os mods que se prendem ao desenho dos ecras (drawScreen) voltam a faze-lo: a barra do FancyMenu nao aparecia.
+- Os itens planos com "render_type" translucido desenham-se translucidos.
+- As particulas opacas veem-se atraves da agua, como no NeoForge (MC-161917).
+- As mensagens do FML (FMLTranslations) saem traduzidas em vez de mostrarem o nome da chave.
+- Os pacotes de texturas que um mod traz dentro de si aparecem na lista de pacotes: o aviso saia antes de os mods existirem.
+- O jogo e o NeoForge tambem tem ficheiro em getModFileById. O Inventory Profiles Next procurava-os e, sem eles, nao ligava nenhum dos seus mixins.
+- O que os mods desenham entre as barras de vida, armadura e comida fica no sitio certo: a saturacao do AppleSkin saia uma linha acima.
+- Os mods que mexem no desenho de cada casa do inventario (renderSlotContents) ou da barra de itens (renderHotbar) funcionam como no NeoForge: Item Borders, Inventory Profiles Next.
+- ScreenEvent.Render.Pre e Post saem no mesmo ponto do NeoForge, e cancelar o Pre impede o desenho. O JEI ja nao fica por cima da barra do FancyMenu.
+- Os mixins de mods que se prendem ao processBlockInfos do NeoForge (Structure Gel) sao aplicados.
 
 ## 0.7.16 — Os configs de servidor vinham do sitio errado, e dois enganos meus do 0.7.15
 

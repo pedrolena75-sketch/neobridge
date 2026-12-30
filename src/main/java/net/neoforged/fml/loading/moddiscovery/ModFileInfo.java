@@ -14,7 +14,7 @@ import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.IModInfo;
 
 /** Um jar NeoForge carregado pelo NeoBridge visto pela API de ficheiros de mod do FML. */
-public class ModFileInfo implements IModFileInfo {
+public class ModFileInfo implements IModFileInfo, net.neoforged.neoforgespi.language.IConfigurable {
    private final LoadedJar jar;
    private final ModFile file;
 
@@ -58,6 +58,20 @@ public class ModFileInfo implements IModFileInfo {
    @Override
    public String getLicense() {
       return this.getConfig().<String>getConfigElement("license").orElse("");
+   }
+
+   @Override
+   public <T> java.util.Optional<T> getConfigElement(String... key) {
+      return this.getConfig().getConfigElement(key);
+   }
+
+   @Override
+   public List<? extends net.neoforged.neoforgespi.language.IConfigurable> getConfigList(String... key) {
+      return this.getConfig().getConfigList(key);
+   }
+
+   public java.net.URL getIssueURL() {
+      return this.<String>getConfigElement("issueTrackerURL").map(net.neoforged.fml.loading.StringUtils::toURL).orElse(null);
    }
 
    public LoadedJar neobridge$jar() {

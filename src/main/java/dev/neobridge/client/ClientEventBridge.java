@@ -12,9 +12,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.J
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AfterInit;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AfterRender;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.BeforeInit;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.BeforeRender;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -60,16 +58,6 @@ final class ClientEventBridge {
          }
 
          installScreenInput(bus, screen);
-         ScreenEvents.beforeRender(screen).register((BeforeRender)(s, graphics, mouseX, mouseY, delta) -> {
-            if (bus.hasListeners(ScreenEvent.Render.Pre.class)) {
-               bus.post(new ScreenEvent.Render.Pre(s, graphics, mouseX, mouseY, delta));
-            }
-         });
-         ScreenEvents.afterRender(screen).register((AfterRender)(s, graphics, mouseX, mouseY, delta) -> {
-            if (bus.hasListeners(ScreenEvent.Render.Post.class)) {
-               bus.post(new ScreenEvent.Render.Post(s, graphics, mouseX, mouseY, delta));
-            }
-         });
       });
    }
 
