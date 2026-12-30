@@ -22,6 +22,24 @@ public class ModLoadingContext {
       }
    }
 
+   /** Do Forge. */
+   public ModContainer getContainer() {
+      return this.getActiveContainer();
+   }
+
+   /** A marca de compatibilidade da lista de servidores, que aqui nao existe (ver IExtensionPoint.DisplayTest). */
+   public void registerDisplayTest(IExtensionPoint.DisplayTest displayTest) {
+      this.registerDisplayTest(() -> displayTest);
+   }
+
+   public void registerDisplayTest(Supplier<IExtensionPoint.DisplayTest> displayTest) {
+      this.registerExtensionPoint(IExtensionPoint.DisplayTest.class, displayTest);
+   }
+
+   public void registerDisplayTest(String version, java.util.function.BiPredicate<String, Boolean> remoteVersionTest) {
+      this.registerDisplayTest(new IExtensionPoint.DisplayTest(version, remoteVersionTest));
+   }
+
    public ModContainer neobridge$active() {
       return this.activeContainer;
    }

@@ -284,6 +284,8 @@ public final class NeoModManager {
                args[i] = container.getEventBus();
             } else if (ModContainer.class.isAssignableFrom(types[i]) && types[i].isInstance(container)) {
                args[i] = container;
+            } else if (types[i] == net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext.class || types[i] == ModLoadingContext.class) {
+               args[i] = new net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext(container);
             } else if (types[i] == Dist.class) {
                args[i] = FMLEnvironment.dist;
             } else {
@@ -293,12 +295,12 @@ public final class NeoModManager {
 
          if (ok) {
             ctor.setAccessible(true);
-            ctor.newInstance(args);
+            container.neobridge$setMod(ctor.newInstance(args));
             return;
          }
       }
 
-      throw new NoSuchMethodException(cls.getName() + " nao tem construtor compativel (IEventBus, ModContainer, Dist)");
+      throw new NoSuchMethodException(cls.getName() + " nao tem construtor compativel (IEventBus, ModContainer, FMLJavaModLoadingContext, Dist)");
    }
 
    static void runRegistration() {

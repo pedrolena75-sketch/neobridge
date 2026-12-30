@@ -60,6 +60,10 @@ public final class NeoBridgeClient implements ClientModInitializer {
       NeoModManager.postToAll(c -> new EntityRenderersEvent.RegisterRenderers(), "registrar renderers");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent(), "registrar tooltips");
       NeoModManager.postToAll(c -> new RegisterGuiLayersEvent(), "registrar camadas de HUD");
+      var forgeLayers = new net.neoforged.neoforge.client.event.AddGuiOverlayLayersEvent(
+         net.neoforged.neoforge.client.gui.overlay.ForgeLayeredDraw.neobridge$root()
+      );
+      NeoModManager.postToAll(c -> forgeLayers, "registrar camadas de HUD do Forge");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent(), "registrar efeitos de dimensao");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent(), "registrar decoracoes de itens");
       NeoModManager.postToAll(c -> new net.neoforged.neoforge.client.gui.map.RegisterMapDecorationRenderersEvent(), "registrar decoracoes de mapa");
@@ -67,7 +71,9 @@ public final class NeoBridgeClient implements ClientModInitializer {
       net.neoforged.neoforge.client.RecipeBookManager.init();
       net.neoforged.neoforge.client.PresetEditorManager.neobridge$init();
       NeoModManager.postToAll(FMLClientSetupEvent::new, "client setup");
+      net.neoforged.fml.ModLoadingStage.neobridge$finished(net.neoforged.fml.ModLoadingStage.SIDED_SETUP);
       NeoModManager.postToAll(FMLLoadCompleteEvent::new, "load complete");
+      net.neoforged.fml.ModLoadingStage.neobridge$finished(net.neoforged.fml.ModLoadingStage.DONE);
    }
 
    /** O lado do cliente do AdvancedAddEntityPayload: a entidade acabou de chegar no mesmo bundle e recebe os dados. */

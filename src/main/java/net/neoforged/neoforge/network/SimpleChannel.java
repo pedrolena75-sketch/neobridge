@@ -22,12 +22,19 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * <p>Ha duas geracoes desta API a viver lado a lado no Forge 1.21.1 — a do {@code NetworkRegistry.newSimpleChannel},
  * que e a que a documentacao dele ainda mostra, e a do {@link ChannelBuilder}. As duas entram por aqui.
  */
-public class SimpleChannel {
+public class SimpleChannel extends Channel<Object> {
    private final ForgeChannel channel;
    private final Map<Class<?>, SimpleChannel.Registration> byClass = new ConcurrentHashMap<>();
    private final Map<Integer, SimpleChannel.Registration> byIndex = new ConcurrentHashMap<>();
 
+   private final int version;
+
    public SimpleChannel(ResourceLocation id) {
+      this(id, 0);
+   }
+
+   SimpleChannel(ResourceLocation id, int version) {
+      this.version = version;
       this.channel = ForgeChannel.of(id);
       this.channel.setReceiver(this::receive);
    }
@@ -70,6 +77,14 @@ public class SimpleChannel {
       return new SimpleChannel.MessageBuilder<>(this, type, index);
    }
 
+   public <MSG> SimpleChannel.MessageBuilder<MSG> messageBuilder(Class<MSG> type, NetworkProtocol<?> protocol) {
+      return new SimpleChannel.MessageBuilder<>(this, type, this.byIndex.size());
+   }
+
+   public <MSG> SimpleChannel.MessageBuilder<MSG> messageBuilder(Class<MSG> type, int index, NetworkProtocol<?> protocol) {
+      return new SimpleChannel.MessageBuilder<>(this, type, index);
+   }
+
    public void send(ForgePacketDistributor.PacketTarget target, Object message) {
       this.dispatch(message, target);
    }
@@ -77,6 +92,20 @@ public class SimpleChannel {
    /** A ordem da geracao nova. Sao descritores diferentes, por isso as duas podem viver juntas. */
    public void send(Object message, ForgePacketDistributor.PacketTarget target) {
       this.dispatch(message, target);
+   }
+
+   /** Pela ligacao que o mod tem na mao: a do jogador, ou a do cliente para o servidor. */
+   @Override
+   public void send(Object message, Connection connection) {
+      FriendlyByteBuf data = this.encode(message);
+      if (data != null) {
+         this.channel.sendTo(ForgePacketDistributor.playerFor(connection), ForgePacketDistributor.isClientSide(connection), data);
+      }
+   }
+
+   /** O ultimo passo do construtor do Forge. As mensagens ja ficaram ligadas uma a uma. */
+   public SimpleChannel build() {
+      return this;
    }
 
    public void sendToServer(Object message) {
@@ -101,6 +130,20 @@ public class SimpleChannel {
       this.replyTo(message, context == null ? null : context.getSender(), context != null && context.isClientSide());
    }
 
+   @Override
+   public int getProtocolVersion() {
+      return this.version;
+   }
+
+   @Override
+   public void encode(FriendlyByteBuf buffer, Object message) {
+      FriendlyByteBuf data = this.encode(message);
+      if (data != null) {
+         buffer.writeBytes(data);
+      }
+   }
+
+   @Override
    public ResourceLocation getName() {
       return this.channel.id();
    }
@@ -116,13 +159,7 @@ public class SimpleChannel {
    private void dispatch(Object message, ForgePacketDistributor.PacketTarget target) {
       FriendlyByteBuf data = this.encode(message);
       if (data != null && target != null) {
-         if (target.toServer()) {
-            this.channel.sendToServer(data);
-         } else {
-            for (ServerPlayer player : target.players()) {
-               this.channel.sendToPlayer(player, data);
-            }
-         }
+         target.neobridge$send(this.channel.payload(data));
       }
    }
 
@@ -241,6 +278,32 @@ public class SimpleChannel {
       public SimpleChannel.MessageBuilder<MSG> decoder(Function<FriendlyByteBuf, MSG> decoder) {
          this.decoder = decoder;
          return this;
+      }
+
+      /** O sentido nao muda nada: a rede do Fabric ja sabe de onde veio o pacote. */
+      public SimpleChannel.MessageBuilder<MSG> direction(net.minecraft.network.protocol.PacketFlow flow) {
+         return this;
+      }
+
+      @SuppressWarnings({"unchecked", "rawtypes"})
+      public SimpleChannel.MessageBuilder<MSG> codec(net.minecraft.network.codec.StreamCodec<? extends FriendlyByteBuf, MSG> codec) {
+         net.minecraft.network.codec.StreamCodec raw = codec;
+         return this.encoder((message, buffer) -> raw.encode(buffer, message)).decoder(buffer -> (MSG)raw.decode(buffer));
+      }
+
+      public SimpleChannel.MessageBuilder<MSG> consumer(BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
+         this.handler = handler;
+         return this;
+      }
+
+      /** Quem trata a mensagem responde se a tratou. */
+      public SimpleChannel.MessageBuilder<MSG> consumerNetworkThread(SimpleChannel.MessageBuilder.ToBooleanBiFunction<MSG, CustomPayloadEvent.Context> handler) {
+         return this.consumer((message, context) -> context.setPacketHandled(handler.applyAsBool(message, context)));
+      }
+
+      @FunctionalInterface
+      public interface ToBooleanBiFunction<T, U> {
+         boolean applyAsBool(T first, U second);
       }
 
       /** Aqui ja se esta na thread do jogo, por isso "main" e "network" acabam no mesmo sitio. */

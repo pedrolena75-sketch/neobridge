@@ -19,33 +19,33 @@ public final class ForgeTickBridge {
    public static void install() {
       BridgeEventBus bus = bus();
       bus.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Pre.class, e -> {
-         if (bus.hasListeners(TickEvent.ServerTickEvent.class)) {
-            bus.post(new TickEvent.ServerTickEvent(TickEvent.Phase.START, e::hasTime, e.getServer()));
+         if (bus.hasListeners(TickEvent.ServerTickEvent.Pre.class)) {
+            bus.post(new TickEvent.ServerTickEvent.Pre(e::hasTime, e.getServer()));
          }
       });
       bus.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class, e -> {
-         if (bus.hasListeners(TickEvent.ServerTickEvent.class)) {
-            bus.post(new TickEvent.ServerTickEvent(TickEvent.Phase.END, e::hasTime, e.getServer()));
+         if (bus.hasListeners(TickEvent.ServerTickEvent.Post.class)) {
+            bus.post(new TickEvent.ServerTickEvent.Post(e::hasTime, e.getServer()));
          }
       });
       bus.addListener(net.neoforged.neoforge.event.tick.LevelTickEvent.Pre.class, e -> {
-         if (bus.hasListeners(TickEvent.LevelTickEvent.class)) {
-            bus.post(new TickEvent.LevelTickEvent(side(e.getLevel()), TickEvent.Phase.START, e.getLevel(), e::hasTime));
+         if (bus.hasListeners(TickEvent.LevelTickEvent.Pre.class)) {
+            bus.post(new TickEvent.LevelTickEvent.Pre(side(e.getLevel()), e.getLevel(), e::hasTime));
          }
       });
       bus.addListener(net.neoforged.neoforge.event.tick.LevelTickEvent.Post.class, e -> {
-         if (bus.hasListeners(TickEvent.LevelTickEvent.class)) {
-            bus.post(new TickEvent.LevelTickEvent(side(e.getLevel()), TickEvent.Phase.END, e.getLevel(), e::hasTime));
+         if (bus.hasListeners(TickEvent.LevelTickEvent.Post.class)) {
+            bus.post(new TickEvent.LevelTickEvent.Post(side(e.getLevel()), e.getLevel(), e::hasTime));
          }
       });
       bus.addListener(net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre.class, e -> {
-         if (bus.hasListeners(TickEvent.PlayerTickEvent.class)) {
-            bus.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, e.getEntity()));
+         if (bus.hasListeners(TickEvent.PlayerTickEvent.Pre.class)) {
+            bus.post(new TickEvent.PlayerTickEvent.Pre(e.getEntity()));
          }
       });
       bus.addListener(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post.class, e -> {
-         if (bus.hasListeners(TickEvent.PlayerTickEvent.class)) {
-            bus.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, e.getEntity()));
+         if (bus.hasListeners(TickEvent.PlayerTickEvent.Post.class)) {
+            bus.post(new TickEvent.PlayerTickEvent.Post(e.getEntity()));
          }
       });
    }
@@ -54,23 +54,23 @@ public final class ForgeTickBridge {
    public static void installClient() {
       BridgeEventBus bus = bus();
       bus.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Pre.class, e -> {
-         if (bus.hasListeners(TickEvent.ClientTickEvent.class)) {
-            bus.post(new TickEvent.ClientTickEvent(TickEvent.Phase.START));
+         if (bus.hasListeners(TickEvent.ClientTickEvent.Pre.class)) {
+            bus.post(new TickEvent.ClientTickEvent.Pre());
          }
       });
       bus.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, e -> {
-         if (bus.hasListeners(TickEvent.ClientTickEvent.class)) {
-            bus.post(new TickEvent.ClientTickEvent(TickEvent.Phase.END));
+         if (bus.hasListeners(TickEvent.ClientTickEvent.Post.class)) {
+            bus.post(new TickEvent.ClientTickEvent.Post());
          }
       });
       bus.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, e -> {
-         if (bus.hasListeners(TickEvent.RenderTickEvent.class)) {
-            bus.post(new TickEvent.RenderTickEvent(TickEvent.Phase.START, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+         if (bus.hasListeners(TickEvent.RenderTickEvent.Pre.class)) {
+            bus.post(new TickEvent.RenderTickEvent.Pre(e.getPartialTick()));
          }
       });
       bus.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, e -> {
-         if (bus.hasListeners(TickEvent.RenderTickEvent.class)) {
-            bus.post(new TickEvent.RenderTickEvent(TickEvent.Phase.END, e.getPartialTick().getGameTimeDeltaPartialTick(false)));
+         if (bus.hasListeners(TickEvent.RenderTickEvent.Post.class)) {
+            bus.post(new TickEvent.RenderTickEvent.Post(e.getPartialTick()));
          }
       });
    }

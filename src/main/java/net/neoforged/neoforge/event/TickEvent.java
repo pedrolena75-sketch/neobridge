@@ -53,11 +53,35 @@ public class TickEvent extends Event {
       public MinecraftServer getServer() {
          return this.server;
       }
+
+      public static class Pre extends TickEvent.ServerTickEvent {
+         public Pre(BooleanSupplier haveTime, MinecraftServer server) {
+            super(TickEvent.Phase.START, haveTime, server);
+         }
+      }
+
+      public static class Post extends TickEvent.ServerTickEvent {
+         public Post(BooleanSupplier haveTime, MinecraftServer server) {
+            super(TickEvent.Phase.END, haveTime, server);
+         }
+      }
    }
 
    public static class ClientTickEvent extends TickEvent {
       public ClientTickEvent(TickEvent.Phase phase) {
          super(TickEvent.Type.CLIENT, LogicalSide.CLIENT, phase);
+      }
+
+      public static class Pre extends TickEvent.ClientTickEvent {
+         public Pre() {
+            super(TickEvent.Phase.START);
+         }
+      }
+
+      public static class Post extends TickEvent.ClientTickEvent {
+         public Post() {
+            super(TickEvent.Phase.END);
+         }
       }
    }
 
@@ -74,6 +98,18 @@ public class TickEvent extends Event {
       public boolean haveTime() {
          return this.haveTime.getAsBoolean();
       }
+
+      public static class Pre extends TickEvent.LevelTickEvent {
+         public Pre(LogicalSide side, Level level, BooleanSupplier haveTime) {
+            super(side, TickEvent.Phase.START, level, haveTime);
+         }
+      }
+
+      public static class Post extends TickEvent.LevelTickEvent {
+         public Post(LogicalSide side, Level level, BooleanSupplier haveTime) {
+            super(side, TickEvent.Phase.END, level, haveTime);
+         }
+      }
    }
 
    public static class PlayerTickEvent extends TickEvent {
@@ -83,14 +119,45 @@ public class TickEvent extends Event {
          super(TickEvent.Type.PLAYER, player.level().isClientSide ? LogicalSide.CLIENT : LogicalSide.SERVER, phase);
          this.player = player;
       }
+
+      public static class Pre extends TickEvent.PlayerTickEvent {
+         public Pre(Player player) {
+            super(TickEvent.Phase.START, player);
+         }
+      }
+
+      public static class Post extends TickEvent.PlayerTickEvent {
+         public Post(Player player) {
+            super(TickEvent.Phase.END, player);
+         }
+      }
    }
 
    public static class RenderTickEvent extends TickEvent {
       public final float renderTickTime;
 
-      public RenderTickEvent(TickEvent.Phase phase, float renderTickTime) {
+      private final net.minecraft.client.DeltaTracker timer;
+
+      public RenderTickEvent(TickEvent.Phase phase, net.minecraft.client.DeltaTracker timer) {
          super(TickEvent.Type.RENDER, LogicalSide.CLIENT, phase);
-         this.renderTickTime = renderTickTime;
+         this.timer = timer;
+         this.renderTickTime = timer.getGameTimeDeltaPartialTick(false);
+      }
+
+      public net.minecraft.client.DeltaTracker getTimer() {
+         return this.timer;
+      }
+
+      public static class Pre extends TickEvent.RenderTickEvent {
+         public Pre(net.minecraft.client.DeltaTracker timer) {
+            super(TickEvent.Phase.START, timer);
+         }
+      }
+
+      public static class Post extends TickEvent.RenderTickEvent {
+         public Post(net.minecraft.client.DeltaTracker timer) {
+            super(TickEvent.Phase.END, timer);
+         }
       }
    }
 }

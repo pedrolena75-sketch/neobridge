@@ -43,6 +43,10 @@ public final class GuiLayerBridge {
       }
    }
 
+   public static synchronized void remove(ResourceLocation id) {
+      LAYERS.removeIf(e -> e.id.equals(id));
+   }
+
    private static int indexOf(ResourceLocation id) {
       for (int i = 0; i < LAYERS.size(); i++) {
          if (LAYERS.get(i).id.equals(id)) {

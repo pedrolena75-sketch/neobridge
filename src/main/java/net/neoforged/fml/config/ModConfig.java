@@ -20,6 +20,10 @@ public class ModConfig {
       this.fileName = fileName;
    }
 
+   public ModConfig(ModConfig.Type type, IConfigSpec spec, ModContainer container) {
+      this(type, spec, container, String.format(Locale.ROOT, "%s-%s.toml", container.getModId(), type.extension()));
+   }
+
    public ModConfig.Type getType() {
       return this.type;
    }

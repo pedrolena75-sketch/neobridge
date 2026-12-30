@@ -58,6 +58,23 @@ public final class ModList {
       this.containers.forEach(action);
    }
 
+   /** Os quatro que se seguem sao do Forge. */
+   public List<ModContainer> getLoadedMods() {
+      return this.getSortedMods();
+   }
+
+   public Optional<? extends ModContainer> getModContainerByObject(Object mod) {
+      return this.containers.values().stream().filter(c -> c.matches(mod)).findFirst();
+   }
+
+   public <T> Optional<T> getModObjectById(String modId) {
+      return this.getModContainerById(modId).map(c -> (T)c.getMod());
+   }
+
+   public <T> java.util.stream.Stream<T> applyForEachModContainer(java.util.function.Function<ModContainer, T> function) {
+      return this.containers.values().stream().map(function);
+   }
+
    public int size() {
       return this.containers.size();
    }

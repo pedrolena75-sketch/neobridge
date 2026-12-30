@@ -30,6 +30,23 @@ public interface IModInfo {
 
    boolean getLogoBlur();
 
+   default IModFileInfo getOwningFile() {
+      return net.neoforged.fml.ModList.get().getModFileById(this.getModId());
+   }
+
+   /** As dependencias ja foram vistas ao carregar (ver NeoModManager); aqui nao se listam. */
+   default java.util.List<? extends ModVersion> getDependencies() {
+      return java.util.List.of();
+   }
+
+   interface ModVersion {
+      String getModId();
+
+      VersionRange getVersionRange();
+
+      boolean isMandatory();
+   }
+
    private static VersionRange unbounded() {
       try {
          return VersionRange.createFromVersionSpec("");

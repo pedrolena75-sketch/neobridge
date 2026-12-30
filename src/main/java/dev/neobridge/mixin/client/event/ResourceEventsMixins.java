@@ -14,5 +14,6 @@ public abstract class ResourceEventsMixins {
    @Inject(method = "upload", at = @At("TAIL"))
    private void neobridge$stitched(SpriteLoader.Preparations preparations, CallbackInfo ci) {
       ModLoader.postEvent(new TextureAtlasStitchedEvent((TextureAtlas)(Object)this));
+      ModLoader.postEvent(new net.neoforged.neoforge.client.event.TextureStitchEvent.Post((TextureAtlas)(Object)this));
    }
 }

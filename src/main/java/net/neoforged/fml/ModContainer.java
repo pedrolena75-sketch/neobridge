@@ -20,6 +20,7 @@ public class ModContainer {
    private final String version;
    private final String description;
    private final IEventBus eventBus;
+   private volatile Object instance;
    private final List<ModConfig> configs = new ArrayList<>();
 
    public ModContainer(String modId, String displayName, String version, String description, IEventBus eventBus) {
@@ -46,6 +47,19 @@ public class ModContainer {
       return this.version;
    }
 
+   /** O objeto da classe @Mod, ou null se o mod nao tiver nenhuma. */
+   public Object getMod() {
+      return this.instance;
+   }
+
+   public boolean matches(Object mod) {
+      return mod != null && mod == this.instance;
+   }
+
+   public void neobridge$setMod(Object instance) {
+      this.instance = instance;
+   }
+
    public IEventBus getEventBus() {
       return this.eventBus;
    }
@@ -59,14 +73,18 @@ public class ModContainer {
    }
 
    public void registerConfig(ModConfig.Type type, IConfigSpec configSpec, String fileName) {
-      ModConfig config = new ModConfig(type, configSpec, this, fileName);
+      this.addConfig(new ModConfig(type, configSpec, this, fileName));
+   }
+
+   /** Do Forge: o mod traz o ModConfig ja feito. */
+   public void addConfig(ModConfig config) {
       this.configs.add(config);
-      if (configSpec instanceof ModConfigSpec spec) {
+      if (config.getSpec() instanceof ModConfigSpec spec) {
          try {
             ConfigIO.loadOrCreate(spec, config.getFullPath());
             dev.neobridge.config.ConfigWatcher.watch(spec, config.getFullPath(), () -> dev.neobridge.NeoModManager.configReloaded(this, config));
          } catch (Exception var7) {
-            NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{fileName, this.modId, var7});
+            NeoBridge.LOG.error("Falha ao ler config {} de {}; usando valores padrao", new Object[]{config.getFileName(), this.modId, var7});
          }
       }
    }

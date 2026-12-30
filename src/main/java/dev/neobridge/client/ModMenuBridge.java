@@ -67,7 +67,7 @@ public final class ModMenuBridge {
             info.badges = badges;
             added++;
             if (view.container() != null && !view.status().failed()) {
-               view.container().getCustomExtension(IConfigScreenFactory.class).ifPresent(factory -> factories.put(id, configFactory(factoryType, view, factory)));
+               IConfigScreenFactory.neobridge$of(view.container()).ifPresent(factory -> factories.put(id, configFactory(factoryType, view, factory)));
             }
          }
 

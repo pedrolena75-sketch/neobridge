@@ -73,7 +73,16 @@ public class CustomPayloadEvent {
       }
 
       public Connection getConnection() {
-         return this.sender == null ? null : VanillaStatics.connection(this.sender.connection);
+         if (this.sender != null) {
+            return VanillaStatics.connection(this.sender.connection);
+         }
+
+         return this.context.listener() == null ? null : this.context.connection();
+      }
+
+      /** Um valor guardado na ligacao, para o mod o encontrar nos pacotes seguintes. */
+      public <T> io.netty.util.Attribute<T> attr(io.netty.util.AttributeKey<T> key) {
+         return ((dev.neobridge.ext.ConnectionAccess)this.getConnection()).channel().attr(key);
       }
 
       public void setPacketHandled(boolean handled) {

@@ -67,7 +67,6 @@ public final class ForgeNames {
       EXACT.put("net/minecraftforge/client/ForgeRenderTypes", "net/neoforged/neoforge/client/NeoForgeRenderTypes");
       EXACT.put("net/minecraftforge/client/loading/ForgeLoadingOverlay", "net/neoforged/neoforge/client/loading/NeoForgeLoadingOverlay");
       EXACT.put("net/minecraftforge/client/extensions/IForgeBlockAndTintGetter", "net/neoforged/neoforge/common/extensions/IBlockAndTintGetterExtension");
-      EXACT.put("net/minecraftforge/client/gui/overlay/ForgeLayeredDraw", "net/neoforged/neoforge/client/gui/LayeredDraw");
       EXACT.put("net/minecraftforge/server/command/ForgeCommand", "net/neoforged/neoforge/server/command/NeoForgeCommand");
    }
 

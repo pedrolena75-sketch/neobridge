@@ -16,11 +16,18 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * O canal "cru" do Forge: nao sabe nada das mensagens, entrega o buffer a quem o ouve. E este que o collective usa, e o
  * unico dos canais do Forge que se viu mesmo em uso no 1.21.1.
  */
-public class EventNetworkChannel {
+public class EventNetworkChannel extends Channel<Object> {
    private final ForgeChannel channel;
    private final List<Consumer<CustomPayloadEvent>> listeners = new CopyOnWriteArrayList<>();
 
+   private final int version;
+
    public EventNetworkChannel(ResourceLocation id) {
+      this(id, 0);
+   }
+
+   EventNetworkChannel(ResourceLocation id, int version) {
+      this.version = version;
       this.channel = ForgeChannel.of(id);
       this.channel.setReceiver(this::receive);
    }
@@ -52,16 +59,24 @@ public class EventNetworkChannel {
    public void send(Object message, ForgePacketDistributor.PacketTarget target) {
       FriendlyByteBuf data = asBuffer(message);
       if (data != null) {
-         if (target.toServer()) {
-            this.channel.sendToServer(data);
-         } else {
-            for (ServerPlayer player : target.players()) {
-               this.channel.sendToPlayer(player, data);
-            }
-         }
+         target.neobridge$send(this.channel.payload(data));
       }
    }
 
+   @Override
+   public void encode(FriendlyByteBuf buffer, Object message) {
+      FriendlyByteBuf data = asBuffer(message);
+      if (data != null) {
+         buffer.writeBytes(data.slice());
+      }
+   }
+
+   @Override
+   public int getProtocolVersion() {
+      return this.version;
+   }
+
+   @Override
    public ResourceLocation getName() {
       return this.channel.id();
    }

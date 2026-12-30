@@ -49,6 +49,8 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoForgeMod.neobridge$init();
          registerBuiltins();
          NeoModManager.constructAll();
+         NeoModManager.postToAll(net.neoforged.fml.event.lifecycle.FMLConstructModEvent::new, "construir");
+         net.neoforged.fml.ModLoadingStage.neobridge$finished(net.neoforged.fml.ModLoadingStage.CONSTRUCT);
          NeoModManager.runRegistration();
          net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(
             context -> NeoModManager.postToAll(c -> new net.neoforged.neoforge.event.ModifyDefaultComponentsEvent(context), "modificar componentes dos itens")
@@ -62,6 +64,7 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoModManager.postToAll(c -> new RegisterSpawnPlacementsEvent(), "registrar spawn placements");
          NeoModManager.loadConfigs();
          NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
+         net.neoforged.fml.ModLoadingStage.neobridge$finished(net.neoforged.fml.ModLoadingStage.COMMON_SETUP);
          net.neoforged.neoforge.common.DeferredSpawnEggItem.registerDispenseBehavior();
          dev.neobridge.FireBridge.install();
          NeoModManager.postToAll(c -> new RegisterCapabilitiesEvent(), "registrar capabilities");
