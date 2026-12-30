@@ -398,6 +398,16 @@ public abstract class ScreenEvent extends Event {
          this.scrollDeltaY = scrollDeltaY;
       }
 
+      /** Do Forge. */
+      public double getDeltaX() {
+         return this.getScrollDeltaX();
+      }
+
+      /** Do Forge. */
+      public double getDeltaY() {
+         return this.getScrollDeltaY();
+      }
+
       public double getScrollDeltaX() {
          return this.scrollDeltaX;
       }

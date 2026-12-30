@@ -135,6 +135,16 @@ public abstract class InputEvent extends Event {
          this.mouseY = mouseY;
       }
 
+      /** Do Forge. */
+      public double getDeltaX() {
+         return this.getScrollDeltaX();
+      }
+
+      /** Do Forge. */
+      public double getDeltaY() {
+         return this.getScrollDeltaY();
+      }
+
       public double getScrollDeltaX() {
          return this.scrollDeltaX;
       }

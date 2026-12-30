@@ -168,4 +168,13 @@ public final class EventHooks {
    public static boolean onSleepingTimeCheck(Player player, java.util.Optional<BlockPos> pos) {
       return dev.neobridge.event.ForgeEventBridge.sleepingTime(player, pos, !player.level().isDay());
    }
+
+   /** Do Forge: dispara o Finish e devolve o item que fica na mao. */
+   public static net.minecraft.world.item.ItemStack onItemUseFinish(
+      net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.item.ItemStack item, int duration, net.minecraft.world.item.ItemStack result
+   ) {
+      return net.neoforged.neoforge.common.NeoForge.EVENT_BUS
+         .post(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(entity, item, duration, result))
+         .getResultStack();
+   }
 }

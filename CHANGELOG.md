@@ -1,3 +1,12 @@
+## 0.7.29
+
+Funcoes que os mods Forge 1.21.1 chamavam e nao faziam nada ou davam erro:
+- Fluidos do Traveler's Backpack: guardar e ler tanques, encher e esvaziar.
+- Roda do rato no JEI e no Traveler's Backpack.
+- Tempo de queima dos combustiveis (JEI e Balm).
+- Mudanca de alvo dos mobs (Advanced Netherite e Traveler's Backpack).
+- Comer pela mochila (Traveler's Backpack).
+
 ## 0.7.28
 
 Testado com 22 mods Forge verdadeiros da 1.21.1 (Biomes O' Plenty, Waystones, JEI, JourneyMap, Traveler's Backpack...).

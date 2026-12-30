@@ -15,6 +15,19 @@ public class LivingChangeTargetEvent extends LivingEvent implements ICancellable
       this.targetType = targetType;
    }
 
+   /** Os tres nomes do Forge. */
+   public LivingEntity getNewTarget() {
+      return this.getNewAboutToBeSetTarget();
+   }
+
+   public void setNewTarget(LivingEntity newTarget) {
+      this.setNewAboutToBeSetTarget(newTarget);
+   }
+
+   public LivingEntity getOriginalTarget() {
+      return this.getOriginalAboutToBeSetTarget();
+   }
+
    public LivingEntity getNewAboutToBeSetTarget() {
       return this.newTarget;
    }

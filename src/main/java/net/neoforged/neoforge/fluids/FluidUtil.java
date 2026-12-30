@@ -95,6 +95,15 @@ public final class FluidUtil {
       return false;
    }
 
+   /** Os getFluidHandler do Forge devolvem LazyOptional; o ForgeCallsVisitor manda para aqui as chamadas. */
+   public static net.neoforged.neoforge.common.util.LazyOptional<IFluidHandlerItem> neobridge$lazyFluidHandler(ItemStack stack) {
+      return getFluidHandler(stack).map(h -> net.neoforged.neoforge.common.util.LazyOptional.of(() -> h)).orElseGet(net.neoforged.neoforge.common.util.LazyOptional::empty);
+   }
+
+   public static net.neoforged.neoforge.common.util.LazyOptional<IFluidHandler> neobridge$lazyFluidHandler(Level level, BlockPos pos, Direction side) {
+      return getFluidHandler(level, pos, side).map(h -> net.neoforged.neoforge.common.util.LazyOptional.of(() -> h)).orElseGet(net.neoforged.neoforge.common.util.LazyOptional::empty);
+   }
+
    public static Optional<IFluidHandlerItem> getFluidHandler(ItemStack stack) {
       return Optional.ofNullable(((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)stack).getCapability(Capabilities.FluidHandler.ITEM));
    }

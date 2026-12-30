@@ -121,4 +121,9 @@ public final class CommonHooks {
       level.gameEvent(null, net.minecraft.world.level.gameevent.GameEvent.SHEAR, pos);
       return true;
    }
+
+   /** Do Forge. */
+   public static int getBurnTime(net.minecraft.world.item.ItemStack stack, net.minecraft.world.item.crafting.RecipeType<?> type) {
+      return stack.isEmpty() ? 0 : ((net.neoforged.neoforge.common.extensions.IItemStackExtension)(Object)stack).getBurnTime(type);
+   }
 }

@@ -54,6 +54,15 @@ public class FluidTank implements IFluidHandler, IFluidTank {
       return this.fluid.getAmount();
    }
 
+   /** Do Forge, sem registos. */
+   public FluidTank readFromNBT(CompoundTag nbt) {
+      return this.readFromNBT(FluidStack.neobridge$registries(), nbt);
+   }
+
+   public CompoundTag writeToNBT(CompoundTag nbt) {
+      return this.writeToNBT(FluidStack.neobridge$registries(), nbt);
+   }
+
    public FluidTank readFromNBT(HolderLookup.Provider lookupProvider, CompoundTag nbt) {
       this.fluid = FluidStack.parseOptional(lookupProvider, nbt.getCompound("Fluid"));
       return this;

@@ -50,6 +50,8 @@ final class ForgeCallsVisitor extends ClassVisitor {
                super.visitMethodInsn(opcode, owner, "getModelViewMatrix", desc, itf);
             } else if (owner.equals(STAGE) && name.equals("getPartialTick") && desc.equals("()F")) {
                super.visitMethodInsn(opcode, owner, "neobridge$partialTick", desc, itf);
+            } else if (owner.equals("net/neoforged/neoforge/fluids/FluidUtil") && name.equals("getFluidHandler") && desc.endsWith("/LazyOptional;")) {
+               super.visitMethodInsn(opcode, owner, "neobridge$lazyFluidHandler", desc, itf);
             } else {
                super.visitMethodInsn(opcode, owner, name, desc, itf);
             }

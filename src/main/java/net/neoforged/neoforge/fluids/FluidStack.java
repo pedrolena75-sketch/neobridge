@@ -113,6 +113,30 @@ public final class FluidStack implements net.neoforged.neoforge.common.MutableDa
       return tag.isEmpty() ? EMPTY : parse(lookupProvider, tag).orElse(EMPTY);
    }
 
+   /** Os metodos de NBT do Forge nao recebem registos: usam-se os do servidor ou, num cliente ligado a outro, os do jogo. */
+   public static HolderLookup.Provider neobridge$registries() {
+      var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+      return server != null
+         ? server.registryAccess()
+         : net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+   }
+
+   public static FluidStack loadFluidStackFromNBT(CompoundTag tag) {
+      return tag == null || !tag.contains("id") ? EMPTY : parseOptional(neobridge$registries(), tag);
+   }
+
+   public CompoundTag writeToNBT(CompoundTag tag) {
+      return this.isEmpty() ? tag : tag.merge((CompoundTag)this.save(neobridge$registries()));
+   }
+
+   public String getTranslationKey() {
+      return this.getDescriptionId();
+   }
+
+   public static boolean areFluidStackTagsEqual(FluidStack first, FluidStack second) {
+      return first.getComponentsPatch().equals(second.getComponentsPatch());
+   }
+
    public Tag save(HolderLookup.Provider lookupProvider) {
       if (this.isEmpty()) {
          throw new IllegalStateException("Cannot encode empty FluidStack");
