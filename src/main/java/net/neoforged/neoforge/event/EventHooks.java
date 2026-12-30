@@ -145,4 +145,27 @@ public final class EventHooks {
          shape -> !NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.PortalSpawnEvent(level, pos, level.getBlockState(pos), shape)).isCanceled()
       );
    }
+
+   /** Um mod a mudar o que uma ferramenta faz a um bloco: o bloco novo, o mesmo se ninguem mexeu, ou null se recusou. */
+   public static BlockState onToolUse(
+      BlockState originalState, net.minecraft.world.item.context.UseOnContext context, net.neoforged.neoforge.common.ItemAbility itemAbility, boolean simulate
+   ) {
+      var bus = dev.neobridge.event.ForgeEventBridge.bus();
+      if (!bus.hasListeners(net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent.class)) {
+         return originalState;
+      }
+
+      var event = bus.post(new net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent(originalState, context, itemAbility, simulate));
+      return event.isCanceled() ? null : event.getFinalState();
+   }
+
+   /** Do Forge. */
+   public static Player.BedSleepingProblem onPlayerSleepInBed(Player player, java.util.Optional<BlockPos> pos) {
+      return dev.neobridge.event.ForgeEventBridge.sleepInBed(player, pos);
+   }
+
+   /** Do Forge. */
+   public static boolean onSleepingTimeCheck(Player player, java.util.Optional<BlockPos> pos) {
+      return dev.neobridge.event.ForgeEventBridge.sleepingTime(player, pos, !player.level().isDay());
+   }
 }

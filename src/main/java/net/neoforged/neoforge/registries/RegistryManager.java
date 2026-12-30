@@ -9,6 +9,21 @@ public class RegistryManager {
    private static java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.registries.RegistrySnapshot> frozenSnapshot;
    private static java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.core.Registry<?>>, java.util.Map<net.minecraft.resources.ResourceLocation, net.neoforged.neoforge.registries.datamaps.DataMapType<?, ?>>> dataMaps;
    public static final io.netty.util.AttributeKey<java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.Collection<net.minecraft.resources.ResourceLocation>>> ATTRIBUTE_KNOWN_DATA_MAPS = null;
+   /** Do Forge: os registos do jogo, vistos pela maneira dele. */
+   public static final RegistryManager ACTIVE = new RegistryManager();
+   public static final RegistryManager VANILLA = ACTIVE;
+
+   @SuppressWarnings("unchecked")
+   public <V> ForgeRegistry<V> getRegistry(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<V>> key) {
+      return this.getRegistry(key.location());
+   }
+
+   @SuppressWarnings("unchecked")
+   public <V> ForgeRegistry<V> getRegistry(net.minecraft.resources.ResourceLocation key) {
+      var registry = (net.minecraft.core.Registry<V>)net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(key);
+      return registry == null ? null : new ForgeRegistry<>(registry);
+   }
+
    public RegistryManager() {
    }
    static synchronized void trackModdedRegistry(net.minecraft.resources.ResourceLocation p0) {

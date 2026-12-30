@@ -62,6 +62,7 @@ public final class NeoBridgeInit implements ModInitializer {
          NeoModManager.postToAll(c -> attributeModification, "juntar atributos");
          net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent.apply(addedAttributes);
          NeoModManager.postToAll(c -> new RegisterSpawnPlacementsEvent(), "registrar spawn placements");
+         NeoModManager.postToAll(c -> new net.neoforged.neoforge.event.entity.SpawnPlacementRegisterEvent(), "registrar spawn placements do Forge");
          NeoModManager.loadConfigs();
          NeoModManager.postToAll(FMLCommonSetupEvent::new, "common setup");
          net.neoforged.fml.ModLoadingStage.neobridge$finished(net.neoforged.fml.ModLoadingStage.COMMON_SETUP);

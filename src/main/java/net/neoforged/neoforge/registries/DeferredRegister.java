@@ -42,6 +42,19 @@ public class DeferredRegister<T> {
       return create(registry.neobridge$registry(), namespace);
    }
 
+   public static <T> DeferredRegister<T> create(DeferredRegister.RegistryHolder<T> registry, String namespace) {
+      return new DeferredRegister<>(registry.getKey(), namespace);
+   }
+
+   /** Do Forge: nao se queixa se o registo nao existir. Aqui nenhum se queixa, so fica um aviso. */
+   public static <T> DeferredRegister<T> createOptional(ResourceKey<? extends Registry<T>> key, String namespace) {
+      return new DeferredRegister<>(key, namespace);
+   }
+
+   public static <T> DeferredRegister<T> createOptional(ResourceLocation registryName, String namespace) {
+      return new DeferredRegister<>(ResourceKey.createRegistryKey(registryName), namespace);
+   }
+
    public static <T> DeferredRegister<T> create(Registry<T> registry, String namespace) {
       return new DeferredRegister<>(registry.key(), namespace);
    }
@@ -152,9 +165,9 @@ public class DeferredRegister<T> {
     * maquina do Create, por exemplo). Sem isto a chamada nao encontrava metodo nenhum e o mod ficava sem o registo,
     * rebentando na primeira vez que lhe tocasse. Sao varias formas porque a assinatura mudou entre versoes.
     */
-   public Supplier<IForgeRegistry<T>> makeRegistry(Supplier<RegistryBuilder<T>> sup) {
-      Registry<T> registry = sup.get().create();
-      return () -> () -> registry;
+   @SuppressWarnings("unchecked")
+   public DeferredRegister.RegistryHolder<T> makeRegistry(Supplier<RegistryBuilder<T>> sup) {
+      return new DeferredRegister.RegistryHolder<>((ResourceKey<? extends Registry<T>>)this.registryKey, sup.get().create());
    }
 
    public Supplier<IForgeRegistry<T>> makeRegistry(Class<T> type, Supplier<RegistryBuilder<T>> sup) {
@@ -192,6 +205,26 @@ public class DeferredRegister<T> {
 
    public String getNamespace() {
       return this.namespace;
+   }
+
+   /** Um registo que o mod criou, visto a maneira do Forge. */
+   public static final class RegistryHolder<V> implements Supplier<IForgeRegistry<V>> {
+      private final ResourceKey<? extends Registry<V>> key;
+      private final Registry<V> registry;
+
+      RegistryHolder(ResourceKey<? extends Registry<V>> key, Registry<V> registry) {
+         this.key = key;
+         this.registry = registry;
+      }
+
+      public ResourceKey<? extends Registry<V>> getKey() {
+         return this.key;
+      }
+
+      @Override
+      public IForgeRegistry<V> get() {
+         return () -> this.registry;
+      }
    }
 
    public static class Blocks extends DeferredRegister<Block> {

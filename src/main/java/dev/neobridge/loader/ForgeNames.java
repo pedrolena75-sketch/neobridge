@@ -52,6 +52,8 @@ public final class ForgeNames {
       EXACT.put("net/minecraftforge/common/loot/CanToolPerformAction", "net/neoforged/neoforge/common/loot/CanItemPerformAbility");
       EXACT.put("net/minecraftforge/event/ForgeEventFactory", "net/neoforged/neoforge/event/EventHooks");
       EXACT.put("net/minecraftforge/event/entity/living/LivingAttackEvent", "net/neoforged/neoforge/event/entity/living/LivingIncomingDamageEvent");
+      // o LivingDamageEvent do Forge e um so e cancela-se; o do NeoForge parte-se em Pre e Post
+      EXACT.put("net/minecraftforge/event/entity/living/LivingDamageEvent", "net/neoforged/neoforge/event/entity/living/ForgeLivingDamageEvent");
       EXACT.put("net/minecraftforge/event/entity/living/ShieldBlockEvent", "net/neoforged/neoforge/event/entity/living/LivingShieldBlockEvent");
       EXACT.put("net/minecraftforge/event/brewing/BrewingRecipeRegisterEvent", "net/neoforged/neoforge/event/brewing/RegisterBrewingRecipesEvent");
       EXACT.put("net/minecraftforge/registries/RegistryObject", "net/neoforged/neoforge/registries/DeferredHolder");

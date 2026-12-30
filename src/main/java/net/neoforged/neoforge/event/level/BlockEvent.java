@@ -130,4 +130,81 @@ public abstract class BlockEvent extends Event {
          return this.size;
       }
    }
+
+   /** Uma ferramenta a mudar um bloco (descascar, lavrar, abrir caminho). O bloco final e o que o mod disser. */
+   public static class BlockToolModificationEvent extends BlockEvent implements ICancellableEvent {
+      private final net.minecraft.world.item.context.UseOnContext context;
+      private final net.neoforged.neoforge.common.ItemAbility itemAbility;
+      private final boolean simulate;
+      private BlockState state;
+
+      public BlockToolModificationEvent(
+         BlockState originalState, net.minecraft.world.item.context.UseOnContext context, net.neoforged.neoforge.common.ItemAbility itemAbility, boolean simulate
+      ) {
+         super(context.getLevel(), context.getClickedPos(), originalState);
+         this.context = context;
+         this.state = originalState;
+         this.itemAbility = itemAbility;
+         this.simulate = simulate;
+      }
+
+      public Player getPlayer() {
+         return this.context.getPlayer();
+      }
+
+      public net.minecraft.world.item.ItemStack getHeldItemStack() {
+         return this.context.getItemInHand();
+      }
+
+      public net.neoforged.neoforge.common.ItemAbility getItemAbility() {
+         return this.itemAbility;
+      }
+
+      /** O nome que o Forge lhe da. */
+      public net.neoforged.neoforge.common.ItemAbility getToolAction() {
+         return this.itemAbility;
+      }
+
+      public boolean isSimulated() {
+         return this.simulate;
+      }
+
+      public net.minecraft.world.item.context.UseOnContext getContext() {
+         return this.context;
+      }
+
+      public void setFinalState(BlockState finalState) {
+         this.state = finalState;
+      }
+
+      public BlockState getFinalState() {
+         return this.state;
+      }
+   }
+
+   /** Os eventos de plantacao do Forge. Os do NeoForge estao em event.level.block. */
+   public static class CropGrowEvent extends BlockEvent {
+      public CropGrowEvent(Level level, BlockPos pos, BlockState state) {
+         super(level, pos, state);
+      }
+
+      public static class Pre extends CropGrowEvent {
+         public Pre(Level level, BlockPos pos, BlockState state) {
+            super(level, pos, state);
+         }
+      }
+
+      public static class Post extends CropGrowEvent {
+         private final BlockState originalState;
+
+         public Post(Level level, BlockPos pos, BlockState original, BlockState state) {
+            super(level, pos, state);
+            this.originalState = original;
+         }
+
+         public BlockState getOriginalState() {
+            return this.originalState;
+         }
+      }
+   }
 }

@@ -74,4 +74,55 @@ public abstract class MobSpawnEvent extends EntityEvent {
          FAIL;
       }
    }
+
+   /** O FinalizeSpawnEvent do Forge. */
+   public static class FinalizeSpawn extends MobSpawnEvent implements net.neoforged.bus.api.ICancellableEvent {
+      private final FinalizeSpawnEvent event;
+      private net.minecraft.nbt.CompoundTag spawnTag;
+
+      public FinalizeSpawn(FinalizeSpawnEvent event) {
+         super(event.getEntity(), event.getLevel(), event.getX(), event.getY(), event.getZ());
+         this.event = event;
+      }
+
+      public net.minecraft.world.DifficultyInstance getDifficulty() {
+         return this.event.getDifficulty();
+      }
+
+      public void setDifficulty(net.minecraft.world.DifficultyInstance difficulty) {
+         this.event.setDifficulty(difficulty);
+      }
+
+      public MobSpawnType getSpawnType() {
+         return this.event.getSpawnType();
+      }
+
+      public net.minecraft.world.entity.SpawnGroupData getSpawnData() {
+         return this.event.getSpawnData();
+      }
+
+      public void setSpawnData(net.minecraft.world.entity.SpawnGroupData spawnData) {
+         this.event.setSpawnData(spawnData);
+      }
+
+      public net.minecraft.nbt.CompoundTag getSpawnTag() {
+         return this.spawnTag;
+      }
+
+      public void setSpawnTag(net.minecraft.nbt.CompoundTag spawnTag) {
+         this.spawnTag = spawnTag;
+      }
+
+      public BaseSpawner getSpawner() {
+         return this.event.getSpawner();
+      }
+
+      public void setSpawnCancelled(boolean cancel) {
+         this.event.setSpawnCancelled(cancel);
+      }
+
+      public boolean isSpawnCancelled() {
+         return this.event.isSpawnCancelled();
+      }
+   }
 }

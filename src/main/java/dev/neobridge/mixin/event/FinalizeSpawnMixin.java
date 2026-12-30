@@ -31,7 +31,8 @@ public abstract class FinalizeSpawnMixin {
       Operation<SpawnGroupData> original
    ) {
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
-      if (!bus.hasListeners(FinalizeSpawnEvent.class)) {
+      boolean forge = bus.hasListeners(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.FinalizeSpawn.class);
+      if (!forge && !bus.hasListeners(FinalizeSpawnEvent.class)) {
          return original.call(level, difficulty, spawnType, spawnData);
       }
 
@@ -39,6 +40,10 @@ public abstract class FinalizeSpawnMixin {
       FinalizeSpawnEvent event = bus.post(
          new FinalizeSpawnEvent(mob, level, mob.getX(), mob.getY(), mob.getZ(), difficulty, spawnType, spawnData, null)
       );
+      if (forge && bus.post(new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.FinalizeSpawn(event)).isCanceled()) {
+         event.setCanceled(true);
+      }
+
       if (event.isSpawnCancelled()) {
          mob.discard();
          return event.getSpawnData();

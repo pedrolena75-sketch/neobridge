@@ -68,4 +68,13 @@ public final class BuildCreativeModeTabContentsEvent extends Event implements IM
          this.entries.getSearchTabStacks().removeIf(s -> ItemStack.isSameItemSameComponents(s, existingEntry));
       }
    }
+
+   /** Do Forge. */
+   public void accept(java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item, TabVisibility visibility) {
+      this.accept(new ItemStack(item.get()), visibility);
+   }
+
+   public void accept(java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item) {
+      this.accept(item, TabVisibility.PARENT_AND_SEARCH_TABS);
+   }
 }

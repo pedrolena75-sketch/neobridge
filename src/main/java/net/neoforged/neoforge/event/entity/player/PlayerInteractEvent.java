@@ -86,6 +86,15 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
       public void setUseItem(TriState triggerItem) {
          this.useItem = triggerItem;
       }
+
+      /** Com as respostas do Forge. */
+      public void setUseBlock(net.neoforged.bus.api.Event.Result triggerBlock) {
+         this.useBlock = dev.neobridge.event.ForgeEventBridge.tri(triggerBlock);
+      }
+
+      public void setUseItem(net.neoforged.bus.api.Event.Result triggerItem) {
+         this.useItem = dev.neobridge.event.ForgeEventBridge.tri(triggerItem);
+      }
    }
 
    public static class RightClickItem extends PlayerInteractEvent implements ICancellableEvent {

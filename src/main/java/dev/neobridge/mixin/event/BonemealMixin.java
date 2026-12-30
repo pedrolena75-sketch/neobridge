@@ -32,7 +32,11 @@ public abstract class BonemealMixin {
       Level level = context.getLevel();
       BlockPos pos = context.getClickedPos();
       BonemealEvent event = bus.post(new BonemealEvent(context.getPlayer(), level, pos, level.getBlockState(pos), context.getItemInHand()));
-      if (event.isCanceled()) {
+      if (event.neobridge$result == net.neoforged.bus.api.Event.Result.ALLOW) {
+         // no Forge quem trata do assunto responde ALLOW, e e o jogo que gasta o po de osso
+         context.getItemInHand().shrink(1);
+         cir.setReturnValue(InteractionResult.sidedSuccess(level.isClientSide));
+      } else if (event.isCanceled()) {
          cir.setReturnValue(event.isSuccessful() ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.FAIL);
       }
    }

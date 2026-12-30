@@ -159,6 +159,16 @@ public abstract class LivingEntityEventsMixin {
 
    @WrapMethod(method = "actuallyHurt")
    private void neobridge$damagePre(DamageSource source, float amount, Operation<Void> original) {
+      if (!this.neobridge$self().level().isClientSide()
+         && neobridge$bus().hasListeners(net.neoforged.neoforge.event.entity.living.ForgeLivingDamageEvent.class)) {
+         var event = neobridge$bus().post(new net.neoforged.neoforge.event.entity.living.ForgeLivingDamageEvent(this.neobridge$self(), source, amount));
+         if (event.isCanceled()) {
+            return;
+         }
+
+         amount = event.getAmount();
+      }
+
       if (this.neobridge$self().level().isClientSide() || !neobridge$bus().hasListeners(LivingDamageEvent.Pre.class)) {
          original.call(source, amount);
          return;

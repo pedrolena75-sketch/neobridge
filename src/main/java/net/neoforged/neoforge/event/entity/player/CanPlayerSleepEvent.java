@@ -6,10 +6,11 @@ public class CanPlayerSleepEvent extends net.neoforged.neoforge.event.entity.pla
    private net.minecraft.world.entity.player.Player.BedSleepingProblem vanillaProblem;
    private net.minecraft.world.entity.player.Player.BedSleepingProblem problem;
    public CanPlayerSleepEvent(net.minecraft.server.level.ServerPlayer p0, net.minecraft.core.BlockPos p1, net.minecraft.world.entity.player.Player.BedSleepingProblem p2) {
-      super((net.minecraft.world.entity.player.Player)null);
+      super(p0);
       this.pos = p1;
-      this.state = null;
+      this.state = p0.level().getBlockState(p1);
       this.vanillaProblem = p2;
+      this.problem = p2;
    }
    public net.minecraft.server.level.ServerPlayer getEntity() {
       return (net.minecraft.server.level.ServerPlayer)super.getEntity();

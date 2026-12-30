@@ -52,4 +52,9 @@ public class BonemealEvent extends PlayerEvent implements ICancellableEvent {
    public boolean isSuccessful() {
       return this.success;
    }
+
+   /** O nome que o Forge lhe da. */
+   public BlockState getBlock() {
+      return this.state;
+   }
 }

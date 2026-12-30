@@ -63,6 +63,22 @@ public interface IForgeRegistry<V> extends Iterable<V> {
       return this.neobridge$registry().getHolder(key);
    }
 
+   default Optional<Holder<V>> getHolder(V value) {
+      return this.getResourceKey(value).flatMap(key -> this.neobridge$registry().getHolder(key));
+   }
+
+   default Optional<ResourceKey<V>> getResourceKey(V value) {
+      return this.neobridge$registry().getResourceKey(value);
+   }
+
+   default Set<java.util.Map.Entry<ResourceKey<V>, V>> getEntries() {
+      return this.neobridge$registry().entrySet();
+   }
+
+   default net.neoforged.neoforge.registries.tags.ITagManager<V> tags() {
+      return this::neobridge$registry;
+   }
+
    default Iterable<Holder<V>> getTag(TagKey<V> tag) {
       return this.neobridge$registry().getTag(tag).map(set -> (Iterable<Holder<V>>)set).orElse(java.util.List.of());
    }

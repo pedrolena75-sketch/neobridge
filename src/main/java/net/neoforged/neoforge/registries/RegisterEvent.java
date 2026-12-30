@@ -34,6 +34,17 @@ public class RegisterEvent extends Event implements IModBusEvent {
       return this.registryKey;
    }
 
+   /** Os dois nomes que o Forge lhe da. */
+   @SuppressWarnings("unchecked")
+   public <T> IForgeRegistry<T> getForgeRegistry() {
+      return () -> (Registry<T>)this.registry;
+   }
+
+   @SuppressWarnings("unchecked")
+   public <T> Registry<T> getVanillaRegistry() {
+      return (Registry<T>)this.registry;
+   }
+
    public Registry<?> getRegistry() {
       return this.registry;
    }

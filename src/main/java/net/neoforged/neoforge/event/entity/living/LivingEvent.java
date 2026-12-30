@@ -43,4 +43,11 @@ public abstract class LivingEvent extends EntityEvent {
          super(entity);
       }
    }
+
+   /** Do Forge: um bicho ou jogador vai fazer o seu tick. */
+   public static class LivingTickEvent extends LivingEvent implements net.neoforged.bus.api.ICancellableEvent {
+      public LivingTickEvent(LivingEntity entity) {
+         super(entity);
+      }
+   }
 }

@@ -104,6 +104,11 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
       return this.isBound();
    }
 
+   public Optional<Holder<R>> getHolder() {
+      this.bind(false);
+      return Optional.ofNullable(this.holder);
+   }
+
    public void ifPresent(java.util.function.Consumer<? super T> consumer) {
       if (this.isBound()) {
          consumer.accept(this.value());

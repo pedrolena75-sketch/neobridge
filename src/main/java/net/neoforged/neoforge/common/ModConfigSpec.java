@@ -284,6 +284,14 @@ public class ModConfigSpec implements IConfigSpec {
          return this.add(new ModConfigSpec.DoubleValue(this.fullPath(path), defaultValue, min, max, this.comment()));
       }
 
+      public ModConfigSpec.FloatValue defineInRange(String path, float defaultValue, float min, float max) {
+         return this.add(new ModConfigSpec.FloatValue(this.fullPath(path), defaultValue, min, max, this.comment()));
+      }
+
+      public ModConfigSpec.FloatValue defineInRange(List<String> path, float defaultValue, float min, float max) {
+         return this.add(new ModConfigSpec.FloatValue(this.fullPath(path), defaultValue, min, max, this.comment()));
+      }
+
       public ModConfigSpec.BooleanValue define(String path, Supplier<Boolean> defaultSupplier) {
          return this.define(path, defaultSupplier.get().booleanValue());
       }
@@ -781,6 +789,19 @@ public class ModConfigSpec implements IConfigSpec {
       @Override
       public double getAsDouble() {
          return this.get();
+      }
+   }
+
+   /** Do Forge: o mesmo com menos casas. */
+   public static class FloatValue extends ModConfigSpec.ConfigValue<Float> implements Supplier<Float> {
+      FloatValue(List<String> path, float def, float min, float max, String comment) {
+         super(
+            path,
+            def,
+            ModConfigSpec.rangeComment(comment, min, max),
+            raw -> raw instanceof Number n && n.floatValue() >= min && n.floatValue() <= max ? n.floatValue() : null
+         );
+         this.range = new ModConfigSpec.Range<>(Float.class, min, max);
       }
    }
 

@@ -39,6 +39,11 @@ public interface ICondition {
 
    boolean test(ICondition.IContext context);
 
+   /** A assinatura do Forge 1.21.1. O ForgeJars da a uma condicao de um mod Forge o metodo de cima, que chama este. */
+   default boolean test(ICondition.IContext context, DynamicOps<?> ops) {
+      return this.test(context);
+   }
+
    MapCodec<? extends ICondition> codec();
 
    interface IContext {

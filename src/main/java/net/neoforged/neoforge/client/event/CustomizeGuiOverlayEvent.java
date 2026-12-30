@@ -84,6 +84,20 @@ public abstract class CustomizeGuiOverlayEvent extends Event {
       public java.util.List<String> getRight() {
          return this.right;
       }
+
+      /** Do Forge, onde ha um evento por lado. shortcut: aqui ha um so e responde pelo esquerdo; partir em dois se um mod Forge escrever a direita. */
+      public Side getSide() {
+         return Side.Left;
+      }
+
+      public java.util.List<String> getText() {
+         return this.left;
+      }
+
+      public enum Side {
+         Left,
+         Right
+      }
    }
 
    public static class Chat extends CustomizeGuiOverlayEvent {

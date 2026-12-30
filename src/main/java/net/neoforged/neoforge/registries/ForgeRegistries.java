@@ -35,6 +35,11 @@ public final class ForgeRegistries {
    public static final IForgeRegistry<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>> PLACEMENT_MODIFIER_TYPES =
       of(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE);
 
+   public static final DeferredRegister.RegistryHolder<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>> CONDITION_SERIALIZERS =
+      new DeferredRegister.RegistryHolder<>(Keys.CONDITION_SERIALIZERS, NeoForgeRegistries.CONDITION_SERIALIZERS);
+   public static final DeferredRegister.RegistryHolder<net.neoforged.neoforge.fluids.FluidType> FLUID_TYPES =
+      new DeferredRegister.RegistryHolder<>(Keys.FLUID_TYPES, NeoForgeRegistries.FLUID_TYPES);
+
    private ForgeRegistries() {
    }
 
@@ -75,6 +80,15 @@ public final class ForgeRegistries {
       public static final ResourceKey<Registry<net.minecraft.world.entity.decoration.PaintingVariant>> PAINTING_VARIANTS = Registries.PAINTING_VARIANT;
       public static final ResourceKey<Registry<net.minecraft.world.entity.ai.village.poi.PoiType>> POI_TYPES = Registries.POINT_OF_INTEREST_TYPE;
       public static final ResourceKey<Registry<net.minecraft.world.level.biome.Biome>> BIOMES = Registries.BIOME;
+
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.conditions.ICondition>>> CONDITION_SERIALIZERS =
+         NeoForgeRegistries.Keys.CONDITION_CODECS;
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.loot.IGlobalLootModifier>>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
+         NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS;
+      public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends net.neoforged.neoforge.common.world.BiomeModifier>>> BIOME_MODIFIER_SERIALIZERS =
+         NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS;
+      public static final ResourceKey<Registry<net.neoforged.neoforge.common.world.BiomeModifier>> BIOME_MODIFIERS = NeoForgeRegistries.Keys.BIOME_MODIFIERS;
+      public static final ResourceKey<Registry<net.neoforged.neoforge.fluids.FluidType>> FLUID_TYPES = NeoForgeRegistries.Keys.FLUID_TYPES;
 
       private Keys() {
       }

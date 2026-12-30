@@ -19,6 +19,10 @@ public abstract class EntityTickMixin {
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
       if (bus.hasListeners(EntityTickEvent.Pre.class) && bus.post(new EntityTickEvent.Pre(entity)).isCanceled()) {
          ci.cancel();
+      } else if (entity instanceof net.minecraft.world.entity.LivingEntity living
+         && bus.hasListeners(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingTickEvent.class)
+         && bus.post(new net.neoforged.neoforge.event.entity.living.LivingEvent.LivingTickEvent(living)).isCanceled()) {
+         ci.cancel();
       }
    }
 

@@ -6,8 +6,9 @@ public class CanContinueSleepingEvent extends net.neoforged.neoforge.event.entit
    public CanContinueSleepingEvent(net.minecraft.world.entity.LivingEntity p0, net.minecraft.world.entity.player.Player.BedSleepingProblem p1) {
       super(p0);
       this.problem = p1;
+      this.mayContinueSleeping = p1 == null;
    }
-   java.util.Optional<net.minecraft.core.BlockPos> getSleepingPos() {
+   public java.util.Optional<net.minecraft.core.BlockPos> getSleepingPos() {
       return this.getEntity().getSleepingPos();
    }
    public net.minecraft.world.entity.player.Player.BedSleepingProblem getProblem() {

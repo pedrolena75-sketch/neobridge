@@ -59,7 +59,8 @@ public interface IBlockStateExtension {
    }
 
    default BlockState getToolModifiedState(UseOnContext context, ItemAbility itemAbility, boolean simulate) {
-      return this.block().getToolModifiedState(this.self(), context, itemAbility, simulate);
+      BlockState changed = net.neoforged.neoforge.event.EventHooks.onToolUse(this.self(), context, itemAbility, simulate);
+      return changed != this.self() ? changed : this.block().getToolModifiedState(this.self(), context, itemAbility, simulate);
    }
 
    default boolean canHarvestBlock(BlockGetter level, BlockPos pos, Player player) {

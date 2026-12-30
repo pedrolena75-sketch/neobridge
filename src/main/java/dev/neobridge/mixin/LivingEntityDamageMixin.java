@@ -18,6 +18,13 @@ public abstract class LivingEntityDamageMixin {
    private boolean neobridge$incomingDamage(DamageSource source, float amount, Operation<Boolean> original) {
       LivingEntity self = (LivingEntity)(Object)this;
       BridgeEventBus bus = (BridgeEventBus)NeoForge.EVENT_BUS;
+      if (!self.level().isClientSide() && bus.hasListeners(net.neoforged.neoforge.event.entity.living.LivingHurtEvent.class)) {
+         amount = dev.neobridge.event.ForgeEventBridge.hurt(self, source, amount);
+         if (amount < 0.0F) {
+            return false;
+         }
+      }
+
       if (!self.level().isClientSide() && bus.hasListeners(LivingIncomingDamageEvent.class)) {
          LivingIncomingDamageEvent event = bus.post(new LivingIncomingDamageEvent(self, new DamageContainer(source, amount)));
          return event.isCanceled() ? false : (Boolean)original.call(new Object[]{source, event.getAmount()});
