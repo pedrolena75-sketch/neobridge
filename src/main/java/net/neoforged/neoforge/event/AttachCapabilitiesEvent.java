@@ -16,12 +16,13 @@ import net.neoforged.neoforge.common.capabilities.ICapabilityProvider;
  * O evento do Forge para pendurar capabilities em objetos de outros (um ItemStack, um BlockEntity vanilla, ...). O
  * NeoBridge dispara-o a primeira vez que alguem pergunta por uma capability desse objeto, e guarda o que foi pendurado.
  */
-public class AttachCapabilitiesEvent<T> extends Event {
+public class AttachCapabilitiesEvent<T> extends net.neoforged.bus.api.GenericEvent<T> {
    private final Class<T> type;
    private final T object;
    private final Map<ResourceLocation, ICapabilityProvider> providers = new LinkedHashMap<>();
 
    public AttachCapabilitiesEvent(Class<T> type, T object) {
+      super(type);
       this.type = type;
       this.object = object;
    }

@@ -138,6 +138,25 @@ public class BridgeEventBus implements IEventBus {
     * evento (ticks, desenho) e era mais lento. Se o MethodHandle nao se puder criar, fica o Method.invoke.
     */
    private static Consumer<Event> handler(Method m, Object receiver) {
+      Consumer<Event> all = plainHandler(m, receiver);
+      // metodo(AttachCapabilitiesEvent<BlockEntity>): no Forge so recebe os eventos desse tipo
+      if (net.neoforged.bus.api.IGenericEvent.class.isAssignableFrom(m.getParameterTypes()[0])
+         && m.getGenericParameterTypes()[0] instanceof java.lang.reflect.ParameterizedType wanted && wanted.getActualTypeArguments().length == 1) {
+         java.lang.reflect.Type arg = wanted.getActualTypeArguments()[0];
+         java.lang.reflect.Type filter = arg instanceof java.lang.reflect.ParameterizedType inner ? inner.getRawType() : arg;
+         if (filter instanceof Class<?>) {
+            return e -> {
+               if (((net.neoforged.bus.api.IGenericEvent<?>)e).getGenericType() == filter) {
+                  all.accept(e);
+               }
+            };
+         }
+      }
+
+      return all;
+   }
+
+   private static Consumer<Event> plainHandler(Method m, Object receiver) {
       try {
          MethodHandle h = MethodHandles.lookup().unreflect(m);
          MethodHandle exact = (receiver == null ? h : h.bindTo(receiver)).asType(MethodType.methodType(void.class, Event.class));

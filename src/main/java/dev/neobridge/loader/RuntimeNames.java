@@ -54,6 +54,14 @@ public final class RuntimeNames {
       return t;
    }
 
+   /** O nome que uma classe do jogo tem aqui, com pontos; o mesmo se nao for do jogo. */
+   public static String type(String mojName) {
+      MappingTree t = mojName.startsWith("net.minecraft.") || mojName.startsWith("com.mojang.blaze3d.") ? tree() : null;
+      MappingTree.ClassMapping cls = t == null ? null : t.getClass(mojName.replace('.', '/'), t.getNamespaceId(Mappings.MOJMAP));
+      String name = cls == null ? null : cls.getName(t.getNamespaceId(Mappings.INTERMEDIARY));
+      return name == null ? mojName : name.replace('/', '.');
+   }
+
    public static String field(Class<?> owner, String mojName) {
       String key = owner.getName() + '#' + mojName;
       String cached = FIELDS.get(key);

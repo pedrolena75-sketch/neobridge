@@ -276,6 +276,13 @@ public final class JarPatcher {
             "(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)" + modelData);
       }
 
+      // nomes oficiais do jogo escritos em texto (o progressTasks do Minecraft, no mapa do Xaero): no Fabric tem outros
+      put(m, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", "dev/neobridge/compat/Reflections", "forName", "(Ljava/lang/String;)Ljava/lang/Class;");
+      put(m, "java/lang/Class", "forName", "(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;", "dev/neobridge/compat/Reflections", "forName", "(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;");
+      put(m, "java/lang/Class", "getDeclaredField", "(Ljava/lang/String;)Ljava/lang/reflect/Field;", "dev/neobridge/compat/Reflections", "getDeclaredField", "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;");
+      put(m, "java/lang/Class", "getField", "(Ljava/lang/String;)Ljava/lang/reflect/Field;", "dev/neobridge/compat/Reflections", "getField", "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;");
+      put(m, "java/lang/Class", "getDeclaredMethod", "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", "dev/neobridge/compat/Reflections", "getDeclaredMethod", "(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;");
+      put(m, "java/lang/Class", "getMethod", "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", "dev/neobridge/compat/Reflections", "getMethod", "(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;");
       put(m, "net/minecraft/world/entity/npc/VillagerType", "registerBiomeType", "(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/entity/npc/VillagerType;)V", STATICS, "registerBiomeType", "(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/entity/npc/VillagerType;)V");
       put(m, "net/minecraft/core/MappedRegistry", "unfreeze", "()V", STATICS, "unfreeze", "(Lnet/minecraft/core/MappedRegistry;)V");
 
