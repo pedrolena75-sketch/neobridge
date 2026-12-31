@@ -102,11 +102,9 @@ public final class SpawnMixins {
          @Share("perguntado") LocalRef<MobSpawnEvent.PositionCheck.Result> asked
       ) {
          asked.set(this.neobridge$ask(mob, (ServerLevelAccessor)level));
-         return switch (asked.get()) {
-            case SUCCEED -> true;
-            case FAIL -> false;
-            default -> original.call(mob, level, type);
-         };
+         // sem switch: num enum ele cria a classe SpawnMixins$1, que o Mixin proibe carregar e parava o mundo
+         return asked.get() == MobSpawnEvent.PositionCheck.Result.SUCCEED
+            || asked.get() != MobSpawnEvent.PositionCheck.Result.FAIL && original.call(mob, level, type);
       }
 
       @WrapOperation(
@@ -118,11 +116,9 @@ public final class SpawnMixins {
       ) {
          MobSpawnEvent.PositionCheck.Result result = asked.get() != null ? asked.get() : this.neobridge$ask(mob, (ServerLevelAccessor)level);
          asked.set(null);
-         return switch (result) {
-            case SUCCEED -> true;
-            case FAIL -> false;
-            default -> original.call(mob, level);
-         };
+         // sem switch: num enum ele cria a classe SpawnMixins$1, que o Mixin proibe carregar e parava o mundo
+         return result == MobSpawnEvent.PositionCheck.Result.SUCCEED
+            || result != MobSpawnEvent.PositionCheck.Result.FAIL && original.call(mob, level);
       }
    }
 

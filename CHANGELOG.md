@@ -1,3 +1,9 @@
+## 0.7.30
+
+Corrigido:
+- O mundo fechava ("Conexao perdida") quando um gerador de mobs (spawner) ia criar um mob.
+- O mesmo erro podia acontecer quando uma ferramenta se partia.
+
 ## 0.7.29
 
 Funcoes que os mods Forge 1.21.1 chamavam e nao faziam nada ou davam erro:

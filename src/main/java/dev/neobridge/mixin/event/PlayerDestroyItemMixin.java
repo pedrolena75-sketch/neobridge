@@ -37,10 +37,7 @@ public abstract class PlayerDestroyItemMixin {
    }
 
    private static InteractionHand neobridge$hand(EquipmentSlot slot) {
-      return switch (slot) {
-         case MAINHAND -> InteractionHand.MAIN_HAND;
-         case OFFHAND -> InteractionHand.OFF_HAND;
-         default -> null;
-      };
+      // sem switch: num enum ele cria uma classe $1, que o Mixin proibe carregar
+      return slot == EquipmentSlot.MAINHAND ? InteractionHand.MAIN_HAND : slot == EquipmentSlot.OFFHAND ? InteractionHand.OFF_HAND : null;
    }
 }

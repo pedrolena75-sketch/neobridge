@@ -54,6 +54,12 @@ tasks.withType(JavaCompile).configureEach {
     it.options.compilerArgs << '-Xmaxerrs' << '3000'
 }
 
+// Uma classe anonima (ou um switch num enum) dentro de um mixin compila, mas o Mixin recusa carrega-la e o jogo cai.
+compileJava.doLast {
+    def bad = fileTree(destinationDirectory).matching { include 'dev/neobridge/mixin/**/*$1.class', 'dev/neobridge/mixin/**/*$2.class' }.files
+    if (bad) throw new GradleException("Classes proibidas em mixins (switch num enum?): " + bad*.name)
+}
+
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {
