@@ -207,6 +207,7 @@
     "client.BlockModelGeometryMixin",
     "client.BlockModelDeserializerMixin",
     "client.ModelBakeryRenderTypesMixin",
+    "client.BakedModelTransformsMixin",
     "client.ItemRendererTransformMixin",
     "client.LevelRendererAccessMixin",
     "client.GuiRenderMixin",

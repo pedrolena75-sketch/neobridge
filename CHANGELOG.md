@@ -1,3 +1,8 @@
+## 0.7.31
+
+Corrigido:
+- O jogo fechava ao desenhar no chao itens com modelo proprio, como a Mob Soul do Draconic Evolution.
+
 ## 0.7.30
 
 Corrigido:
